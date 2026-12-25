@@ -58,7 +58,7 @@ source.
     renamable per meeting.
   - A summary (key points, decisions, action items) from the remote cleanup server's model if set (Claude's call: a
     desktop model like the user's `qwen2.5:14b` in Ollama summarizes far better than a 2B), else from an on-device
-    general instruct GGUF the user can download (builder picks one that fits a 6 GB phone; Text Edit models are
+    general instruct GGUF the user can download (builder picks one per RAM tier like the cleanup models; Text Edit models are
     cleanup-tuned, not summarizers). No summary model → transcript only.
   - A Meetings list: title (editable, defaults to date/time), duration, transcript with speakers, summary; export
     as Markdown/plain text through the share sheet; delete (removes audio too). Everything stays on the phone.
@@ -83,7 +83,9 @@ source.
 
 - No Mac, no Xcode, no SwiftPM build for iOS: dependencies (FluidAudio's Swift sources, llama.cpp) are compiled by
   the build script with swiftc/clang against the SDK, or linked from a prebuilt static library/xcframework slice.
-- Target phone: iPhone 13 Pro (A15, 6 GB). Deployment target iOS 17 (FluidAudio needs 17).
+- Phones: the user's own is an **iPhone 18 Pro** (iOS 27) — the reference device for speed targets and on-phone
+  checks — but other people's devices will use it too, so it must work on any iPhone that runs iOS 17 (FluidAudio
+  needs 17), with smaller models on low-RAM phones. Deployment target iOS 17.
 - Keyboard extensions have a small, unpublished memory limit. Upstream measured Ribbon in the keyboard
   (`plugins/keyboard-extension/ios/KeyboardParakeetTranscriber.swift`: memory budget checks, Neural Engine memory not
   counted below iOS 27). Text Edit 2B (~1.5 GB resident) will not fit in the keyboard.
@@ -126,17 +128,20 @@ hint — never lose the dictation.
   and the result over App Group + Darwin notifications) and inserts the text. The session ends after an idle timeout
   (setting, default 5 min) or from the app. In-keyboard WebKit capture (upstream `WebAudioCapture`) is **not** the
   main path: it would leave Polished with no live process to clean up in. It may come later for Raw-only use.
-- **Cleanup model.** Text Edit 2B is the default (it is the desktop's). Upstream recommends 2B only above 7.2 GiB
-  and ships iOS local cleanup disabled (`LOCAL_CLEANUP_GGUF_IOS_ENABLED = false`); the target phone has 6 GB. So the
-  download screen also offers **Text Edit 0.8B Q8** (`localCleanupCatalog.ts` URL), and if 2B fails to load or the
-  app gets a memory warning while it is loaded, cleanup switches to 0.8B for the session and says so. Ribbon runs on
-  the Neural Engine, which below iOS 27 does not count against the app's memory limit. Load Ribbon and the LLM once
-  per session; never both on the CPU at once.
-- **Speed target.** Polished adds at most ~2 s after stop for a 30-word dictation on the iPhone 13 Pro with 2B (Raw:
+- **Cleanup model, chosen per device.** Text Edit 2B (the desktop's) is recommended on phones with ≥ 7.2 GiB RAM,
+  the same threshold upstream uses; below that, **Text Edit 0.8B Q8** (`localCleanupCatalog.ts` URL) is recommended.
+  The download screen offers both (and 4B Q4_K_M on ≥ 11 GiB phones, as an option) with the recommended one marked;
+  the user can override. If the chosen model fails to load or the app gets a memory warning while it is loaded,
+  cleanup steps down one size for the session and says so. (Upstream ships iOS local cleanup disabled,
+  `LOCAL_CLEANUP_GGUF_IOS_ENABLED = false`, so this path is ours to make work.) On iOS 27+ the Neural Engine's memory
+  counts against the app's limit (upstream `KeyboardParakeetTranscriber.swift` notes), so budget Ribbon + LLM
+  together there. Load Ribbon and the LLM once per session; never both on the CPU at once.
+- **Speed target.** Polished adds at most ~2 s after stop for a 30-word dictation on the iPhone 18 Pro with 2B (Raw:
   text within ~1 s). Log per-stage timings (capture end → transcript → cleaned) to a debug screen so the user can
   report them. Streaming partial text into the field is out of scope.
 - **The spike also proves 2B loads and completes once on the phone** (a "Test cleanup" button in the spike app) —
-  if it can't, 0.8B becomes the default and the user is told.
+  on the user's iPhone 18 Pro; if it can't, report it (it should: upstream's own threshold puts the 18 Pro in the 2B
+  tier).
 
 ## Left to the builder
 
