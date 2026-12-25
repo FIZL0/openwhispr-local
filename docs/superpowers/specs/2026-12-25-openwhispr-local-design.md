@@ -32,7 +32,7 @@ source.
   - cleanup: any OpenAI-compatible `/v1/chat/completions` (LM Studio, Ollama, llama-server), model name field;
   - transcription: any OpenAI-compatible `/v1/audio/transcriptions` (whisper.cpp server, speaches).
   Reached over Tailscale or LAN. On failure or timeout (a few seconds to connect), fall back to on-device.
-- The main app is settings only: model downloads (progress, size, delete), languages, default mode, cleanup prompt
+- The main app holds meeting mode (below) and settings: model downloads (progress, size, delete), languages, default mode, cleanup prompt
   (editable, reset to upstream default), word list (custom vocabulary fed to cleanup the way upstream does), remote
   servers with a "Test" button, and setup steps for adding the keyboard and Full Access.
 - Builds on this Linux machine the way `~/repos/comeover/ios/build.sh` and `~/repos/iFizBox` (`docs/native.md`,
@@ -46,11 +46,28 @@ source.
   `tools/altstore.sh` (`[hooks] idle`), for the user's testing; (2) GitHub Releases on the public repo with an
   AltStore v2 `altstore-source.json`, like opentennis (`tools/ios-ipa.sh`, `ios-source.sh`, `release.sh`).
 
+- **Meeting mode** (added by the user mid-design: "I'd like meeting mode too"), in the main app:
+  - Record a long meeting in the background (screen off, phone locked), written to disk as it goes so a crash or
+    kill loses at most a few seconds; survives interruptions (calls, Siri) by resuming. A Live Activity shows
+    elapsed time with an End button. Upstream to reuse: `modules/live-pcm-streaming/ios/` (`MeetingRecordingWriter`,
+    `CaptureHealthPolicy`, `WavHeader`), `modules/live-activity/ios/` (`EndMeetingIntent`, controller),
+    `src/lib/meetingRecovery.ts` (recovering an interrupted recording).
+  - Transcribe with Ribbon 1 in chunks (during the meeting if it keeps up, else after), or with the remote
+    transcription server if set.
+  - Speaker labels with FluidAudio's diarization (upstream `modules/speaker-diarization/ios/`), as "Speaker 1/2…",
+    renamable per meeting.
+  - A summary (key points, decisions, action items) from the remote cleanup server's model if set (Claude's call: a
+    desktop model like the user's `qwen2.5:14b` in Ollama summarizes far better than a 2B), else from an on-device
+    general instruct GGUF the user can download (builder picks one that fits a 6 GB phone; Text Edit models are
+    cleanup-tuned, not summarizers). No summary model → transcript only.
+  - A Meetings list: title (editable, defaults to date/time), duration, transcript with speakers, summary; export
+    as Markdown/plain text through the share sheet; delete (removes audio too). Everything stays on the phone.
+
 ## Non-goals
 
 - Letter keys, autocorrect, swipe typing, emoji, trackpad (all in the upstream keyboard; drop them).
-- Notes, meetings, chat, calendar, sharing, diarization, live activities, Apple Foundation Models cleanup, tones,
-  translation, snippets.
+- Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles, Apple Foundation Models cleanup,
+  tones, translation, snippets.
 - Android. iPad layout polish.
 
 ## Anti-goals (a failure even if it works)
