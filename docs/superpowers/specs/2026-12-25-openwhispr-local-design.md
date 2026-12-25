@@ -1,0 +1,140 @@
+# OpenWhispr Local — design
+
+2026-12-25. Status: approved direction, design for the builder.
+
+## Intent
+
+The user dictates on their computer with OpenWhispr desktop (Ribbon 1 for speech, OpenWhispr Text Edit 2B for
+cleanup) and it works well. The official iPhone app does not: its on-device mode fails, cleanup does not happen,
+and it is slow. They want the desktop experience on the phone: the same two models, running on the iPhone, from a
+dictation keyboard, with nothing tied to an account.
+
+OpenWhispr Local is a small native Swift iOS app, open source, an **unofficial** fork of the MIT-licensed
+`OpenWhispr/openwhispr` (`openwhispr-mobile/`, © Gizmo Labs Inc.). It is installed by sideloading from an AltStore
+source.
+
+## Goals
+
+- A dictation keyboard modelled on Hex (screenshot from the user: compact dark panel, no letter keys):
+  - top row: app icon (opens the app), **language** picker, **mode** picker (Raw / Polished);
+  - a waveform strip with a **Dictate** button (tap to start, tap to stop);
+  - a key row: `,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`;
+  - the system globe key (next keyboard) when iOS asks for it (`needsInputModeSwitchKey`).
+- Speech to text on the phone with **Ribbon 1** (the desktop's model), through **FluidAudio** (Core ML / Neural
+  Engine) and the Core ML build OpenWhispr publishes:
+  `https://huggingface.co/OpenWhispr/ribbon-1/resolve/ba14e13d579ab6c5966abcd178a82bf4487cad90/coreml/openwhispr-ribbon-1-coreml.zip`.
+- Cleanup ("Polished") on the phone with **OpenWhispr Text Edit 2B** (Qwen 3.5 2B fine-tune, `qwen35` arch, GGUF
+  Q4_K_M, 1.27 GB) through **llama.cpp**:
+  `https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf`.
+  Same system prompt, chat template and settings (temperature 0, chunking) as upstream
+  `src/services/reasoning/LocalCleanupModelService.ts` and `src/lib/cleanupTranscript.ts`.
+- Optional **remote servers**, each off by default, each a base URL (+ optional API key):
+  - cleanup: any OpenAI-compatible `/v1/chat/completions` (LM Studio, Ollama, llama-server), model name field;
+  - transcription: any OpenAI-compatible `/v1/audio/transcriptions` (whisper.cpp server, speaches).
+  Reached over Tailscale or LAN. On failure or timeout (a few seconds to connect), fall back to on-device.
+- The main app is settings only: model downloads (progress, size, delete), languages, default mode, cleanup prompt
+  (editable, reset to upstream default), word list (custom vocabulary fed to cleanup the way upstream does), remote
+  servers with a "Test" button, and setup steps for adding the keyboard and Full Access.
+- Builds on this Linux machine the way `~/repos/comeover/ios/build.sh` and `~/repos/iFizBox` (`docs/native.md`,
+  "Building on Linux") already do: swift.org Linux toolchain (`SWIFT_TOOLCHAIN`, 6.4.2 at
+  `~/.local/share/swift/swift-6.4.2-RELEASE-ubuntu24.04`), `IOS_SDK` (`~/.local/share/ios-sdk/iPhoneOS27.1.sdk`),
+  rustup's `ld64.lld`, clang — a plain build script, no Xcode, no xtool. Read comeover's `ios/README.md` "Gotchas"
+  first (`@State` macro missing on Linux → `@ViewState` typealias; zsign signs the zipped IPA, not the folder).
+  Output: an unsigned IPA (with the app + keyboard appex and their entitlements declared) that AltStore/SideStore
+  signs on the phone — they register the App IDs and App Group for the user's Apple ID.
+- Released two ways: (1) a tailnet-only AltStore source rebuilt by the runner's idle hook, copied from comeover's
+  `tools/altstore.sh` (`[hooks] idle`), for the user's testing; (2) GitHub Releases on the public repo with an
+  AltStore v2 `altstore-source.json`, like opentennis (`tools/ios-ipa.sh`, `ios-source.sh`, `release.sh`).
+
+## Non-goals
+
+- Letter keys, autocorrect, swipe typing, emoji, trackpad (all in the upstream keyboard; drop them).
+- Notes, meetings, chat, calendar, sharing, diarization, live activities, Apple Foundation Models cleanup, tones,
+  translation, snippets.
+- Android. iPad layout polish.
+
+## Anti-goals (a failure even if it works)
+
+- Any network call the user did not configure: no accounts, sign-in, telemetry, analytics, Sentry, crash
+  reporting, referral, update pings. The only outbound traffic is model downloads from Hugging Face (on the user's
+  tap) and the user's own remote servers. A test greps the source for known SDK names/hosts.
+- Presenting as the official app: the name is "OpenWhispr Local", the README and About screen say "unofficial fork,
+  not affiliated with OpenWhispr / Gizmo Labs", and the upstream MIT notice is kept.
+- Slower or worse than the desktop on the same text when a remote server is configured.
+
+## Constraints
+
+- No Mac, no Xcode, no SwiftPM build for iOS: dependencies (FluidAudio's Swift sources, llama.cpp) are compiled by
+  the build script with swiftc/clang against the SDK, or linked from a prebuilt static library/xcframework slice.
+- Target phone: iPhone 13 Pro (A15, 6 GB). Deployment target iOS 17 (FluidAudio needs 17).
+- Keyboard extensions have a small, unpublished memory limit. Upstream measured Ribbon in the keyboard
+  (`plugins/keyboard-extension/ios/KeyboardParakeetTranscriber.swift`: memory budget checks, Neural Engine memory not
+  counted below iOS 27). Text Edit 2B (~1.5 GB resident) will not fit in the keyboard.
+- `qwen35` (Qwen 3.5, DeltaNet layers) needs a recent llama.cpp; pin a release that loads this GGUF.
+- Sideloaded, signed by the user (sidedrop/AltStore). App Group shared between app and keyboard;
+  `RequestsOpenAccess` = true.
+- Identity: GitHub `FIZL0/openwhispr-local`, public, MIT; commits as FIZL0 noreply.
+
+## Approaches considered
+
+1. **Fork the Expo/React Native app and strip accounts/telemetry.** All features, but needs Xcode/CocoaPods
+   (macOS-only CI), a large surface to strip, and upstream merges reintroduce account code. Rejected.
+2. **Native Swift app built on Linux (comeover's toolchain), reusing upstream's Swift.** Small, builds here, no account code
+   ever exists. **Chosen** by the user ("mostly the keyboard, go with the native Swift app").
+3. Thin client that sends everything to the desktop. Rejected as the default: the user wants it to work on the phone;
+   kept as the optional remote-server setting.
+
+## How it works
+
+**Capture.** The Hex/upstream host-app session (see "Calls made after review"): keyboard opens the app via URL
+scheme, the app starts a background audio session and records, the user returns to their app; the keyboard drives
+start/stop over the App Group + Darwin notifications. Upstream code to reuse: `modules/app-group-storage/ios/`
+(`KeyboardRecordingStartupGate`, `HostAppObserver`, `ReturnTargetResolver`, `CaptureLeasePolicy`).
+
+**Transcription.** In the main app: remote transcription server if set and reachable; else Ribbon 1 via FluidAudio
+(upstream `modules/parakeet-asr/ios/`, `SharedSpeechModels.swift`).
+
+**Cleanup.** In the main app. Raw mode returns the transcript. Polished: remote cleanup server if set and reachable;
+else the local Text Edit model. Keep it loaded and the system-prompt prefix prefilled for the session (upstream
+`prewarmLocalCleanup.ts`). If cleanup fails, return the raw transcript and tell the keyboard, which shows a short
+hint — never lose the dictation.
+
+**Insertion.** `textDocumentProxy.insertText`, with a leading space when the text before the cursor needs one.
+
+## Calls made after review (Claude's, not the user's — the user can overturn them)
+
+- **Session model (Hex-style).** Dictate's first tap in a session hands off to the main app, which starts a
+  background audio session and stays alive while it lasts (the orange mic indicator shows; the user knows this from
+  Hex). The app records and runs Ribbon + cleanup; the keyboard is a remote control (start/stop/state/waveform levels
+  and the result over App Group + Darwin notifications) and inserts the text. The session ends after an idle timeout
+  (setting, default 5 min) or from the app. In-keyboard WebKit capture (upstream `WebAudioCapture`) is **not** the
+  main path: it would leave Polished with no live process to clean up in. It may come later for Raw-only use.
+- **Cleanup model.** Text Edit 2B is the default (it is the desktop's). Upstream recommends 2B only above 7.2 GiB
+  and ships iOS local cleanup disabled (`LOCAL_CLEANUP_GGUF_IOS_ENABLED = false`); the target phone has 6 GB. So the
+  download screen also offers **Text Edit 0.8B Q8** (`localCleanupCatalog.ts` URL), and if 2B fails to load or the
+  app gets a memory warning while it is loaded, cleanup switches to 0.8B for the session and says so. Ribbon runs on
+  the Neural Engine, which below iOS 27 does not count against the app's memory limit. Load Ribbon and the LLM once
+  per session; never both on the CPU at once.
+- **Speed target.** Polished adds at most ~2 s after stop for a 30-word dictation on the iPhone 13 Pro with 2B (Raw:
+  text within ~1 s). Log per-stage timings (capture end → transcript → cleaned) to a debug screen so the user can
+  report them. Streaming partial text into the field is out of scope.
+- **The spike also proves 2B loads and completes once on the phone** (a "Test cleanup" button in the spike app) —
+  if it can't, 0.8B becomes the default and the user is told.
+
+## Left to the builder
+
+- Package layout (app target, keyboard appex, a shared Swift module for models/settings/pipeline).
+- How llama.cpp gets in: the ios-arm64 slice of the official release `llama-*-xcframework.zip`, or building its
+  C/C++ (Metal backend) with clang + CMake against the SDK. FluidAudio: compile its Swift sources into the build
+  (pin a tag).
+- Which upstream Swift files to copy vs rewrite; copied files keep their MIT header + a NOTICE entry.
+- Tests: Swift unit tests for the pieces that run on Linux (settings, prompt building, chunking, remote client
+  request/response, fallback decisions, the telemetry grep). On-device behaviour is checked by the user on the phone.
+
+## First task: feasibility spike
+
+Before any app work: prove the Linux build makes an IPA containing an app + keyboard appex (`PlugIns/*.appex`) that
+links **FluidAudio** and **llama.cpp** (calls one symbol from each), and that `ld64.lld` produces a loadable
+Metal-using binary. The user installs it once to confirm the keyboard shows up. If either cannot link, stop and report; the fallback for that library
+is upstream's approach of last resort (sherpa-onnx's prebuilt iOS xcframework for speech; building llama.cpp with
+clang + CMake outside SwiftPM and linking the static lib).

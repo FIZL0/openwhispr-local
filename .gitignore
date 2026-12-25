@@ -1,0 +1,6 @@
+build/
+.runner/
+runner.local.toml
+*.ipa
+*.gguf
+.DS_Store

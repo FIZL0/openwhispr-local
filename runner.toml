@@ -1,0 +1,19 @@
+[plan]
+dir = "plan"
+journal = "journal"
+
+[run]
+auto_upgrade = true
+mode = "rapid"
+test = "tools/check.sh"
+slots = 2
+rules = "AGENTS.md"
+notes = ".runner"
+joinable = ["plan/TODO.md", "plan/DONE.md", "journal/*/*.md"]
+untested = ["*.md", "docs/*", "journal/*", "LICENSE*", "NOTICE"]
+pass_env = ["SWIFT_TOOLCHAIN", "IOS_SDK"]
+
+[git]
+push = "origin"
+push_merge = true
+land_edited = "wip"
