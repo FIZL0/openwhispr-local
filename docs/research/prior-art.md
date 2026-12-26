@@ -192,7 +192,7 @@ The spec already builds on it. What the repo offers beyond ASR:
 - Download/cache: `Sources/FluidAudio/Shared/AssetDownloader.swift`, `Shared/Download/`, `ANEMemoryOptimizer.swift`.
 - Diarization (`Diarizer/`, `Documentation/Diarization/`) is already in F6.
 
-## 7. Wispr Flow's iPhone app (closed source; help center, Baseten case study and CTO post)
+## 7. Wispr Flow's iPhone app (closed source; help center, Baseten case study and CTO post, App Store reviews, changelog, a macOS teardown)
 
 Sources: <https://docs.wisprflow.ai/articles/6269634092-adapting-to-ios-26-4>,
 <https://docs.wisprflow.ai/articles/3634682593-why-the-orange-dot-or-mic-indicator-stays-on-after-dictating-ios>,
@@ -241,6 +241,81 @@ keeps the audio and offers Retry). Mic-denied / Full-Access prompts inside the k
 "Another app is using the microphone" with Retry. Offline: no dictation, audio kept locally for Retry (no retry limit),
 tiny or silent takes not kept.
 
+**Reviews, App Store notes and teardowns** (checked 2026-12-25, T3).
+- App Store (<https://apps.apple.com/us/app/wispr-flow/id6497229487>, iTunes lookup): v2.1.1 (2026-12-22), first
+  release 2025-05-21, 4.85 from 22,527 ratings, 255 MB, iOS 18.3+, English only. Pro $15/mo, $143.99/yr, $4.49/week;
+  Student $7.49/mo.
+- Privacy label: "used to track you" (identifiers, usage data); "linked to you" (email, name, user ID, device ID,
+  product interaction, advertising data, crash and performance diagnostics). No audio or user-content category.
+- Release notes in the store say only "We tuned up Flow" (1.66 to 2.1.1). The dated changes are at
+  <https://wisprflow.ai/whats-new>:
+  - v1.46 (~2026-03-31), "Adapting to iOS 26.4": Start Flow no longer returns by itself, the user swipes back.
+    Styles cannot follow the host app, so there is one default style and a style pill above the keyboard that resets
+    after 15 min idle.
+  - v1.62 (2026-06-17): notification with sound when a dictation is interrupted (call, Siri, 5-min cap); failed
+    transcripts in orange with "Retry your X:XX transcript"; Live Activity timer for every dictation; backspace like
+    the system keyboard.
+  - v1.63 (2026-07-02): automatic switch-back on every supported iOS, including the iOS 27 beta; native switch-back
+    for Claude, ChatGPT, Gemini and others.
+  - v2.0.5 (~2026-11): keyboard expands iOS Text Replacements; start and stop sounds follow the Interaction sounds
+    setting.
+  - v2.0.9 (2026-12-10): "Continuous Dictation", off by default. Tapping the mic opens Flow to record, so recording
+    survives switching apps (the app hop comes back as an option); closing the app ends the dictation. Reviews suggest
+    v2.0.4 made in-keyboard recording the default (*inferred*, not stated by Wispr).
+- Free tier: 2,000 words/week in June 2025 (TechCrunch, 9to5Mac). Reviews from Dec 2026 say ~500-550/week,
+  unconfirmed; the pricing page only says "Limited words per week".
+- Press: TechCrunch, 2025-06-03, iOS launch, $12/mo then
+  (<https://techcrunch.com/2025/06/03/wispr-flow-releases-ios-app-in-a-bid-to-make-dictation-feel-effortless/>).
+  9to5Mac, 2025-06-30, Flow Sessions and the app hop; Wispr says Llama and Whisper, zero-retention providers, no
+  training without opt-in
+  (<https://9to5mac.com/2025/06/30/wispr-flow-is-an-ai-that-transcribes-what-you-say-right-from-the-iphone-keyboard/>).
+  Hacker News, 2026-05-19, cloud-only vs on-device (<https://news.ycombinator.com/item?id=48193904>).
+- App Store reviews (RSS, most helpful; read via a subagent, quotes spot-checked, not every one):
+  - Top complaint 2025-26: the app-switch bounce. Swiping back takes several tries or loses the screen (v1.18
+    2025-09, v1.38 2026-01, v1.52, v1.59, v1.72 2026-08). With AirPods shared to an iPad it bounces but does not
+    record (v1.77).
+  - Backlash to in-keyboard recording: "the second the keyboard goes away when you scroll… it shuts off dictation"
+    (v2.0.4, 2026-11-21); "Recording dies as soon as keyboard minimizes… Whatever I was saying is gone" (v2.0.8,
+    2026-12-07).
+  - Start: first words cut off (v2.0.8); lag between pressing record and start (v2.0.9); the mic button needs two
+    taps (v2.0.6).
+  - Mic indicator: shown in the Dynamic Island while idle and interferes with "Hey Siri" (v1.18); stays on after a
+    dictation unless the app is force-quit (v1.59.1, v1.60, v2.1.0, 2026-12-21); Siri unresponsive while Flow runs in
+    the background (v1.77).
+  - Privacy: every dictation kept, with no off switch (v1.59.1); objection to Full Access (v1.27).
+  - Battery and heat: 97% to 88% in 30 min on an iPhone 17 Pro (v1.56); overheating on an iPhone 16e (v1.58).
+  - Lost dictations: long ones over AirPods or noise (v1.19); endless "processing" (v1.28); silent stop with no
+    haptic (v1.63); empty transcript after 10-15 min (v1.71); stops after 7-8 min in lectures (v1.57); crashes
+    (v1.73). Wish for a live preview while speaking (v1.73, v2.1.0).
+  - Offline: the keyboard area goes black and you cannot switch keyboards (v1.67, v2.0.7).
+  - The typing keyboard is widely called poor: missed taps, autocorrect, shifting layout (v1.64 to v2.1.1); VoiceOver
+    backspace broken (v1.39); an iPad with a hardware keyboard cannot reach the switcher (v1.46).
+  - Praise: accuracy, whispering, formatting, accessibility.
+- Teardown (macOS app only; no iOS teardown found, iOS may differ): Wensen Wu, April 2026
+  (<https://wensenwu.com/thoughts/wispr-flow-investigation>; HN <https://news.ycombinator.com/item?id=47781148>).
+  Fully cloud: gRPC to a Baseten host (`model-v31pl413.grpc.api.baseten.co`) with HTTP fallback. Logs show a ~593 ms
+  ping at stream start vs ~96 ms commit ack, so the network dominates. The app name, URL, accessibility-tree text and
+  text-field contents go with the audio. History metadata uploads hourly even with data sharing off. Telemetry to
+  PostHog, Sentry, Segment and Datadog.
+
+**What this tells us**
+- Record in the app, not the keyboard. Wispr's in-keyboard default lost dictations when the keyboard hid, and it
+  brought the app hop back as Continuous Dictation. The cost is the swipe-back, Wispr's top complaint for 18 months:
+  R1-h must make it as short as possible, and the swipe-back screen must always work.
+- First words cut off and double taps: pre-roll from the warm engine (R1-e), and the haptic only once frames arrive
+  (R1-i).
+- The mic indicator staying on is the most repeated privacy complaint: the warm-mic idle stop (5 min, R1-a) and a
+  visible way to end the session matter; say in the app why the orange dot shows.
+- Interrupted or failed takes: notify and offer Retry with the take kept (R1-c, R1-k). Wispr added this only in
+  June 2026.
+- Offline must never black out the keyboard or block the globe key. Ours is offline by design, but a crashed or slow
+  app must still leave a working keyboard with the next-keyboard key.
+- Users judge the typing keyboard too: keep ours minimal and reliable rather than a weak full layout (spec scope
+  unchanged).
+- Battery and heat complaints come with a long warm session: measure on device (F2 Debug screen).
+- Privacy contrast for README/About: no account, no telemetry, nothing leaves the phone except what the person
+  configured. This is the opposite of the label and teardown above; state facts, no attacks.
+
 **What we can reproduce, and how.**
 
 | Wispr behaviour | On the phone (2B + Ribbon) | Via the person's server |
@@ -263,8 +338,8 @@ above is read from source and docs; measuring it needs a phone. The warm session
 what removes the cold-launch cost in every app surveyed, so F2 should log tap → first frame in the Debug screen. Wispr's
 figures (< 700 ms p99, 200 ms per stage) are its own claims for a cloud pipeline. Hex and VoiceInk have no
 handoff or keep-alive (macOS), so they inform text handling and UX only; Hex and VoiceInk load models once and do not
-manage memory beyond that. Reviews, App Store notes and third-party teardowns of Wispr Flow were not found beyond its own
-docs and the Baseten case study.
+manage memory beyond that. App Store reviews of Wispr Flow v2.0.6 to v2.0.9 (Dec 2026) report a lag that cuts off the first
+words and a mic button that needs two taps. Still no figure, so pre-roll (R1-e) is what covers it.
 
 ## Risks and calls made
 
