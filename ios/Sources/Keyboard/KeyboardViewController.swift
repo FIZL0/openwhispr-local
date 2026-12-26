@@ -215,8 +215,6 @@ final class KeyboardViewController: UIInputViewController {
     ])
     panelBottom?.isActive = false  // the keyboard grows to the list's height
     languageList = list
-    view.layoutIfNeeded()
-    list.showCurrent()
     UIAccessibility.post(notification: .screenChanged, argument: list)
   }
 

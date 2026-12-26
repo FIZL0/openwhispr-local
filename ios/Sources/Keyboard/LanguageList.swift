@@ -49,6 +49,7 @@ final class LanguageList: UIView {
       rows.addArrangedSubview(row)
     }
 
+    scroll.contentInsetAdjustmentBehavior = .never
     scroll.addSubview(rows)
     for part in [title, closeKey, scroll] { addSubview(part) }
     for part in [title, closeKey, scroll, rows] { part.translatesAutoresizingMaskIntoConstraints = false }
@@ -74,9 +75,13 @@ final class LanguageList: UIView {
   @available(*, unavailable)
   required init?(coder: NSCoder) { fatalError("not made from a storyboard") }
 
-  /// Call once it has its size.
-  func showCurrent() {
+  /// The keyboard grows to the list's height after the list is there: each new size brings the picked language into view.
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    scroll.layoutIfNeeded()
     guard let current else { return }
-    scroll.scrollRectToVisible(current.convert(current.bounds, to: scroll), animated: false)
+    let middle = current.convert(current.bounds, to: scroll).midY
+    let end = max(0, scroll.contentSize.height - scroll.bounds.height)
+    scroll.contentOffset.y = min(end, max(0, middle - scroll.bounds.height / 2))
   }
 }
