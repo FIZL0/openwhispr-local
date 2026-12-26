@@ -40,16 +40,7 @@ final class SpikeLog: ObservableObject {
 enum Spike {
   /// Where the spike keeps downloaded models: the App Group container when there is one (the real app shares models
   /// with the keyboard that way), else the app's own Application Support. Excluded from backups.
-  static var modelsDir: URL {
-    let base = AppGroup.folder
-      ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-    var dir = base.appendingPathComponent("Models", isDirectory: true)
-    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    var values = URLResourceValues()
-    values.isExcludedFromBackup = true
-    try? dir.setResourceValues(values)
-    return dir
-  }
+  static var modelsDir: URL { ModelFiles.folder }
 
   static func mb(_ bytes: UInt64) -> String { String(format: "%.0f MB", Double(bytes) / 1_048_576) }
 

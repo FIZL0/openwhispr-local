@@ -28,7 +28,7 @@ struct SessionPolicyTests {
 
       expectEqual(SessionHeartbeat.route(in: keyboard, now: at(0)), .openApp)
       SessionHeartbeat.beat(in: app, now: at(0))
-      expectEqual(app.string(forKey: "session_heartbeat_ms"), "1800000000000")
+      expectEqual(app.string(forKey: SessionHeartbeat.key), "1800000000000")
       expectEqual(SessionHeartbeat.route(in: keyboard, now: at(0)), .notifyApp)
       expectEqual(SessionHeartbeat.route(in: keyboard, now: at(4_000)), .notifyApp)
       expectEqual(SessionHeartbeat.route(in: keyboard, now: at(6_000)), .openApp)

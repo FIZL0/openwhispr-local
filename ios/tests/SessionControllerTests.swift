@@ -1,0 +1,431 @@
+// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift
+import Foundation
+
+@MainActor
+final class FakeCapture: Capture {
+  var error: Error?
+  var sound = DictationAudio(samples: (0..<32_000).map { sin(Float($0) * 0.2) * 0.5 })
+  var isOpen = false
+  var begun = 0
+  /// Runs while `open` waits.
+  var whileOpening: (() -> Void)?
+  var onLevels: (([Float]) -> Void)?
+  var onLost: (() -> Void)?
+  func open() async throws {
+    await Task.yield()
+    whileOpening?()
+    if let error { throw error }
+    isOpen = true
+  }
+  func begin() { begun += 1 }
+  func finish() async -> DictationAudio { sound }
+  func close() { isOpen = false }
+}
+
+final class Speech: LocalTranscriber, @unchecked Sendable {
+  var text = "hello there my friend"
+  var error: Error?
+  /// Runs before the text is given back.
+  var before: (@Sendable () async -> Void)?
+  func transcribe(_ audio: DictationAudio, language: String) async throws -> String {
+    await before?()
+    if let error { throw error }
+    return text
+  }
+}
+
+final class Cleaner: LocalCleaner, @unchecked Sendable {
+  var reply: String? = "Hello there, my friend."
+  var prefilled: [String] = []
+  var unloads = 0
+  /// Runs as a reply is asked for.
+  var before: (@Sendable () async -> Void)?
+  func downloaded() async -> Set<CleanupModel> { [.textEdit08B] }
+  func load(_ model: CleanupModel) async throws {}
+  func complete(_ prompt: String, maxTokens: Int) async throws -> String {
+    await before?()
+    guard let reply else { throw CocoaError(.fileNoSuchFile) }
+    return reply
+  }
+  func unload() async { unloads += 1 }
+  func prefill(_ prefix: String) async { prefilled.append(prefix) }
+}
+
+final class Loopback: IPCNotifier {
+  var handlers: [String: [() -> Void]] = [:]
+  func post(_ name: String) { handlers[name]?.forEach { $0() } }
+  func observe(_ name: String, _ handler: @escaping () -> Void) { handlers[name, default: []].append(handler) }
+}
+
+/// The app's session, and a keyboard at the other end of the channel.
+@MainActor
+final class Rig {
+  let defaults: UserDefaults
+  let suite = "owl-tests-" + UUID().uuidString
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  let capture = FakeCapture(), speech = Speech(), cleaner = Cleaner()
+  let channel: IPCChannel, results: PendingResultStore, settings: AppSettings
+  let session: SessionController
+  var states: [SessionState.Phase] = [], texts: [DictationResult] = [], errors: [DictationError] = []
+  var timings: [DictationTimings] = []
+  var awake = 0
+  var hasModel = true
+  /// Runs when the speech model is dropped.
+  var coolDown: (@Sendable () async -> Void)?
+  var clock = Date(timeIntervalSince1970: 1_800_000_000)
+
+  init(left: ((IPCChannel) -> Void)? = nil) {
+    defaults = UserDefaults(suiteName: suite)!
+    channel = IPCChannel(defaults: defaults, notifier: Loopback())
+    results = PendingResultStore(directory: folder)
+    settings = AppSettings(defaults: defaults)
+    left?(channel)
+    var hold: ((Int) -> Void)?
+    let box = Box()
+    session = SessionController(.init(
+      capture: capture, pipeline: DictationPipeline(transcriber: speech, cleaner: cleaner), channel: channel,
+      defaults: defaults, settings: settings, results: results, canTranscribe: { box.hasModel() }, warmUp: {},
+      coolDown: { await box.coolDown() }, voiceScores: { _ in nil },
+      voiceFrame: 4096, stayAwake: { hold?(1); return { hold?(-1) } }))
+    hold = { [weak self] in self?.awake += $0 }
+    box.hasModel = { [weak self] in MainActor.assumeIsolated { self?.hasModel ?? true } }
+    box.coolDown = { [weak self] in await self?.coolDown?() }
+    session.now = { [weak self] in self?.clock ?? Date() }
+    session.onTimings = { [weak self] in self?.timings.append($0) }
+    channel.observe(SessionState.self) { [weak self] m in MainActor.assumeIsolated { self?.states.append(m.message.phase) } }
+    channel.observe(DictationResult.self) { [weak self] m in MainActor.assumeIsolated { self?.texts.append(m.message) } }
+    channel.observe(DictationError.self) { [weak self] m in MainActor.assumeIsolated { self?.errors.append(m.message) } }
+  }
+
+  deinit {
+    UserDefaults.standard.removePersistentDomain(forName: suite)
+    try? FileManager.default.removeItem(at: folder)
+  }
+
+  @discardableResult
+  func start(_ mode: DictationMode = .polished) -> UUID {
+    let id = UUID()
+    try! channel.send(StartDictation(dictation: id, language: "en", mode: mode), at: clock)
+    return id
+  }
+  func stop(_ id: UUID) { try! channel.send(StopDictation(dictation: id), at: clock) }
+
+  func wait(for phase: SessionState.Phase, line: Int = #line) async {
+    for _ in 0..<400 where session.phase != phase { try? await Task.sleep(nanoseconds: 5_000_000) }
+    expect(session.phase == phase, "phase \(phase), is \(session.phase)", line: line)
+  }
+  var isAlive: Bool { SessionHeartbeat.route(in: defaults, now: clock) == .notifyApp }
+}
+
+@main
+@MainActor
+struct SessionControllerTests {
+  static func main() async {
+    await Harness.test("the keyboard's first tap opens the session and records at once") {
+      let rig = Rig()
+      let id = rig.start()  // sent before the link is opened; the app may not even run yet
+      await rig.session.open()
+      expectEqual(rig.session.phase, .recording)
+      expect(rig.isAlive, "a heartbeat")
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.states, [.ready, .recording, .transcribing, .cleaning, .ready])
+      expectEqual(rig.texts.map(\.text), ["Hello there, my friend."])
+      expectEqual(rig.texts.map(\.dictation), [id])
+      expectEqual(rig.results.toRedeliver(appIsAlive: true, now: rig.clock).map(\.text), ["Hello there, my friend."])
+      expectEqual(rig.awake, 0)
+      expectEqual(rig.timings.count, 1)
+      expectEqual(rig.cleaner.prefilled.count, 1)
+    }
+
+    await Harness.test("the next dictation needs no link, and raw is not cleaned") {
+      let rig = Rig()
+      await rig.session.open()
+      let id = rig.start(.raw)
+      expectEqual(rig.session.phase, .recording)
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.text), ["hello there my friend"])
+      expectEqual(rig.states, [.ready, .recording, .transcribing, .ready])
+      expectEqual(rig.cleaner.prefilled, [])
+    }
+
+    await Harness.test("a link with no message from the keyboard only opens the session") {
+      let rig = Rig()
+      await rig.session.open()
+      expectEqual(rig.session.phase, .ready)
+      expectEqual(rig.capture.begun, 0)
+    }
+
+    await Harness.test("an old start message starts nothing") {
+      let rig = Rig()
+      rig.start()
+      rig.clock += 60
+      await rig.session.open()
+      expectEqual(rig.session.phase, .ready)
+    }
+
+    await Harness.test("a dictation stopped while the microphone starts is not recorded") {
+      let rig = Rig()
+      let id = rig.start()
+      rig.capture.whileOpening = { rig.stop(id) }
+      await rig.session.open()
+      expectEqual(rig.session.phase, .ready)
+      expectEqual(rig.capture.begun, 0)
+    }
+
+    await Harness.test("a stop for another dictation stops nothing") {
+      let rig = Rig()
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(UUID())
+      expectEqual(rig.session.phase, .recording)
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.count, 1)
+    }
+
+    await Harness.test("a lost stop notification is found on the next tick") {
+      let rig = Rig()
+      await rig.session.open()
+      let id = rig.start()
+      let quiet = IPCChannel(defaults: rig.defaults, notifier: Loopback())
+      try quiet.send(StopDictation(dictation: id), at: rig.clock)
+      expectEqual(rig.session.phase, .recording)
+      rig.session.tick()
+      expectEqual(rig.session.phase, .transcribing)
+      await rig.wait(for: .ready)
+    }
+
+    await Harness.test("a start while the last one is worked on begins after it") {
+      let rig = Rig()
+      await rig.session.open()
+      let first = rig.start(.raw)
+      rig.stop(first)
+      let second = rig.start(.raw)
+      expectEqual(rig.session.phase, .transcribing)
+      await rig.wait(for: .recording)
+      rig.stop(second)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.dictation), [first, second])
+    }
+
+    await Harness.test("cleanup that fails gives the raw text") {
+      let rig = Rig()
+      rig.cleaner.reply = nil
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.text), ["hello there my friend"])
+      expectEqual(rig.texts.first?.notes, [.cleanupFailed])
+    }
+
+    await Harness.test("the raw text is saved before cleanup runs") {
+      let rig = Rig()
+      let results = rig.results, saved = Seen()
+      rig.cleaner.before = { saved.texts = results.toRedeliver(appIsAlive: false, now: Date(), any: true) }
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(saved.texts, ["hello there my friend"])
+    }
+
+    await Harness.test("an accidental tap ends silently; silence says so") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.capture.sound = DictationAudio(samples: [Float](repeating: 0.5, count: 1000))
+      var id = rig.start()
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.errors, [])
+      rig.capture.sound = DictationAudio(samples: [Float](repeating: 0, count: 32_000))
+      id = rig.start()
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.errors.map(\.code), [.noSpeech])
+      expectEqual(rig.texts.count, 0)
+    }
+
+    await Harness.test("a microphone that gives no sound is an error, and the session ends") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.capture.sound = DictationAudio(samples: [])
+      let id = rig.start()
+      rig.clock += 5
+      rig.stop(id)
+      await rig.wait(for: .off)
+      expectEqual(rig.errors.map(\.code), [.microphoneBusy])
+      expectEqual(rig.errors.map(\.dictation), [id])
+    }
+
+    await Harness.test("a transcript with no words says no speech was heard") {
+      let rig = Rig()
+      rig.speech.text = " "
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.errors.map(\.code), [.noSpeech])
+      expectEqual(rig.texts.count, 0)
+    }
+
+    await Harness.test("no speech model: said before anything is recorded") {
+      let rig = Rig()
+      rig.hasModel = false
+      let id = rig.start()
+      await rig.session.open()
+      expectEqual(rig.session.phase, .ready)
+      expectEqual(rig.capture.begun, 0)
+      expectEqual(rig.errors.map(\.code), [.noSpeechModel])
+      expectEqual(rig.errors.map(\.dictation), [id])
+    }
+
+    await Harness.test("a start while the session ends gets an answer") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.start(.raw)
+      rig.session.end()
+      let late = rig.start(.raw)
+      await rig.wait(for: .off)
+      expectEqual(rig.texts.count, 1)
+      expectEqual(rig.errors.map(\.dictation), [late])
+    }
+
+    await Harness.test("a new session waits until the last one's models are dropped") {
+      let rig = Rig()
+      let order = Seen()
+      rig.coolDown = {
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        order.texts.append("dropped")
+      }
+      rig.capture.whileOpening = { order.texts.append("open") }
+      await rig.session.open()
+      rig.session.end()
+      await rig.session.open()
+      expectEqual(order.texts, ["open", "dropped", "open"])
+      expectEqual(rig.session.phase, .ready)
+    }
+
+    await Harness.test("errors name the dictation") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.speech.error = NoSpeechModel()
+      let id = rig.start()
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.errors.map(\.code), [.noSpeechModel])
+      expectEqual(rig.errors.map(\.dictation), [id])
+    }
+
+    await Harness.test("no microphone: the keyboard hears why, and the session stays off") {
+      let rig = Rig()
+      rig.capture.error = CaptureError.denied
+      let id = rig.start()
+      await rig.session.open()
+      expectEqual(rig.session.phase, .off)
+      expectEqual(rig.errors.map(\.code), [.microphoneDenied])
+      expectEqual(rig.errors.map(\.dictation), [id])
+      expect(!rig.isAlive, "no heartbeat")
+      rig.capture.error = nil
+      await rig.session.open()
+      expectEqual(rig.session.phase, .ready)
+    }
+
+    await Harness.test("the session ends after the idle time, counted from the last dictation") {
+      let rig = Rig()
+      rig.settings.idleTimeout = 60
+      await rig.session.open()
+      rig.clock += 50
+      rig.session.tick()
+      let id = rig.start(.raw)
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      rig.clock += 50
+      rig.session.tick()
+      expectEqual(rig.session.phase, .ready)
+      rig.clock += 11
+      rig.session.tick()
+      expectEqual(rig.session.phase, .off)
+      expect(!rig.capture.isOpen, "the microphone is off")
+      expect(!rig.isAlive, "no heartbeat")
+      expectEqual(rig.states.last, .off)
+      for _ in 0..<100 where rig.cleaner.unloads == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      expectEqual(rig.cleaner.unloads, 1)
+    }
+
+    await Harness.test("a call in the middle: what was said is still delivered, then the session ends") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.start()
+      rig.capture.onLost?()
+      expectEqual(rig.session.phase, .transcribing)
+      await rig.wait(for: .off)
+      expectEqual(rig.texts.count, 1)
+    }
+
+    await Harness.test("a forgotten recording stops by itself, and an idle check never cuts one off") {
+      let rig = Rig()
+      rig.settings.idleTimeout = 60
+      await rig.session.open()
+      rig.start(.raw)
+      rig.clock += 120
+      rig.session.tick()
+      expectEqual(rig.session.phase, .recording)
+      rig.clock += SessionController.longestTake
+      rig.session.tick()
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.count, 1)
+    }
+
+    await Harness.test("levels reach the keyboard while it records, and only then") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.capture.onLevels?([0.9])
+      expect(rig.channel.latest(AudioLevels.self) == nil, "no levels yet")
+      let id = rig.start()
+      rig.capture.onLevels?([0.1])
+      rig.capture.onLevels?([0.2, 0.3])
+      expectEqual(rig.channel.latest(AudioLevels.self)?.message, AudioLevels(dictation: id, levels: [0.1, 0.2, 0.3]))
+    }
+
+    await Harness.test("an app that was killed in a session starts as off") {
+      let rig = Rig(left: { try? $0.send(SessionState(phase: .recording, dictation: UUID())) })
+      expectEqual(rig.channel.latest(SessionState.self)?.message.phase, .off)
+      expectEqual(rig.session.phase, .off)
+    }
+
+    await Harness.test("the link") {
+      expect(SessionLink.matches(SessionLink.url))
+      expect(SessionLink.matches(URL(string: "OpenWhisprLocal://dictate?x=1")!))
+      expect(!SessionLink.matches(URL(string: "openwhisprlocal://settings")!))
+    }
+
+    await Harness.test("the timings of each step add up") {
+      let clock = StepClock()
+      try await Task.sleep(nanoseconds: 20_000_000)
+      clock.mark(.gate)
+      try await Task.sleep(nanoseconds: 20_000_000)
+      clock.mark(.cleaned)
+      expectEqual(clock.seconds(.transcribed), 0)
+      expect(clock.seconds(.gate) >= 0.02 && clock.seconds(.cleaned) >= 0.02)
+    }
+
+    Harness.finish("SessionControllerTests")
+  }
+}
+
+final class Box: @unchecked Sendable {
+  var hasModel: () -> Bool = { true }
+  var coolDown: () async -> Void = {}
+}
+
+final class Seen: @unchecked Sendable { var texts: [String] = [] }
+
+extension PendingResultStore {
+  /// Every saved text, however old by the test's clock.
+  func toRedeliver(appIsAlive: Bool, now: Date, any: Bool) -> [String] {
+    recent(now: now.addingTimeInterval(1e9)).map(\.text)
+  }
+}

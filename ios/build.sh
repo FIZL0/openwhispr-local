@@ -22,7 +22,7 @@
 #   ZSIGN            zsign (default ~/.local/share/ifizbox-rig/zsign)
 #   OWL_TEST_WAV     a wav to bundle as test-input.wav, for the test input option (Sources/Shared/TestInput.swift)
 # Dependencies, pinned below and checked by sha256, are downloaded once into OWL_DEPS_CACHE
-# (default ~/.cache/openwhispr-local): FluidAudio's source (compiled here) and llama.cpp's release xcframework.
+# (default ~/.cache/openwhispr-local): the source of FluidAudio and of llama.cpp. Both are compiled here, once.
 set -euo pipefail
 cd "$(dirname "$0")"
 mode=${1:---unsigned}
@@ -31,9 +31,9 @@ case $mode in --unsigned|--device|--compile|--probe) ;; *) echo "usage: build.sh
 # FluidAudio 0.18.5: the revision upstream OpenWhispr pins and patches for Ribbon 1 (ensure-patched-fluidaudio.js).
 fa_rev=84f3724aa6fd7b53cb90360270acdf0276665fb4
 fa_sha=025ace2cc33b7d7acd6f48f0edabd8cd811d9034b85024171abefdb7c2d1672b
-# llama.cpp b13714 (2026-12-25): has the qwen35 architecture (Text Edit 2B) and the Metal kernels embedded.
+# llama.cpp b13714 (2026-12-25): has the qwen35 architecture (Text Edit 2B). Built from source by llama.sh, which says why.
 llama_tag=b13714
-llama_sha=daf383be486aca805910e745bec7c982be61c9499828476ccdc6c585cf9e0b73
+llama_sha=ab24b12e4cca98d8485866795ec2ac1db3b27a04617ef406c43de5931e7f877d
 
 missing=()
 tc=${SWIFT_TOOLCHAIN:-}
@@ -48,7 +48,7 @@ lld=${LD64_LLD:-$(rustc --print sysroot 2>/dev/null || true)/lib/rustlib/x86_64-
 [ -n "$lld" ] || missing+=("ld64.lld (rustup's, or set LD64_LLD)")
 rcodesign=${RCODESIGN:-$(command -v rcodesign || echo "$HOME/.cargo/bin/rcodesign")}
 [ -x "$rcodesign" ] || missing+=("rcodesign (cargo install apple-codesign, or set RCODESIGN)")
-for t in clang curl patch unzip zip sha256sum; do command -v $t >/dev/null || missing+=("$t"); done
+for t in clang clang++ curl patch unzip zip sha256sum; do command -v $t >/dev/null || missing+=("$t"); done
 if [ ${#missing[@]} -gt 0 ]; then
   printf 'ios build: missing %s\n' "${missing[@]}" >&2
   exit 3
@@ -102,15 +102,19 @@ if [ "$(cat "$fa/.owl-patched" 2>/dev/null)" != "$patches" ]; then
   for p in patches/fluidaudio-*.patch; do patch -s -p1 -d "$fa" < "$p"; done
   printf '%s' "$patches" > "$fa/.owl-patched"
 fi
-llama_zip=$(fetch "https://github.com/ggml-org/llama.cpp/releases/download/$llama_tag/llama-$llama_tag-xcframework.zip" \
-  "llama-$llama_tag-xcframework.zip" "$llama_sha")
-llama=$deps/llama-$llama_tag  # holds llama.framework, the xcframework's ios-arm64 slice
-if [ ! -f "$llama/llama.framework/llama" ]; then
-  rm -rf "$llama" "$deps/llama-unzip"
-  unzip -q "$llama_zip" 'build-apple/llama.xcframework/ios-arm64/*' -d "$deps/llama-unzip"
-  mkdir -p "$llama"
-  mv "$deps/llama-unzip/build-apple/llama.xcframework/ios-arm64/llama.framework" "$llama/"
-  rm -rf "$deps/llama-unzip"
+llama_tar=$(fetch "https://github.com/ggml-org/llama.cpp/archive/refs/tags/$llama_tag.tar.gz" "llama.cpp-$llama_tag.tar.gz" \
+  "$llama_sha")
+# llama.framework and one framework for each kind of CPU (llama.sh), kept in the cache like FluidAudio below.
+llama_key=$(printf '%s\n' "$llama_tag" "$(cat llama.sh Sources/Shared/availability.c)" "$(clang --version | head -1)" \
+  "$(basename "$sdk")" | sha256sum | cut -c1-16)
+llama=$cache/llama-$llama_key
+if [ ! -d "$llama" ]; then
+  tmp=$llama.tmp.$$
+  rm -rf "$tmp"
+  [ -d "$deps/llama.cpp-$llama_tag" ] || tar -xzf "$llama_tar" -C "$deps"
+  ./llama.sh "$deps/llama.cpp-$llama_tag" "$tmp" "$sdk" "$lld"
+  # Another worktree may have finished the same build meanwhile: keep the first.
+  mv -T "$tmp" "$llama" 2>/dev/null || rm -rf "$tmp"
 fi
 
 swift_flags=(-parse-as-library -O -wmo -target "$target" -sdk "$sdk" -resource-dir "$rd" -I "$rd/shims"
@@ -175,7 +179,8 @@ cp "$out/$kb_name" "$appex/$kb_name"
 plist Bundle/Keyboard-Info.plist "$appex/Info.plist"
 ents Bundle/Keyboard.entitlements "$out/$kb_name.entitlements"
 cp "$out/$name" "$app/$name"
-cp -R "$llama/llama.framework" "$app/Frameworks/"
+# With the ggml_cpu_* frameworks, of which the app opens the one for the phone's chip.
+cp -R "$llama"/*.framework "$app/Frameworks/"
 rm -rf "$app/Frameworks/llama.framework/Headers" "$app/Frameworks/llama.framework/Modules"
 # Test Ribbon's sample: 16.9 s of English speech from FluidAudio's own tests (Apache-2.0, NOTICE).
 cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav" "$app/ribbon-sample.wav"
@@ -208,7 +213,7 @@ fi
 # Ad hoc signatures that carry the entitlements, inside out: AltStore/SideStore read them to register the App Group
 # for the user's Apple ID, then sign again with that ID.
 sign() { "$rcodesign" sign "$@" >/dev/null 2>"$out/rcodesign.log" || { cat "$out/rcodesign.log" >&2; exit 1; }; }
-sign "$app/Frameworks/llama.framework"
+for f in "$app"/Frameworks/*.framework; do sign "$f"; done
 sign --entitlements-xml-file "$out/$kb_name.entitlements" "$appex"
 sign --entitlements-xml-file "$out/$name.entitlements" "$app"
 

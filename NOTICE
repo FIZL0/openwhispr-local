@@ -53,6 +53,12 @@ Copied and patched code (in this repo, under ios/):
   KeyboardRecordingStartupGate.swift and CaptureLeasePolicy.swift (commit 41454d8), with a heartbeat added.
   ios/tests/SessionPolicyTests.swift takes its cases from the tests beside them. MIT License, Copyright (c) 2026 Gizmo
   Labs Inc. (the notice above).
+- ios/Sources/App/Session/RibbonTranscriber.swift: loading and transcribing follow OpenWhispr,
+  openwhispr-mobile/modules/parakeet-asr/ios/ParakeetASRModule.swift (commit 41454d8). MIT License, Copyright (c) 2026
+  Gizmo Labs Inc. (the notice above).
+- ios/Sources/App/Session/Microphone.swift: the audio session's set-up follows OpenWhispr,
+  openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT License, Copyright
+  (c) 2026 Gizmo Labs Inc. (the notice above).
 - ios/Sources/Core/SpeechGate.swift: ported to Swift, with changes, from Handy (https://github.com/cjpais/Handy),
   src-tauri/src/audio_toolkit/vad/smoothed.rs and mod.rs (commit cbde284). MIT License, Copyright (c) 2025 CJ Pais.
   OpenWhispr, openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT
@@ -83,4 +89,4 @@ Third-party code that the build downloads and bundles (not in this repo):
   Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav (Apache-2.0; FluidAudio's
   tests say the speaker cleared it for public release).
 - llama.cpp (https://github.com/ggml-org/llama.cpp), release b13714, MIT License, Copyright (c) 2023-2026 The ggml
-  authors. Bundled as llama.framework.
+  authors. Its source is compiled by ios/llama.sh and bundled as llama.framework and the ggml_cpu_* frameworks.

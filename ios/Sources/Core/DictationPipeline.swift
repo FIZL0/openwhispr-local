@@ -14,6 +14,12 @@ protocol LocalCleaner: Sendable {
   /// Has to stop soon after its task is cancelled or `unload` is called.
   func complete(_ prompt: String, maxTokens: Int) async throws -> String
   func unload() async
+  /// Works through the start of the prompts to come, so that `complete` only pays for the rest. Failing is fine.
+  func prefill(_ prefix: String) async
+}
+
+extension LocalCleaner {
+  func prefill(_ prefix: String) async {}
 }
 
 /// Something the person should hear about a dictation that still gave them text.
@@ -164,6 +170,27 @@ actor DictationPipeline {
       untoldStep = nil
     }
     return DictationOutcome(text: text ?? fallback ?? raw, raw: raw, notes: notes)
+  }
+
+  /// Gets the on-device model ready while the person is still speaking: loads it and works through the system prompt.
+  /// Does nothing when the dictation won't need it. A model that can't be loaded steps down here already.
+  func prepare(_ options: DictationOptions) async {
+    guard options.mode == .polished, options.remoteCleanup == nil else { return }
+    let system = CleanupPrompt.onDeviceSystem(
+      language: options.language, words: options.words, customPrompt: options.customPrompt)
+    while let model = await modelToUse(picked: options.cleanupModel) {
+      current = model
+      do {
+        try await cleaner.load(model)
+        await cleaner.prefill(CleanupPrompt.prefix(system: system))
+        return
+      } catch {
+        // The dictation itself may have gone on with another model meanwhile.
+        if current == model { current = nil }
+        if error is CancellationError { return }
+        if await !stepDown(from: model) { return }
+      }
+    }
   }
 
   /// The app got a memory warning: frees the loaded model and steps down one size for the rest of the session. With

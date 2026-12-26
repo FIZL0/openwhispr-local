@@ -1,0 +1,31 @@
+2026-12-26 02:06:48.220 models fetched: 2 voice true ribbon true
+2026-12-26 02:07:18.721 session ready
+2026-12-26 02:07:18.722 session recording
+2026-12-26 02:07:19.244 Ribbon 1 loaded in 0.52 s, memory 686 MB, 2690 MB free
+2026-12-26 02:07:51.032 recorded 16.9 s, peak 0.418
+2026-12-26 02:07:51.034 session transcribing
+2026-12-26 02:07:51.583 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.28 s, transcribe 0.27 s, clean up 0.00 s | text 0.55 s after stop | voice model | memory 755 MB, 2621 MB free
+2026-12-26 02:07:51.583 session ready
+2026-12-26 02:08:03.220 session recording
+2026-12-26 02:08:04.497 Text Edit 2B loaded in 1.24 s, ggml_cpu_i8mm, 6 threads
+2026-12-26 02:08:04.841 prompt start prefilled in 0.34 s
+2026-12-26 02:08:27.500 recorded 16.9 s, peak 0.418
+2026-12-26 02:08:27.503 session transcribing
+2026-12-26 02:08:27.828 session cleaning
+2026-12-26 02:08:29.071 cleanup: 25+50 prompt tokens in 0.61 s, 35 reply tokens in 0.63 s (4 steps, 31 of 31 guesses right)
+2026-12-26 02:08:29.073 dictation polished | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.03 s, transcribe 0.28 s, clean up 1.25 s | text 1.56 s after stop | voice model | memory 1021 MB, 2355 MB free
+2026-12-26 02:08:29.073 session ready
+2026-12-26 02:08:39.339 session recording
+2026-12-26 02:09:03.041 recorded 16.9 s, peak 0.418
+2026-12-26 02:09:03.042 session transcribing
+2026-12-26 02:09:03.360 session cleaning
+2026-12-26 02:09:04.564 cleanup: 25+50 prompt tokens in 0.58 s, 35 reply tokens in 0.62 s (4 steps, 31 of 31 guesses right)
+2026-12-26 02:09:04.566 dictation polished | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.03 s, transcribe 0.28 s, clean up 1.21 s | text 1.52 s after stop | voice model | memory 1014 MB, 2362 MB free
+2026-12-26 02:09:04.566 session ready
+2026-12-26 02:09:32.664 session ready
+2026-12-26 02:09:32.665 session recording
+2026-12-26 02:09:32.820 Ribbon 1 loaded in 0.15 s, memory 684 MB, 2692 MB free
+2026-12-26 02:09:47.949 recorded 15.2 s, peak 0.013
+2026-12-26 02:09:47.950 session transcribing
+2026-12-26 02:09:48.020 error noSpeech
+2026-12-26 02:09:48.020 session ready

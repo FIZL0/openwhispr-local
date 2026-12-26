@@ -13,7 +13,7 @@ import Foundation
 /// The app calls `beat` when the session starts and then every `interval`, from a timer on the main run loop in
 /// `.common` mode (one made on a background thread never fires), and `stop` when the session ends.
 enum SessionHeartbeat {
-  static let key = "session_heartbeat_ms"
+  static let key = "owl.session_heartbeat_ms"
   static let interval: TimeInterval = 1
   /// Older than this and the app counts as gone.
   static let maxAgeMs: Int64 = 5_000

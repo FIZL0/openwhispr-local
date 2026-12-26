@@ -93,7 +93,7 @@ struct PendingResultStore: Sendable {
 extension PendingResultStore {
   /// The App Group's store. Without an App Group each process has its own, as with `AppSettings.shared`.
   static let shared = PendingResultStore(
-    directory: (AppGroup.resolved?.url ?? URL.applicationSupportDirectory)
+    directory: (AppGroup.folder ?? URL.applicationSupportDirectory)
       .appendingPathComponent("PendingResults", isDirectory: true))
 }
 #endif
