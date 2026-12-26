@@ -58,3 +58,10 @@ The fixed rules a transcript goes through before it is inserted or cleaned up: s
 _Said_: word rules
 _In code_: ios/Sources/Core/TextPass.swift
 _Avoid_: post-processing, filter
+
+**Recent**:
+The dictations whose text was never confirmed as inserted, kept so none is lost.
+_Said_: recent dictations
+_On screen_: Recent
+_In code_: ios/Sources/Core/PendingResult.swift
+_Avoid_: history, rescued, pending
