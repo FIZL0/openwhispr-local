@@ -74,6 +74,18 @@ struct ModelDownloadTests {
       try land(parts[2], in: store)
       expectEqual(read(store.joined(0)), contents[0])
     }
+    await Harness.test("a last join that was cut off can be done with every part here") {
+      let store = try store("last")
+      for part in store.missing() { try land(part, in: store) }
+      // As if killed while the last part was being added.
+      try Data("012345678".utf8).write(to: store.joined(0))
+      try Data("89".utf8).write(to: store.folder.appendingPathComponent("0.2"))
+      expectEqual(store.missing(), [])
+      try store.join(0)
+      expectEqual(read(store.joined(0)), contents[0])
+      try store.join(0)
+      expectEqual(read(store.joined(0)), contents[0])
+    }
     await Harness.test("a part of the wrong size is refused, one after a cancel is dropped") {
       let store = try store("wrong")
       let part = store.parts(of: 0)[0]

@@ -30,7 +30,9 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   /// What runs, by model, and how much of each part has come in.
   private var tasks: [String: [PartStore.Part: URLSessionTask]] = [:]
   private var received: [String: [PartStore.Part: Int64]] = [:]
-  private var retries: [String: Int] = [:]
+  private var retries: [String: [PartStore.Part: Int]] = [:]
+  /// Paused with parts under way, which iOS holds as far as they are.
+  private var held: Set<String> = []
   private var finishing: Set<String> = []
   private var messages: [String: String] = [:]
   private var lastReport: [String: Date] = [:]
@@ -40,7 +42,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   private var waiting: [() -> Void]? = []
 
   private static let sessionID = "com.ryha.openwhisprlocal.models"
-  /// Parts under way at a time while the app is open. A pause loses what those have, so they are few.
+  /// Parts under way at a time while the app is open. What those have can be lost, so they are few.
   private static let atOnce = 4
   private static let maxRetries = 5
 
@@ -56,14 +58,21 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
     config.urlCache = nil
     session = URLSession(configuration: config, delegate: self, delegateQueue: queue)
     session.getAllTasks { running in self.work.async { self.pickUp(running) } }
-    for (name, background) in [(UIApplication.didEnterBackgroundNotification, true), (UIApplication.willEnterForegroundNotification, false)] {
-      NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [self] _ in
-        // Waited for: the app may be suspended as soon as this returns.
-        work.sync {
-          inBackground = background
-          for item in ModelItem.all where tasks[item.id] != nil { fetchNext(of: item) }
-        }
+    let center = NotificationCenter.default
+    center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [self] _ in
+      // Keeps the app awake until every part is handed over.
+      let app = UIApplication.shared
+      var awake = UIBackgroundTaskIdentifier.invalid
+      let done = { if awake != .invalid { app.endBackgroundTask(awake); awake = .invalid } }
+      awake = app.beginBackgroundTask(withName: "model-downloads", expirationHandler: done)
+      work.async { [self] in
+        inBackground = true
+        for item in ModelItem.all where isRunning(item) { fetchNext(of: item) }
+        DispatchQueue.main.async(execute: done)
       }
+    }
+    center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [self] _ in
+      work.async { self.inBackground = false }
     }
   }
 
@@ -75,7 +84,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   /// Starts a download, or goes on with one.
   func start(_ item: ModelItem) {
     onWork { [self] in
-      guard tasks[item.id] == nil, !finishing.contains(item.id), !item.isInstalled(in: folder) else { return report(item) }
+      guard !isRunning(item), !finishing.contains(item.id), !item.isInstalled(in: folder) else { return report(item) }
       messages[item.id] = nil
       retries[item.id] = nil
       let store = store(item)
@@ -90,16 +99,26 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
         messages[item.id] = error.localizedDescription
         return report(item)
       }
-      if store.missing().isEmpty { return finish(item) }
+      held.remove(item.id)
+      for task in (tasks[item.id] ?? [:]).values { task.resume() }
       fetchNext(of: item)
-      report(item)
+      settle(item)
     }
   }
 
   /// Stops a download and keeps what is here.
   func pause(_ item: ModelItem) {
     onWork { [self] in
-      stop(item)
+      guard isRunning(item) else { return report(item) }
+      for (part, task) in tasks[item.id] ?? [:] {
+        if received[item.id]?[part] ?? 0 > 0 {
+          task.suspend()
+        } else {
+          tasks[item.id]?[part] = nil
+          task.cancel()
+        }
+      }
+      if tasks[item.id]?.isEmpty == false { held.insert(item.id) } else { tasks[item.id] = nil }
       report(item)
     }
   }
@@ -131,6 +150,8 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
     }
   }
 
+  private func isRunning(_ item: ModelItem) -> Bool { tasks[item.id] != nil && !held.contains(item.id) }
+
   private func store(_ item: ModelItem) -> PartStore {
     PartStore(item, in: folder.appendingPathComponent(".partial", isDirectory: true).appendingPathComponent(item.id, isDirectory: true))
   }
@@ -143,7 +164,11 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
       received[item.id, default: [:]][part] = task.countOfBytesReceived
     }
     for item in ModelItem.all {
-      if tasks[item.id] != nil { fetchNext(of: item) }
+      let mine = (tasks[item.id] ?? [:]).values
+      if !mine.isEmpty, mine.allSatisfy({ $0.state == .suspended }) { held.insert(item.id) }
+      if isRunning(item) { fetchNext(of: item) }
+      // Closed between putting a model in place and throwing its download away.
+      if mine.isEmpty, item.isInstalled(in: folder) { try? store(item).discard() }
       settle(item)
     }
     let taps = waiting ?? []
@@ -187,6 +212,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   private func stop(_ item: ModelItem) {
     for task in (tasks.removeValue(forKey: item.id) ?? [:]).values { task.cancel() }
     received[item.id] = nil
+    held.remove(item.id)
   }
 
   private func fail(_ item: ModelItem, _ message: String) {
@@ -201,15 +227,21 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
       state = .finishing
     } else if item.isInstalled(in: folder) {
       state = .installed
-    } else if tasks[item.id] != nil {
-      state = .downloading(store(item).bytesHere() + (received[item.id] ?? [:]).values.reduce(0, +))
+    } else if isRunning(item) {
+      state = .downloading(bytesHere(item))
     } else if store(item).isStarted || messages[item.id] != nil {
-      state = .paused(store(item).bytesHere(), message: messages[item.id])
+      state = .paused(bytesHere(item), message: messages[item.id])
     } else {
       state = .absent
     }
     lastReport[item.id] = Date()
     DispatchQueue.main.async { if self.states[item.id] != state { self.states[item.id] = state } }
+  }
+
+  /// The parts that are here, and what has come of those under way or held.
+  private func bytesHere(_ item: ModelItem) -> Int64 {
+    let under = tasks[item.id] ?? [:]
+    return store(item).bytesHere() + (received[item.id] ?? [:]).reduce(0) { $0 + (under[$1.key] == nil ? 0 : $1.value) }
   }
 
   /// Checks what came, puts it in place and throws the rest away.
@@ -237,6 +269,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   private static func install(_ item: ModelItem, from store: PartStore, into folder: URL) throws {
     let files = FileManager.default
     for (index, file) in item.files.enumerated() {
+      try store.join(index)  // the app may have been closed in the middle of the last one
       guard try ZipArchiveExtractor.sha256Hex(of: store.joined(index)) == file.sha256 else { throw Damaged() }
     }
     for name in item.installedNames {
@@ -289,19 +322,30 @@ extension ModelDownloads: URLSessionDownloadDelegate {
     tasks[item.id]?[part] = nil
     received[item.id]?[part] = nil
     let store = store(item)
+    if store.missing().contains(part), held.contains(item.id) {
+      // iOS gave up on a part it held for us. Resume fetches it again.
+      if tasks[item.id]?.isEmpty == true {
+        tasks[item.id] = nil
+        held.remove(item.id)
+      }
+      return report(item)
+    }
     if store.missing().contains(part) {
       let status = (task.response as? HTTPURLResponse)?.statusCode ?? 0
-      let tried = retries[item.id, default: 0] + 1
-      retries[item.id] = tried
+      let tried = (retries[item.id]?[part] ?? 0) + 1
+      retries[item.id, default: [:]][part] = tried
       if tried <= Self.maxRetries, error == nil ? status >= 500 || status == 429 : (error as? URLError)?.code != .cancelled {
         return fetch(part, of: item, after: Double(tried) * 2)
       }
-      let why = error?.localizedDescription ?? "Hugging Face answered with error \(status)."
+      let saved = status == 200 || status == 206
+      let why = error?.localizedDescription ?? (saved ? "A part of it could not be saved." : "Hugging Face answered with error \(status).")
       return fail(item, "The download stopped: \(why)")
     }
-    retries[item.id] = nil
-    fetchNext(of: item)
-    if tasks[item.id]?.isEmpty == true { tasks[item.id] = nil }
+    if !held.contains(item.id) { fetchNext(of: item) }
+    if tasks[item.id]?.isEmpty == true {
+      tasks[item.id] = nil
+      held.remove(item.id)
+    }
     settle(item)
   }
 }
