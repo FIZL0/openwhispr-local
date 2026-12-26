@@ -1,0 +1,253 @@
+import Foundation
+
+/// Speech to text on the phone (Ribbon 1).
+protocol LocalTranscriber: Sendable {
+  func transcribe(_ audio: DictationAudio, language: String) async throws -> String
+}
+
+/// Runs a Text Edit model on the phone (llama.cpp).
+protocol LocalCleaner: Sendable {
+  func downloaded() async -> Set<CleanupModel>
+  /// Loads the model in place of any other; returns at once when it is already loaded.
+  func load(_ model: CleanupModel) async throws
+  /// Runs one rendered prompt at temperature 0. Throws when the reply was cut off by `maxTokens` or the context.
+  /// Has to stop soon after its task is cancelled or `unload` is called.
+  func complete(_ prompt: String, maxTokens: Int) async throws -> String
+  func unload() async
+}
+
+/// Something the person should hear about a dictation that still gave them text.
+enum DictationNote: Codable, Equatable, Sendable {
+  case remoteTranscriptionFailed
+  case remoteCleanupFailed
+  /// Cleanup now uses this smaller model until the session ends.
+  case smallerCleanupModel(CleanupModel)
+  // With one of these the text is the raw transcript.
+  case noCleanupModel
+  case cleanupTimedOut
+  case cleanupFailed
+
+  var message: String {
+    switch self {
+    case .remoteTranscriptionFailed: return "Transcription server not available. Used this iPhone."
+    case .remoteCleanupFailed: return "Cleanup server not available."
+    case .smallerCleanupModel(let model): return "Low memory. Cleanup now uses \(model.title)."
+    case .noCleanupModel: return "No cleanup model on this iPhone. Inserted the raw text."
+    case .cleanupTimedOut: return "Cleanup took too long. Inserted the raw text."
+    case .cleanupFailed: return "Cleanup failed. Inserted the raw text."
+    }
+  }
+}
+
+struct DictationOutcome: Equatable, Sendable {
+  /// What to insert: the cleaned text, or the raw transcript in Raw mode and whenever cleanup failed.
+  let text: String
+  let raw: String
+  let notes: [DictationNote]
+}
+
+enum DictationStep: Equatable, Sendable {
+  case transcribing
+  /// The raw transcript is there and is being cleaned up.
+  case cleaning(raw: String)
+}
+
+/// What one dictation runs with, read from Settings when it starts.
+struct DictationOptions: Sendable {
+  var language = DictationLanguage.auto
+  var mode = DictationMode.polished
+  var customPrompt: String?
+  var words: [String] = []
+  var cleanupModel: CleanupModel?
+  var remoteTranscription: RemoteServer?
+  var remoteCleanup: RemoteServer?
+}
+
+extension AppSettings {
+  var dictationOptions: DictationOptions {
+    DictationOptions(
+      language: language, mode: mode, customPrompt: customCleanupPrompt, words: wordList, cleanupModel: cleanupModel,
+      remoteTranscription: remoteTranscription, remoteCleanup: remoteCleanup)
+  }
+}
+
+/// Turns a recording into the text to insert. The person's server goes first when one is set, then the phone. Once
+/// there is a transcript this never fails: whatever goes wrong in cleanup, the raw transcript comes back.
+actor DictationPipeline {
+  private let transcriber: LocalTranscriber
+  private let cleaner: LocalCleaner
+  private let remote: RemoteClient
+  private let memoryBytes: UInt64
+  private let loadTimeout: TimeInterval
+
+  /// The largest model this session may still use, once one was too large.
+  private var largest: CleanupModel?
+  /// The model that is loaded or being loaded.
+  private var current: CleanupModel?
+  /// A step down the person has not been told about yet.
+  private var untoldStep: CleanupModel?
+
+  init(
+    transcriber: LocalTranscriber, cleaner: LocalCleaner, remote: RemoteClient = RemoteClient(),
+    memoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory, loadTimeout: TimeInterval = 30
+  ) {
+    self.transcriber = transcriber
+    self.cleaner = cleaner
+    self.remote = remote
+    self.memoryBytes = memoryBytes
+    self.loadTimeout = loadTimeout
+  }
+
+  /// Throws only when there is no transcript at all. Empty text means no speech was heard.
+  func run(
+    _ audio: DictationAudio, options: DictationOptions, onStep: @Sendable (DictationStep) -> Void = { _ in }
+  ) async throws -> DictationOutcome {
+    onStep(.transcribing)
+    var notes: [DictationNote] = []
+    var heard: String?
+    if let server = options.remoteTranscription {
+      do {
+        heard = try await remote.transcribe(
+          wav: audio.wav(), language: options.language, on: server, timeout: 15 + audio.duration)
+      } catch {
+        notes.append(.remoteTranscriptionFailed)
+      }
+    }
+    let raw: String
+    if let heard, !heard.isEmpty {
+      raw = heard
+    } else if heard != nil {
+      // The server heard nothing: let the phone listen too before the dictation counts as silence.
+      raw = (try? await transcriber.transcribe(audio, language: options.language)) ?? ""
+    } else {
+      raw = try await transcriber.transcribe(audio, language: options.language)
+    }
+
+    guard options.mode == .polished, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      return DictationOutcome(text: raw, raw: raw, notes: notes)
+    }
+    onStep(.cleaning(raw: raw))
+    let cleaned = await clean(raw, options: options)
+    return DictationOutcome(text: cleaned.text, raw: raw, notes: notes + cleaned.notes)
+  }
+
+  /// Cleans up a transcript, or gives it back as it is with a note that says why.
+  func clean(_ raw: String, options: DictationOptions) async -> DictationOutcome {
+    var notes: [DictationNote] = []
+    let timeout = CleanupPrompt.timeout(for: raw)
+    if let server = options.remoteCleanup {
+      let prompt = CleanupPrompt.remote(
+        raw, model: server.model, language: options.language, words: options.words, customPrompt: options.customPrompt)
+      let remote = self.remote
+      if let replies = try? await withDeadline(timeout, { try await remote.complete(prompt, on: server, timeout: timeout) }) {
+        let text = prompt.joined(replies)
+        if !text.isEmpty { return DictationOutcome(text: text, raw: raw, notes: notes) }
+      }
+      notes.append(.remoteCleanupFailed)
+    }
+
+    let prompt = CleanupPrompt.onDevice(
+      raw, language: options.language, words: options.words, customPrompt: options.customPrompt)
+    var text: String?
+    do {
+      text = try await cleanOnDevice(prompt, picked: options.cleanupModel, timeout: timeout)
+    } catch let failure as OnDeviceFailure {
+      notes.append(failure.note)
+    } catch {
+      notes.append(error is DeadlineExceeded ? .cleanupTimedOut : .cleanupFailed)
+    }
+    if let step = untoldStep {
+      notes.insert(.smallerCleanupModel(step), at: 0)
+      untoldStep = nil
+    }
+    return DictationOutcome(text: text ?? raw, raw: raw, notes: notes)
+  }
+
+  /// The app got a memory warning: frees the loaded model and steps down one size for the rest of the session. With
+  /// no smaller model downloaded it keeps the size, and loads it again for the next dictation.
+  func memoryWarning() async {
+    guard let model = current else { return }
+    await stepDown(from: model)
+    current = nil
+    await cleaner.unload()
+  }
+
+  /// A new session starts with the person's own choice of model again.
+  func sessionEnded() async {
+    largest = nil
+    untoldStep = nil
+    current = nil
+    await cleaner.unload()
+  }
+
+  // MARK: - On the phone
+
+  private struct OnDeviceFailure: Error { let note: DictationNote }
+
+  /// Throws `OnDeviceFailure` or `DeadlineExceeded`.
+  private func cleanOnDevice(_ prompt: CleanupPrompt, picked: CleanupModel?, timeout: TimeInterval) async throws -> String {
+    let cleaner = self.cleaner
+    while true {
+      guard let model = await modelToUse(picked: picked) else { throw OnDeviceFailure(note: .noCleanupModel) }
+      current = model
+      do {
+        try await withDeadline(loadTimeout) { try await cleaner.load(model) }
+      } catch let error as DeadlineExceeded {
+        // The person has waited long enough: the raw text now, the smaller model from the next dictation on.
+        current = nil
+        await stepDown(from: model)
+        throw error
+      } catch let error as CancellationError {
+        current = nil
+        throw error
+      } catch {
+        current = nil
+        if await stepDown(from: model) { continue }
+        throw OnDeviceFailure(note: .cleanupFailed)
+      }
+      // A memory warning may have come while it loaded: it is loaded all the same.
+      current = model
+      if await modelToUse(picked: picked) != model { continue }
+      do {
+        let replies = try await withDeadline(timeout) {
+          var replies: [String] = []
+          for part in prompt.parts {
+            replies.append(try await cleaner.complete(prompt.rendered(part), maxTokens: part.maxTokens))
+          }
+          return replies
+        }
+        let text = prompt.joined(replies)
+        if text.isEmpty { throw OnDeviceFailure(note: .cleanupFailed) }
+        return text
+      } catch let error as DeadlineExceeded {
+        throw error
+      } catch {
+        // A memory warning unloads the model under a running cleanup: go on with the smaller one.
+        if await modelToUse(picked: picked) != model { continue }
+        throw OnDeviceFailure(note: .cleanupFailed)
+      }
+    }
+  }
+
+  private func modelToUse(picked: CleanupModel?) async -> CleanupModel? {
+    var downloaded = await cleaner.downloaded()
+    if let largest { downloaded = downloaded.filter { $0.sizeBytes <= largest.sizeBytes } }
+    return CleanupModel.choose(picked: picked, downloaded: downloaded, memoryBytes: memoryBytes)
+      .flatMap { choice in
+        // After a step down, a pick that is now too large means the largest one still allowed.
+        guard let largest, let picked, picked.sizeBytes > largest.sizeBytes else { return choice }
+        return downloaded.contains(largest) ? largest : choice
+      }
+  }
+
+  /// Whether there is a smaller downloaded model to go on with.
+  @discardableResult
+  private func stepDown(from model: CleanupModel) async -> Bool {
+    let downloaded = await cleaner.downloaded()
+    guard let next = model.smaller.first(where: downloaded.contains) else { return false }
+    if let largest, largest.sizeBytes <= next.sizeBytes { return true }
+    largest = next
+    untoldStep = next
+    return true
+  }
+}

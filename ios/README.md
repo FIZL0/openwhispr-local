@@ -52,17 +52,37 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
 - `ios/build.sh --compile` compiles and links only.
 - `ios/build.sh --probe` says what is missing and exits 3.
 - `ios/VERSION` holds major.minor (`0.1`). `build.sh` appends the commit count.
+- `tools/check.sh` runs `tools/no-telemetry.sh` first. It fails when the app's source names an analytics, telemetry
+  or crash-reporting SDK or host, or OpenWhispr's own servers.
 - `ios/check.sh` (run by `tools/check.sh`) runs `python3 -I tests/bundle_check.py` first. That checks the
   Info.plists and entitlements in `ios/Bundle` against the spec: the keyboard-service extension point,
   `RequestsOpenAccess` true, the keyboard id as the app id plus `.keyboard`, and the App Group in both. Then it
-  runs `build.sh --compile`. When `build.sh --probe` finds the toolchain missing, the compile is skipped with a
-  note.
+  builds each `tests/*Tests.swift` on Linux with `Sources/Core` and `tests/Harness.swift`, each into its own
+  program, and runs it. A test of a file outside Core names it in a line of its own:
+  `// sources: Sources/Keyboard/Some.swift` (paths from `ios/`, split by spaces). Without swiftc these are skipped
+  with a note. Then it runs `build.sh --compile`. When `build.sh --probe` finds the toolchain missing, the compile
+  is skipped with a note.
 
 Layout:
 
 - `Sources/App`: the app.
 - `Sources/Keyboard`: the keyboard extension.
-- `Sources/Shared`: compiled into both targets. `Sources/Core` joins it once it exists.
+- `Sources/Shared`: compiled into both targets.
+- `Sources/Core`: compiled into both targets. It is the shared core, tested on Linux. It imports only Foundation,
+  with no UIKit or SwiftUI.
+  - `AppSettings.swift`: the settings the app and keyboard share, kept in the App Group's defaults.
+  - `CleanupModel.swift`: the OpenWhispr Text Edit models, with their URLs, sizes, sha256s and memory needs.
+  - `CleanupPrompt.swift`: the cleanup request for the phone and for a server, the parts a long transcript is
+    cut into, and the removal of thinking from a reply.
+  - `CleanupPromptDefault.swift`: upstream's default cleanup prompt, word for word.
+  - `DarwinNotifier.swift`: Darwin notifications between the app and the keyboard.
+  - `Deadline.swift`: `withDeadline`, which gives up on work after a set time.
+  - `DictationAudio.swift`: the 16 kHz samples of a dictation, and their WAV bytes for a server.
+  - `DictationLanguage.swift`: the languages from upstream's registry, and the line each adds to the prompt.
+  - `DictationPipeline.swift`: one dictation from audio to inserted text, falling back to the raw transcript.
+  - `IPC.swift`: the messages between the keyboard and the app.
+  - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
+  - `TextChunks.swift`: cuts a transcript at sentence ends, and joins the cleaned parts again.
 - `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.
 - `patches`, `tests`.
 
@@ -113,6 +133,8 @@ The app has one screen.
   (not confirmed): iFizBox's `tools/ui-release.sh` frees any lock whose slot number matches its own `AGENT_SLOT`, and
   both runners number their slots from 1. Locking with `env -u AGENT_SLOT ~/repos/iFizBox/tools/ui-15.sh lock <ID>`
   avoids the match, but then nothing frees the lock for you: `trap` an `unlock <ID>` in the same script.
+- On Linux, URLSession ignores `URLRequest.timeoutInterval`: a 1 s limit took 60 s. So `RemoteClient` puts its own
+  hard deadline (`withDeadline`) around each request.
 
 ## Results so far
 
