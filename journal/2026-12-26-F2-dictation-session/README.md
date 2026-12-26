@@ -79,6 +79,11 @@ Both Polished runs gave 32 words. The target was about 2 s for 30 words: met.
 - A missing speech model is said before anything is recorded. A transcription that fails is tried once more with the
   model loaded afresh.
 - A new session waits until the last one's models are dropped, and a start that comes while a session ends is answered.
+- Checked again on the test iPhone with these changes, without the voice model this time: Raw 0.32 s after stop, Polished
+  1.60 s, and a take with the real microphone (14.2 s of a quiet room; the wait for the last piece took 0.11 s). The
+  test app and its models were removed from the iPhone afterwards.
+- One earlier run failed because two of this task's runs overlapped: the lock is by task name, so a second run of the
+  same task gets it too. Start one only when the last has ended.
 - Kept, although the task did not ask for them by name: the llama.cpp build and the guessing (both for the 2 s target,
   as the GPU cannot be used), the 5-minute limit (the recording is held in memory, so it needs one), and
   `app-log.txt` (the device test reads the times from it).
