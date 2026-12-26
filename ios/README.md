@@ -245,7 +245,7 @@ screen offers "Transcribe again". The recording is kept.
 iOS announces an interruption (a call, Siri, a timer) and its end. In the background the app waits for the end, then
 goes on in the same `audio.wav`. Measured on the iPhone 15 Pro: 0.3 s after a timer that rang for 47 s was stopped.
 On screen it also tries by itself after 10 s, in case iOS never sends the end. If the end never comes in the
-background, the meeting stays paused until the app is opened, and the Live Activity says "Recording paused". The time
+background, the meeting stays paused until the app is opened, and the Live Activity says "Recording paused", after 2 minutes with "Open the app to go on". The time
 lost is not in the meeting's length.
 
 Ribbon 1 is shared with the dictation. A meeting holds `RibbonTranscriber.shared` while it transcribes, and releases

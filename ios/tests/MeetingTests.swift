@@ -201,6 +201,30 @@ enum MeetingTests {
       expect(!rig.store.chunks(rig.id).contains(where: \.failed))
       rig.expectCovered()
     }
+    await Harness.test("chunks that always fail do not hold up the rest") {
+      let rig = try Rig()
+      rig.failing.value = [2, 3, 4, 5]
+      rig.record(sound(100))
+      rig.writer.finish()
+      await expectThrows(CocoaError(.featureUnsupported)) {
+        try await rig.transcriber().run(rig.id, isRecording: { false })
+      }
+      try await rig.transcriber().run(rig.id, skipsFailures: true, isRecording: { false })
+      expectEqual(rig.store.chunks(rig.id).map(\.failed).prefix(4), [false, true, true, false])
+      rig.expectCovered()
+    }
+    await Harness.test("a model that broke loses nothing, also when failures are skipped") {
+      let rig = try Rig()
+      rig.failing.value = Set(2...40)
+      rig.record(sound(100))
+      rig.writer.finish()
+      for skips in [false, true] {
+        await expectThrows(CocoaError(.featureUnsupported)) {
+          try await rig.transcriber().run(rig.id, skipsFailures: skips, isRecording: { false })
+        }
+      }
+      expectEqual(rig.texts, ["part 1"])
+    }
     await Harness.test("a recording of one chunk that fails is not called done") {
       let rig = try Rig()
       rig.failing.value = [1]
@@ -288,6 +312,19 @@ enum MeetingTests {
       expectEqual(MeetingRecovery.recover(store), [])
       expect(store.all.isEmpty)
       expect(!FileManager.default.fileExists(atPath: store.folder(rig.id).path))
+    }
+    await Harness.test("a recording whose header is damaged is kept and transcribed") {
+      let rig = try Rig()
+      rig.record(sound(7))
+      rig.writer.finish()
+      let file = try FileHandle(forUpdating: rig.store.audio(rig.id))
+      try file.write(contentsOf: Data(count: 44))
+      try file.close()
+      let store = MeetingStore(directory: rig.directory)
+      expectEqual(MeetingRecovery.recover(store), [rig.id])
+      expectEqual(store.meeting(rig.id)?.duration, 7)
+      try await rig.transcriber().run(rig.id, isRecording: { false })
+      rig.expectCovered()
     }
     await Harness.test("a lost index is made again from the folders") {
       let rig = try Rig()

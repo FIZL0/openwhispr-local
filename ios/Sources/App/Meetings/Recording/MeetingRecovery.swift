@@ -15,16 +15,17 @@ enum MeetingRecovery {
       let id = meeting.id
       switch meeting.status {
       case .recording:
-        // The recording's header is behind what was written, or says there is nothing.
-        if MeetingRecordingWriter.repairHeader(at: store.audio(id)) {
-          store.update(id) {
-            $0.wasCutOff = true
-            $0.duration = MeetingAudio.seconds(of: store.audio(id))
-          }
-        } else if store.chunks(id).isEmpty {
+        if MeetingAudio.isKnownEmpty(store.audio(id)), store.chunks(id).isEmpty {
           // It ended before any sound was kept.
           try? store.delete(id)
           continue
+        }
+        // The recording's header is behind what was written. Where that can't be put right the sound is still there,
+        // and the transcription goes by the file's size.
+        _ = MeetingRecordingWriter.repairHeader(at: store.audio(id))
+        store.update(id) {
+          $0.wasCutOff = true
+          $0.duration = MeetingAudio.seconds(of: store.audio(id))
         }
       case .transcribing: break
       case .waiting:

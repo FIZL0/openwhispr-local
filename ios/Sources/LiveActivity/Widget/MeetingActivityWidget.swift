@@ -61,14 +61,14 @@ private struct MeetingIcon: View {
 
 private struct MeetingStatus: View {
   let state: MeetingActivityAttributes.ContentState
-  /// The app has not been heard from: it was closed.
+  /// The app has not been heard from: it was closed, or iOS suspended it.
   let isStale: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
       Text(headline).font(.headline).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
       if isStale {
-        Text("Open the app to keep it").font(.subheadline).foregroundStyle(.white.opacity(0.7))
+        Text(advice).font(.subheadline).foregroundStyle(.white.opacity(0.7))
       } else {
         Elapsed(state: state, isStale: isStale).font(.subheadline).foregroundStyle(.white.opacity(0.7))
       }
@@ -76,11 +76,19 @@ private struct MeetingStatus: View {
   }
 
   private var headline: String {
-    if isStale { return "Recording stopped" }
     switch state.phase {
-    case .recording: return "Recording meeting"
+    case .recording: return isStale ? "Recording stopped" : "Recording meeting"
     case .paused: return "Recording paused"
-    case .finishing: return "Transcribing meeting"
+    case .finishing: return isStale ? "Meeting recorded" : "Transcribing meeting"
+    }
+  }
+
+  /// For a Live Activity the app no longer changes. In a long call iOS only suspends the app: it may still go on.
+  private var advice: String {
+    switch state.phase {
+    case .recording: return "Open the app to keep it"
+    case .paused: return "Open the app to go on"
+    case .finishing: return "Open the app to transcribe it"
     }
   }
 }

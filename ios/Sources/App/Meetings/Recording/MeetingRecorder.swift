@@ -210,13 +210,20 @@ final class MeetingRecorder: ObservableObject {
   }
 
   private func work(on id: UUID) async {
+    var skipsFailures = false
     while !Task.isCancelled {
       let wasRecording = current == id
       do {
-        try await transcriber().run(id, isRecording: { await self.current == id }, onChunk: { await self.added($0, to: id) })
+        try await transcriber().run(
+          id, skipsFailures: skipsFailures, isRecording: { await self.current == id }, onChunk: { await self.added($0, to: id) })
         store.update(id) { ($0.status, $0.resumes) = (.done, 0) }
         return log(id, "transcribed")
       } catch is CancellationError { return } catch {
+        // Once more, past what fails: a few bad chunks must not hold up the rest of the meeting.
+        if !wasRecording, !skipsFailures, !(error is NoSpeechModel) {
+          skipsFailures = true
+          continue
+        }
         guard wasRecording else {
           store.update(id) { $0.status = error is NoSpeechModel ? .waiting : .failed }
           return log(id, "not transcribed: \(error)")

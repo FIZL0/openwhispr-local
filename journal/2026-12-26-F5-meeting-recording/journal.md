@@ -40,11 +40,13 @@ voices from piper, played as the microphone.
   "Recording stopped. Open the app to keep it".
 - A meeting without a speech model waits. It was transcribed after the model was downloaded.
 - Real microphone, app in the background: a Clock timer took the microphone. The meeting went on by itself 0.3 s after
-  the timer stopped, and also after 47 s of ringing.
+  the timer stopped, also after 47 s of ringing. After 171 s it went on as well.
 - A dictation Session started and ended during a meeting. The meeting kept recording.
 - All test recordings were deleted in the app ("deleted with its recording" in the log). The test app was removed from
   the phone at the end.
-- `MeetingTests`: 30 tests, passing on Linux.
+- `MeetingTests`: 33 tests, passing on Linux.
+- The 10-minute run came before the fixes from the review (below). After them the short locked meeting, the kill, the
+  timer and the deleting were run again on the phone, not the 10 minutes.
 
 ## Failed or changed on the way
 
@@ -59,6 +61,17 @@ voices from piper, played as the microphone.
 - **Lock Screen taps by name**: the screen went dark before the tap. Tapping by position at once worked.
 - **Siri as the interruption**: Siri is not set up on the Test iPhone, so a Clock timer was used.
 - **`device-test --wav` with an 11-minute wav**: its own check waits for the whole wav.
+
+## Fixed after the review
+
+- Recovery could delete a recording whose header was damaged or could not be written. Now it deletes one only when it
+  is known to hold no sound.
+- A change of microphone during an interruption tried for the microphone too early.
+- A restart set the category again when dictation had changed it, which iOS refuses in the background. Now it takes
+  any session that records and mixes.
+- A paused Live Activity said "Recording stopped" after 2 minutes. Now it says "Recording paused", "Open the app to go
+  on".
+- Two chunks in a row that always fail held up the rest of the meeting. Now a second pass goes on past them.
 
 ## Choices
 
@@ -76,6 +89,8 @@ voices from piper, played as the microphone.
 - A transcription server from the phone. The Linux tests cover the choice of server and the 2-minute rest.
 - Headsets.
 - The Live Activity's 8-hour limit.
+- What a paused Live Activity looks like after 2 minutes: the timer's banner covered it in the test.
+- A change of microphone during an interruption, and a restart after dictation changed the session: only from the code.
 
 ## Follow-up and left on the phone
 

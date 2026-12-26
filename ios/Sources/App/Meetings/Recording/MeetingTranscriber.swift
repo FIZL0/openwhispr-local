@@ -27,16 +27,19 @@ struct MeetingTranscriber: Sendable {
   var serverRest: TimeInterval = 120
 
   /// Returns once the whole recording is transcribed and `isRecording` says it has ended. Throws when nothing can
-  /// transcribe (`NoSpeechModel`), or when it fails for two chunks in a row; those are then left for the next try.
+  /// transcribe (`NoSpeechModel`), or when it fails twice with nothing heard in between; those chunks are then left for
+  /// the next try. With `skipsFailures` it goes on past them, and throws only when nothing could be heard at all.
   func run(
-    _ id: UUID, isRecording: @Sendable () async -> Bool, onChunk: @Sendable (MeetingChunk) async -> Void = { _ in }
+    _ id: UUID, skipsFailures: Bool = false, isRecording: @Sendable () async -> Bool, onChunk: @Sendable (MeetingChunk) async -> Void = { _ in }
   ) async throws {
     let audio = store.audio(id), rate = Double(MeetingAudio.sampleRate)
-    var position = Int(((store.chunks(id).last?.end ?? 0) * rate).rounded())
-    /// The chunk before, when it could not be transcribed. It counts as lost only once a later one can be.
-    var lost: MeetingChunk?
+    let before = store.chunks(id)
+    var position = Int(((before.last?.end ?? 0) * rate).rounded())
+    /// A chunk that could not be transcribed, and what follows it. It counts as lost only once a later one is heard.
+    var held: [MeetingChunk] = []
     var hasWorked = false
     var serverFailedAt: Date?
+    var failure: Error?
 
     func keep(_ chunk: MeetingChunk) async throws {
       try store.append(chunk, to: id)
@@ -61,22 +64,29 @@ struct MeetingTranscriber: Sendable {
       let start = Double(position) / rate, end = Double(position + count) / rate
       do {
         let heard = try await hear(Array(samples[..<count]), serverFailedAt: &serverFailedAt)
-        if let chunk = lost { try await keep(chunk) }
-        lost = nil
-        hasWorked = true
-        try await keep(MeetingChunk(
+        held.append(MeetingChunk(
           start: start, end: end, text: heard.text,
           words: heard.words.map { MeetingWord(text: $0.text, start: $0.start + start, end: $0.end + start) }))
-      } catch let error where error is NoSpeechModel || error is CancellationError || lost != nil {
+        if !heard.text.isEmpty { hasWorked = true }
+        // Silence says nothing about the model, so a failed chunk before it still waits.
+        if !heard.text.isEmpty || !held.contains(where: \.failed) {
+          for chunk in held { try await keep(chunk) }
+          held = []
+        }
+      } catch let error where error is NoSpeechModel || error is CancellationError {
         throw error
       } catch {
-        lost = MeetingChunk(start: start, end: end, text: "", failed: true)
-        // Alone at the end there is no later chunk to tell whether it is the sound or the model.
-        if isLast, position + count >= MeetingAudio.sampleCount(of: audio), !hasWorked { throw error }
+        if !skipsFailures, held.contains(where: \.failed) { throw error }
+        held.append(MeetingChunk(start: start, end: end, text: "", failed: true))
+        failure = error
       }
       position += count
     }
-    if let lost { try await keep(lost) }
+    // At the end there is no later chunk to tell whether it is the sound or the model.
+    // After a transcript that worked, a bad chunk or two are the sound; more are the model, and wait for another try.
+    let isTheSound = skipsFailures && before.contains { !$0.text.isEmpty } && held.filter(\.failed).count <= 2
+    if let failure, !held.isEmpty, !hasWorked, !isTheSound { throw failure }
+    for chunk in held { try await keep(chunk) }
   }
 
   private func hear(_ samples: [Float], serverFailedAt: inout Date?) async throws -> Heard {

@@ -12,6 +12,13 @@ enum MeetingAudio {
       bitsPerSample: MeetingRecordingWriter.bitsPerSample)) / 2
   }
 
+  /// There is no file, or no sound in it. False when that can't be told: such a recording must not be deleted.
+  static func isKnownEmpty(_ url: URL) -> Bool {
+    guard FileManager.default.fileExists(atPath: url.path) else { return true }
+    guard let size = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber else { return false }
+    return size.intValue <= WavHeader.byteCount
+  }
+
   static func seconds(of url: URL) -> TimeInterval { Double(sampleCount(of: url)) / Double(sampleRate) }
 
   /// At most `count` samples from `start` on, between -1 and 1.

@@ -117,9 +117,10 @@ final class MeetingCapture: @unchecked Sendable {
       // turns the input gain off: people across the table would be too quiet. Mixing lets other apps play sound
       // without ending the recording.
       let options: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers]
-      // Only when it changes: set again in the background, iOS takes the session for one that does not mix, and
-      // refuses it.
-      if session.category != .playAndRecord || session.mode != .default || session.categoryOptions != options {
+      // A restart takes any session that records and mixes, also as dictation has set it: set again in the background,
+      // iOS takes it for one that does not mix, and refuses it.
+      let isUsable = session.category == .playAndRecord && session.categoryOptions.contains(.mixWithOthers)
+      if reason == nil || !isUsable {
         try session.setCategory(.playAndRecord, mode: .default, options: options)
       }
     }
@@ -197,9 +198,15 @@ final class MeetingCapture: @unchecked Sendable {
     }
     on(.AVAudioEngineConfigurationChange) { capture, note in
       let isOurs = capture.lock.withLock { capture.engine != nil && note.object as? AVAudioEngine === capture.engine }
-      if isOurs { capture.restart("another microphone") }
+      // In an interruption this would be a try too early: its end, or the watchdog, starts the engine again.
+      if isOurs, capture.wait.mayTry(atMs: Self.now(), isOnScreen: capture.isOnScreen) {
+        capture.restart("another microphone")
+      }
     }
-    on(AVAudioSession.mediaServicesWereResetNotification) { capture, _ in capture.restart("audio services reset") }
+    on(AVAudioSession.mediaServicesWereResetNotification) { capture, _ in
+      capture.wait.ended()  // the services that would have sent the end are gone
+      capture.restart("audio services reset")
+    }
 
     on(UIApplication.didBecomeActiveNotification) { capture, _ in capture.isOnScreen = true }
     on(UIApplication.didEnterBackgroundNotification) { capture, _ in capture.isOnScreen = false }
