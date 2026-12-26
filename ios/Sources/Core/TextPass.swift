@@ -91,7 +91,10 @@ enum SpokenPunctuation {
       guard let whole = Range(match.range, in: text), let name = group(2),
         let mark = marks[name.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")]
       else { break }
-      if let before = group(1), literalAfter.contains(before.lowercased()) {
+      if let before = group(1)?.lowercased(),
+        literalAfter.contains(before) || before.hasSuffix("'s") || before.hasSuffix("’s")
+          || ["this", "that"].contains(before) && mark != "?"
+      {
         keep(text[from..<name.endIndex])
         from = name.endIndex
         continue
@@ -204,9 +207,9 @@ enum Fillers {
   static func remove(_ text: String, language: String?, keeping words: [String] = []) -> String {
     let kept = Set(words.map(CustomWords.key))
     let fillers = (universal + (language.flatMap { gated[$0] } ?? [])).filter { !kept.contains($0) }
-    // Not inside "uh-huh", and not a unit after a number ("5 Ah").
+    // Not inside "uh-huh", and "ah", "hm" and "um" not as a unit after a number ("5 Ah").
     let regex = try! NSRegularExpression(
-      pattern: "(?<![\\w'’-])(?<!\\d[ \\t])(?:\(fillers.joined(separator: "|")))(?![\\w'’-])(?:\\.{2,}|[,.…])?",
+      pattern: "(?<![\\w'’-])(?!(?<=\\d[ \\t])(?:ah|hm|um)\\b)(?:\(fillers.joined(separator: "|")))(?![\\w'’-])(?:\\.{2,}|[,.…])?",
       options: .caseInsensitive)
     let matches = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
     if matches.isEmpty { return text }

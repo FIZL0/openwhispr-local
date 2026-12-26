@@ -106,7 +106,7 @@ struct TextPassTests {
       for text in [
         "add a new line here", "the Oxford comma", "a comma separated list", "we launch a brand new line of shoes",
         "comma separated values", "put your question mark there", "it came to a full stop", "newline characters",
-        "the trial period ended", "colon cancer", "a 100 yard dash", "renew lines", "command",
+        "the trial period ended", "remove this comma", "Nike's new line launches Friday", "colon cancer", "a 100 yard dash", "renew lines", "command",
       ] { expectEqual(pass(text), text) }
     }
     await Harness.test("English only, and auto-detect") {
@@ -145,6 +145,7 @@ struct TextPassTests {
       expectEqual(pass("Is it ready, um?"), "Is it ready?")
       expectEqual(pass("uh-huh and uh-oh"), "uh-huh and uh-oh")
       expectEqual(pass("a battery of 5 Ah"), "a battery of 5 Ah")
+      expectEqual(pass("we need 5 uh maybe 6"), "we need 5 maybe 6")
       expectEqual(pass("Bonjour ! euh ça va ?", "fr"), "Bonjour ! ça va ?")
     }
     await Harness.test("stutters (Handy)") {
