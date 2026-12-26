@@ -12,7 +12,7 @@ Changes made outside this repository that the project relies on.
 - A `tailscale serve --bg --https=8795` entry that proxies to that port (tailnet only, never funnel). `tailscale serve
   --https=8795 off` removes it.
 
-Why: AltStore on the Test iPhone reads the source from there. Without these, the script still builds, but nothing
+Why: AltStore on the phone reads the source from there. Without these, the script still builds, but nothing
 serves the source. comeover uses 8792 and 8793, so these ports differ.
 
 The toolchain paths default in the script, so no env file is needed.
