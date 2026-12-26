@@ -258,6 +258,14 @@ Typing on the keyboard, Delete or a new dictation ends it.
 
 Without Full Access the large button is Open Settings, and the keyboard does not dictate.
 
+Open Settings opens `App-prefs:<the app's bundle ID>`, the app's own page in Settings, with the Microphone and Keyboards
+rows. It works without Full Access too. iOS's own `openSettingsURLString`, called from a keyboard, stops at the Apps
+list (seen on iOS 27), so it is only the second try. A hint is the last. `App-prefs:` is not a documented link.
+
+A microphone that is not allowed stays until the person taps Open Settings or Dictate. The app's message is kept in the
+App Group, and a keyboard that appears within 30 s of the app saying it shows it again. Other errors are said once,
+except when the app was just being opened over the keyboard: then the next keyboard says them again.
+
 When it opens, it stamps the time in the App Group defaults. The test app shows that time, and the device test checks
 it (`docs/device-testing.md`, section 1).
 

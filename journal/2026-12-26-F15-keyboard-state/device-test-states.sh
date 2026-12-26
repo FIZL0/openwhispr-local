@@ -53,6 +53,7 @@ say "with the microphone not allowed"
 open_app; sleep 1; wda tap "label == 'Debug'"; wda tap "label == 'Start session'"; sleep 2; shot ask-microphone
 wda tap "type == 'XCUIElementTypeButton' AND name CONTAINS 'Allow' AND name != 'Allow'" 5 2>/dev/null || true  # not asked again after a run with --keep
 sleep 1; shot denied-app
+sleep 31  # the keyboard says an error for 30 s, also this one: after that it offers Dictate, which opens the app
 field; use_keyboard; wda key Dictate; sleep 3; shot denied-dictate
 # When iOS opened the app for it, go back: the keyboard says it then.
 field; use_keyboard; shot denied; shows 'Open Settings'
