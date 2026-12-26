@@ -14,7 +14,10 @@ On the Test iPhone, 2026-12-26:
   on from there.
 - The app was closed with 135 MB of Ribbon 1 here. Reopened, it had 203.9 MB and was still downloading.
 - Text Edit 2B went on with another app in front: 756 MB after about 100 s. It finished.
-- LATE-RESULT
+- Text Edit 0.8B, with the app in the background for 4 minutes and then closed: reopened, it counted the parts that had
+  come in and finished with no tap.
+- Text Edit 2B, paused after 30 s in the background with every part under way: 440 MB before, 464 MB after, so nothing
+  was lost. Paused again at 985 MB, the app restarted: still paused at 985 MB. Resume finished it.
 - Text Edit 0.8B was deleted, and Text Edit 2B was then in use.
 - The folder listing showed Ribbon 1, the voice detector and the GGUF.
 - Test Ribbon and Test cleanup then ran on the downloaded files, without downloading again. Load took 12.0 s for
@@ -28,6 +31,12 @@ On the Test iPhone, 2026-12-26:
 2. Parts that landed while the app was suspended or closed were not counted at first. iOS reports them only after
    `getAllTasks` answers, so a part whose task is unknown now still counts. The first run showed it: Text Edit 2B was
    all here, and the screen said 0 KB until the next start.
+3. The review found that Pause still threw away the parts under way, all of them after a while in the background. Now
+   iOS holds those parts (`suspend`), also over a restart of the app.
+4. The review also found: a download that is all here but whose last join was cut off was thrown away as damaged (a test
+   covers it now); retries were counted for the whole model, not for each part; the main thread waited for the download
+   queue when the app went to the background; a stop between putting Ribbon 1 in place and deleting its zip left the
+   zip.
 
 ## Decisions
 

@@ -114,8 +114,9 @@ The settings and the model downloads are in `Sources/App/Settings`.
 - `PartStore`: the unfinished download on disk, in `Models/.partial/<id>/`. Files come in 16 MB parts, joined in
   order as they land. The disk is the whole state.
 - `ModelDownloads`: a background URLSession. While the app is open it runs 4 parts at a time. When the app goes to
-  the background, all its parts are handed to iOS, because a suspended app cannot start the next one. A pause loses
-  only the parts under way. Each file is checked against its sha256 before it goes in place.
+  the background, all its parts are handed to iOS, because a suspended app cannot start the next one. On a pause iOS
+  holds the parts under way (`suspend`), also over a restart. If it drops one, Resume fetches that part again. Each
+  file is checked against its sha256 before it goes in place.
 
 ## The spike app
 
