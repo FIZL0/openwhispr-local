@@ -139,6 +139,15 @@ The settings and the model downloads are in `Sources/App/Settings`.
   holds the parts under way (`suspend`), also over a restart. If it drops one, Resume fetches that part again. Each
   file is checked against its sha256 before it goes in place.
 
+## Recent
+
+The Recent list shows the dictations the keyboard never confirmed inserting, once they are over 30 s old
+(`PendingResultStore.recent` in `Sources/Core/PendingResult.swift`). It is not a history of all dictations.
+
+- `RecentRow`: the row on the first screen, always there, with the count when there are any. A new first screen must keep it.
+- `RecentView`: each dictation with its time, its text, the raw transcript ("As it was heard") when it differs, Copy, and Delete. Delete asks first and calls `PendingResultStore.confirm`. An empty state when there is none. It reads the store again every 2 s while on screen, because the keyboard changes it too.
+- `RecentDictations.swift`: what is listed, with no iOS calls, so `tests/RecentTests.swift` runs it on Linux. It leaves out the dictation being cleaned up now, whose id it reads from the session's last `SessionState` message. An entry with an empty text shows and copies its raw transcript.
+
 ## The spike app
 
 The app has one screen.
