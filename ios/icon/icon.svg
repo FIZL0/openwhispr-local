@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- A voice waveform that ends in a text cursor. Drawn for this project; not OpenWhispr's logo. -->
+  <rect width="1024" height="1024" fill="#15181d"/>
+  <g fill="#f4f6f8">
+    <rect x="196" y="432" width="64" height="160" rx="32"/>
+    <rect x="312" y="332" width="64" height="360" rx="32"/>
+    <rect x="428" y="232" width="64" height="560" rx="32"/>
+    <rect x="544" y="372" width="64" height="280" rx="32"/>
+  </g>
+  <path d="M 700 252 H 828 M 764 252 V 772 M 700 772 H 828" fill="none" stroke="#4cc2a0" stroke-width="56" stroke-linecap="round"/>
+</svg>
