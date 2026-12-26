@@ -41,10 +41,12 @@ final class DictationRemote {
 
   var onChange: (() -> Void)?
   var onLevels: (() -> Void)?
+  /// A dictation or the session failed.
+  var onError: ((DictationError) -> Void)?
   /// A short line for the person.
   var onHint: ((String) -> Void)?
-  /// Puts these texts in the field, in this order.
-  var insert: (([String]) -> Void)?
+  /// Puts the texts of these in the field, in this order.
+  var insert: (([PendingResult]) -> Void)?
   /// Opens the app at `SessionLink.url`, then says whether iOS did.
   var openApp: ((@escaping (Bool) -> Void) -> Void)?
   var now: () -> Date = Date.init
@@ -130,6 +132,15 @@ final class DictationRemote {
     }
   }
 
+  /// Throws the running recording away. Its text is not inserted either when the app had already stopped recording by
+  /// itself.
+  func discard() {
+    guard case .recording(let id) = phase, send(StopDictation(dictation: id, isDiscarded: true)) else { return }
+    stopped = id
+    markDone([id])
+    phase = .resting
+  }
+
   private func start() {
     let id = UUID()
     let isAlive = isAppAlive
@@ -199,8 +210,9 @@ final class DictationRemote {
     if let id = error.dictation, let running = phase.dictation, id != running { return }
     // The next keyboard must not say it again.
     channel.clear(DictationError.self)
+    if let id = error.dictation, inserted.contains(id) { return }
     phase = .resting
-    onHint?(error.message)
+    onError?(error)
   }
 
   private func take(_ received: IPCChannel.Received<DictationResult>) {
@@ -216,9 +228,14 @@ final class DictationRemote {
 
   // MARK: - The text
 
-  /// Every keyboard shares this list, so a text goes into one field only.
+  /// Every keyboard shares this list, so a text goes into one field only. A discarded dictation is in it too.
   private var inserted: [UUID] {
     (defaults.stringArray(forKey: Self.insertedKey) ?? []).compactMap(UUID.init)
+  }
+
+  private func markDone(_ ids: [UUID]) {
+    defaults.set((inserted + ids).suffix(Self.maxInserted).map(\.uuidString), forKey: Self.insertedKey)
+    defaults.synchronize()
   }
 
   /// Inserts what has not been inserted yet; true when that put any text in the field.
@@ -229,7 +246,7 @@ final class DictationRemote {
     for result in pending {
       let id = result.dictation
       if done.contains(id) {
-        try? results.confirm(id)  // confirming it failed the first time
+        try? results.confirm(id)  // discarded, or confirming it failed the first time
       } else if result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         // Not confirmed, so what was heard stays in Recent.
         if phase.dictation == id { onHint?("No words to insert.") }
@@ -238,9 +255,8 @@ final class DictationRemote {
       }
     }
     if !new.isEmpty {
-      insert?(new.map(\.text))
-      defaults.set((done + new.map(\.dictation)).suffix(Self.maxInserted).map(\.uuidString), forKey: Self.insertedKey)
-      defaults.synchronize()
+      insert?(new)
+      markDone(new.map(\.dictation))
       for result in new { try? results.confirm(result.dictation) }
       if let note = new.last?.notes.last { onHint?(note.message) }
     }

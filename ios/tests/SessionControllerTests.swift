@@ -179,6 +179,24 @@ struct SessionControllerTests {
       expectEqual(rig.capture.begun, 0)
     }
 
+    await Harness.test("a discarded recording is not transcribed, and the session goes on") {
+      let rig = Rig()
+      await rig.session.open()
+      let id = rig.start()
+      try rig.channel.send(StopDictation(dictation: id, isDiscarded: true), at: rig.clock)
+      await rig.wait(for: .ready)
+      expectEqual(rig.states, [.ready, .recording, .transcribing, .ready])
+      expectEqual(rig.texts, [])
+      expectEqual(rig.errors, [])
+      expectEqual(rig.results.toRedeliver(appIsAlive: true, now: rig.clock).count, 0)
+      expectEqual(rig.awake, 0)
+      let next = rig.start()
+      expectEqual(rig.session.phase, .recording)
+      rig.stop(next)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.dictation), [next])
+    }
+
     await Harness.test("a stop for another dictation stops nothing") {
       let rig = Rig()
       await rig.session.open()

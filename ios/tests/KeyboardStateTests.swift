@@ -1,0 +1,167 @@
+import Foundation
+// sources: Sources/Keyboard/DictationRemote.swift Sources/Keyboard/DictationStateMachine.swift
+
+@main
+struct KeyboardStateTests {
+  typealias Machine = DictationStateMachine
+  static let start = Date(timeIntervalSince1970: 1_800_000_000)
+  static func at(_ seconds: TimeInterval) -> Date { start.addingTimeInterval(seconds) }
+
+  static func main() async {
+    await dictating()
+    await undoing()
+    await trouble()
+    Harness.finish("KeyboardStateTests")
+  }
+
+  static func dictating() async {
+    await Harness.test("a whole dictation: Starting, Listening, Processing") {
+      var machine = Machine()
+      let id = UUID()
+      expectEqual(machine.state, .ready)
+      expectEqual(machine.mainButton, .dictate)
+      expectEqual(machine.message, nil)
+      expect(!machine.needsTime)
+      machine.follow(.starting(id), now: at(0))
+      expectEqual(machine.message, "Starting…")
+      expectEqual(machine.mainButton, .cancel)
+      expectEqual(machine.sideButton, nil)
+      machine.follow(.recording(id), now: at(1))
+      // The app says it records, but no sound has come yet. It can be stopped and discarded all the same.
+      expectEqual(machine.state, .starting)
+      expectEqual(machine.mainButton, .stop)
+      expectEqual(machine.sideButton, .discard)
+      expect(machine.hear(), "the first sound")
+      expect(!machine.hear(), "said once")
+      expectEqual(machine.message, "Listening…")
+      expectEqual(machine.mainButton, .stop)
+      expectEqual(machine.sideButton, .discard)
+      machine.follow(.transcribing(id), now: at(5))
+      expectEqual(machine.message, "Processing…")
+      expectEqual(machine.mainButton, nil)
+      expectEqual(machine.sideButton, nil)
+      machine.follow(.resting, now: at(6))
+      expectEqual(machine.state, .ready)
+      expect(!machine.needsTime)
+    }
+    await Harness.test("sound counts only while recording, and anew for each dictation") {
+      var machine = Machine()
+      expect(!machine.hear())
+      machine.follow(.starting(UUID()), now: at(0))
+      expect(!machine.hear())
+      machine.follow(.recording(UUID()), now: at(0))
+      expect(machine.hear())
+      machine.follow(.recording(UUID()), now: at(1))
+      expectEqual(machine.state, .starting)
+      expect(machine.hear())
+    }
+    await Harness.test("after 3 s of processing it says that it takes longer, counted over both steps") {
+      var machine = Machine()
+      let id = UUID()
+      machine.follow(.transcribing(id), now: at(0))
+      machine.follow(.cleaning(id), now: at(2))
+      machine.advance(to: at(2.9))
+      expectEqual(machine.state, .processing(isSlow: false))
+      machine.advance(to: at(3))
+      expectEqual(machine.message, "Taking longer than usual…")
+      machine.follow(.resting, now: at(4))
+      machine.follow(.transcribing(UUID()), now: at(5))
+      expectEqual(machine.state, .processing(isSlow: false))
+    }
+  }
+
+  static func undoing() async {
+    let cleaned = Machine.Insertion(text: " Hello there.", raw: " um hello there")
+    await Harness.test("a cleaned text can be undone for 10 s") {
+      var machine = Machine()
+      machine.follow(.cleaning(UUID()), now: at(0))
+      machine.inserted(cleaned, now: at(1))
+      machine.follow(.resting, now: at(1))
+      expectEqual(machine.state, .canUndo)
+      expectEqual(machine.sideButton, .undo)
+      expectEqual(machine.mainButton, .dictate)
+      expect(machine.needsTime)
+      machine.advance(to: at(10.9))
+      expectEqual(machine.undo, cleaned)
+      machine.advance(to: at(11))
+      expectEqual(machine.state, .ready)
+      expect(!machine.needsTime)
+    }
+    await Harness.test("no Undo for a text that is what was heard") {
+      var machine = Machine()
+      machine.inserted(.init(text: " hello", raw: " hello "), now: at(0))
+      expectEqual(machine.undo, nil)
+      machine.inserted(.init(text: "hello", raw: ""), now: at(0))
+      expectEqual(machine.undo, nil)
+    }
+    await Harness.test("typing, the next dictation and a new appearance end the Undo") {
+      for end in [{ $0.endUndo() }, { $0.follow(.starting(UUID()), now: at(1)) }, { $0.appear() }] as [(inout Machine) -> Void] {
+        var machine = Machine()
+        machine.inserted(cleaned, now: at(0))
+        end(&machine)
+        expectEqual(machine.undo, nil)
+      }
+    }
+    await Harness.test("a hint goes first, then the Undo has the rest of its time") {
+      var machine = Machine()
+      machine.inserted(cleaned, now: at(0))
+      machine.show(hint: "Low memory.", now: at(0))
+      expectEqual(machine.message, "Low memory.")
+      expectEqual(machine.sideButton, nil)
+      machine.advance(to: at(4))
+      expectEqual(machine.sideButton, .undo)
+    }
+    await Harness.test("the inserted text is replaced only while it is still in front of the cursor") {
+      for (context, want) in [
+        ("Oh. Hello there.", true), (" Hello there.", true), ("there.", true),
+        ("Oh. Hello there. ", false), ("Oh. Hello there", false), ("Something else.", false), ("", false), (nil, false),
+      ] as [(String?, Bool)] {
+        expect(cleaned.isStillThere(before: context) == want, "\(want) for \(context ?? "nil")")
+      }
+    }
+  }
+
+  static func trouble() async {
+    func error(_ code: DictationError.Code) -> DictationError { DictationError(dictation: nil, code: code, message: "Why") }
+    await Harness.test("the microphone is not allowed, or taken: the way out stays until it is used") {
+      for (code, state, button) in [
+        (.microphoneDenied, .microphoneDenied("Why"), .openSettings), (.microphoneBusy, .microphoneBusy("Why"), .retry),
+      ] as [(DictationError.Code, Machine.State, Machine.Button)] {
+        var machine = Machine()
+        machine.fail(error(code), now: at(0))
+        machine.advance(to: at(60))
+        expectEqual(machine.state, state)
+        expectEqual(machine.message, "Why")
+        expectEqual(machine.mainButton, button)
+        var next = machine
+        next.follow(.starting(UUID()), now: at(61))
+        next.follow(.resting, now: at(62))
+        expectEqual(next.state, .ready)
+        machine.appear()
+        expectEqual(machine.state, .ready)
+      }
+    }
+    await Harness.test("other errors are hints, gone after 4 s") {
+      for code in [DictationError.Code.noSpeech, .noSpeechModel, .transcriptionFailed] {
+        var machine = Machine()
+        machine.fail(error(code), now: at(0))
+        expectEqual(machine.state, .hint("Why"))
+        expectEqual(machine.mainButton, .dictate)
+        machine.advance(to: at(4))
+        expectEqual(machine.state, .ready)
+      }
+    }
+    await Harness.test("without Full Access there is only Open Settings") {
+      var machine = Machine()
+      machine.hasFullAccess = false
+      expectEqual(machine.state, .needsFullAccess)
+      expectEqual(machine.mainButton, .openSettings)
+      machine.show(hint: "Open Settings yourself.", now: at(0))
+      expectEqual(machine.message, "Open Settings yourself.")
+      expectEqual(machine.mainButton, .openSettings)
+      machine.advance(to: at(4))
+      machine.hasFullAccess = true
+      expectEqual(machine.state, .ready)
+    }
+  }
+}

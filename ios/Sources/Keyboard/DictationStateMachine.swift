@@ -1,0 +1,170 @@
+import Foundation
+
+/// What the dictation keyboard shows: `DictationRemote` and the screen tell it what happened, and from that it says
+/// which state to show, in which words and with which buttons. It holds no UIKit, so ios/tests/KeyboardStateTests.swift
+/// runs it on Linux.
+struct DictationStateMachine {
+  enum State: Equatable {
+    case ready
+    /// Asked for, but no sound has come from the microphone yet.
+    case starting
+    /// The microphone is really recording.
+    case listening
+    case processing(isSlow: Bool)
+    /// A text was inserted that is not what was heard word for word.
+    case canUndo
+    case hint(String)
+    case needsFullAccess
+    case microphoneDenied(String)
+    /// Another app has the microphone, or it gave no sound.
+    case microphoneBusy(String)
+  }
+
+  enum Button: Equatable { case dictate, cancel, stop, discard, undo, openSettings, retry }
+
+  /// What was put in the field, and what was heard.
+  struct Insertion: Equatable {
+    let text: String
+    let raw: String
+
+    /// Whether the text before the cursor still ends with what was inserted. iOS may give only the last part of it.
+    func isStillThere(before context: String?) -> Bool {
+      guard let context, !context.isEmpty else { return false }
+      return context.hasSuffix(text) || text.hasSuffix(context)
+    }
+  }
+
+  static let slowAfter: TimeInterval = 3
+  static let undoSeconds: TimeInterval = 10
+  static let hintSeconds: TimeInterval = 4
+
+  var hasFullAccess = true
+  private(set) var phase = DictationRemote.Phase.resting
+  private(set) var undo: Insertion?
+
+  /// The dictation whose sound has begun to come in.
+  private var heard: UUID?
+  private var processingSince: Date?
+  private var isSlow = false
+  private var undoUntil = Date.distantPast
+  private var hint: String?
+  private var hintUntil = Date.distantPast
+  private var problem: State?
+
+  // MARK: - What happened
+
+  mutating func follow(_ phase: DictationRemote.Phase, now: Date) {
+    guard phase != self.phase else { return }
+    self.phase = phase
+    switch phase {
+    case .resting: processingSince = nil
+    case .starting, .recording:
+      processingSince = nil
+      clearMessages()
+      undo = nil
+    case .transcribing, .cleaning:
+      // Counted from the first of the two: the person waits for both.
+      if processingSince == nil { processingSince = now }
+      clearMessages()
+      undo = nil
+    }
+    advance(to: now)
+  }
+
+  /// Loudness bars came in. True the first time in a dictation: the microphone is on now.
+  mutating func hear() -> Bool {
+    guard case .recording(let id) = phase, heard != id else { return false }
+    heard = id
+    return true
+  }
+
+  mutating func fail(_ error: DictationError, now: Date) {
+    switch error.code {
+    case .microphoneDenied: problem = .microphoneDenied(error.message)
+    case .microphoneBusy: problem = .microphoneBusy(error.message)
+    case .noSpeechModel, .transcriptionFailed, .noSpeech: show(hint: error.message, now: now)
+    }
+  }
+
+  mutating func show(hint text: String, now: Date) {
+    hint = text
+    hintUntil = now.addingTimeInterval(Self.hintSeconds)
+  }
+
+  mutating func inserted(_ insertion: Insertion, now: Date) {
+    func words(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    let isChanged = !words(insertion.raw).isEmpty && words(insertion.raw) != words(insertion.text)
+    undo = isChanged ? insertion : nil
+    undoUntil = now.addingTimeInterval(Self.undoSeconds)
+  }
+
+  /// The person typed, or undid the insertion.
+  mutating func endUndo() { undo = nil }
+
+  /// The keyboard comes on screen: what it said before it went no longer counts.
+  mutating func appear() {
+    clearMessages()
+    undo = nil
+  }
+
+  mutating func clearMessages() {
+    hint = nil
+    problem = nil
+  }
+
+  /// Lets time pass: call it a few times a second while `needsTime`.
+  mutating func advance(to now: Date) {
+    isSlow = processingSince.map { now.timeIntervalSince($0) >= Self.slowAfter } ?? false
+    if hint != nil, now >= hintUntil { hint = nil }
+    if undo != nil, now >= undoUntil { undo = nil }
+  }
+
+  var needsTime: Bool { phase != .resting || hint != nil || undo != nil }
+
+  // MARK: - What to show
+
+  var state: State {
+    switch phase {
+    case .starting: return .starting
+    case .recording(let id): return heard == id ? .listening : .starting
+    case .transcribing, .cleaning: return .processing(isSlow: isSlow)
+    case .resting:
+      if !hasFullAccess { return hint.map(State.hint) ?? .needsFullAccess }
+      if let problem { return problem }
+      if let hint { return .hint(hint) }
+      return undo == nil ? .ready : .canUndo
+    }
+  }
+
+  var message: String? {
+    switch state {
+    case .ready: return nil
+    case .starting: return "Starting…"
+    case .listening: return "Listening…"
+    case .processing(let isSlow): return isSlow ? "Taking longer than usual…" : "Processing…"
+    case .canUndo: return "Go back to the words as heard?"
+    case .hint(let text), .microphoneDenied(let text), .microphoneBusy(let text): return text
+    case .needsFullAccess: return "To dictate, allow Full Access for this keyboard in Settings."
+    }
+  }
+
+  /// The large button; nil while there is nothing to do but wait.
+  var mainButton: Button? {
+    // Before its sound comes in, a recording is stopped like any other: what was said is still inserted.
+    if case .recording = phase { return .stop }
+    if phase == .resting, !hasFullAccess { return .openSettings }
+    switch state {
+    case .starting: return .cancel
+    case .processing: return nil
+    case .microphoneDenied: return .openSettings
+    case .microphoneBusy: return .retry
+    case .ready, .canUndo, .hint, .listening, .needsFullAccess: return .dictate
+    }
+  }
+
+  /// The small button beside it.
+  var sideButton: Button? {
+    if case .recording = phase { return .discard }
+    return state == .canUndo ? .undo : nil
+  }
+}

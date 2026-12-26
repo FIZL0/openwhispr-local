@@ -6,6 +6,7 @@ struct KeyboardTests {
   static func main() async {
     await spacing()
     await dictating()
+    await discarding()
     await trouble()
     await delivery()
     Harness.finish("KeyboardTests")
@@ -77,8 +78,9 @@ struct KeyboardTests {
         channel: IPCChannel(defaults: defaults, notifier: notifier), defaults: defaults,
         settings: AppSettings(defaults: defaults), results: results)
       remote.now = { [unowned self] in clock }
-      remote.insert = { [unowned self] in inserted += $0 }
+      remote.insert = { [unowned self] in inserted += $0.map(\.text) }
       remote.onHint = { [unowned self] in hints.append($0) }
+      remote.onError = { [unowned self] in hints.append($0.message) }
       remote.openApp = { [unowned self] in opened += 1; $0(opens) }
       if appears { remote.appear() }
       return remote
@@ -156,6 +158,38 @@ struct KeyboardTests {
       keyboard.tapDictate()
       expectEqual(keyboard.phase, .resting)
       expectEqual(rig.app.latest(StopDictation.self)?.message.dictation, id)
+    }
+  }
+
+  static func discarding() async {
+    await Harness.test("a discarded recording is over at once, and no text of it is ever inserted") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.recording, id)
+      let keyboard = rig.keyboard()
+      keyboard.discard()
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.app.latest(StopDictation.self)?.message, StopDictation(dictation: id, isDiscarded: true))
+      try rig.say(.transcribing, id)
+      expectEqual(keyboard.phase, .resting)
+      // The app had stopped by itself just before, so its text comes all the same.
+      try rig.deliver("Hello.", id)
+      expectEqual(rig.inserted, [])
+      expectEqual(rig.waiting(), 0)
+      try rig.app.send(DictationError(dictation: id, code: .noSpeech, message: "None"), at: rig.clock)
+      expectEqual(rig.hints, [])
+      try rig.say(.ready)
+      keyboard.tapDictate()
+      expect(keyboard.phase.dictation != nil && keyboard.phase.dictation != id, "a new dictation")
+    }
+    await Harness.test("only a recording can be discarded") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.cleaning, id)
+      let keyboard = rig.keyboard()
+      keyboard.discard()
+      expectEqual(keyboard.phase, .cleaning(id))
+      expect(rig.app.latest(StopDictation.self) == nil)
     }
   }
 

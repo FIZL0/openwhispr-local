@@ -29,6 +29,8 @@ struct StartDictation: IPCMessage {
 struct StopDictation: IPCMessage {
   static let kind = IPCKind.stop
   let dictation: UUID
+  /// The person threw the recording away: it is not transcribed.
+  var isDiscarded = false
 }
 
 struct SessionState: IPCMessage {

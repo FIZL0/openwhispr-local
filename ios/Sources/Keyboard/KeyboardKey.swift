@@ -6,7 +6,8 @@ enum KeyboardColor {
   static let key = UIColor(white: 1, alpha: 0.16)
   static let keyPressed = UIColor(white: 1, alpha: 0.32)
   static let accent = UIColor(red: 0.298, green: 0.761, blue: 0.627, alpha: 1)  // the app icon's cursor
-  static let stop = UIColor(red: 0.93, green: 0.30, blue: 0.29, alpha: 1)
+  /// The Dictate button while the microphone records: clearly brighter than `accent`.
+  static let live = UIColor(red: 0.49, green: 1, blue: 0.86, alpha: 1)
   static let secondaryText = UIColor(white: 1, alpha: 0.7)
 }
 

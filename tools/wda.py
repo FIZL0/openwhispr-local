@@ -7,6 +7,7 @@ lock is held and `ui-15.sh ME up` has run by then). QUERY is a WebDriverAgent pr
   wda.py key NAME            tap a key of the OpenWhispr Local keyboard (`tap` misses there: see key_middle)
   wda.py seen TEXT [SECS]    wait for TEXT anywhere on screen, our keyboard too (`wait` can miss what is in there)
   wda.py on QUERY            turn a switch on, unless it is
+  wda.py off QUERY           turn a switch off, unless it is
   wda.py wait QUERY [SECS]   wait for it; exit 1 when it never shows
   wda.py text QUERY [SECS]   print its value, or its label when it has none
   wda.py launch BUNDLE ARG…  start the app afresh with these launch arguments
@@ -119,9 +120,9 @@ def main(cmd, what, *rest):
             last = at
             time.sleep(0.3)
         press(*at, 80)
-    elif cmd == "on":
+    elif cmd in ("on", "off"):
         el = find(what, 10)
-        if call("GET", f"{S}/element/{el}/attribute/value")["value"] != "1":
+        if call("GET", f"{S}/element/{el}/attribute/value")["value"] != ("1" if cmd == "on" else "0"):
             r = rect(el)
             press(r["x"] + r["width"] - 30, r["y"] + r["height"] / 2, 80)  # a tap mid-row does not flip a switch
     elif cmd == "wait":

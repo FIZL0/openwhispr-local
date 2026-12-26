@@ -306,10 +306,10 @@ final class SessionController {
 
   /// The stop names its dictation, so one for another dictation, or from another app, stops nothing.
   private func takeStop() -> Bool {
-    guard let id = parts.channel.latest(StopDictation.self)?.message.dictation, id != stopped else { return false }
-    guard phase == .recording, take?.start.dictation == id else { return false }
-    stopped = id
-    finishTake()
+    guard let stop = parts.channel.latest(StopDictation.self)?.message, stop.dictation != stopped else { return false }
+    guard phase == .recording, take?.start.dictation == stop.dictation else { return false }
+    stopped = stop.dictation
+    finishTake(isDiscarded: stop.isDiscarded)
     return true
   }
 
@@ -322,7 +322,7 @@ final class SessionController {
 
   // MARK: - One recording
 
-  private func finishTake() {
+  private func finishTake(isDiscarded: Bool = false) {
     guard phase == .recording, let take else { return }
     let length = now().timeIntervalSince(take.began)
     let clock = StepClock()
@@ -334,8 +334,10 @@ final class SessionController {
       if isStalled(audio, length: length) {
         // The next session starts the microphone afresh.
         closesWhenDone = true
-        report(.microphoneBusy, for: take.start.dictation, "The microphone gave no sound. Try again.")
-      } else {
+        if !isDiscarded {
+          report(.microphoneBusy, for: take.start.dictation, "The microphone gave no sound. Try again.")
+        }
+      } else if !isDiscarded {
         await process(audio, take, clock)
       }
       self.take = nil

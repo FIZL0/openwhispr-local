@@ -1,12 +1,10 @@
 import UIKit
 
 /// The dictation keyboard: a compact dark panel with no letter keys. From the top: the app's icon and the language and
-/// mode pickers, the waveform with the Dictate button, and a row of keys. `DictationRemote` does the dictating.
+/// mode pickers, the waveform with the Dictate button, and a row of keys. `DictationRemote` does the dictating, and
+/// `DictationStateMachine` says what to show of it.
 @objc(KeyboardViewController)
 final class KeyboardViewController: UIInputViewController {
-  private static let hintSeconds: TimeInterval = 4
-  private static let needsFullAccess = "To dictate, allow Full Access for this keyboard in Settings."
-
   private let settings = AppSettings.shared
   private lazy var remote = DictationRemote(
     channel: IPCChannel(defaults: AppGroup.defaults ?? .standard, notifier: DarwinNotifier()),
@@ -16,15 +14,18 @@ final class KeyboardViewController: UIInputViewController {
   private let modePicker = UISegmentedControl()
   private let waveform = WaveformView()
   private let message = UILabel()
+  private let listening = UILabel()
+  private let sideButton = UIButton(type: .system)
   private let dictateButton = UIButton(type: .system)
   private let globe = KeyboardKey(symbol: "globe", name: "Next keyboard")
 
   private var languageList: LanguageList?
   private var panelBottom: NSLayoutConstraint?
+  private var waveformCenter: NSLayoutConstraint?
 
+  private var machine = DictationStateMachine()
   private var ticker: Timer?
-  private var hint: String?
-  private var hintTimer: Timer?
+  private let buzz = UIImpactFeedbackGenerator(style: .medium)
 
   // MARK: - Coming and going
 
@@ -35,16 +36,20 @@ final class KeyboardViewController: UIInputViewController {
     view.backgroundColor = KeyboardColor.panel
     layOut()
 
-    remote.onChange = { [weak self] in self?.refresh() }
-    remote.onLevels = { [weak self] in
+    remote.onChange = { [weak self] in
       guard let self else { return }
-      self.waveform.levels = self.remote.levels
+      self.machine.follow(self.remote.phase, now: Date())
+      if case .starting = self.remote.phase { self.buzz.prepare() }
+      self.refresh()
     }
+    remote.onLevels = { [weak self] in self?.showLevels() }
     remote.onHint = { [weak self] in self?.show(hint: $0) }
-    remote.insert = { [weak self] texts in
-      guard let proxy = self?.textDocumentProxy else { return }
-      proxy.insertText(TextInsertion.joined(texts, after: proxy.documentContextBeforeInput))
+    remote.onError = { [weak self] error in
+      self?.machine.fail(error, now: Date())
+      self?.refresh()
+      UIAccessibility.post(notification: .announcement, argument: error.message)
     }
+    remote.insert = { [weak self] in self?.insert($0) }
     remote.openApp = { [weak self] in self?.open(SessionLink.url, then: $0) }
   }
 
@@ -52,6 +57,7 @@ final class KeyboardViewController: UIInputViewController {
     super.viewWillAppear(animated)
     // The app may have changed them meanwhile.
     refreshPickers()
+    machine.appear()
     refresh()
   }
 
@@ -76,11 +82,68 @@ final class KeyboardViewController: UIInputViewController {
 
   // MARK: - Dictating
 
-  private func tapDictate() {
-    guard hasFullAccess else { return show(hint: Self.needsFullAccess) }
-    clearHint()
-    remote.tapDictate()
+  private func tapMain() {
+    switch machine.mainButton {
+    case .openSettings: openSettings()
+    case .dictate, .retry, .cancel, .stop:
+      machine.clearMessages()
+      remote.tapDictate()
+      refresh()
+    case .discard, .undo, nil: break
+    }
   }
+
+  private func tapSide() {
+    switch machine.sideButton {
+    case .discard: remote.discard()
+    case .undo: undo()
+    default: break
+    }
+  }
+
+  private func showLevels() {
+    if machine.hear() {
+      buzz.impactOccurred()
+      refresh()
+    }
+    waveform.levels = remote.levels
+  }
+
+  // MARK: - The text
+
+  private func insert(_ results: [PendingResult]) {
+    let context = textDocumentProxy.documentContextBeforeInput
+    let text = TextInsertion.joined(results.map(\.text), after: context)
+    textDocumentProxy.insertText(text)
+    machine.inserted(.init(text: text, raw: TextInsertion.joined(results.map(\.raw), after: context)), now: Date())
+    refresh()
+  }
+
+  /// Puts what was heard in place of the text that was inserted, unless the field has changed since.
+  private func undo() {
+    guard let insertion = machine.undo else { return }
+    machine.endUndo()
+    guard insertion.isStillThere(before: textDocumentProxy.documentContextBeforeInput) else {
+      return show(hint: "The text has changed, so it was left as it is.")
+    }
+    for _ in insertion.text { textDocumentProxy.deleteBackward() }
+    textDocumentProxy.insertText(insertion.raw)
+    refresh()
+  }
+
+  /// One of the keyboard's own keys.
+  private func type(_ text: String) {
+    endUndo()
+    textDocumentProxy.insertText(text)
+  }
+
+  private func endUndo() {
+    guard machine.undo != nil else { return }
+    machine.endUndo()
+    refresh()
+  }
+
+  // MARK: - Opening the app and Settings
 
   /// A keyboard has no call of its own to open an app; its host's UIApplication, up the responder chain, has.
   private func open(_ url: URL, then done: @escaping (Bool) -> Void) {
@@ -95,73 +158,100 @@ final class KeyboardViewController: UIInputViewController {
     open(url) { [weak self] in if !$0 { self?.show(hint: "Could not open OpenWhispr Local.") } }
   }
 
+  /// The app's page in Settings has the microphone switch, and Keyboards with Full Access.
+  private func openSettings() {
+    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+    open(url) { [weak self] in
+      if !$0 { self?.show(hint: "Open Settings yourself, then Apps, then OpenWhispr Local.") }
+    }
+  }
+
   // MARK: - What it shows
 
   private func refresh() {
-    let phase = remote.phase
-    let isResting = phase == .resting
+    machine.hasFullAccess = hasFullAccess
+    let isResting = machine.phase == .resting
     languageButton.isEnabled = isResting
     modePicker.isEnabled = isResting
 
-    var isRecording = false
-    var isBusy = false
-    var title = "Dictate", symbol = "mic.fill", color = KeyboardColor.accent
-    var status: String?
-    switch phase {
-    case .resting: break
-    case .starting: (title, symbol, color, status) = ("Cancel", "xmark", KeyboardColor.key, "Starting…")
-    case .recording:
-      isRecording = true
-      (title, symbol, color) = ("Stop", "stop.fill", KeyboardColor.stop)
-    case .transcribing: (isBusy, status) = (true, "Transcribing…")
-    case .cleaning: (isBusy, status) = (true, "Cleaning up…")
-    }
+    let state = machine.state
+    let isListening = state == .listening
+    showMain(machine.mainButton, isLive: isListening)
+    showSide(machine.sideButton)
 
-    var pill = UIButton.Configuration.filled()
-    pill.cornerStyle = .capsule
-    pill.title = title
-    pill.image = UIImage(systemName: symbol)
-    pill.imagePadding = 5
-    pill.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
-    pill.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
-    pill.baseBackgroundColor = color
-    pill.baseForegroundColor = color == KeyboardColor.accent ? KeyboardColor.panel : .white
-    pill.showsActivityIndicator = isBusy
-    if isBusy { pill.title = nil }
-    dictateButton.configuration = pill
-    dictateButton.isEnabled = !isBusy
-    dictateButton.accessibilityLabel = isBusy ? status : title
-
-    // While something runs, that is what the strip says; a hint waits until it is over.
-    let text = isResting ? hint ?? (hasFullAccess ? nil : Self.needsFullAccess) : status
+    // While it listens the words are small, above the waveform; else they take its place.
+    let text = isListening ? nil : machine.message
     message.text = text
     message.isHidden = text == nil
+    listening.text = isListening ? machine.message : nil
     waveform.isHidden = text != nil
-    waveform.color = isRecording ? KeyboardColor.accent : UIColor(white: 1, alpha: 0.3)
-    waveform.levels = isRecording ? remote.levels : []
+    waveformCenter?.constant = isListening ? 6 : 0
+    waveform.color = isListening ? KeyboardColor.live : UIColor(white: 1, alpha: 0.3)
+    waveform.levels = isListening ? remote.levels : []
 
-    if isResting {
+    if !machine.needsTime {
       ticker?.invalidate()
       ticker = nil
     } else if ticker == nil {
-      ticker = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.remote.tick() }
+      ticker = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
     }
+  }
+
+  private func tick() {
+    remote.tick()
+    let before = machine.state
+    machine.advance(to: Date())
+    if machine.state != before || !machine.needsTime { refresh() }
+  }
+
+  private func showMain(_ button: DictationStateMachine.Button?, isLive: Bool) {
+    var pill = UIButton.Configuration.filled()
+    pill.cornerStyle = .capsule
+    pill.imagePadding = 5
+    pill.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+    pill.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
+    pill.titleLineBreakMode = .byTruncatingTail
+    var color = KeyboardColor.accent
+    switch button {
+    case .dictate: (pill.title, pill.image) = ("Dictate", UIImage(systemName: "mic.fill"))
+    case .retry: (pill.title, pill.image) = ("Retry", UIImage(systemName: "arrow.clockwise"))
+    case .openSettings: pill.title = "Open Settings"
+    case .cancel: (pill.title, pill.image, color) = ("Cancel", UIImage(systemName: "xmark"), KeyboardColor.key)
+    case .stop:
+      (pill.title, pill.image) = ("Stop", UIImage(systemName: "stop.fill"))
+      color = isLive ? KeyboardColor.live : KeyboardColor.key
+    case .discard, .undo, nil:
+      pill.showsActivityIndicator = true
+      color = KeyboardColor.key
+    }
+    pill.baseBackgroundColor = color
+    pill.baseForegroundColor = color == KeyboardColor.key ? .white : KeyboardColor.panel
+    dictateButton.configuration = pill
+    dictateButton.isEnabled = button != nil
+    dictateButton.accessibilityLabel = pill.title ?? machine.message
+  }
+
+  private func showSide(_ button: DictationStateMachine.Button?) {
+    sideButton.isHidden = button == nil
+    guard let button else {
+      sideButton.configuration = nil  // so that it takes no room
+      return
+    }
+    var side = UIButton.Configuration.filled()
+    side.cornerStyle = .capsule
+    side.baseBackgroundColor = KeyboardColor.key
+    side.baseForegroundColor = .white
+    side.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+    side.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
+    if button == .undo { side.title = "Undo" } else { side.image = UIImage(systemName: "xmark") }
+    sideButton.configuration = side
+    sideButton.accessibilityLabel = button == .undo ? "Undo" : "Discard"
   }
 
   private func show(hint text: String) {
-    hint = text
-    hintTimer?.invalidate()
-    hintTimer = Timer.scheduledTimer(withTimeInterval: Self.hintSeconds, repeats: false) { [weak self] _ in
-      self?.clearHint()
-    }
+    machine.show(hint: text, now: Date())
     refresh()
     UIAccessibility.post(notification: .announcement, argument: text)
-  }
-
-  private func clearHint() {
-    hintTimer?.invalidate()
-    hint = nil
-    refresh()
   }
 
   // MARK: - The pickers
@@ -255,28 +345,41 @@ final class KeyboardViewController: UIInputViewController {
     message.numberOfLines = 2
     message.adjustsFontSizeToFitWidth = true
     message.minimumScaleFactor = 0.8
-    dictateButton.addAction(UIAction { [weak self] _ in self?.tapDictate() }, for: .touchUpInside)
+    listening.font = .systemFont(ofSize: 11, weight: .medium)
+    listening.textColor = KeyboardColor.live
+    dictateButton.addAction(UIAction { [weak self] _ in self?.tapMain() }, for: .touchUpInside)
+    sideButton.addAction(UIAction { [weak self] _ in self?.tapSide() }, for: .touchUpInside)
+    for button in [dictateButton, sideButton] {
+      button.setContentHuggingPriority(.required, for: .horizontal)
+      button.setContentCompressionResistancePriority(.required, for: .horizontal)
+    }
+    message.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    let buttons = row([sideButton, dictateButton])
     let strip = UIView()
     strip.backgroundColor = KeyboardColor.strip
     strip.layer.cornerRadius = 14
     strip.layer.cornerCurve = .continuous
-    for part in [waveform, message, dictateButton] {
+    for part in [waveform, listening, message, buttons] {
       part.translatesAutoresizingMaskIntoConstraints = false
       strip.addSubview(part)
     }
+
+    let waveformCenter = waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor)
+    self.waveformCenter = waveformCenter
 
     globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
     let marks = [
       (",", "Comma"), (".", "Period"), ("?", "Question mark"), ("!", "Exclamation mark"), ("'", "Apostrophe"),
       ("\"", "Quotation mark"),
     ].map { mark, name in
-      KeyboardKey(title: mark, name: name) { [weak self] in self?.textDocumentProxy.insertText(mark) }
+      KeyboardKey(title: mark, name: name) { [weak self] in self?.type(mark) }
     }
-    let space = KeyboardKey(title: "space", name: "Space") { [weak self] in self?.textDocumentProxy.insertText(" ") }
+    let space = KeyboardKey(title: "space", name: "Space") { [weak self] in self?.type(" ") }
     let delete = KeyboardKey(symbol: "delete.left", name: "Delete", repeats: true) { [weak self] in
+      self?.endUndo()
       self?.textDocumentProxy.deleteBackward()
     }
-    let enter = KeyboardKey(symbol: "return", name: "Return") { [weak self] in self?.textDocumentProxy.insertText("\n") }
+    let enter = KeyboardKey(symbol: "return", name: "Return") { [weak self] in self?.type("\n") }
     let keys = row([globe] + marks + [space, delete, enter])
     keys.spacing = 5
 
@@ -300,16 +403,19 @@ final class KeyboardViewController: UIInputViewController {
 
       strip.heightAnchor.constraint(equalToConstant: 60),
       waveform.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: 14),
-      waveform.trailingAnchor.constraint(equalTo: dictateButton.leadingAnchor, constant: -12),
-      waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-      waveform.heightAnchor.constraint(equalToConstant: 36),
+      waveform.trailingAnchor.constraint(equalTo: buttons.leadingAnchor, constant: -12),
+      waveformCenter,
+      waveform.heightAnchor.constraint(equalToConstant: 32),
       message.leadingAnchor.constraint(equalTo: waveform.leadingAnchor),
       message.trailingAnchor.constraint(equalTo: waveform.trailingAnchor),
       message.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-      dictateButton.trailingAnchor.constraint(equalTo: strip.trailingAnchor, constant: -8),
-      dictateButton.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-      dictateButton.heightAnchor.constraint(equalToConstant: 44),
-      dictateButton.widthAnchor.constraint(equalToConstant: 116),
+      listening.leadingAnchor.constraint(equalTo: waveform.leadingAnchor),
+      listening.topAnchor.constraint(equalTo: strip.topAnchor, constant: 5),
+      buttons.trailingAnchor.constraint(equalTo: strip.trailingAnchor, constant: -8),
+      buttons.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
+      buttons.heightAnchor.constraint(equalToConstant: 44),
+      dictateButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 116),
+      sideButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 44),
 
       keys.heightAnchor.constraint(equalToConstant: 44),
       delete.widthAnchor.constraint(equalToConstant: 42),
