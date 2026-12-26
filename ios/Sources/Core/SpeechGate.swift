@@ -61,7 +61,8 @@ enum SpeechGate {
 /// no first word is cut off, and goes on a little after the last, so short pauses stay in.
 struct SpeechSmoother {
   static let preRollMs = 450
-  /// This much voice in a row starts a stretch; less is a click.
+  /// This much voice in a row starts a stretch; less is a click. FluidAudio's frames are longer than this, so there one
+  /// frame with voice is enough.
   static let onsetMs = 60
   static let hangoverMs = 450
 

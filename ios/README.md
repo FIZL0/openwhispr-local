@@ -85,6 +85,8 @@ Layout:
   - `IPC.swift`: the messages between the keyboard and the app.
   - `PendingResult.swift`: the dictations kept until the keyboard confirms inserting them, one file each.
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
+  - `SpeechGate.swift`: decides before transcription whether a recording is dropped, holds no speech, or is
+    transcribed, and cuts its long pauses.
   - `TextChunks.swift`: cuts a transcript at sentence ends, and joins the cleaned parts again.
 - `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.
 - `patches`, `tests`.
