@@ -1,0 +1,24 @@
+Ribbon 1 widens Parakeet TDT v3's 8,192-token vocabulary to 8,198 tokens (blank ID 8198). FluidAudio 0.18.5
+overwrites the caller's blank ID with v3's 8192, so token 8192 decodes as blank. Keep a larger blank ID the caller
+set for a v3-family model (the same change as upstream openwhispr-mobile/scripts/ensure-patched-fluidaudio.js).
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
+@@ -308,13 +308,16 @@
+ 
+         // Adapt config to match the loaded model version
+         // Step 1: Adapt blankId if needed (e.g. default 8192 but tdtJa needs 3072)
++        let modelBlankId =
++            models.version.isV3Family && config.tdtConfig.blankId > models.version.blankId
++            ? config.tdtConfig.blankId : models.version.blankId
+         var workingConfig = config
+-        if config.tdtConfig.blankId != models.version.blankId {
++        if config.tdtConfig.blankId != modelBlankId {
+             let adaptedTdtConfig = TdtConfig(
+                 includeTokenDuration: config.tdtConfig.includeTokenDuration,
+                 maxSymbolsPerStep: config.tdtConfig.maxSymbolsPerStep,
+                 durationBins: config.tdtConfig.durationBins,
+-                blankId: models.version.blankId,
++                blankId: modelBlankId,
+                 boundarySearchFrames: config.tdtConfig.boundarySearchFrames,
+                 maxTokensPerChunk: config.tdtConfig.maxTokensPerChunk,
+                 consecutiveBlankLimit: config.tdtConfig.consecutiveBlankLimit

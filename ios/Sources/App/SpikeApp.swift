@@ -1,0 +1,68 @@
+import SwiftUI
+import UIKit
+
+@main
+struct SpikeApp: App {
+  var body: some Scene {
+    WindowGroup { SpikeView(log: SpikeLog.shared) }
+  }
+}
+
+/// The feasibility spike's one screen: what linked, whether the App Group and the keyboard work, and the two tests.
+struct SpikeView: View {
+  @ObservedObject var log: SpikeLog
+  @ViewState private var keyboardSeen = "not yet"
+
+  var body: some View {
+    NavigationView {
+      List {
+        Section("Linked") {
+          Text(RibbonTest.linkCheck).font(.footnote)
+          Text("llama.cpp: " + CleanupTest.systemInfo).font(.footnote)
+          Text("Device RAM: \(Spike.mb(ProcessInfo.processInfo.physicalMemory))").font(.footnote)
+        }
+        Section("Keyboard") {
+          Text(AppGroup.resolved.map { "App Group: \($0.id)" } ?? "App Group: none (\(AppGroup.candidates.joined(separator: ", ")))")
+            .font(.footnote)
+          Text("Keyboard last opened: \(keyboardSeen)").font(.footnote)
+          Text("Settings › General › Keyboard › Keyboards › Add New Keyboard › OpenWhispr Local").font(.footnote)
+            .foregroundColor(.secondary)
+        }
+        Section("Tests") {
+          Button("Test cleanup (downloads Text Edit 2B, 1.3 GB)") { start(CleanupTest.run) }.disabled(log.busy)
+          Button("Test Ribbon (downloads Ribbon 1, 556 MB)") { start(RibbonTest.run) }.disabled(log.busy)
+          if log.busy { Text(log.progress).font(.footnote).foregroundColor(.secondary) }
+        }
+        Section("Log") {
+          Text(log.lines.isEmpty ? "Nothing yet." : log.text).font(.system(.footnote, design: .monospaced))
+            .textSelection(.enabled)
+          Button("Copy log") { UIPasteboard.general.string = log.text }
+        }
+        Section {
+          Text("OpenWhispr Local is an unofficial fork, not affiliated with OpenWhispr / Gizmo Labs.")
+            .font(.footnote).foregroundColor(.secondary)
+        }
+      }
+      .navigationTitle("OpenWhispr Local spike")
+      .onAppear(perform: refresh)
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in refresh() }
+    }
+  }
+
+  private func refresh() {
+    guard let t = AppGroup.defaults?.double(forKey: AppGroup.keyboardSeenKey), t > 0 else { return }
+    keyboardSeen = DateFormatter.localizedString(from: Date(timeIntervalSince1970: t), dateStyle: .short, timeStyle: .medium)
+  }
+
+  private func start(_ test: @escaping (SpikeLog) async -> Void) {
+    log.busy = true
+    // Keep the screen on: a download or a load must not be cut off by auto-lock.
+    UIApplication.shared.isIdleTimerDisabled = true
+    Task {
+      await test(log)
+      log.busy = false
+      log.progress = ""
+      UIApplication.shared.isIdleTimerDisabled = false
+    }
+  }
+}
