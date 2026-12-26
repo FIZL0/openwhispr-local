@@ -22,3 +22,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Copied and patched code (in this repo, under ios/):
+
+- ios/Sources/App/ZipArchiveExtractor.swift and ios/Sources/App/MemoryProbe.swift: copied from OpenWhispr,
+  openwhispr-mobile/modules/parakeet-asr/ios/ (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc.
+  (the notice above).
+- ios/patches/fluidaudio-ribbon-blank-id.patch: the change made by upstream's
+  openwhispr-mobile/scripts/ensure-patched-fluidaudio.js. MIT License (the notice above).
+
+Third-party code that the build downloads and bundles (not in this repo):
+
+- FluidAudio (https://github.com/FluidInference/FluidAudio), 0.18.5, Apache License 2.0. Downloaded at its pinned
+  revision, patched and compiled into the app. The app also bundles ribbon-sample.wav, FluidAudio's test recording
+  Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav (Apache-2.0; FluidAudio's
+  tests say the speaker cleared it for public release).
+- llama.cpp (https://github.com/ggml-org/llama.cpp), release b13714, MIT License, Copyright (c) 2023-2026 The ggml
+  authors. Bundled as llama.framework.

@@ -1,0 +1,134 @@
+# iOS app and keyboard
+
+The iOS app and keyboard extension of OpenWhispr Local. iOS 17+, arm64. Bundle ids `com.ryha.openwhisprlocal`
+(the app) and `com.ryha.openwhisprlocal.keyboard` (the keyboard), App Group `group.com.ryha.openwhisprlocal`.
+It is built on Linux with no Mac or Xcode, the same way `~/repos/comeover/ios` and `~/repos/iFizBox` build
+their native apps (see iFizBox's `docs/native.md`, "Building on Linux").
+Right now it is the feasibility spike. It checks that the build links FluidAudio and llama.cpp and that both run
+on the phone. The spec is `docs/superpowers/specs/2026-12-25-openwhispr-local-design.md`, section "First task:
+feasibility spike". OpenWhispr Local is unofficial and not affiliated with OpenWhispr or Gizmo Labs.
+
+## What the build needs
+
+- `SWIFT_TOOLCHAIN`: a swift.org Linux toolchain 6.4.x, matching the SDK. On this machine it is
+  `~/.local/share/swift/swift-6.4.2-RELEASE-ubuntu24.04`.
+- `IOS_SDK`: an `iPhoneOS27.1.sdk` extracted from an Xcode `.xip`. On this machine it is
+  `~/.local/share/ios-sdk/iPhoneOS27.1.sdk`. `~/repos/iFizBox/tools/ios-sdk.sh` makes one.
+- `LD64_LLD`: an `ld64.lld`. The default is rustup's `gcc-ld/ld64.lld`, else `ld64.lld` on PATH.
+- `RCODESIGN`: `rcodesign`, on PATH or at `~/.cargo/bin/rcodesign` (`cargo install apple-codesign`).
+- clang, curl, patch, unzip, zip, sha256sum.
+
+## Dependencies
+
+The versions are pinned in `build.sh` and checked by sha256. Each one is downloaded once into `OWL_DEPS_CACHE`
+(default `~/.cache/openwhispr-local`).
+
+- FluidAudio 0.18.5, commit `84f3724aa6fd7b53cb90360270acdf0276665fb4`, the revision upstream OpenWhispr pins.
+  The source is the GitHub tarball, Apache-2.0. It is patched with `ios/patches/fluidaudio-ribbon-blank-id.patch`:
+  Ribbon 1 has an 8,198-token vocabulary, so the caller's blank ID 8198 is kept. It is the same change as
+  upstream's `ensure-patched-fluidaudio.js`.
+  - `build.sh` compiles its Swift sources with `-swift-version 6 -D Diarizer -package-name FluidAudio`. TTS is left
+    off. Every TTS file is `#if TTS`, so it compiles to nothing. The two C helpers, `FastClusterWrapper.cpp` and
+    `MachTaskSelf.c`, are compiled too.
+  - The compiled module is cached in the deps cache as `fluidaudio-<key>`. The key is the revision, the patches,
+    the swiftc version, the SDK name and the flags. Worktrees share it. The first build takes about 3 minutes;
+    later builds reuse the cache.
+  - NemoTextProcessing, a prebuilt binary target in FluidAudio's `Package.swift`, is not linked. FluidAudio uses
+    it only under `canImport`.
+- llama.cpp release b13714 (2026-12-25): the `ios-arm64` slice of the official `llama-b13714-xcframework.zip`.
+  It is a dynamic `llama.framework` with the Metal kernels embedded, and it has the qwen35 architecture. The app
+  embeds it in `OpenWhisprLocal.app/Frameworks/` (rpath `@executable_path/Frameworks`). Headers and Modules are
+  removed from the copy.
+
+## Build, check
+
+- `ios/build.sh --unsigned` (also the default with no argument) writes `ios/build/OpenWhisprLocal-unsigned.ipa`.
+  It holds `Payload/OpenWhisprLocal.app` with `Frameworks/llama.framework` and
+  `PlugIns/OpenWhisprLocalKeyboard.appex`.
+  - rcodesign ad hoc signs each bundle with its entitlements embedded (the App Group from
+    `ios/Bundle/*.entitlements`). AltStore or SideStore reads them to register the App Group for the user's
+    Apple ID when they sign on the phone.
+  - This machine has no signing identity for the app, so there is no signed mode.
+- `ios/build.sh --compile` compiles and links only.
+- `ios/build.sh --probe` says what is missing and exits 3.
+- `ios/VERSION` holds major.minor (`0.1`). `build.sh` appends the commit count.
+- `ios/check.sh` (run by `tools/check.sh`) runs `python3 -I tests/bundle_check.py` first. That checks the
+  Info.plists and entitlements in `ios/Bundle` against the spec: the keyboard-service extension point,
+  `RequestsOpenAccess` true, the keyboard id as the app id plus `.keyboard`, and the App Group in both. Then it
+  runs `build.sh --compile`. When `build.sh --probe` finds the toolchain missing, the compile is skipped with a
+  note.
+
+Layout:
+
+- `Sources/App`: the app.
+- `Sources/Keyboard`: the keyboard extension.
+- `Sources/Shared`: compiled into both targets. `Sources/Core` joins it once it exists.
+- `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.
+- `patches`, `tests`.
+
+## The spike app
+
+The app has one screen.
+
+- Linked: calls one FluidAudio symbol (`ModelNames.ASR`) and `llama_print_system_info()`. It shows the device RAM.
+- Keyboard: the App Group the app found, and when the keyboard last opened.
+- Test cleanup: downloads OpenWhispr Text Edit 2B (GGUF, 1.27 GB) from the pinned Hugging Face URL and checks its
+  sha256. It loads the model with all layers on Metal, `n_ctx` 4096 and a q8_0 KV cache. It runs one greedy
+  completion with upstream's system prompt and Qwen 3.5 ChatML with an empty think block. It logs load time,
+  prompt and generation tokens/s, total time, peak footprint, lowest headroom, and the raw and cleaned text.
+- Test Ribbon: downloads the Ribbon 1 Core ML zip (556 MB) and unpacks it with the copied upstream
+  `ZipArchiveExtractor`. It loads the model the way upstream's `ParakeetASRModule` does: preprocessor on CPU, the
+  rest on CPU and Neural Engine, as v3 with blank ID = vocabulary max + 1. It transcribes the bundled
+  `ribbon-sample.wav` twice. It logs load time, speed against real time, the text, and memory.
+- Models go in the App Group container (`Models/`), or in Application Support when there is no App Group. They
+  are excluded from backup.
+- The log is also written to `Documents/spike-log.txt`, which the Files app can read. A Copy log button copies it.
+- Keyboard: a minimal spike. It shows a title, the App Group and Full Access status, a globe key when iOS asks for
+  one, "Insert test text", space and backspace. It stamps the time it opened into the App Group defaults.
+
+## Gotchas
+
+- Never write `@State`. The iOS 27 SDK declares it as a macro too, and the macro's plugin ships only in Xcode. Use
+  `@ViewState` (`Sources/Shared/ViewState.swift`), as comeover does.
+- llama.cpp's first call starts the Metal backend. That includes any call that touches the backend registry, even
+  `llama_print_system_info`. The backend compiles the embedded Metal source on the phone. On a fresh install that
+  took over 10 s, and on the main thread the launch watchdog killed the app (0x8BADF00D, scene-create). Later
+  launches took 0.05 s, because the compiled shaders are cached. So start llama.cpp off the main thread, early
+  (prewarm), and expect the first run after an install to be slow.
+- The Metal backend decodes asynchronously. Time a prompt only after `llama_synchronize(ctx)`, or its time shows up
+  in the first generated token.
+- `llama_model_params` has no `use_mmap` at b13714. `load_mode` replaces it, and the default mmaps.
+- FluidAudio needs `-package-name`, because it uses `package` access. Do not leave out its TTS files. Without
+  `-D TTS` they compile to nothing, but `ModelNames.swift` refers to PocketTts types, so excluding the folder
+  breaks the build.
+- The keyboard appex links with `-e _NSExtensionMain` and `-fapplication-extension`. lld points LC_MAIN at the stub
+  for Foundation's NSExtensionMain, as ld64 does, and iOS registers the keyboard.
+- AltStore or SideStore may rename the App Group when they sign (adding the team ID) and list the real names in
+  Info.plist `ALTAppGroups`. `Sources/Shared/AppGroup.swift` tries `ALTAppGroups`, then
+  `group.com.ryha.openwhisprlocal`, then `group.<bundle id>`. It uses the first one iOS gives a container for. Not
+  yet seen on a phone signed by AltStore.
+- A development profile with a wildcard App ID (`com.ryha.*`) carries no App Group. A build signed that way
+  (iFizBox's `ui-15.sh install`) runs with "App Group: none" and keeps its models in Application Support.
+- The iPhone 15 Pro rig: lock it with `env -u AGENT_SLOT ~/repos/iFizBox/tools/ui-15.sh lock <ID>`. With
+  `AGENT_SLOT` set, another runner's task that finished in a slot of the same name freed the lock in the middle of
+  a test. The rig's tidy then closed the app and locked the screen.
+
+## Results so far
+
+iPhone 15 Pro (8 GB, iOS 27), 2026-12-25, signed with the rig's ad hoc profile.
+
+- Test Ribbon: download and unpack 13.1 s. First load 11.2 s. 16.9 s of audio in 0.24 s (70x real time). Text:
+  "Diff means comparing what is net new. So what is the difference between the old code and the net new code and
+  analyzing if there's any bugs or problems in that difference?" Peak footprint 770 MB.
+- Test cleanup: load 0.19 s (mmap). Prompt 79 tokens in 0.23 s (351 tokens/s). Generate 33 tokens in 1.12 s
+  (29.3 tokens/s). Cleanup 1.35 s total. Peak footprint 227 MB. Output: "I was thinking that we should move the meeting to
+  Thursday because half the team is out on Wednesday, and also can you send me the slides before then? Thanks."
+- Keyboard: Settings > Apps > OpenWhispr Local shows Keyboards > OpenWhispr Local. It is registered, but not
+  enabled or opened.
+- The person's iPhone 18 Pro: results pending. They install it through AltStore.
+
+## Install
+
+Install through AltStore or SideStore. It signs with the user's Apple ID, and registers the App IDs (app and
+keyboard) and the App Group. Then go to Settings > General > Keyboard > Keyboards > Add New Keyboard > OpenWhispr
+Local.
