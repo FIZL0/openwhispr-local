@@ -77,6 +77,8 @@ Layout:
   - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dots when nothing is
     recorded.
   - `KeyboardKey.swift`: the keyboard's colours, and one key of the bottom row. A key can repeat while it is held down.
+  - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
+    keyboard, so a menu had room for one or two rows.
   - `AppIcon.swift`: the app's icon, drawn in code for the top row.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
   test builds only.

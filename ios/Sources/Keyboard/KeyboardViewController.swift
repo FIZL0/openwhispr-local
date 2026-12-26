@@ -19,6 +19,9 @@ final class KeyboardViewController: UIInputViewController {
   private let dictateButton = UIButton(type: .system)
   private let globe = KeyboardKey(symbol: "globe", name: "Next keyboard")
 
+  private var languageList: LanguageList?
+  private var panelBottom: NSLayoutConstraint?
+
   private var ticker: Timer?
   private var hint: String?
   private var hintTimer: Timer?
@@ -61,6 +64,7 @@ final class KeyboardViewController: UIInputViewController {
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
     remote.disappear()
+    closeLanguages()
     ticker?.invalidate()
     ticker = nil
   }
@@ -182,15 +186,46 @@ final class KeyboardViewController: UIInputViewController {
   }
 
   /// Ribbon 1 knows some of the languages; the rest need the person's own transcription server.
-  private func languageActions() -> [UIAction] {
+  private func languages() -> [DictationLanguage] {
     let current = settings.language
     let hasServer = settings.remoteTranscription != nil
-    return DictationLanguage.all.filter { $0.onDevice || hasServer || $0.code == current }.map { language in
-      UIAction(title: language.label, state: language.code == current ? .on : .off) { [weak self] _ in
-        self?.settings.language = language.code
+    return DictationLanguage.all.filter { $0.onDevice || hasServer || $0.code == current }
+  }
+
+  private func openLanguages() {
+    closeLanguages()
+    let list = LanguageList(
+      languages: languages(), current: settings.language,
+      pick: { [weak self] in
+        self?.settings.language = $0.code
         self?.refreshPickers()
-      }
-    }
+        self?.closeLanguages()
+      },
+      close: { [weak self] in self?.closeLanguages() })
+    list.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(list)
+    let height = list.heightAnchor.constraint(equalToConstant: LanguageList.height)
+    height.priority = .init(999)
+    NSLayoutConstraint.activate([
+      list.topAnchor.constraint(equalTo: view.topAnchor),
+      list.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+      list.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      list.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      height,
+    ])
+    panelBottom?.isActive = false  // the keyboard grows to the list's height
+    languageList = list
+    view.layoutIfNeeded()
+    list.showCurrent()
+    UIAccessibility.post(notification: .screenChanged, argument: list)
+  }
+
+  private func closeLanguages() {
+    guard let list = languageList else { return }
+    list.removeFromSuperview()
+    languageList = nil
+    panelBottom?.isActive = true
+    UIAccessibility.post(notification: .screenChanged, argument: languageButton)
   }
 
   // MARK: - Layout
@@ -205,10 +240,7 @@ final class KeyboardViewController: UIInputViewController {
     icon.clipsToBounds = true
     icon.accessibilityLabel = "Open OpenWhispr Local"
 
-    languageButton.showsMenuAsPrimaryAction = true
-    languageButton.menu = UIMenu(title: "Language", children: [
-      UIDeferredMenuElement.uncached { [weak self] in $0(self?.languageActions() ?? []) }
-    ])
+    languageButton.addAction(UIAction { [weak self] _ in self?.openLanguages() }, for: .touchUpInside)
     languageButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
     for (i, mode) in DictationMode.allCases.enumerated() {
@@ -256,6 +288,7 @@ final class KeyboardViewController: UIInputViewController {
     stack.translatesAutoresizingMaskIntoConstraints = false
     view.addSubview(stack)
     let bottom = stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6)
+    panelBottom = bottom
     bottom.priority = .init(999)  // iOS lays the keyboard out at other heights while it slides in
     NSLayoutConstraint.activate([
       stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
