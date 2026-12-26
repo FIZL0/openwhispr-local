@@ -21,6 +21,7 @@ struct ServerView: View {
           .accessibilityIdentifier("serverAddress")
         LabeledContent("API key") {
           SecureField("None", text: edited(kind == .cleanup ? \.remoteCleanupKey : \.remoteTranscriptionKey))
+            .textContentType(.oneTimeCode)  // else iOS offers to save the key as a password
             .multilineTextAlignment(.trailing)
             .accessibilityIdentifier("serverKey")
         }

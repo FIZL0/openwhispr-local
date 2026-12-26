@@ -55,13 +55,22 @@ On the Test iPhone, 2026-12-26:
   unreachable server was seen on the phone.
 - The 4B models and the Summary models: not downloaded or run. Their sizes and hashes come from Hugging Face's file
   list.
+- A real transcription server.
 - A download over mobile data.
 - An iPhone 18 Pro.
 
 ## Simulator
 
-SIMULATOR-RESULT
+iPhone 18 Pro, iOS 27.2, light mode: Settings, Models (with the 4B rows, as it reports 31 GB of memory), Keyboard,
+Language, Word list, both servers and About. Nothing is cut off. The Test buttons went to a small test server on this
+desktop that wants a key and passes cleanup on to Ollama:
+
+- Cleanup: no key and a wrong key each gave their own message. With the right key it showed the cleaned sentence
+  (7.2 s, the model's first load).
+- Transcription: the server got the test recording and the model name whisper-1. Its answer was made up: there is no
+  speech server here.
+- iOS offered to save the API key as a password. Fixed with the content type of a one-time code.
 
 ## Pictures
 
-Pictures from the Test iPhone are in this folder.
+`iphone-downloads.png`, `iphone-screens.png` and `simulator.png`, in this folder.
