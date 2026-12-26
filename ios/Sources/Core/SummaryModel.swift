@@ -50,7 +50,7 @@ enum SummaryModel: String, Codable, CaseIterable, Sendable {
   }
 
   /// The cleanup model of the same size.
-  private var peer: CleanupModel {
+  var peer: CleanupModel {
     switch self {
     case .qwen08B: return .textEdit08B
     case .qwen2B: return .textEdit2B

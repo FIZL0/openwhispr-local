@@ -121,8 +121,11 @@ final class LlamaEngine {
     return true
   }
 
-  /// The model's reply at temperature 0. `source` is the text the reply is likely to repeat.
-  func complete(_ prompt: String, source: String, maxTokens: Int, stop: StopFlag) throws -> String {
+  /// The model's reply at temperature 0. `source` is the text the reply is likely to repeat. With `isDone` the reply also
+  /// ends when that says so of what there is after a new line, and one that runs out of room is given as far as it got.
+  func complete(
+    _ prompt: String, source: String, maxTokens: Int, stop: StopFlag, isDone: ((String) -> Bool)? = nil
+  ) throws -> String {
     self.stop = stop
     stats = Stats()
     var start = now()
@@ -149,7 +152,11 @@ final class LlamaEngine {
     var position = tokens.count
     while !llama_vocab_is_eog(vocab, next) {
       reply.append(next)
-      guard reply.count < maxTokens, position + 1 < settings.contextSize else { throw Failure.truncated }
+      guard reply.count < maxTokens, position + 1 < settings.contextSize else {
+        if isDone != nil { break }
+        throw Failure.truncated
+      }
+      if let isDone, text(of: [next]).contains("\n"), isDone(text(of: reply)) { break }
       let room = min(settings.contextSize - position - 1, maxTokens - reply.count)
       let guess = Array(guesser.guess(after: reply).prefix(max(0, room)))
       try decode(([next] + guess)[...], from: position, logits: .all)
