@@ -210,6 +210,8 @@ Meeting mode records a long meeting in the background and transcribes it as it g
 - `MeetingCapture.swift`: the microphone. It writes the sound as it comes, and goes on in the same file after an
   interruption.
 - `CaptureHealthPolicy.swift`: when the audio engine has stopped (a call, Siri, an alarm), and when to restart it.
+- `InterruptionWait.swift`: when to try for the microphone in an interruption that iOS announced. In the background,
+  only once iOS says it is over.
 - `MeetingRecordingWriter.swift`: writes the 16 kHz mono WAV file and keeps its header up to date.
 - `WavHeader.swift`: the 44-byte WAV header.
 - `MeetingAudio.swift`: reads the file while it is still written, and `MeetingChunker`, which cuts it into chunks.
@@ -240,9 +242,11 @@ After a kill, `MeetingRecovery` runs at the next launch. It repairs the WAV head
 starts the transcription again. After 3 launches in a row that get no further, the meeting is `failed`, and its
 screen offers "Transcribe again". The recording is kept.
 
-In an interruption the Live Activity says "Recording paused", and the app says it goes on when the microphone is free.
-The same `audio.wav` goes on when iOS gives the microphone back. The time lost to the interruption is not in the meeting's
-length.
+iOS announces an interruption (a call, Siri, a timer) and its end. In the background the app waits for the end, then
+goes on in the same `audio.wav`. Measured on the iPhone 15 Pro: 0.3 s after a timer that rang for 47 s was stopped.
+On screen it also tries by itself after 10 s, in case iOS never sends the end. If the end never comes in the
+background, the meeting stays paused until the app is opened, and the Live Activity says "Recording paused". The time
+lost is not in the meeting's length.
 
 Ribbon 1 is shared with the dictation. A meeting holds `RibbonTranscriber.shared` while it transcribes, and releases
 it when it is done, so the model stays loaded for both. A server that did not answer is left alone for 2 minutes.
@@ -300,6 +304,11 @@ A chunk from a server has no word times, and F6 (speakers) needs them.
 - iOS finds an App Intent only through `Metadata.appintents`, which Xcode writes. `ios/intent_metadata.py` writes it
   for `EndMeetingIntent`, in the app and in the extension. Without a match the End button does nothing.
 - iOS starts a Live Activity only while the app is on screen, and ends it after 8 hours.
+- After an interruption, in the background: (1) do not call `setActive` before iOS says the interruption is over. With
+  a mixing session it succeeds while the timer still rings. iOS then never sends the end, and `engine.start` fails
+  from then on (`com.apple.coreaudio.avfaudio` 2003329396). (2) Do not set the same category again either. iOS then
+  treats the session as one that does not mix, and refuses with 560557684 (cannot interrupt others), as it does
+  every session that does not mix. Measured in Dec 2026 on the iPhone 15 Pro (`docs/device-testing.md`).
 
 ## Results so far
 
