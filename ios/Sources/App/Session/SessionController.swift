@@ -392,6 +392,10 @@ final class SessionController {
       guard !outcome.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         return report(.noSpeech, for: id, "No speech was heard.")
       }
+      // The person discarded it just after the recording had stopped by itself.
+      if let stop = parts.channel.latest(StopDictation.self)?.message, stop.dictation == id, stop.isDiscarded {
+        return try results.confirm(id)
+      }
       _ = try results.deliver(DictationResult(dictation: id, outcome: outcome), over: parts.channel, now: now())
       onTimings?(DictationTimings(
         date: now(), mode: take.options.mode, audioSeconds: audio.duration, speechSeconds: speech.duration,

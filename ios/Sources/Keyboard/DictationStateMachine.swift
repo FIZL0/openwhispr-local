@@ -27,10 +27,13 @@ struct DictationStateMachine {
     let text: String
     let raw: String
 
+    /// A shorter part of the text, such as its last period, can just as well be another text.
+    private static let enough = 20
+
     /// Whether the text before the cursor still ends with what was inserted. iOS may give only the last part of it.
     func isStillThere(before context: String?) -> Bool {
       guard let context, !context.isEmpty else { return false }
-      return context.hasSuffix(text) || text.hasSuffix(context)
+      return context.hasSuffix(text) || (context.count >= Self.enough && text.hasSuffix(context))
     }
   }
 
@@ -130,8 +133,9 @@ struct DictationStateMachine {
     case .transcribing, .cleaning: return .processing(isSlow: isSlow)
     case .resting:
       if !hasFullAccess { return hint.map(State.hint) ?? .needsFullAccess }
-      if let problem { return problem }
+      // A hint first: it can say that the way out of the problem did not work.
       if let hint { return .hint(hint) }
+      if let problem { return problem }
       return undo == nil ? .ready : .canUndo
     }
   }

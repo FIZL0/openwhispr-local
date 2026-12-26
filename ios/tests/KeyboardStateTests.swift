@@ -113,11 +113,13 @@ struct KeyboardStateTests {
     }
     await Harness.test("the inserted text is replaced only while it is still in front of the cursor") {
       for (context, want) in [
-        ("Oh. Hello there.", true), (" Hello there.", true), ("there.", true),
+        ("Oh. Hello there.", true), (" Hello there.", true), ("there.", false), (".", false),
         ("Oh. Hello there. ", false), ("Oh. Hello there", false), ("Something else.", false), ("", false), (nil, false),
       ] as [(String?, Bool)] {
         expect(cleaned.isStillThere(before: context) == want, "\(want) for \(context ?? "nil")")
       }
+      let long = Machine.Insertion(text: "One sentence here. And then a second one here.", raw: "x")
+      expect(long.isStillThere(before: "And then a second one here."), "the last part of a long text")
     }
   }
 
@@ -133,6 +135,11 @@ struct KeyboardStateTests {
         expectEqual(machine.state, state)
         expectEqual(machine.message, "Why")
         expectEqual(machine.mainButton, button)
+        var hinting = machine
+        hinting.show(hint: "Open Settings yourself.", now: at(60))
+        expectEqual(hinting.message, "Open Settings yourself.")
+        hinting.advance(to: at(64))
+        expectEqual(hinting.state, state)
         var next = machine
         next.follow(.starting(UUID()), now: at(61))
         next.follow(.resting, now: at(62))

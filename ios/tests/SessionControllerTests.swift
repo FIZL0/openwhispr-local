@@ -197,6 +197,20 @@ struct SessionControllerTests {
       expectEqual(rig.texts.map(\.dictation), [next])
     }
 
+    await Harness.test("a discard that comes after the recording has ended still leaves no text") {
+      let rig = Rig()
+      await rig.session.open()
+      let id = rig.start()
+      rig.cleaner.before = { [weak rig] in
+        await MainActor.run { try! rig!.channel.send(StopDictation(dictation: id, isDiscarded: true), at: rig!.clock) }
+      }
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts, [])
+      expectEqual(rig.errors, [])
+      expectEqual(rig.results.toRedeliver(appIsAlive: false, now: rig.clock).count, 0)
+    }
+
     await Harness.test("a stop for another dictation stops nothing") {
       let rig = Rig()
       await rig.session.open()

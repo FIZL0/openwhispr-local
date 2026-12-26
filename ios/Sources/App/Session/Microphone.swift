@@ -98,6 +98,8 @@ final class Microphone: Capture {
       if #available(iOS 26.0, *) { options.insert(.bluetoothHighQualityRecording) }
       // Not .measurement: it turns the input gain off, and speech then comes in at about -40 dB.
       try session.setCategory(.playAndRecord, mode: .default, options: options)
+      // Else iOS mutes the keyboard's haptic, which comes when the recording has begun.
+      try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
     }
     // Just after another app opened this one, the first tries can fail.
     for attempt in 1...5 {

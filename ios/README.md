@@ -240,7 +240,7 @@ The strip shows one state at a time. The message and the buttons follow from it:
 | State | When | Large button | Beside it |
 |---|---|---|---|
 | Ready | Nothing else applies. | Dictate | none |
-| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Cancel | none |
+| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Cancel; Stop once the app says it records | none; then Discard |
 | Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop | Discard |
 | Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s it says "Taking longer than usual…". | none (a spinner) | none |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
@@ -252,7 +252,8 @@ The strip shows one state at a time. The message and the buttons follow from it:
 Discard ends the recording and throws it away. It is not transcribed, and nothing of it is kept, not in Recent either.
 Its ID goes in `owl.keyboard.inserted`, so a text that comes all the same is dropped.
 
-Undo puts back the exact raw transcript, and only while the text before the cursor still ends with what was inserted.
+Undo puts back the exact raw transcript, and only while the text before the cursor still ends with what was inserted. When iOS gives only a part of
+that text, the part must be at least 20 characters.
 Typing on the keyboard, Delete or a new dictation ends it.
 
 Without Full Access the large button is Open Settings, and the keyboard does not dictate.
