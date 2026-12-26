@@ -22,8 +22,8 @@ Options:
 - `--wav FILE`: the speech to feed in instead of the bundled sample. It goes in the build as `test-input.wav`.
 - `--out DIR`: the folder for pictures and logs. It must be new or empty. Default `ios/build/device-test/<date-time>`.
 - `--no-build`: use the build already in `ios/build`.
-- `--keep`: leave the app, its keyboard and its data on the phone, models too, so the next run does not download
-  them again. A run without `--keep` cleans up.
+- `--keep`: leave the app, its keyboard and its data on the phone. The next run with `--keep` starts with the
+  downloaded models still there (all else is reset). A run without `--keep` starts empty and cleans up.
 
 Exit codes: 0 every check passed; 1 a check or the build failed; 2 a bad option (the usage is printed); 75 the phone
 stayed busy for `OWL_DEVICE_WAIT` seconds (default 2400); 130 the run was interrupted.
@@ -166,7 +166,9 @@ Other apps signed with the same profile can have the same group, so these rules 
   wav as float buffers in real time, as the microphone would.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
-- `-testReset` deletes our folder in the App Group and the `owl.` keys at launch. It works in test builds only. iOS
+- `-testReset` deletes our folder in the App Group, the `owl.` keys and the app's Documents (its log) at launch. With
+  `-testKeepModels` too, the group's `Models` folder stays. What it could not delete is listed in
+  `Documents/test-reset-failed.txt`, which the script copies. It works in test builds only. iOS
   keeps an App Group after its apps are uninstalled, so a setting or a recording would outlive the test. The script
   runs `-testReset` before the test and again in clean-up.
 - Clean-up (unless `--keep`) resets, uninstalls the app (which takes its dictation keyboard with it), and checks that
@@ -192,3 +194,6 @@ Other apps signed with the same profile can have the same group, so these rules 
   `ui-release.sh` frees locks by slot number and by task ID. Without `AGENT_SLOT` a slot number cannot match, and the
   `owl-` prefix keeps the task ID from matching iFizBox's own tasks. This is the likely cause of the T1 lock vanishing
   twice (not confirmed).
+- Never put files in the App Group with `ios file push`: the folders it makes belong to root, and the app cannot
+  delete them or write in them. Let the app make its own files. (`ios fsync --app=...` into the app's Documents is
+  fine.)

@@ -9,10 +9,8 @@ lock is held and `ui-15.sh ME up` has run by then). QUERY is a WebDriverAgent pr
   wda.py on QUERY            turn a switch on, unless it is
   wda.py wait QUERY [SECS]   wait for it; exit 1 when it never shows
   wda.py text QUERY [SECS]   print its value, or its label when it has none
-  wda.py scroll QUERY        scroll down until it is on screen (exit 1 at the end)
   wda.py launch BUNDLE ARG…  start the app afresh with these launch arguments
   wda.py stop BUNDLE         close the app
-  wda.py state BUNDLE        1 not running, 2-3 in the background, 4 in front
 """
 import json
 import sys
@@ -132,27 +130,11 @@ def main(cmd, what, *rest):
         el = find(what, secs)
         a = [call("GET", f"{S}/element/{el}/attribute/{n}")["value"] for n in ("value", "label")]
         print(a[0] or a[1] or "")
-    elif cmd == "scroll":
-        size = call("GET", S + "/window/size")["value"]
-        x, h = size["width"] / 2, size["height"]
-        for _ in range(12):
-            try:
-                y = middle(find(what, 1))[1]
-                if h * 0.12 < y < h * 0.88:
-                    return
-            except SystemExit:
-                pass
-            call("POST", S + "/wda/dragfromtoforduration",
-                 {"fromX": x, "fromY": h * 0.7, "toX": x, "toY": h * 0.4, "duration": 0.05})
-            time.sleep(0.7)
-        sys.exit(f"scrolled to the end without finding {what}")
     elif cmd == "launch":
         call("POST", S + "/wda/apps/terminate", {"bundleId": what})
         call("POST", S + "/wda/apps/launch", {"bundleId": what, "arguments": list(rest)})
     elif cmd == "stop":
         call("POST", S + "/wda/apps/terminate", {"bundleId": what})
-    elif cmd == "state":
-        print(call("POST", S + "/wda/apps/state", {"bundleId": what})["value"])
     else:
         sys.exit(__doc__)
 

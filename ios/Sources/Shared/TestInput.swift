@@ -18,11 +18,26 @@ enum TestInput {
 
   /// `-testReset` (test builds only) deletes what the app and the keyboard keep in the App Group, at launch: iOS keeps
   /// the group when the app is uninstalled, so a recording or a setting in it would outlive the test. It leaves what
-  /// other apps with the same group have there.
+  /// other apps with the same group have there. The app's Documents (its log) go too, so an old line can't pass for a
+  /// new one. With `-testKeepModels` the downloaded models stay.
   static func resetIfAsked() {
-    guard isTestBuild, ProcessInfo.processInfo.arguments.contains("-testReset"),
+    let args = ProcessInfo.processInfo.arguments
+    guard isTestBuild, args.contains("-testReset"),
           let folder = AppGroup.folder, let defaults = AppGroup.defaults else { return }
-    try? FileManager.default.removeItem(at: folder)
+    let fm = FileManager.default
+    let kept = args.contains("-testKeepModels") ? "Models" : nil
+    let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    var failed: [String] = []
+    for place in [folder, documents] {
+      for file in (try? fm.contentsOfDirectory(at: place, includingPropertiesForKeys: nil)) ?? []
+      where file.lastPathComponent != kept {
+        do { try fm.removeItem(at: file) } catch { failed.append("\(error)") }
+      }
+    }
+    if !failed.isEmpty {
+      try? failed.joined(separator: "\n").write(to: documents.appendingPathComponent("test-reset-failed.txt"), atomically: true, encoding: .utf8)
+    }
+    if kept == nil { try? fm.removeItem(at: folder) }
     for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(AppGroup.keyPrefix) {
       defaults.removeObject(forKey: key)
     }

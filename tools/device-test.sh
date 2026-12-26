@@ -9,7 +9,8 @@
 #   --wav FILE    the speech to feed in instead of the bundled sample (goes in as test-input.wav)
 #   --out DIR     a new or empty folder for screenshots and the log (default ios/build/device-test/<date-time>)
 #   --no-build    use the build already in ios/build
-#   --keep        leave the app, its keyboard and its data on the device (models too); clean up with a run without it
+#   --keep        leave the app, its keyboard and its data on the device, and start with the models an earlier --keep
+#                 run downloaded; clean up with a run without it
 # It takes the device's lock through iFizBox's ui-*.sh (waiting up to OWL_DEVICE_WAIT seconds, default 2400) and gives
 # it back however it ends. Exit 0: every check passed. 1: one failed. 75: the device stayed busy.
 set -euo pipefail
@@ -31,7 +32,7 @@ while [ $# -gt 0 ]; do
     --out) out=$(realpath -m "$2"); shift ;;
     --no-build) build=0 ;;
     --keep) keep=1 ;;
-    *) sed -n '2,14p' "$0"; exit 2 ;;
+    *) sed -n '2,15p' "$0"; exit 2 ;;
   esac
   shift
 done
@@ -81,14 +82,13 @@ use_keyboard() {  # use_keyboard [TEXT]: with a text field focused, switch to ou
 # --- the lock ------------------------------------------------------------------------------------------------------
 installed=0 group=''
 clean_up() {  # nothing of the test stays: the shared data (recordings too), the app, and with it the keyboard
-  open_app -testReset || return 1
-  sleep 2
-  local left apps
-  left=$(ios15 file ls --app-group="$group" --path=/ 2>/dev/null) || return 1
-  ios15 uninstall $app >/dev/null 2>&1
+  local left='' apps
+  open_app -testReset && sleep 2 && left=$(ios15 file ls --app-group="$group" --path=/ 2>/dev/null)
+  ios15 uninstall $app >/dev/null 2>&1  # also when the reset failed: the keyboard must not stay
   apps=$(ios15 apps --list 2>/dev/null) || return 1
   case $apps in *"$app "*) say "the app is still installed" >&2; return 1 ;; esac
   # What other apps with this group keep there is not ours to judge: only our own folder must be gone.
+  [ -n "$left" ] || { say "could not see whether the App Group was emptied" >&2; return 1; }
   case $left in *'"OpenWhisprLocal'*) say "left in the App Group: $left" >&2; return 1 ;; esac
 }
 finish() {
@@ -149,7 +149,7 @@ say "installing"
 installed=1
 ui install "$ipa" --as-is
 since=$(date +%s)
-open_app -testReset
+if [ $keep = 1 ]; then open_app -testReset -testKeepModels; else open_app -testReset; fi
 has=$(wda text "label BEGINSWITH 'App Group:'" 20)
 group=${has#App Group: }
 case $group in group.*) ;; *) fail "the app says '$has'" ;; esac
@@ -183,7 +183,8 @@ typed=$(wda text "name == 'tryField'")
 case $typed in *"OpenWhispr Local keyboard works."*) ;; *) fail "the text field has '$typed'" ;; esac
 
 say "checking the test input and the shared App Group"
-wait_log "test input $input" "${OWL_INPUT_WAIT:-90}"
+wait_log "test input $input: " "${OWL_INPUT_WAIT:-90}"
+if cat "$out"/*.txt | grep -F "test input $input: 0.0 s" >/dev/null; then fail "the test input gave no sound"; fi
 open_app
 sleep 1
 shot 3-app-saw-keyboard
