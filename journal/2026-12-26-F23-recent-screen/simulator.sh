@@ -1,43 +1,47 @@
-# For tools/device-test.sh sim --then: pictures of Recent with nothing in it, then with one entry, in light and after
-# Copy and Delete. The entry is written straight into the simulator's files, which lie on this desktop.
-containers=$HOME/.local/share/x86sim/var/device-a64-ifizbox/data/Containers
-seed() {
-  python3 -I - "$containers" "$app" <<'PY'
+# For tools/device-test.sh sim --then: pictures of Recent with one entry, after Copy, with a second entry whose text is
+# empty, while Delete asks, and with nothing left. The entries are written straight into the simulator's files, which
+# lie on this desktop, in the App Group a --device build uses there. Deleting them in the app cleans up.
+groups=$HOME/.local/share/x86sim/var/device-a64-ifizbox/data/Containers/Shared/AppGroup
+seed() {  # seed SECONDS_AGO TEXT RAW
+  python3 -I - "$groups" "$@" <<'PY'
 import json, pathlib, plistlib, sys, time, uuid
-containers, app = pathlib.Path(sys.argv[1]), sys.argv[2]
+groups, ago, text, raw = pathlib.Path(sys.argv[1]), float(sys.argv[2]), sys.argv[3], sys.argv[4]
 def owner(folder):
     try: return plistlib.loads((folder / ".com.apple.mobile_container_manager.metadata.plist").read_bytes())["MCMMetadataIdentifier"]
     except (OSError, KeyError): return ""
-groups = {owner(f): f for f in (containers / "Shared/AppGroup").iterdir()}
-data = [f for f in (containers / "Data/Application").iterdir() if owner(f) == app]
-print("groups:", sorted(g for g in groups if "ryha" in g), "app:", data)
-# Every place PendingResultStore.shared can be: ours is the one the app reads.
-places = [f / "OpenWhisprLocal" for g, f in groups.items() if g.startswith("group.com.ryha.")]
-places += [f / "Library/Application Support" for f in data]
+[group] = [f for f in groups.iterdir() if owner(f) == "group.com.ryha.sideload.5"]
+folder = group / "OpenWhisprLocal/PendingResults"
+folder.mkdir(parents=True, exist_ok=True)
 name = str(uuid.uuid4()).upper()
-entry = {"dictation": name, "text": "Can we move the review to Thursday? I still need the numbers from Priya.",
-         "raw": "um can we move the review to thursday i still need the the numbers from priya", "notes": [],
-         "isCleaning": False, "savedAt": time.time() - 978307200 - 600}
-for place in places:
-    folder = place / "PendingResults"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / (name + ".json")).write_text(json.dumps(entry))
-    print("wrote", folder)
+(folder / (name + ".json")).write_text(json.dumps({
+    "dictation": name, "text": text, "raw": raw, "notes": [], "isCleaning": False,
+    "savedAt": time.time() - 978307200 - ago}))
+print("left:", len(list(folder.iterdir())))
 PY
 }
 sim() { SIMBOX_HOME=$HOME/.local/share/simbox/home "$HOME/.local/share/simbox/venv/bin/simbox" -q native "$@"; }
-sim snapshot ifizbox >"$out/first.txt" || true
+# Deletes the first entry. The snapshot before a tap is what the tap looks its target up in.
+delete_first() {
+  sim snapshot ifizbox >/dev/null 2>&1
+  sim tap ifizbox "button:Delete"
+  sleep 2
+  if [ -n "${1:-}" ]; then shot "$1"; fi
+  sim snapshot ifizbox >/dev/null 2>&1
+  sim tap ifizbox "button:Delete"
+  sleep 2
+}
+seed 600 "Can we move the review to Thursday? I still need the numbers from Priya." \
+  "um can we move the review to thursday i still need the the numbers from priya"
+sleep 3
+shot first-screen
 sim tap ifizbox "button:Recent"
 sleep 2
-shot recent-empty
-seed
-sleep 4
 shot recent-one
-sim snapshot ifizbox >"$out/one.txt" || true
 sim tap ifizbox "button:Copy"
 sleep 1
-shot recent-copied
-sim tap ifizbox "button:Delete"
-sleep 2
-shot recent-ask
-sim snapshot ifizbox >"$out/ask.txt" || true
+seed 5000 "" "um uh"
+sleep 3
+shot recent-two
+delete_first recent-ask
+delete_first
+shot recent-none

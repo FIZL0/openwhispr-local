@@ -39,7 +39,6 @@ struct RecentRow: View {
 struct RecentView: View {
   @ViewState private var entries = RecentDictations.shared.list()
   @ViewState private var copied: UUID?
-  @ViewState private var asking: PendingResult?
   @ViewState private var deleteFailed = false
 
   var body: some View {
@@ -48,7 +47,7 @@ struct RecentView: View {
         Section {
           ForEach(entries, id: \.dictation) { entry in
             RecentEntryView(
-              entry: entry, isCopied: copied == entry.dictation, copy: { copy(entry) }, delete: { asking = entry })
+              entry: entry, isCopied: copied == entry.dictation, copy: { copy(entry) }, delete: { delete(entry) })
           }
         } footer: {
           Text("The keyboard did not confirm that it inserted these. They stay on this iPhone until you delete them.")
@@ -65,14 +64,6 @@ struct RecentView: View {
     .navigationTitle("Recent")
     .navigationBarTitleDisplayMode(.inline)
     .followsRecent($entries)
-    .confirmationDialog(
-      "Delete this dictation?", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
-      titleVisibility: .visible, presenting: asking
-    ) { entry in
-      Button("Delete", role: .destructive) { delete(entry) }
-    } message: { _ in
-      Text("Its text can't be brought back.")
-    }
     .alert("Could not delete the dictation. Try again.", isPresented: $deleteFailed) {}
   }
 
@@ -92,23 +83,30 @@ private struct RecentEntryView: View {
   let isCopied: Bool
   let copy: () -> Void
   let delete: () -> Void
+  @ViewState private var asking = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(entry.savedAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
-      Text(entry.recentText)
+      Text(entry.recentText).fixedSize(horizontal: false, vertical: true)
       if let raw = entry.recentRaw {
         VStack(alignment: .leading, spacing: 2) {
           Text("As it was heard").font(.caption).foregroundStyle(.secondary)
-          Text(raw).font(.footnote).foregroundStyle(.secondary)
+          Text(raw).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
       }
       HStack {
         Button(action: copy) { Label(isCopied ? "Copied" : "Copy", systemImage: isCopied ? "checkmark" : "doc.on.doc") }
           .accessibilityIdentifier("copyRecent")
         Spacer()
-        Button(role: .destructive, action: delete) { Label("Delete", systemImage: "trash") }
+        Button(role: .destructive) { asking = true } label: { Label("Delete", systemImage: "trash") }
           .accessibilityIdentifier("deleteRecent")
+          // On the button: iOS points the question at the view it is attached to.
+          .confirmationDialog("Delete this dictation?", isPresented: $asking, titleVisibility: .visible) {
+            Button("Delete", role: .destructive, action: delete)
+          } message: {
+            Text("Its text can't be brought back.")
+          }
       }
       .font(.subheadline)
       // Without it a tap anywhere in the row presses both.
