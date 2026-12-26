@@ -1,0 +1,54 @@
+# openwhispr-local glossary
+
+The words for each thing in openwhispr-local: what the person says, what the app shows and what the code calls it, with
+a plain definition and the words to avoid. Kept by `agent-runner glossary` (add, show, forget); no implementation
+detail. (Format after mattpocock/skills domain-modeling, MIT.)
+
+## Language
+
+**Test app**:
+An unfinished build used only by the agents to check something. It is never sent to the person.
+_Said_: the test app
+_In code_: ios/Sources/App/SpikeApp.swift
+_Avoid_: spike, IPA
+
+**Finished app**:
+The build that passed every check and is handed to the person.
+_Said_: a finished app
+_On screen_: OpenWhispr Local
+_Avoid_: release candidate
+
+**Test iPhone**:
+The iPhone 15 Pro connected to the desktop, which the agents drive themselves. Not the person's own iPhone 18 Pro.
+_Said_: the iPhone
+_Avoid_: rig, 15-pro
+
+**Simulator**:
+The simulated iPhone on the desktop, used to check layout.
+_Said_: the simulator
+_Avoid_: simbox, x86sim
+
+**Dictation keyboard**:
+The keyboard you switch to in any app to dictate text.
+_Said_: the keyboard
+_On screen_: OpenWhispr Local
+_In code_: ios/Sources/Keyboard
+_Avoid_: appex, extension
+
+**Raw**:
+Dictation mode that inserts the words as they were heard.
+_On screen_: Raw
+_Avoid_: verbatim
+
+**Polished**:
+Dictation mode that cleans up the text before inserting it.
+_Said_: cleanup
+_On screen_: Polished
+_Avoid_: enhanced
+
+**Meeting mode**:
+Records a long meeting and gives a transcript with speakers and a summary.
+_Said_: meeting mode
+_On screen_: Meetings
+_In code_: ios/Sources/App/Meetings
+_Avoid_: long recording
