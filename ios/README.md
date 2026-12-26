@@ -68,7 +68,16 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
 Layout:
 
 - `Sources/App`: the app.
-- `Sources/Keyboard`: the keyboard extension.
+- `Sources/Keyboard`: the dictation keyboard.
+  - `KeyboardViewController.swift`: the keyboard's screen. It has no letter keys: a top row, the waveform with the
+    Dictate button, and a row of keys.
+  - `DictationRemote.swift`: the keyboard's side of a dictation. It asks the app to start and stop, follows what the
+    app says, and hands over the text to insert.
+  - `TextInsertion.swift`: how a dictation joins the text already in the field, with a space when one is needed.
+  - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dots when nothing is
+    recorded.
+  - `KeyboardKey.swift`: the keyboard's colours, and one key of the bottom row. A key can repeat while it is held down.
+  - `AppIcon.swift`: the app's icon, drawn in code for the top row.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
   test builds only.
 - `Sources/Core`: compiled into both targets. It is the shared core, tested on Linux. It imports only Foundation,
@@ -88,6 +97,8 @@ Layout:
   - `IPC.swift`: the messages between the keyboard and the app.
   - `PendingResult.swift`: the dictations kept until the keyboard confirms inserting them, one file each.
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
+  - `SessionLink.swift`: the link the keyboard opens when no session is live. Only the app, in front, may turn the
+    microphone on, so the first dictation of a session goes through it.
   - `SpeechGate.swift`: decides before transcription whether a recording is dropped, holds no speech, or is
     transcribed, and cuts its long pauses.
   - `TextChunks.swift`: cuts a transcript at sentence ends, and joins the cleaned parts again.
@@ -112,8 +123,30 @@ The app has one screen.
 - Models go in the App Group container (`Models/`), or in Application Support when there is no App Group. They
   are excluded from backup.
 - The log is also written to `Documents/spike-log.txt`, which the Files app can read. A Copy log button copies it.
-- Keyboard: a minimal spike. It shows a title, the App Group and Full Access status, a globe key when iOS asks for
-  one, "Insert test text", space and backspace. It stamps the time it opened into the App Group defaults.
+
+## The dictation keyboard
+
+The dictation keyboard is a remote control for the app. It does not record. It starts and stops a dictation in the
+app, and it inserts the text the app sends back. From the top:
+
+- the top row: the app's icon (tap it to open the app), the language picker, and the Raw or Polished picker;
+- the strip: the waveform, a line for messages, and the Dictate button (Stop while recording);
+- the bottom row: the globe key, when iOS asks for one, then Comma, Period, Question mark, Exclamation mark,
+  Apostrophe, Quotation mark, Space, Delete and Return.
+
+Ribbon 1 knows only some languages. The other languages show in the language picker only when a transcription
+server is set.
+
+iOS makes a new keyboard after each trip to the app. So the keyboard reads which dictation is running from the app's
+`SessionState` when it appears. It does not rely on what it held before.
+
+Every text is inserted once. The keyboard keeps the IDs of the texts it has inserted in the shared list
+`owl.keyboard.inserted`. Only the keyboard on screen inserts, and it inserts nothing older than 30 s.
+
+Without Full Access the keyboard says so, and it does not dictate.
+
+When it opens, it stamps the time in the App Group defaults. The test app shows that time, and the device test checks
+it (`docs/device-testing.md`, section 1).
 
 ## Gotchas
 

@@ -28,6 +28,9 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/ZipArchiveExtractor.swift and ios/Sources/App/MemoryProbe.swift: copied from OpenWhispr,
   openwhispr-mobile/modules/parakeet-asr/ios/ (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc.
   (the notice above).
+- ios/Sources/Keyboard/TextInsertion.swift: its spacing rule is ported to Swift, with changes, from OpenWhispr,
+  openwhispr-mobile/plugins/keyboard-extension/ios/KeyboardViewController.swift (commit 41454d8). MIT License,
+  Copyright (c) 2026 Gizmo Labs Inc. (the notice above).
 - ios/patches/fluidaudio-ribbon-blank-id.patch: the change made by upstream's
   openwhispr-mobile/scripts/ensure-patched-fluidaudio.js. MIT License (the notice above).
 - ios/Sources/Core/TextChunks.swift: ported to Swift from OpenWhispr,
