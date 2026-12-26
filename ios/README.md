@@ -132,7 +132,8 @@ The settings and the model downloads are in `Sources/App/Settings`.
   real request, so a wrong key shows here and not in the middle of a dictation.
 - `KeyboardSetupView`: how far the person is with adding the Dictation keyboard.
 - `AboutView`: shows NOTICE and Apache-2.0.txt. `build.sh` copies both into the app.
-- `ModelItem`: what can be downloaded: Ribbon 1, the cleanup models and the Summary models. Each file has its URL,
+- `ModelItem`: what can be downloaded: Ribbon 1, the cleanup models, the Summary models and Speaker labels (about 21 MB,
+  21 files from FluidInference/speaker-diarization-coreml, in `Models/speaker-diarization/`). Each file has its URL,
   size and sha256 pinned. Ribbon 1 brings the Silero voice detector on the same tap.
 - `PartStore`: the unfinished download on disk, in `Models/.partial/<id>/`. Files come in 16 MB parts, joined in
   order as they land. The disk is the whole state.
@@ -275,11 +276,27 @@ it (`docs/device-testing.md`, section 1).
 ## Meeting mode
 
 Meeting mode records a long meeting in the background and transcribes it as it goes. The code is in
-`ios/Sources/App/Meetings/Recording/` and `ios/Sources/LiveActivity/`.
+`ios/Sources/App/Meetings/` (`Recording/`, `Speakers/`, `Summary/` and `Views/`) and `ios/Sources/LiveActivity/`.
 
 - `MeetingRecorder.swift`: the meeting being recorded. It starts and ends one, shows the Live Activity, and
   runs the transcription of each meeting.
-- `MeetingRecorderView.swift`: the screen with Start meeting and End meeting, and the list of meetings.
+- `Views/MeetingsView.swift`: the Meetings screen, with Start meeting and End meeting, and the list of meetings.
+- `Views/MeetingView.swift`: one meeting: its title to edit, its summary, the speakers to name, the transcript, export
+  through the share sheet, and delete.
+- `Speakers/MeetingSpeakers.swift`: the turns (who spoke when) and the names the person gives.
+- `Speakers/MeetingTranscript.swift`: joins the chunks and the turns into paragraphs. A sentence that is nearly all one
+  speaker's is given to them whole. A server's chunks have no word times, so their words are spread over the time
+  somebody speaks.
+- `Speakers/MeetingDetails.swift`: `speakers.json`, `summary.json` and `tries.json` in the meeting's folder.
+- `Speakers/SpeakerFinder.swift`: finds the Speakers with FluidAudio's offline diarization. It loads its models only
+  from files on the phone, on the CPU and the Neural Engine, since iOS refuses the GPU to an app in the background.
+- `Summary/SummaryPrompt.swift`: the requests for a summary, in parts for a long meeting.
+- `Summary/MeetingSummary.swift`: the summary (key points, decisions, action items), and reading it from a reply.
+- `Summary/MeetingSummarizer.swift`: the server first, unless its model is a Text Edit one; else the Summary model on
+  the phone.
+- `Summary/SummaryWriter.swift`: runs the Summary model with `LlamaEngine` on the CPU.
+- `Summary/MeetingFinisher.swift`: the queue: the speakers, then the summary, one meeting at a time.
+- `Summary/MeetingExport.swift`: a meeting as Markdown or plain text.
 - `MeetingCapture.swift`: the microphone. It writes the sound as it comes, and goes on in the same file after an
   interruption.
 - `CaptureHealthPolicy.swift`: when the audio engine has stopped (a call, Siri, an alarm), and when to restart it.
@@ -323,7 +340,14 @@ lost is not in the meeting's length.
 
 Ribbon 1 is shared with the dictation. A meeting holds `RibbonTranscriber.shared` while it transcribes, and releases
 it when it is done, so the model stays loaded for both. A server that did not answer is left alone for 2 minutes.
-A chunk from a server has no word times, and F6 (speakers) needs them.
+A chunk from a server has no word times, so its words are spread over the time somebody speaks.
+
+After the transcript: `MeetingFinisher` finds the Speakers and writes the summary. It runs at the end of a
+transcription, at launch, when the app comes to the front and when a model has been downloaded. It waits for a
+dictation or a recording, and stops the Summary model for them. If iOS suspends the app, it goes on when the app is
+opened. After 3 starts that never ended, speakers and summary only run on the person's tap ("Write the summary again"
+tries both). The old summary stays until the new one is there. A summary always says "Speaker 1". The names are put in when it is shown or exported, so
+a rename changes the summary too.
 
 ## Gotchas
 
@@ -382,6 +406,16 @@ A chunk from a server has no word times, and F6 (speakers) needs them.
   from then on (`com.apple.coreaudio.avfaudio` 2003329396). (2) Do not set the same category again either. iOS then
   treats the session as one that does not mix, and refuses with 560557684 (cannot interrupt others), as it does
   every session that does not mix. Measured in Dec 2026 on the iPhone 15 Pro (`docs/device-testing.md`).
+- `OfflineDiarizerManager` without `initialize(models:)`, `prepareModels` and `OfflineDiarizerModels.load` download by
+  themselves: never use them. `SpeakerFinder` builds its models from the files on the phone.
+- Small models (Qwen 3.5 0.8B and 2B at temperature 0) repeat lines for ever in a long list. So a reply stops at the
+  first repeated line (`SummaryPrompt.isRepeating`).
+- Asked to merge the notes of several parts, they copy the first part's and drop the rest. So on the phone the notes are
+  joined in code (`MeetingSummary.joined`), and only a server's model merges them.
+- From a tiny last part they make things up, so the parts are about equally long.
+- They write in English unless another language is named, so the prompt names the language of the meeting.
+- Ollama cuts a prompt longer than its context (4,096 tokens by default) without saying so, so a server gets the same
+  parts.
 
 ## Results so far
 

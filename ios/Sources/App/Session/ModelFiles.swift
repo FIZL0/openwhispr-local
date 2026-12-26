@@ -30,6 +30,14 @@ enum ModelFiles {
   static var ribbonMark: URL { ribbon.appendingPathComponent(".unpacked") }
   static var hasRibbon: Bool { FileManager.default.fileExists(atPath: ribbonMark.path) }
 
+  /// FluidAudio's models that tell the voices in a meeting apart. Optional.
+  static var speakers: URL { folder.appendingPathComponent(ModelItem.speakersFolder, isDirectory: true) }
+
+  /// The summary models that are here whole.
+  static func downloadedSummaryModels() -> Set<SummaryModel> {
+    Set(SummaryModel.allCases.filter { ModelItem($0).isInstalled(in: folder) })
+  }
+
   /// FluidAudio's voice detector (Silero), from FluidInference/silero-vad-coreml. Optional.
   static var voiceDetector: URL { folder.appendingPathComponent(ModelNames.VAD.sileroVadFile, isDirectory: true) }
   static var hasVoiceDetector: Bool {

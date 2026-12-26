@@ -31,6 +31,11 @@ struct ModelsView: View {
         Text("For Polished. With none, or while it can't run, you get the words as they were heard.")
       }
       Section {
+        ModelRow(item: .speakers, notes: ["Shows who said what in a meeting"])
+      } header: { Text("Meeting speakers") } footer: {
+        Text("Optional. Without it, a meeting's transcript does not say who spoke.")
+      }
+      Section {
         ForEach(SummaryModel.allCases.filter { $0 != .qwen4B || $0.fits(memoryBytes: memory) || isHere(ModelItem($0)) }, id: \.self) { model in
           ModelRow(
             item: ModelItem(model),

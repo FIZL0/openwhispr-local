@@ -1,0 +1,26 @@
+R|Good morning. Thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company.
+A|Sure. Can we start with the launch date? I have been worried about it since last week.
+R|Go ahead. What is the problem?
+A|The new checkout page is not ready. The design is finished, but the payment tests still fail on older phones. I need about one more week.
+R|So the twelfth of March is not realistic?
+A|No. I would rather move it to the nineteenth of March and launch something that works.
+R|I agree. Let's move the launch to the nineteenth of March. I will tell the marketing team this afternoon, because they have already booked the newsletter.
+A|Great. Please ask them whether the newsletter can go out on the same day.
+R|I will. Next one, the photographer. She sent an offer for eighteen hundred euros for one day. That is more than we planned.
+A|How much did we plan?
+R|Twelve hundred. I looked at the pictures from last year, and honestly most of them are still fine.
+A|Then let's not do a full day. We only need new pictures of the team and the office. Half a day should be enough.
+R|Okay, so we book her for half a day, and we stay under twelve hundred euros.
+A|Agreed. I can write to her. I will ask her for a new offer by Friday.
+R|Perfect. The last point is the hosting company. The website was down twice in February, for about forty minutes each time.
+A|Yes, and nobody answered the phone. That was really annoying for our customers.
+R|Do you think we should change to another company?
+A|Not before the launch. That is too risky. But we should look at other offers in April.
+R|That makes sense. We stay with them for now. Can you call them and ask why it happened?
+A|I would prefer that you do it. You have the contract, and they only talk to the person who signed it.
+R|Fair enough. I will call them tomorrow morning and ask for a written explanation.
+A|Thank you. And I will collect three other offers, so that we can compare them in April.
+R|Good. Is there anything else?
+A|Just one thing. I am on holiday in the first week of April, so let's meet again on the tenth.
+R|The tenth of April works for me. Thanks, that was quick.
+A|Thank you. Talk to you soon.

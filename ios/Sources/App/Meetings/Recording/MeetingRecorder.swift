@@ -206,6 +206,7 @@ final class MeetingRecorder: ObservableObject {
       transcriptions[id] = nil
       await RibbonTranscriber.shared.release(id.uuidString)
       refresh()
+      MeetingFinisher.shared.add(id)
     }
   }
 
@@ -261,10 +262,18 @@ final class MeetingRecorder: ObservableObject {
 
   func chunks(_ id: UUID) -> [MeetingChunk] { store.chunks(id) }
 
+  /// With nothing in it, the title is the date again.
+  func rename(_ id: UUID, to title: String) {
+    let title = title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    store.update(id) { $0.title = title.isEmpty ? Meeting.title(for: $0.startedAt) : title }
+    refresh()
+  }
+
   /// Deletes a meeting with its recording. Not the running one.
   func delete(_ id: UUID) {
     guard id != current else { return }
     transcriptions[id]?.cancel()
+    MeetingFinisher.shared.cancel(id)
     do { try store.delete(id) } catch { problem = "Could not delete the meeting: \(error.localizedDescription)" }
     log(id, FileManager.default.fileExists(atPath: store.folder(id).path) ? "not deleted" : "deleted with its recording")
     refresh()
