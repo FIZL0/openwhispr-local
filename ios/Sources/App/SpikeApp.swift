@@ -23,7 +23,7 @@ struct SpikeView: View {
   var body: some View {
     NavigationView {
       List {
-        Section { SettingsRow() }
+        Section { SettingsRow(); RecentRow() }
         Section("Try the keyboard") {
           TextField("Tap here, then switch to OpenWhispr Local", text: $tryText).accessibilityIdentifier("tryField")
         }
