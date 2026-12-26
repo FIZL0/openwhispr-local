@@ -197,3 +197,6 @@ Other apps signed with the same profile can have the same group, so these rules 
 - Never put files in the App Group with `ios file push`: the folders it makes belong to root, and the app cannot
   delete them or write in them. Let the app make its own files. (`ios fsync --app=...` into the app's Documents is
   fine.)
+- To interrupt a session, use a 3-minute Clock timer: tap Start at screenshot pixel 1010 1464, and the ringing banner's X
+  at 1033 175, with `ui tap`. Siri is off on the test iPhone, so it cannot be used for this. The example script is
+  `journal/2026-12-26-F8-warm-mic/interruption-test.sh`.

@@ -160,6 +160,8 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
   runs the heartbeat timer while a session is on.
 - `Microphone.swift`: the microphone. It is on from `open` to `close`, which keeps the app alive in the background, and
   keeps sound only from `begin` to `finish`. A test build with the test input option plays a wav instead.
+- `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again
+  by itself.
 - `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load
   once per session, and only from files on the phone.
 - `LlamaCleaner.swift`: runs the Text Edit models on the CPU, one job at a time. It also has `LlamaBackend`, which opens
@@ -188,6 +190,11 @@ The flow of one dictation:
    confirms it inserted the text.
 7. The session ends after the idle timeout (`AppSettings.idleTimeout`, 5 minutes by default), or with End session on
    the Debug screen.
+
+An interruption (a call, Siri, a ringing timer, a restart of iOS's audio service) ends the recording and delivers its
+text, then the session goes off. When iOS says the interruption is over, the app is opened, or the audio service
+restarts, the session starts again by itself, within the idle time: up to 3 tries, 1 s apart. If iOS refuses, no error
+is shown.
 
 The models are looked for only in `Models/` in the App Group container, or in Application Support when there is no
 App Group (`ModelFiles.swift`). A model that is missing or incomplete is not used.
