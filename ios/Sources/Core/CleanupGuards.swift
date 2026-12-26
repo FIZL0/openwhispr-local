@@ -28,7 +28,9 @@ enum CleanupGuards {
     if replyTokens.count > 8, Double(replyTokens.count) > Double(rawTokens.count) * 1.5 { throw Failure.runaway }
 
     let spoken = spokenWords(raw)
-    if spoken >= 6, keptWords(reply) * 3 < spoken, !isEnding(reply, of: raw) { throw Failure.lostWords }
+    let kept = keptWords(reply, of: rawTokens)
+    if kept.isListOnly && spoken >= 2 { throw Failure.lostWords }
+    if spoken >= 6, kept.count * 3 < spoken, !isEnding(reply, of: raw) { throw Failure.lostWords }
   }
 
   /// Checks a whole cleaned transcript for a second copy of itself, unless most of it was said twice.
@@ -112,12 +114,28 @@ enum CleanupGuards {
     return count
   }
 
-  /// Words in the reply. A number counts by its digits, because each may have been a word ("five five five"), and the
-  /// "1." in front of a list item is not a word anyone said.
-  private static func keptWords(_ reply: String) -> Int {
-    let text = reply.replacingOccurrences(
-      of: "(?m)^[ \\t]*\\d{1,3}[.)](?=\\s|$)", with: "", options: .regularExpression)
-    return tokens(text).reduce(0) { $0 + max(1, $1.filter(\.isNumber).count) }
+  /// How many words of the reply were said. A number counts by its digits, because each may have been a word ("five
+  /// five five"). In a reply of several lines the "1." in front of an item is not a word anyone said; `isListOnly` is
+  /// a reply with nothing else in it.
+  private static func keptWords(_ reply: String, of rawTokens: [String]) -> (count: Int, isListOnly: Bool) {
+    var text = reply
+    if reply.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline) {
+      text = reply.replacingOccurrences(
+        of: "(?m)^[ \\t]*\\d{1,3}[.)](?=\\s|$)", with: "", options: .regularExpression)
+    }
+    let words = tokens(text)
+    var said = Dictionary(rawTokens.map { ($0, 1) }, uniquingKeysWith: +)
+    var count = 0
+    for word in words {
+      let digits = word.filter(\.isNumber).count
+      if digits > 0 {
+        count += digits
+      } else if said[word, default: 0] > 0 {
+        said[word]! -= 1
+        count += 1
+      }
+    }
+    return (count, words.isEmpty)
   }
 
   /// Whether the reply is the last thing that was said: the speaker took back all before it ("order the pizza, no,

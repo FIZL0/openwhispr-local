@@ -71,9 +71,11 @@ Layout:
 - `Sources/Core`: compiled into both targets. It is the shared core, tested on Linux. It imports only Foundation,
   with no UIKit or SwiftUI.
   - `AppSettings.swift`: the settings the app and keyboard share, kept in the App Group's defaults.
+  - `CleanupGuards.swift`: refuses a cleanup reply that is empty, doubled, far longer or far shorter than what was
+    said, and strips reasoning blocks.
   - `CleanupModel.swift`: the OpenWhispr Text Edit models, with their URLs, sizes, sha256s and memory needs.
-  - `CleanupPrompt.swift`: the cleanup request for the phone and for a server, the parts a long transcript is
-    cut into, and the removal of thinking from a reply.
+  - `CleanupPrompt.swift`: the cleanup request for the phone and for a server, and the parts a long transcript is
+    cut into.
   - `CleanupPromptDefault.swift`: upstream's default cleanup prompt, word for word.
   - `DarwinNotifier.swift`: Darwin notifications between the app and the keyboard.
   - `Deadline.swift`: `withDeadline`, which gives up on work after a set time.

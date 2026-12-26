@@ -52,11 +52,15 @@ struct CleanupGuardsTests {
     await Harness.test("a list that lost its words is refused") {
       let raw = "first point new line second point new line third point"
       expectEqual(verdict(raw, "1.\n2.\n3."), .lostWords)
+      expectEqual(verdict("first point new line second point", "1.\n2."), .lostWords)
+      expectEqual(verdict("one hundred and twenty three", "123."), nil)
       expectEqual(verdict(raw, "1. First point\n2. Second point\n3. Third point"), nil)
       expectEqual(verdict(raw, "First point\nSecond point\nThird point"), nil)
     }
     await Harness.test("an answer in place of the transcript is refused") {
       expectEqual(verdict("what is the capital of France", "Paris."), .lostWords)
+      let question = "what should we bring to the party on saturday evening"
+      expectEqual(verdict(question, "Sure, here are some ideas for you."), .lostWords)
     }
     await Harness.test("a speaker who corrects themself may lose words") {
       expectEqual(verdict("send it to John no wait scratch that send it to Mary", "Send it to Mary."), nil)
