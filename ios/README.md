@@ -262,8 +262,9 @@ Open Settings opens `App-prefs:<the app's bundle ID>`, the app's own page in Set
 rows. It works without Full Access too. iOS's own `openSettingsURLString`, called from a keyboard, stops at the Apps
 list (seen on iOS 27), so it is only the second try. A hint is the last. `App-prefs:` is not a documented link.
 
-A microphone that is not allowed stays until the person taps Open Settings or Dictate. The app's message is kept in the
-App Group, and a keyboard that appears within 30 s of the app saying it shows it again. Other errors are said once,
+The message that the microphone is not allowed is kept in the App Group: a keyboard that appears within 30 s of the app
+saying it shows it again, until the person taps Open Settings or Dictate. Someone who allows the microphone another way
+within those 30 s still sees it, and Open Settings clears it. Other errors are said once,
 except when the app was just being opened over the keyboard: then the next keyboard says them again.
 
 When it opens, it stamps the time in the App Group defaults. The test app shows that time, and the device test checks

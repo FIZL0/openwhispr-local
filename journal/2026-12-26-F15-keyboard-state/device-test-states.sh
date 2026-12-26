@@ -1,7 +1,8 @@
 # A --then file for tools/device-test.sh: the states of the dictation keyboard on the test iPhone.
 # It downloads Ribbon 1 and Text Edit 0.8B when they are not there (an earlier run with --keep leaves them).
-# Give it --wav with speech that cleanup changes ("Um, so I think we should, uh, meet on Tuesday, no wait, ..."), as a
-# text that cleanup leaves alone has no Undo: the bundled sample is one. piper-tts made the one of the F15a runs.
+#   tools/device-test.sh --wav journal/2026-12-26-F15a-keyboard-on-iphone/filler.wav \
+#     --then journal/2026-12-26-F15-keyboard-state/device-test-states.sh
+# The --wav is needed: cleanup leaves the bundled sample as it is, and such a text has no Undo.
 field() { ui launch com.apple.mobilesafari; sleep 2; wda tap "name == 'TabBarItemTitle' OR label == 'Address' OR name == 'Address'" 10; sleep 1; }
 field_text() { wda text "type == 'XCUIElementTypeTextField' AND (name == 'URL' OR label == 'Address' OR name == 'TabBarItemTitle')" 5 | tee "$out/text-$1.txt"; }
 shows() { wda seen "$1" "${2:-10}" || fail "the keyboard does not show '$1'"; }
@@ -29,20 +30,27 @@ inserted=$(field_text 1-inserted)
 wda key Undo; sleep 1; shot undone
 undone=$(field_text 2-undone)
 [ "$inserted" != "$undone" ] || fail "Undo changed nothing"
+case $undone in 'Um, so I think'*) ;; *) fail "these are not the words as heard: $undone" ;; esac
 
 say "a discarded recording"
 wda key Dictate; shows 'Listening'; sleep 3; wda key Discard; sleep 5; shot discarded
 [ "$(field_text 3-discarded)" = "$undone" ] || fail "Discard changed the text"
 
+say "Undo leaves the text before it"
+wda key Dictate; shows 'Listening'; sleep 9; wda key Stop; shows 'Go back to the words as heard?' 15
+wda key Undo; sleep 1; shot undone-after-text
+[ "$(field_text 4-undone-after-text)" = "$undone $undone" ] || fail "Undo took too much or too little"
+
 say "typing ends Undo"
 wda key Dictate; shows 'Listening'; sleep 9; wda key Stop; shows 'Go back to the words as heard?' 15
 wda key Comma; sleep 1; shot typed-after
 if wda seen 'Go back to the words as heard?' 1 2>/dev/null; then fail "Undo is still offered after typing"; fi
-field_text 4-typed
+field_text 5-typed
 
 say "without Full Access"
 settings_page; wda tap "name == 'KEYBOARDS'"
 wda off "type == 'XCUIElementTypeSwitch' AND label CONTAINS 'Full Access'"; sleep 1; shot full-access-off
+wda stop com.apple.Preferences  # so that a page left open can't pass for the one the keyboard opens
 field; use_keyboard 'Open Settings'; shot needs-full-access
 wda key 'Open Settings'; sleep 3; shot open-settings-no-access; wda wait "name == 'KEYBOARDS'" 5
 settings_page; wda tap "name == 'KEYBOARDS'"

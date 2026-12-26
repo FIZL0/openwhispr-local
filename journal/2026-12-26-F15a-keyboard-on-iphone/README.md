@@ -38,6 +38,13 @@ Run 5 passed with the final app code, every step of `device-test-states.sh`. The
 Undo and Discard, and that Open Settings lands on the app's page, with and without Full Access. After Settings the
 keyboard offers Dictate again. Clean-up passed too: the test app, its keyboard and the models are off the iPhone.
 
+After the spec review the script got stricter, and run 6 passed with it, clean-up included: Undo with earlier text in
+the field gave exactly the earlier text plus the raw words, and Settings was closed before Open Settings was tapped.
+The command is at the top of the script; `filler.wav` here is its speech. `tools/check.sh` passed.
+
+Not seen on the phone: an error other than "microphone not allowed" said again after the trip to the app (a Linux test
+covers it).
+
 ## Pictures
 
 - [Dictating](dictating.png): Listening, Processing, the Undo offer, after Undo, after Discard, after typing a comma.
