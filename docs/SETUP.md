@@ -2,19 +2,23 @@
 
 Changes made outside this repository that the project relies on.
 
-## AltStore source (T2)
+## Shared app source (ipa-source)
 
-`tools/altstore.sh` sets up these on its first run:
+The finished app is sent to the private, tailnet-only app source that all projects share, with `ipa-send` (the
+command from the ipa-source repo, see its README). Its first send writes the user unit `ipa-source` (127.0.0.1:8796)
+and a `tailscale serve` entry on https 8797. `tailscale serve --https=8797 off` removes that entry. This belongs to
+ipa-source, not to this project, so do not undo it here.
 
-- `~/.config/systemd/user/openwhispr-local-altstore.service`: `python3 -m http.server <local port> --bind 127.0.0.1
-  --directory <runner home>/altstore`, with stderr dropped (no access log). The local port defaults to 8794. It is
-  enabled and started. The script rewrites the unit when the port or the folder changes.
-- A `tailscale serve --bg --https=8795` entry that proxies to that port (tailnet only, never funnel). `tailscale serve
-  --https=8795 off` removes it.
+```
+ipa-send ios/build/OpenWhisprLocal-unsigned.ipa --icon ios/icon/AppIcon1024.png --notes '...'
+```
 
-Why: AltStore on the phone reads the source from there. Without these, the script still builds, but nothing
-serves the source. comeover uses 8792 and 8793, so these ports differ.
+Why: the phone installs the app from that source (iFizBox, AltStore or SideStore signs it). Without a send, the app
+still builds but cannot be installed from it.
 
-The toolchain paths default in the script, so no env file is needed.
+### Retired (C1)
 
-To undo the unit: `systemctl --user disable --now openwhispr-local-altstore.service`, then delete the unit file.
+A machine that still has the old project-only AltStore source: run
+`systemctl --user disable --now openwhispr-local-altstore.service`, delete the unit file
+`openwhispr-local-altstore.service` from the user systemd directory, run `systemctl --user daemon-reload`, and run
+`tailscale serve --https=8795 off`. The old built files under `<runner home>/altstore` can be deleted.

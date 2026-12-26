@@ -17,7 +17,3 @@ pass_env = ["SWIFT_TOOLCHAIN", "IOS_SDK"]
 push = "origin"
 push_merge = true
 land_edited = "wip"
-
-[hooks]
-# Publishes the build to the tailnet AltStore source when the run goes idle; tells nobody.
-idle = "tools/altstore.sh"

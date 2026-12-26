@@ -42,8 +42,8 @@ source.
   first (`@State` macro missing on Linux → `@ViewState` typealias; zsign signs the zipped IPA, not the folder).
   Output: an unsigned IPA (with the app + keyboard appex and their entitlements declared) that AltStore/SideStore
   signs on the phone — they register the App IDs and App Group for the user's Apple ID.
-- Released two ways: (1) a tailnet-only AltStore source rebuilt by the runner's idle hook, copied from comeover's
-  `tools/altstore.sh` (`[hooks] idle`), where the user gets the finished app and its updates; (2) GitHub Releases on the public repo with an
+- Released two ways: (1) the private tailnet-only app source shared by all projects, where the finished app and its
+  updates are sent with `ipa-send` (`~/repos/ipa-source`); (2) GitHub Releases on the public repo with an
   AltStore v2 `altstore-source.json`, like opentennis (`tools/ios-ipa.sh`, `ios-source.sh`, `release.sh`).
 
 - **Meeting mode** (added by the user mid-design: "I'd like meeting mode too"), in the main app:
