@@ -53,6 +53,8 @@ final class FakeCleaner: LocalCleaner {
   let unloads = Box(0)
   let prompts = Box<[String]>([])
   let reply: @Sendable (FakeCleaner) async throws -> String
+  /// Runs as the 2B model starts to load.
+  let onLoad = Box<(@Sendable () async throws -> Void)?>(nil)
   init(
     _ models: Set<CleanupModel>, tooLarge: Set<CleanupModel> = [],
     reply: @escaping @Sendable (FakeCleaner) async throws -> String = { _ in "Cleaned." }
@@ -64,6 +66,7 @@ final class FakeCleaner: LocalCleaner {
   func downloaded() async -> Set<CleanupModel> { models }
   func load(_ model: CleanupModel) async throws {
     if tooLarge.contains(model) { throw Boom() }
+    if model == .textEdit2B { try await onLoad.value?() }
     if loaded.value.last != model { loaded.value.append(model) }
   }
   func complete(_ prompt: String, maxTokens: Int) async throws -> String {
@@ -272,6 +275,7 @@ struct CoreTests {
       var replies = p.parts.map { _ in "Clean." }
       replies[1] = ""
       expect(p.joined(replies).contains(p.parts[1].raw), "an empty part to keep its raw words")
+      expectEqual(p.joined(p.parts.map { _ in "" }), "")
     }
   }
 
@@ -300,6 +304,7 @@ struct CoreTests {
         ("desk:1234", "http://desk:1234/v1"), (" http://desk:1234/ ", "http://desk:1234/v1"),
         ("http://desk:1234/v1/", "http://desk:1234/v1"), ("http://desk:1234/v1/chat/completions", "http://desk:1234/v1"),
         ("100.64.0.7", "http://100.64.0.7/v1"), ("api.example.com", "https://api.example.com/v1"),
+        ("api.example.com:8443", "https://api.example.com:8443/v1"), ("desk.tail1.ts.net:1234", "http://desk.tail1.ts.net:1234/v1"),
         ("https://example.com/v1beta/openai", "https://example.com/v1beta/openai"),
         ("https://example.com/llm", "https://example.com/llm/v1"),
       ] { expectEqual(RemoteServer(address: typed)?.base, base) }
@@ -490,6 +495,45 @@ struct CoreTests {
       let out = try await line.run(audio, options: DictationOptions())
       expectEqual(out.text, "Cleaned small.")
       expectEqual(out.notes, [.smallerCleanupModel(.textEdit08B)])
+    }
+    await Harness.test("a model that takes too long to load gives the raw text now and the smaller model next time") {
+      let cleaner = FakeCleaner([.textEdit2B, .textEdit08B])
+      cleaner.onLoad.value = { try await Task.sleep(nanoseconds: 5_000_000_000) }
+      let line = DictationPipeline(
+        transcriber: FakeTranscriber("hi"), cleaner: cleaner, memoryBytes: eightGB, loadTimeout: 0.2)
+      let first = try await line.run(audio, options: DictationOptions())
+      expectEqual(first.text, "hi")
+      expectEqual(first.notes, [.smallerCleanupModel(.textEdit08B), .cleanupTimedOut])
+      expectEqual(try await line.run(audio, options: DictationOptions()).text, "Cleaned.")
+    }
+    await Harness.test("cancelling while the model loads does not step down") {
+      let cleaner = FakeCleaner([.textEdit2B, .textEdit08B])
+      let loading = Box(false)
+      cleaner.onLoad.value = { loading.value = true; try await Task.sleep(nanoseconds: 5_000_000_000) }
+      let (line, _) = pipeline(cleaner)
+      let job = Task { try await line.run(audio, options: DictationOptions()) }
+      while !loading.value { try await Task.sleep(nanoseconds: 5_000_000) }
+      job.cancel()
+      expectEqual(try await job.value.text, "um hello there")
+      cleaner.onLoad.value = nil
+      expectEqual(try await line.run(audio, options: DictationOptions()).notes, [])
+      expectEqual(cleaner.loaded.value, [.textEdit2B])
+    }
+    await Harness.test("a memory warning during loading, with nothing smaller, still leaves the next one able to unload") {
+      let cleaner = FakeCleaner([.textEdit2B])
+      let made = Box<DictationPipeline?>(nil)
+      cleaner.onLoad.value = { await made.value?.memoryWarning() }
+      let (line, _) = pipeline(cleaner)
+      made.value = line
+      expectEqual(try await line.run(audio, options: DictationOptions()).text, "Cleaned.")
+      await line.memoryWarning()
+      expectEqual(cleaner.unloads.value, 2)
+    }
+    await Harness.test("when the server hears nothing, the phone listens too") {
+      let transport = FakeTransport { _ in (200, #"{"text":""}"#) }
+      let options = DictationOptions(mode: .raw, remoteTranscription: server)
+      expectEqual(try await pipeline(FakeCleaner([]), transport: transport).0.run(audio, options: options).text, "um hello there")
+      expectEqual(try await pipeline(FakeCleaner([]), heard: nil, transport: transport).0.run(audio, options: options).text, "")
     }
     await Harness.test("a hung model does not hold back the text") {
       let start = Date()

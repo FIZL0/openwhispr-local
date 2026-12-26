@@ -114,7 +114,14 @@ actor DictationPipeline {
       }
     }
     let raw: String
-    if let heard { raw = heard } else { raw = try await transcriber.transcribe(audio, language: options.language) }
+    if let heard, !heard.isEmpty {
+      raw = heard
+    } else if heard != nil {
+      // The server heard nothing: let the phone listen too before the dictation counts as silence.
+      raw = (try? await transcriber.transcribe(audio, language: options.language)) ?? ""
+    } else {
+      raw = try await transcriber.transcribe(audio, language: options.language)
+    }
 
     guard options.mode == .polished, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       return DictationOutcome(text: raw, raw: raw, notes: notes)
@@ -186,6 +193,11 @@ actor DictationPipeline {
       do {
         try await withDeadline(loadTimeout) { try await cleaner.load(model) }
       } catch let error as DeadlineExceeded {
+        // The person has waited long enough: the raw text now, the smaller model from the next dictation on.
+        current = nil
+        await stepDown(from: model)
+        throw error
+      } catch let error as CancellationError {
         current = nil
         throw error
       } catch {
@@ -193,7 +205,8 @@ actor DictationPipeline {
         if await stepDown(from: model) { continue }
         throw OnDeviceFailure(note: .cleanupFailed)
       }
-      // A memory warning may have come while it loaded.
+      // A memory warning may have come while it loaded: it is loaded all the same.
+      current = model
       if await modelToUse(picked: picked) != model { continue }
       do {
         let replies = try await withDeadline(timeout) {

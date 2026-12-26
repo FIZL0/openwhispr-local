@@ -41,10 +41,12 @@ struct RemoteServer: Equatable, Sendable {
     self.model = filled(model)
   }
 
-  /// With no scheme typed: plain http for a port, a bare name or an IP address, https for a public name.
+  /// With no scheme typed: plain http for a bare name, an IP address or a home or Tailscale name, and https for a
+  /// public name, so an API key never crosses the internet in the clear.
   private static func looksLocal(_ address: String) -> Bool {
-    let host = address.prefix { $0 != "/" }
-    return host.contains(":") || !host.contains(".") || host.allSatisfy { $0.isNumber || $0 == "." }
+    let host = address.lowercased().prefix { $0 != "/" && $0 != ":" }
+    return !host.contains(".") || host.allSatisfy { $0.isNumber || $0 == "." }
+      || [".local", ".lan", ".home", ".internal", ".home.arpa", ".ts.net"].contains { host.hasSuffix($0) }
   }
 }
 

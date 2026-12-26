@@ -163,12 +163,13 @@ struct CleanupPrompt: Equatable, Sendable {
     return text.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
-  /// The cleaned parts as one text. A part that came back empty keeps its raw words when there are others.
+  /// The cleaned parts as one text. A part that came back empty keeps its raw words, unless all of them did: then
+  /// the cleanup failed, and this is empty.
   func joined(_ replies: [String]) -> String {
-    let cleaned = zip(parts, replies).map { part, reply -> String in
-      let text = Self.strippingThinking(reply)
-      return text.isEmpty && parts.count > 1 ? part.raw.trimmingCharacters(in: .whitespacesAndNewlines) : text
-    }
-    return TextChunks.join(cleaned)
+    let cleaned = replies.map(Self.strippingThinking)
+    if cleaned.allSatisfy(\.isEmpty) { return "" }
+    return TextChunks.join(zip(parts, cleaned).map { part, text in
+      text.isEmpty ? part.raw.trimmingCharacters(in: .whitespacesAndNewlines) : text
+    })
   }
 }
