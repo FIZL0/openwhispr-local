@@ -3,6 +3,7 @@
 // sources: Sources/App/Meetings/Recording/MeetingTranscriber.swift Sources/App/Meetings/Recording/WavHeader.swift
 // sources: Sources/App/Meetings/Recording/MeetingRecordingWriter.swift
 // sources: Sources/App/Meetings/Recording/CaptureHealthPolicy.swift
+// sources: Sources/App/Meetings/Recording/InterruptionWait.swift
 // sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift
 //
 // The cases for the writer and the health policy are taken from OpenWhispr, openwhispr-mobile/modules/
@@ -387,6 +388,21 @@ enum MeetingTests {
       expect(policy.frameArrived(atMs: 61_400))
       expectEqual(policy.state, .capturing)
       expectEqual(policy.interruptionEnded(atMs: 61_500), .none)
+    }
+    await Harness.test("in the background nothing is tried before iOS says the interruption is over") {
+      var wait = InterruptionWait()
+      expect(wait.mayTry(atMs: 0, isOnScreen: false))
+      wait.began(atMs: 1_000)
+      expect(!wait.mayTry(atMs: 2_000, isOnScreen: false))
+      expect(!wait.mayTry(atMs: 3_600_000, isOnScreen: false))
+      wait.ended()
+      expect(wait.mayTry(atMs: 3_600_100, isOnScreen: false))
+    }
+    await Harness.test("on screen it is tried after 10 seconds without that") {
+      var wait = InterruptionWait()
+      wait.began(atMs: 1_000)
+      expect(!wait.mayTry(atMs: 10_999, isOnScreen: true))
+      expect(wait.mayTry(atMs: 11_000, isOnScreen: true))
     }
   }
 }

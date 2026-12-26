@@ -21,6 +21,9 @@ final class MeetingCapture: @unchecked Sendable {
   private var observers: [NSObjectProtocol] = []
   private var silence: AVAudioPlayerNode?
   private var testInput: Task<Void, Never>?
+  private var refusals: Set<String> = []
+  private var wait = InterruptionWait()
+  private var isOnScreen = true
 
   private let lock = NSLock()
   // Under `lock`.
@@ -69,6 +72,8 @@ final class MeetingCapture: @unchecked Sendable {
       end()
       throw error is CaptureError ? error : CaptureError.busy
     }
+    isOnScreen = true  // only the app's own button starts a meeting
+    wait.ended()
     observe()
     if let wav = TestInput.wav { play(wav) }
   }
@@ -96,6 +101,13 @@ final class MeetingCapture: @unchecked Sendable {
     engine?.stop()
   }
 
+  /// Once for each kind of error in an interruption: there can be a try every second.
+  private func logRefusal(_ error: Error) {
+    let line = "microphone refused: \((error as NSError).domain) \((error as NSError).code)"
+    guard refusals.insert(line).inserted else { return }
+    Task { @MainActor in AppLog.shared.add(line) }
+  }
+
   private func startEngine(reason: String?) throws {
     let session = AVAudioSession.sharedInstance()
     if TestInput.wav != nil {
@@ -104,8 +116,12 @@ final class MeetingCapture: @unchecked Sendable {
       // The phone's own microphone, also with a headset on: that one hears only its wearer. Not .measurement, which
       // turns the input gain off: people across the table would be too quiet. Mixing lets other apps play sound
       // without ending the recording.
-      try session.setCategory(
-        .playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers])
+      let options: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers]
+      // Only when it changes: set again in the background, iOS takes the session for one that does not mix, and
+      // refuses it.
+      if session.category != .playAndRecord || session.mode != .default || session.categoryOptions != options {
+        try session.setCategory(.playAndRecord, mode: .default, options: options)
+      }
     }
     try session.setActive(true)
 
@@ -161,6 +177,7 @@ final class MeetingCapture: @unchecked Sendable {
     do { try startEngine(reason: reason) } catch {
       // Expected during a phone call. The watchdog tries again.
       lock.withLock { health.restartFailed(atMs: Self.now()) }
+      logRefusal(error)
     }
   }
 
@@ -184,6 +201,9 @@ final class MeetingCapture: @unchecked Sendable {
     }
     on(AVAudioSession.mediaServicesWereResetNotification) { capture, _ in capture.restart("audio services reset") }
 
+    on(UIApplication.didBecomeActiveNotification) { capture, _ in capture.isOnScreen = true }
+    on(UIApplication.didEnterBackgroundNotification) { capture, _ in capture.isOnScreen = false }
+
     let timer = DispatchSource.makeTimerSource(queue: queue)
     timer.schedule(deadline: .now() + 1, repeating: 1)
     timer.setEventHandler { [weak self] in self?.tick() }
@@ -192,6 +212,7 @@ final class MeetingCapture: @unchecked Sendable {
   }
 
   private func interrupted() {
+    wait.began(atMs: Self.now())
     let changed = lock.withLock {
       guard isOn, health.interrupted(atMs: Self.now()) else { return false }
       generation += 1
@@ -199,12 +220,14 @@ final class MeetingCapture: @unchecked Sendable {
       return true
     }
     guard changed else { return }
+    refusals = []
     requestBackgroundTime(afresh: true)
     tell(.interrupted, "interruption")
   }
 
   /// Goes on whether or not iOS says the app should resume: a meeting is always worth it.
   private func interruptionEnded() {
+    wait.ended()
     guard lock.withLock({ isOn && health.interruptionEnded(atMs: Self.now()) == .restart }) else { return }
     requestBackgroundTime(afresh: true)
     restart("interruption ended")
@@ -219,8 +242,12 @@ final class MeetingCapture: @unchecked Sendable {
       return (action, before == .capturing && health.state == .interrupted)
     }
     requestBackgroundTime(afresh: stalled)
-    if stalled { tell(.interrupted, "no sound") }
-    if action == .restart { restart("try again") }
+    if stalled {
+      wait.ended()  // iOS announced nothing, so there is no end to wait for
+      refusals = []
+      tell(.interrupted, "no sound")
+    }
+    if action == .restart, wait.mayTry(atMs: Self.now(), isOnScreen: isOnScreen) { restart("try again") }
   }
 
   private func tell(_ state: CaptureHealthState, _ reason: String) {
