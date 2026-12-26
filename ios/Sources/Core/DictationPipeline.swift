@@ -40,8 +40,9 @@ enum DictationNote: Codable, Equatable, Sendable {
 }
 
 struct DictationOutcome: Equatable, Sendable {
-  /// What to insert: the cleaned text, or the raw transcript in Raw mode and whenever cleanup failed.
+  /// What to insert: the cleaned text, or in Raw mode and whenever cleanup failed the transcript after `TextPass`.
   let text: String
+  /// The transcript exactly as it was heard.
   let raw: String
   let notes: [DictationNote]
 }
@@ -123,16 +124,19 @@ actor DictationPipeline {
       raw = try await transcriber.transcribe(audio, language: options.language)
     }
 
-    guard options.mode == .polished, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-      return DictationOutcome(text: raw, raw: raw, notes: notes)
+    let pass = TextPass(language: options.language, words: options.words)
+    let text = pass.apply(raw)
+    guard options.mode == .polished, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      return DictationOutcome(text: text, raw: raw, notes: notes)
     }
     onStep(.cleaning(raw: raw))
-    let cleaned = await clean(raw, options: options)
+    // Text Edit joins lines that are already broken, but breaks them itself where it reads "new line".
+    let cleaned = await clean(pass.apply(raw, readsMarks: false), fallback: text, options: options)
     return DictationOutcome(text: cleaned.text, raw: raw, notes: notes + cleaned.notes)
   }
 
-  /// Cleans up a transcript, or gives it back as it is with a note that says why.
-  func clean(_ raw: String, options: DictationOptions) async -> DictationOutcome {
+  /// Cleans up a transcript, or gives it (or `fallback`) back as it is with a note that says why.
+  func clean(_ raw: String, fallback: String? = nil, options: DictationOptions) async -> DictationOutcome {
     var notes: [DictationNote] = []
     let timeout = CleanupPrompt.timeout(for: raw)
     if let server = options.remoteCleanup {
@@ -160,7 +164,7 @@ actor DictationPipeline {
       notes.insert(.smallerCleanupModel(step), at: 0)
       untoldStep = nil
     }
-    return DictationOutcome(text: text ?? raw, raw: raw, notes: notes)
+    return DictationOutcome(text: text ?? fallback ?? raw, raw: raw, notes: notes)
   }
 
   /// The app got a memory warning: frees the loaded model and steps down one size for the rest of the session. With

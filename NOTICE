@@ -46,6 +46,22 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/Core/DictationLanguage.swift: ported to Swift from OpenWhispr,
   openwhispr-mobile/src/config/languageRegistry.json (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc.
   (the notice above).
+- ios/Sources/Core/TextPass.swift: the word replacements and removals are copied, with changes, from Hex
+  (https://github.com/kitlangton/Hex), HexCore/Sources/HexCore/Models/WordRemapping.swift and WordRemoval.swift
+  (commit 3e30072). MIT License, Copyright (c) 2025 Kit Langton. The filler words and stutters are ported to Swift from
+  Handy (https://github.com/cjpais/Handy), src-tauri/src/audio_toolkit/text.rs (commit cbde284). MIT License,
+  Copyright (c) 2025 CJ Pais. The terms of both are those of the notice above.
+- ios/Sources/Core/CustomWords.swift: ported to Swift, with changes, from the same file of Handy (MIT License,
+  Copyright (c) 2025 CJ Pais). Its guards against changing ordinary words follow ThumbFree
+  (https://github.com/kabrapratik28/ThumbFree), ios/ThumbFreeKit/Sources/TFCore/Text/CustomWords*.swift (commit
+  ae0468c), rewritten. Apache License 2.0 (docs/licenses/Apache-2.0.txt), ThumbFree, Copyright 2026 Pratik Kabara.
+- ios/tests/TextPassTests.swift: takes test cases from Hex, Handy and ThumbFree (as above).
+- ios/Sources/Core/CommonWords.swift: generated from SCOWL 2020.12.07 (http://wordlist.aspell.net), levels 10 and 20.
+  Copyright 2000-2018 by Kevin Atkinson. Permission to use, copy, modify, distribute and sell these word lists, the
+  associated scripts, the output created from the scripts, and its documentation for any purpose is hereby granted
+  without fee, provided that the above copyright notice appears in all copies and that both that copyright notice and
+  this permission notice appear in supporting documentation. Kevin Atkinson makes no representations about the
+  suitability of this array for any purpose. It is provided "as is" without express or implied warranty.
 
 Third-party code that the build downloads and bundles (not in this repo):
 

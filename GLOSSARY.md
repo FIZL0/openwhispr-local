@@ -52,3 +52,9 @@ _Said_: meeting mode
 _On screen_: Meetings
 _In code_: ios/Sources/App/Meetings
 _Avoid_: long recording
+
+**Text pass**:
+The fixed rules a transcript goes through before it is inserted or cleaned up: spoken punctuation, the word list, filler words and stutters.
+_Said_: word rules
+_In code_: ios/Sources/Core/TextPass.swift
+_Avoid_: post-processing, filter
