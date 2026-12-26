@@ -112,10 +112,10 @@ final class KeyboardViewController: UIInputViewController {
   // MARK: - The text
 
   private func insert(_ results: [PendingResult]) {
-    let context = textDocumentProxy.documentContextBeforeInput
-    let text = TextInsertion.joined(results.map(\.text), after: context)
+    let field = InsertionFormatter.Field(textDocumentProxy)
+    let text = InsertionFormatter.format(results.map(\.text), in: field)
     textDocumentProxy.insertText(text)
-    machine.inserted(.init(text: text, raw: TextInsertion.joined(results.map(\.raw), after: context)), now: Date())
+    machine.inserted(.init(text: text, raw: InsertionFormatter.format(results.map(\.raw), in: field)), now: Date())
     refresh()
   }
 
@@ -430,5 +430,19 @@ final class KeyboardViewController: UIInputViewController {
     let stack = UIStackView(arrangedSubviews: views)
     stack.spacing = 8
     return stack
+  }
+}
+
+private extension InsertionFormatter.Field {
+  init(_ proxy: UITextDocumentProxy) {
+    self.init(before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput)
+    if proxy.keyboardType == .URL || proxy.textContentType == .URL { kind = .url }
+    if proxy.keyboardType == .emailAddress || proxy.textContentType == .emailAddress { kind = .email }
+    switch proxy.autocapitalizationType ?? .sentences {
+    case .none: capitalization = .none
+    case .words: capitalization = .words
+    case .allCharacters: capitalization = .allCharacters
+    default: capitalization = .sentences
+    }
   }
 }

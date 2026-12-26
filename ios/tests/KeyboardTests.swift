@@ -1,43 +1,14 @@
 import Foundation
-// sources: Sources/Keyboard/TextInsertion.swift Sources/Keyboard/DictationRemote.swift
+// sources: Sources/Keyboard/DictationRemote.swift
 
 @main
 struct KeyboardTests {
   static func main() async {
-    await spacing()
     await dictating()
     await discarding()
     await trouble()
     await delivery()
     Harness.finish("KeyboardTests")
-  }
-
-  // MARK: - The spacing rule
-
-  static func spacing() async {
-    await Harness.test("a space goes in front only when the text before the cursor needs one") {
-      for (context, text, want) in [
-        ("Hello.", "How are you?", " How are you?"),
-        ("Hello", "world", " world"),
-        ("Hello. ", "How", "How"),
-        ("Hello.\n", "How", "How"),
-        ("", "How", "How"),
-        (nil, "How", "How"),
-        ("Hello", "\nworld", "\nworld"),
-        ("Hello", " world", " world"),
-        ("Hello", ", world", ", world"),
-        ("Hello", ".", "."),
-        ("Hello", "?", "?"),
-        ("Hello", "", ""),
-      ] as [(String?, String, String)] {
-        expectEqual(TextInsertion.spaced(text, after: context), want)
-      }
-    }
-    await Harness.test("several texts are spaced from each other too") {
-      expectEqual(TextInsertion.joined(["One.", "Two.", "\nThree."], after: "Zero."), " One. Two.\nThree.")
-      expectEqual(TextInsertion.joined(["One.", "Two."], after: nil), "One. Two.")
-      expectEqual(TextInsertion.joined([], after: "Zero."), "")
-    }
   }
 
   // MARK: - Both ends
