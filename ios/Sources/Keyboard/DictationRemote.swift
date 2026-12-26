@@ -60,6 +60,8 @@ final class DictationRemote {
   private var isVisible = false
   private var startedAt = Date.distantPast
   private var hasOpenedApp = false
+  /// The app is being opened over this keyboard, so the person no longer reads what it says.
+  private var isLeaving = false
   /// Asked to stop: a late "recording" about it no longer counts.
   private var stopped: UUID?
 
@@ -78,6 +80,7 @@ final class DictationRemote {
 
   func appear() {
     isVisible = true
+    isLeaving = false
     if let error = channel.latest(DictationError.self) { take(error) }
     catchUp()
   }
@@ -147,6 +150,7 @@ final class DictationRemote {
     guard send(StartDictation(dictation: id, language: settings.language, mode: settings.mode)) else { return }
     startedAt = now()
     hasOpenedApp = false
+    isLeaving = false
     levels = []
     phase = .starting(id)
     if !isAlive { open(for: id) }
@@ -154,7 +158,9 @@ final class DictationRemote {
 
   private func open(for id: UUID) {
     hasOpenedApp = true
+    isLeaving = true
     openApp? { [weak self] didOpen in
+      if !didOpen { self?.isLeaving = false }
       guard let self, !didOpen, self.phase == .starting(id) else { return }
       // Taken back: the app must not record when the person opens it by hand.
       self.send(StopDictation(dictation: id))
@@ -208,8 +214,8 @@ final class DictationRemote {
     let error = received.message
     guard isVisible, isRecent(received.sentAt) else { return }
     if let id = error.dictation, let running = phase.dictation, id != running { return }
-    // The next keyboard must not say it again.
-    channel.clear(DictationError.self)
+    // The next keyboard must not say it again, unless this one went away before anyone could read it.
+    if !isLeaving { channel.clear(DictationError.self) }
     if let id = error.dictation, inserted.contains(id) { return }
     phase = .resting
     onError?(error)

@@ -159,11 +159,18 @@ final class KeyboardViewController: UIInputViewController {
   }
 
   /// The app's page in Settings has the microphone switch, and Keyboards with Full Access.
+  /// From a keyboard, iOS's own link (`openSettingsURLString`) stops at the list of apps, so it comes second.
   private func openSettings() {
-    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-    open(url) { [weak self] in
-      if !$0 { self?.show(hint: "Open Settings yourself, then Apps, then OpenWhispr Local.") }
+    let app = (Bundle.main.bundleIdentifier ?? "").split(separator: ".").dropLast().joined(separator: ".")
+    let links = ["App-prefs:" + app, UIApplication.openSettingsURLString].compactMap(URL.init(string:))
+    openFirst(of: links[...])
+  }
+
+  private func openFirst(of links: ArraySlice<URL>) {
+    guard let link = links.first else {
+      return show(hint: "Open Settings yourself, then Apps, then OpenWhispr Local.")
     }
+    open(link) { [weak self] in if !$0 { self?.openFirst(of: links.dropFirst()) } }
   }
 
   // MARK: - What it shows
