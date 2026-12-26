@@ -4,7 +4,7 @@
 // sources: Sources/App/Meetings/Recording/MeetingRecordingWriter.swift
 // sources: Sources/App/Meetings/Recording/CaptureHealthPolicy.swift
 // sources: Sources/App/Meetings/Recording/InterruptionWait.swift
-// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift
+// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift
 //
 // The cases for the writer and the health policy are taken from OpenWhispr, openwhispr-mobile/modules/
 // live-pcm-streaming/tests/ (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc. See NOTICE.
