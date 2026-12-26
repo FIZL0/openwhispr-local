@@ -93,3 +93,17 @@ _Said_: debug
 _On screen_: Debug
 _In code_: DebugView, AppLog, DictationTimings
 _Avoid_: diagnostics, console
+
+**Discard**:
+Ends a recording and throws it away: it is not turned into text and is not kept in Recent.
+_Said_: throw it away
+_On screen_: Discard
+_In code_: DictationRemote.discard, StopDictation.isDiscarded
+_Avoid_: cancel, delete
+
+**Undo**:
+For 10 seconds after a dictation is inserted, puts the words exactly as they were heard in place of the inserted text.
+_Said_: undo
+_On screen_: Undo
+_In code_: DictationStateMachine.undo
+_Avoid_: revert, restore

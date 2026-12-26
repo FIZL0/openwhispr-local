@@ -183,7 +183,8 @@ Other apps signed with the same profile can have the same group, so these rules 
   there. Use `wda key NAME`, which corrects for it.
 - About every second time, WebDriverAgent sees nothing inside the dictation keyboard until it is opened again.
   `use_keyboard` does that.
-- A tap in the middle of a Settings row does not flip a switch. Use `wda on QUERY`, which taps near the switch.
+- A tap in the middle of a Settings row does not flip a switch. Use `wda on QUERY` to turn a switch on, and
+  `wda off QUERY` to turn it off. Both tap near the switch.
 - Just after an install, the `App-prefs:<bundle ID>` link stops at the Apps list, because Settings does not know the
   app yet. The script retries.
 - Links into General > Keyboard (`App-prefs:` with that path) don't work on iOS 27. Go through the app's own page and

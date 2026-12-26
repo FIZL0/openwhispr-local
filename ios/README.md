@@ -79,6 +79,8 @@ Layout:
     Dictate button, and a row of keys.
   - `DictationRemote.swift`: the keyboard's side of a dictation. It asks the app to start and stop, follows what the
     app says, and hands over the text to insert.
+  - `DictationStateMachine.swift`: what the keyboard shows: the state, its words and its buttons. It holds no UIKit,
+    so `tests/KeyboardStateTests.swift` runs it on Linux.
   - `TextInsertion.swift`: how a dictation joins the text already in the field, with a space when one is needed.
   - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dots when nothing is
     recorded.
@@ -193,7 +195,8 @@ The flow of one dictation:
    opens `SessionLink.url` (`openwhisprlocal://dictate`).
 2. The app opens the microphone, and the session is ready. A link alone records nothing: only a fresh start message
    from the keyboard begins a recording.
-3. The microphone records. `StopDictation` ends the recording. A recording also stops by itself after 5 minutes.
+3. The microphone records. `StopDictation` ends the recording. A recording also stops by itself after 5 minutes. A stop
+   with `isDiscarded` (Discard) throws the recording away: it is not transcribed, and it is not kept in Recent.
 4. The speech gate drops a recording that holds no speech, and cuts its long pauses. Then Ribbon 1 transcribes it.
 5. The text pass applies the fixed rules to the transcript. Raw inserts that text. Polished runs cleanup with the Text
    Edit model. When cleanup fails, it inserts that same text.
@@ -218,7 +221,8 @@ The dictation keyboard is a remote control for the app. It does not record. It s
 app, and it inserts the text the app sends back. From the top:
 
 - the top row: the app's icon (tap it to open the app), the language picker, and the Raw or Polished picker;
-- the strip: the waveform, a line for messages, and the Dictate button (Stop while recording);
+- the strip: the waveform, a line for messages, the large button (see the states below), and beside it Discard or Undo
+  when one applies;
 - the bottom row: the globe key, when iOS asks for one, then Comma, Period, Question mark, Exclamation mark,
   Apostrophe, Quotation mark, Space, Delete and Return.
 
@@ -231,7 +235,27 @@ iOS makes a new keyboard after each trip to the app. So the keyboard reads which
 Every text is inserted once. The keyboard keeps the IDs of the texts it has inserted in the shared list
 `owl.keyboard.inserted`. Only the keyboard on screen inserts, and it inserts nothing older than 30 s.
 
-Without Full Access the keyboard says so, and it does not dictate.
+The strip shows one state at a time. The message and the buttons follow from it:
+
+| State | When | Large button | Beside it |
+|---|---|---|---|
+| Ready | Nothing else applies. | Dictate | none |
+| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Cancel | none |
+| Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop | Discard |
+| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s it says "Taking longer than usual…". | none (a spinner) | none |
+| Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
+| Microphone not allowed | The app's message. | Open Settings | none |
+| Microphone busy | Another app has the microphone, or it gave no sound. | Retry | none |
+| No Full Access | The keyboard cannot dictate without it. | Open Settings | none |
+| Other errors | A hint for 4 s, then the state goes back. | Dictate | none |
+
+Discard ends the recording and throws it away. It is not transcribed, and nothing of it is kept, not in Recent either.
+Its ID goes in `owl.keyboard.inserted`, so a text that comes all the same is dropped.
+
+Undo puts back the exact raw transcript, and only while the text before the cursor still ends with what was inserted.
+Typing on the keyboard, Delete or a new dictation ends it.
+
+Without Full Access the large button is Open Settings, and the keyboard does not dictate.
 
 When it opens, it stamps the time in the App Group defaults. The test app shows that time, and the device test checks
 it (`docs/device-testing.md`, section 1).
