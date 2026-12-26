@@ -81,6 +81,7 @@ Layout:
   - `DictationLanguage.swift`: the languages from upstream's registry, and the line each adds to the prompt.
   - `DictationPipeline.swift`: one dictation from audio to inserted text, falling back to the raw transcript.
   - `IPC.swift`: the messages between the keyboard and the app.
+  - `PendingResult.swift`: the dictations kept until the keyboard confirms inserting them, one file each.
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
   - `TextChunks.swift`: cuts a transcript at sentence ends, and joins the cleaned parts again.
 - `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.

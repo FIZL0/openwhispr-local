@@ -39,15 +39,18 @@ struct PendingResultStore: Sendable {
       dictation: dictation, text: raw, raw: raw, notes: [.cleanupFailed], isCleaning: true, savedAt: now))
   }
 
-  /// Saves the result, then tells the keyboard. A result that cannot be saved is sent all the same.
-  func deliver(_ result: DictationResult, over channel: IPCChannel, now: Date = Date()) throws {
+  /// Saves the result, then tells the keyboard. A result that cannot be saved is sent all the same; false says so.
+  @discardableResult
+  func deliver(_ result: DictationResult, over channel: IPCChannel, now: Date = Date()) throws -> Bool {
+    var isSafe = true
     // No speech: nothing to keep.
-    if !result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      try? save(PendingResult(
+    if !result.raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      do { try save(PendingResult(
         dictation: result.dictation, text: result.text, raw: result.raw, notes: result.notes, isCleaning: false,
-        savedAt: now))
+        savedAt: now)) } catch { isSafe = false }
     }
     try channel.send(result, at: now)
+    return isSafe
   }
 
   /// The text is in the field, or the person deleted the entry from Recent. Fine to call twice.
@@ -61,9 +64,10 @@ struct PendingResultStore: Sendable {
     all().filter { $0.isInRedeliveryWindow(now: now) && !($0.isCleaning && appIsAlive) }
   }
 
-  /// The dictations that were never inserted and no longer will be by themselves, newest first.
-  func recent(now: Date = Date()) -> [PendingResult] {
-    all().filter { !$0.isInRedeliveryWindow(now: now) }.reversed()
+  /// The dictations that were never inserted and no longer will be by themselves, newest first. `cleaning` is the one
+  /// the app is cleaning up right now: its result is still to come.
+  func recent(cleaning: UUID? = nil, now: Date = Date()) -> [PendingResult] {
+    all().filter { !$0.isInRedeliveryWindow(now: now) && $0.dictation != cleaning }.reversed()
   }
 
   // MARK: - Files

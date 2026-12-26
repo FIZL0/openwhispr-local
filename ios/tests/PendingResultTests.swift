@@ -67,10 +67,18 @@ struct PendingResultTests {
         expectEqual(app.recent(now: at(100)), [])
       }
     }
+    await test("a result the word rules left empty still keeps its raw transcript") { app, _ in
+      try await withChannel { channel in
+        let saved = try app.deliver(result("", raw: "um"), over: channel, now: at(0))
+        expect(saved, "saved")
+        expectEqual(app.recent(now: at(31)).map(\.raw), ["um"])
+      }
+    }
     await Harness.test("a result that cannot be saved is still sent") {
       try await withChannel { channel in
         let store = PendingResultStore(directory: URL(fileURLWithPath: "/dev/null/PendingResults"))
-        try store.deliver(result("Hi.", raw: "hi"), over: channel, now: at(0))
+        let saved = try store.deliver(result("Hi.", raw: "hi"), over: channel, now: at(0))
+        expect(!saved, "to hear that it was not saved")
         expectEqual(channel.latest(DictationResult.self)?.message.text, "Hi.")
       }
     }
@@ -141,7 +149,9 @@ struct PendingResultTests {
       }
     }
     await test("while cleanup runs the raw transcript is held back, unless the app is gone") { app, keyboard in
-      try app.saveRaw("um hi", dictation: UUID(), now: at(0))
+      let id = UUID()
+      try app.saveRaw("um hi", dictation: id, now: at(0))
+      expectEqual(app.recent(cleaning: id, now: at(31)), [])
       expectEqual(keyboard.toRedeliver(appIsAlive: true, now: at(6)), [])
       let rescued = keyboard.toRedeliver(appIsAlive: false, now: at(6))
       expectEqual(rescued.map(\.text), ["um hi"])
