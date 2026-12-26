@@ -65,3 +65,17 @@ _Said_: recent dictations
 _On screen_: Recent
 _In code_: ios/Sources/Core/PendingResult.swift
 _Avoid_: history, rescued, pending
+
+**Word list**:
+The names and terms a person wants spelled their way in dictated text.
+_Said_: custom words
+_On screen_: Word list
+_In code_: AppSettings.wordList, WordListView
+_Avoid_: dictionary, vocabulary
+
+**Summary model**:
+An optional model on the phone that writes the summary of a meeting. Not one of the cleanup models.
+_Said_: meeting model
+_On screen_: Meeting summaries
+_In code_: ios/Sources/Core/SummaryModel.swift
+_Avoid_: summarizer, LLM

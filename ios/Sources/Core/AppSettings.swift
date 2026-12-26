@@ -17,10 +17,11 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   init(defaults: UserDefaults) { self.defaults = defaults }
 
   private enum Key: String {
+    case summaryModel, remoteTranscriptionModel
     case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupModel
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
-    var name: String { "settings." + rawValue }
+    var name: String { "owl.settings." + rawValue }
   }
 
   private func string(_ key: Key) -> String { defaults.string(forKey: key.name) ?? "" }
@@ -74,6 +75,12 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
     set { set(newValue?.rawValue, .cleanupModel) }
   }
 
+  /// The on-device model the person picked for meeting summaries; nil uses the one recommended for the phone.
+  var summaryModel: SummaryModel? {
+    get { SummaryModel(rawValue: string(.summaryModel)) }
+    set { set(newValue?.rawValue, .summaryModel) }
+  }
+
   var remoteCleanupURL: String {
     get { string(.remoteCleanupURL) }
     set { set(newValue, .remoteCleanupURL) }
@@ -94,13 +101,18 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
     get { string(.remoteTranscriptionKey) }
     set { set(newValue, .remoteTranscriptionKey) }
   }
+  /// Empty sends `RemoteClient.defaultTranscriptionModel`.
+  var remoteTranscriptionModel: String {
+    get { string(.remoteTranscriptionModel) }
+    set { set(newValue, .remoteTranscriptionModel) }
+  }
 
   /// The servers as the pipeline uses them; nil while the address is empty or not one.
   var remoteCleanup: RemoteServer? {
     RemoteServer(address: remoteCleanupURL, apiKey: remoteCleanupKey, model: remoteCleanupModel)
   }
   var remoteTranscription: RemoteServer? {
-    RemoteServer(address: remoteTranscriptionURL, apiKey: remoteTranscriptionKey)
+    RemoteServer(address: remoteTranscriptionURL, apiKey: remoteTranscriptionKey, model: remoteTranscriptionModel)
   }
 }
 

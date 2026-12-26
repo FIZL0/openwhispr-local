@@ -90,9 +90,33 @@ Layout:
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
   - `SpeechGate.swift`: decides before transcription whether a recording is dropped, holds no speech, or is
     transcribed, and cuts its long pauses.
+  - `SummaryModel.swift`: the on-device models for meeting summaries (Summary model): Qwen 3.5 0.8B, 2B and 4B
+    instruct GGUFs from unsloth, in the same tiers as the cleanup models.
   - `TextChunks.swift`: cuts a transcript at sentence ends, and joins the cleaned parts again.
 - `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.
 - `patches`, `tests`.
+
+## Settings and model downloads
+
+The settings and the model downloads are in `Sources/App/Settings`.
+
+- `SettingsRow`: the row on the first screen that opens Settings. It starts `ModelDownloads.shared` at launch, which
+  picks up downloads iOS kept going.
+- `SettingsView`: the first screen of Settings. It has the first things a person sets: the Dictation keyboard setup,
+  the models, the language, Raw or Polished mode, the cleanup prompt and the Word list. Then the servers and About.
+- `ModelsView`: each model with its status and its Download, Pause, Resume, Use and Delete buttons.
+- `ServerView` and `ServerTest`: a server's address, key and model name, and a Test button. `ServerTest` sends a small
+  real request, so a wrong key shows here and not in the middle of a dictation.
+- `KeyboardSetupView`: how far the person is with adding the Dictation keyboard.
+- `AboutView`: shows NOTICE and Apache-2.0.txt. `build.sh` copies both into the app.
+- `ModelItem`: what can be downloaded: Ribbon 1, the cleanup models and the Summary models. Each file has its URL,
+  size and sha256 pinned. Ribbon 1 brings the Silero voice detector on the same tap.
+- `PartStore`: the unfinished download on disk, in `Models/.partial/<id>/`. Files come in 16 MB parts, joined in
+  order as they land. The disk is the whole state.
+- `ModelDownloads`: a background URLSession. While the app is open it runs 4 parts at a time. When the app goes to
+  the background, all its parts are handed to iOS, because a suspended app cannot start the next one. On a pause iOS
+  holds the parts under way (`suspend`), also over a restart. If it drops one, Resume fetches that part again. Each
+  file is checked against its sha256 before it goes in place.
 
 ## The spike app
 
@@ -143,6 +167,13 @@ The app has one screen.
   the likely cause and how the script takes the lock.
 - On Linux, URLSession ignores `URLRequest.timeoutInterval`: a 1 s limit took 60 s. So `RemoteClient` puts its own
   hard deadline (`withDeadline`) around each request.
+- URLSession resume data is not used. Each part is already a Range request. If iOS resumed with a Range of its own,
+  it could fetch the wrong bytes.
+- `httpMaximumConnectionsPerHost` does not limit a background session over HTTP/2. On the Test iPhone all parts ran
+  at once, so a pause at 158 MB kept 6.5 MB.
+- iOS delivers parts that landed while the app was suspended or closed only after `getAllTasks` answers. So a part
+  whose task is unknown still has to count.
+- iOS leaves secure text fields blank in screenshots.
 
 ## Results so far
 
