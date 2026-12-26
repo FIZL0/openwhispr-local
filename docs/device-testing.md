@@ -53,6 +53,8 @@ Functions:
 - `ui ARGS`: iFizBox's own commands for the phone, such as `ui open URL` or `ui home`. Works in the simulator too.
 - `wda ARGS`: find and touch things by name, such as `wda tap "name == 'tryField'"`. Test iPhone only. The
   commands are in `tools/wda.py`. `wda key NAME` takes the key's VoiceOver name, such as `Comma`.
+  `wda swipe QUERY` swipes a row to the left, to show its Delete button.
+  `wda set QUERY VALUE` gives a picker wheel a value, as the wheel shows it, such as `'8 sec'`.
 - `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
 - `open_app ARGS`: start the app afresh with these launch arguments, such as `-testInput`.
 - `app_log`: copy the app's `Documents/*.txt` into `$out`.
@@ -77,6 +79,13 @@ the log:
     wait_log "test input $input" 90
 
 Run it with `tools/device-test.sh --then FILE`.
+
+A long wav given with `--wav` makes the script's own test-input check wait for the whole wav (`OWL_INPUT_WAIT`, 90 s
+by default). To test with one, build first with `OWL_TEST_WAV=FILE ios/build.sh --device`, then run with `--no-build`,
+and use `open_app -testInput test-input.wav` in the `--then` file.
+
+The lit Lock Screen goes dark after a few seconds, and a tap there only wakes it. So press `ui lock-button`, then tap
+by position at once with `ui tap X Y`.
 
 ## 3. Signing
 
@@ -167,11 +176,11 @@ Other apps signed with the same profile can have the same group, so these rules 
   wav as float buffers in real time, as the microphone would.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
-- `-testReset` deletes our folder in the App Group, the `owl.` keys and the app's Documents (its log) at launch. With
-  `-testKeepModels` too, the group's `Models` folder stays. What it could not delete is listed in
-  `Documents/test-reset-failed.txt`, which the script copies. It works in test builds only. iOS
-  keeps an App Group after its apps are uninstalled, so a setting or a recording would outlive the test. The script
-  runs `-testReset` before the test and again in clean-up.
+- `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
+  (`Application Support/Meetings`) at launch. With `-testKeepModels` too, the group's `Models` folder stays. What it
+  could not delete is listed in `Documents/test-reset-failed.txt`, which the script copies. It works in test builds
+  only. iOS keeps an App Group after its apps are uninstalled, so a setting or a recording would outlive the test.
+  The script runs `-testReset` before the test and again in clean-up.
 - Clean-up (unless `--keep`) resets, uninstalls the app (which takes its dictation keyboard with it), and checks that
   no `OpenWhisprLocal` folder is left in the App Group. Other apps' data in the group is not touched.
 - A real microphone recording must be kept in `AppGroup.folder` or the app's own container, so that clean-up

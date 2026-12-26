@@ -107,3 +107,16 @@ _Said_: undo
 _On screen_: Undo
 _In code_: DictationStateMachine.undo
 _Avoid_: revert, restore
+
+**Live Activity**:
+The card on the Lock Screen and in the Dynamic Island that shows how long a meeting has been recorded, with an End button.
+_Said_: the lock screen timer
+_On screen_: Recording meeting
+_In code_: ios/Sources/LiveActivity, MeetingActivity
+_Avoid_: widget, banner, pill
+
+**Chunk**:
+A stretch of a meeting of at most 15 seconds, cut in a pause, that is transcribed in one go.
+_Said_: a part of the meeting
+_In code_: MeetingChunk, MeetingChunker
+_Avoid_: segment, window

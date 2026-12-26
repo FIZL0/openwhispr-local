@@ -62,6 +62,15 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/Session/Microphone.swift: the audio session's set-up follows OpenWhispr,
   openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT License, Copyright
   (c) 2026 Gizmo Labs Inc. (the notice above).
+- ios/Sources/App/Meetings/Recording/MeetingRecordingWriter.swift, CaptureHealthPolicy.swift and WavHeader.swift: copied
+  from OpenWhispr, openwhispr-mobile/modules/live-pcm-streaming/ios/ (commit 41454d8). MeetingCapture.swift beside them
+  follows its LivePCMStreamingModule.swift, and ios/tests/MeetingTests.swift takes cases from the tests there.
+  MeetingRecovery.swift follows openwhispr-mobile/src/lib/meetingRecovery.ts, and MeetingActivity.swift
+  openwhispr-mobile/modules/live-activity/ios/LiveActivityController.swift. MIT License, Copyright (c) 2026 Gizmo Labs
+  Inc. (the notice above).
+- ios/Sources/LiveActivity/EndMeetingIntent.swift and Widget/MeetingActivityWidget.swift: follow OpenWhispr,
+  openwhispr-mobile/modules/live-activity/ios/EndMeetingIntent.swift and openwhispr-mobile/plugins/activity-extension/
+  ios/OpenWhisprActivity.swift (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc. (the notice above).
 - ios/Sources/Core/SpeechGate.swift: ported to Swift, with changes, from Handy (https://github.com/cjpais/Handy),
   src-tauri/src/audio_toolkit/vad/smoothed.rs and mod.rs (commit cbde284). MIT License, Copyright (c) 2025 CJ Pais.
   OpenWhispr, openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT

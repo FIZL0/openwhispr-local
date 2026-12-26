@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build OpenWhispr Local (app + keyboard extension) on Linux, no Mac or Xcode, the way ~/repos/comeover/ios/build.sh
+# Build OpenWhispr Local (app, keyboard extension and Live Activity extension) on Linux, no Mac or Xcode, the way ~/repos/comeover/ios/build.sh
 # does: a swift.org toolchain + an iPhoneOS.sdk + rustup's ld64.lld, arm64, iOS 17+.
 #
 #   ios/build.sh --unsigned  compile, link, bundle -> ios/build/OpenWhisprLocal-unsigned.ipa (ad hoc signed, with the
@@ -57,6 +57,7 @@ fi
 
 name=OpenWhisprLocal bundle_id=com.ryha.openwhisprlocal
 kb_name=OpenWhisprLocalKeyboard kb_bundle_id=$bundle_id.keyboard
+la_name=OpenWhisprLocalActivity
 app_group=group.$bundle_id
 min=17.0 target=arm64-apple-ios17.0
 build=$(git rev-list --count HEAD 2>/dev/null || echo 1)
@@ -157,7 +158,7 @@ link=(clang -target "$target" -isysroot "$sdk" -fuse-ld=lld --ld-path="$lld" -L 
 # The app: links FluidAudio (static) and llama.framework (embedded in Frameworks/).
 mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
 "$swiftc" "${swift_flags[@]}" -swift-version 5 "${fa_cmods[@]}" -I "$fa_out" -F "$llama" \
-  -module-name "$name" -c "${app_srcs[@]}" "${shared[@]}" -o "$out/$name.o"
+  -module-name "$name" -c "${app_srcs[@]}" Sources/LiveActivity/*.swift "${shared[@]}" -o "$out/$name.o"
 "${link[@]}" "$out/$name.o" "$out/availability.o" "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" \
   "$fa_out/MachTaskSelf.o" -F "$llama" -framework llama -lc++ -Wl,-rpath,@executable_path/Frameworks -o "$out/$name"
 
@@ -166,18 +167,29 @@ mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
 "$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension \
   -module-name "$kb_name" -c Sources/Keyboard/*.swift "${shared[@]}" -o "$out/$kb_name.o"
 "${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/availability.o" -o "$out/$kb_name"
-if [ "$mode" = --compile ]; then echo "$out/$name, $out/$kb_name (compiled)"; exit 0; fi
+
+# The Live Activity of a meeting: a WidgetKit extension. NSExtensionMain finds its @main type; started in main itself,
+# it crashes in ExtensionFoundation.
+"$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension \
+  -module-name "$la_name" -c Sources/LiveActivity/*.swift Sources/LiveActivity/Widget/*.swift -o "$out/$la_name.o"
+"${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$la_name.o" "$out/availability.o" -o "$out/$la_name"
+if [ "$mode" = --compile ]; then echo "$out/$name, $out/$kb_name, $out/$la_name (compiled)"; exit 0; fi
 
 ipa=$out/ipa
 app=$ipa/Payload/$name.app
 appex=$app/PlugIns/$kb_name.appex
+activity=$app/PlugIns/$la_name.appex
 rm -rf "$ipa"
-mkdir -p "$app/Frameworks" "$appex"
+mkdir -p "$app/Frameworks" "$appex" "$activity"
 plist() { sed -e "s/@VERSION@/$version/" -e "s/@BUILD@/$build/" -e "s/@MIN@/$min/" "$1" > "$2"; }
 ents() { sed -e "s/@APP_GROUP@/$app_group/" "$1" > "$2"; }
 cp "$out/$kb_name" "$appex/$kb_name"
 plist Bundle/Keyboard-Info.plist "$appex/Info.plist"
 ents Bundle/Keyboard.entitlements "$out/$kb_name.entitlements"
+cp "$out/$la_name" "$activity/$la_name"
+plist Bundle/Activity-Info.plist "$activity/Info.plist"
+python3 -I intent_metadata.py "$la_name" "$activity"
+python3 -I intent_metadata.py "$name" "$app"
 cp "$out/$name" "$app/$name"
 # With the ggml_cpu_* frameworks, of which the app opens the one for the phone's chip.
 cp -R "$llama"/*.framework "$app/Frameworks/"
@@ -199,7 +211,7 @@ if [ "$mode" = --device ]; then
   done
   if [ -n "${OWL_TEST_WAV:-}" ]; then cp "$OWL_TEST_WAV" "$app/test-input.wav"; fi
   python3 -I device_sign.py "$sign_dir/app.mobileprovision" "$bundle_id" "$out/device.entitlements" \
-    "$app/Info.plist" "$appex/Info.plist"
+    "$app/Info.plist" "$appex/Info.plist" "$activity/Info.plist"
   rm -f "$out/$name-device-in.ipa" "$out/$name-device.ipa"
   (cd "$ipa" && zip -qr -X "../$name-device-in.ipa" Payload)
   # zsign keeps a cache folder in the current directory, and signs the zipped IPA (comeover's Gotchas).
@@ -215,6 +227,7 @@ fi
 sign() { "$rcodesign" sign "$@" >/dev/null 2>"$out/rcodesign.log" || { cat "$out/rcodesign.log" >&2; exit 1; }; }
 for f in "$app"/Frameworks/*.framework; do sign "$f"; done
 sign --entitlements-xml-file "$out/$kb_name.entitlements" "$appex"
+sign "$activity"
 sign --entitlements-xml-file "$out/$name.entitlements" "$app"
 
 rm -f "$out/$name-unsigned.ipa"

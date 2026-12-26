@@ -19,7 +19,7 @@ enum TestInput {
   /// `-testReset` (test builds only) deletes what the app and the keyboard keep in the App Group, at launch: iOS keeps
   /// the group when the app is uninstalled, so a recording or a setting in it would outlive the test. It leaves what
   /// other apps with the same group have there. The app's Documents (its log) go too, so an old line can't pass for a
-  /// new one. With `-testKeepModels` the downloaded models stay.
+  /// new one, and so do the meetings. With `-testKeepModels` the downloaded models stay.
   static func resetIfAsked() {
     let args = ProcessInfo.processInfo.arguments
     guard isTestBuild, args.contains("-testReset"),
@@ -28,7 +28,8 @@ enum TestInput {
     let kept = args.contains("-testKeepModels") ? "Models" : nil
     let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
     var failed: [String] = []
-    for place in [folder, documents] {
+    let meetings = URL.applicationSupportDirectory.appendingPathComponent("Meetings", isDirectory: true)
+    for place in [folder, documents, meetings] {
       for file in (try? fm.contentsOfDirectory(at: place, includingPropertiesForKeys: nil)) ?? []
       where file.lastPathComponent != kept {
         do { try fm.removeItem(at: file) } catch { failed.append("\(error)") }

@@ -10,6 +10,7 @@ struct SpikeApp: App {
   init() {
     TestInput.resetIfAsked()
     _ = DictationSession.shared  // answers the keyboard from here on
+    _ = MeetingRecorder.shared  // picks up a meeting that was cut off
   }
 }
 
@@ -24,6 +25,7 @@ struct SpikeView: View {
     NavigationView {
       List {
         Section { SettingsRow(); RecentRow() }
+        Section { NavigationLink("Meetings") { MeetingRecorderView() }.accessibilityIdentifier("openMeetings") }
         Section("Try the keyboard") {
           TextField("Tap here, then switch to OpenWhispr Local", text: $tryText).accessibilityIdentifier("tryField")
         }

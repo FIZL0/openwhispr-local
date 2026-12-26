@@ -4,6 +4,8 @@ lock is held and `ui-15.sh ME up` has run by then). QUERY is a WebDriverAgent pr
 
   wda.py tap QUERY [SECS]    wait up to SECS (10) for the element, then tap its middle
   wda.py hold QUERY [SECS]   the same with a long press
+  wda.py swipe QUERY         swipe it to the left, as to see a row's Delete button
+  wda.py set QUERY VALUE     give a picker wheel or a field this value
   wda.py key NAME            tap a key of the OpenWhispr Local keyboard (`tap` misses there: see key_middle)
   wda.py seen TEXT [SECS]    wait for TEXT anywhere on screen, our keyboard too (`wait` can miss what is in there)
   wda.py on QUERY            turn a switch on, unless it is
@@ -98,6 +100,14 @@ def press(x, y, ms):
                      {"type": "pause", "duration": ms}, {"type": "pointerUp"}]}]})
 
 
+def swipe_left(el):
+    r = rect(el)
+    y, right = round(r["y"] + r["height"] / 2), round(r["x"] + r["width"] - 20)
+    call("POST", S + "/actions", {"actions": [{"type": "pointer", "id": "f", "parameters": {"pointerType": "touch"},
+         "actions": [{"type": "pointerMove", "duration": 0, "x": right, "y": y}, {"type": "pointerDown"},
+                     {"type": "pointerMove", "duration": 250, "x": right - 140, "y": y}, {"type": "pointerUp"}]}]})
+
+
 def main(cmd, what, *rest):
     secs = float(rest[0]) if rest and cmd in ("tap", "hold", "wait", "text", "seen") else 10
     if cmd in ("tap", "hold"):
@@ -125,6 +135,10 @@ def main(cmd, what, *rest):
         if call("GET", f"{S}/element/{el}/attribute/value")["value"] != ("1" if cmd == "on" else "0"):
             r = rect(el)
             press(r["x"] + r["width"] - 30, r["y"] + r["height"] / 2, 80)  # a tap mid-row does not flip a switch
+    elif cmd == "swipe":
+        swipe_left(find(what, 10))
+    elif cmd == "set":
+        call("POST", f"{S}/element/{find(what, 10)}/value", {"value": list(rest[0])})
     elif cmd == "wait":
         find(what, secs)
     elif cmd == "text":

@@ -7,6 +7,11 @@ import Foundation
 /// Ribbon 1 through FluidAudio, and FluidAudio's voice detector for the speech gate. Both are loaded once per session,
 /// only ever from files already on the phone, and dropped when it ends.
 actor RibbonTranscriber: LocalTranscriber {
+  /// Shared by dictation and meeting mode, so that Ribbon 1 is never in memory twice.
+  static let shared = RibbonTranscriber()
+
+  /// Who needs the models now. The last one to release them unloads them.
+  private var holders: Set<String> = []
   private var loading: Task<AsrManager, Error>?
   private var voice: Task<VadManager?, Never>?
 
@@ -15,7 +20,10 @@ actor RibbonTranscriber: LocalTranscriber {
 
   func load() async throws { _ = try await manager() }
 
-  func unload() async {
+  func hold(_ owner: String) { holders.insert(owner) }
+
+  func release(_ owner: String) async {
+    guard holders.remove(owner) != nil, holders.isEmpty else { return }
     voice = nil
     await unloadSpeech()
   }
@@ -28,6 +36,11 @@ actor RibbonTranscriber: LocalTranscriber {
   }
 
   func transcribe(_ audio: DictationAudio, language: String) async throws -> String {
+    try await hear(audio, language: language).text
+  }
+
+  /// The transcript with the time of each token.
+  func hear(_ audio: DictationAudio, language: String) async throws -> ASRResult {
     // A language Ribbon 1 does not know is left for it to detect.
     let hint = DictationLanguage.transcriptionCode(for: language).flatMap(Language.init(rawValue:))
     do { return try await transcribe(audio, hint) } catch let error where !(error is NoSpeechModel || error is CancellationError) {
@@ -37,10 +50,10 @@ actor RibbonTranscriber: LocalTranscriber {
     }
   }
 
-  private func transcribe(_ audio: DictationAudio, _ hint: Language?) async throws -> String {
+  private func transcribe(_ audio: DictationAudio, _ hint: Language?) async throws -> ASRResult {
     let manager = try await manager()
     var state = TdtDecoderState.make(decoderLayers: AsrModelVersion.v3.decoderLayers)
-    return try await manager.transcribe(audio.samples, decoderState: &state, language: hint).text
+    return try await manager.transcribe(audio.samples, decoderState: &state, language: hint)
   }
 
   /// One score for each `VadManager.chunkSize` samples; nil without the voice model.

@@ -49,8 +49,8 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
 
 - `ios/build.sh --unsigned` (also the default with no argument) writes `ios/build/OpenWhisprLocal-unsigned.ipa`.
   It holds `Payload/OpenWhisprLocal.app` with `Frameworks/llama.framework`, `Frameworks/ggml_cpu_base.framework`,
-  `Frameworks/ggml_cpu_dotprod.framework`, `Frameworks/ggml_cpu_i8mm.framework` and
-  `PlugIns/OpenWhisprLocalKeyboard.appex`.
+  `Frameworks/ggml_cpu_dotprod.framework`, `Frameworks/ggml_cpu_i8mm.framework`,
+  `PlugIns/OpenWhisprLocalKeyboard.appex` and `PlugIns/OpenWhisprLocalActivity.appex`.
   - rcodesign ad hoc signs each bundle with its entitlements embedded (the App Group from
     `ios/Bundle/*.entitlements`). AltStore or SideStore reads them to register the App Group for the user's
     Apple ID when they sign on the phone.
@@ -88,6 +88,8 @@ Layout:
   - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
     keyboard, so a menu had room for one or two rows.
   - `AppIcon.swift`: the app's icon, drawn in code for the top row.
+- `Sources/LiveActivity`: the Live Activity of a meeting. Its top files are compiled into the app and the extension,
+  and `Widget/` only into the extension.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
   test builds only.
 - `Sources/Core`: compiled into both targets. It is the shared core, tested on Linux. It imports only Foundation,
@@ -270,6 +272,59 @@ Without Full Access the large button is Open Settings, and the keyboard does not
 When it opens, it stamps the time in the App Group defaults. The test app shows that time, and the device test checks
 it (`docs/device-testing.md`, section 1).
 
+## Meeting mode
+
+Meeting mode records a long meeting in the background and transcribes it as it goes. The code is in
+`ios/Sources/App/Meetings/Recording/` and `ios/Sources/LiveActivity/`.
+
+- `MeetingRecorder.swift`: the meeting being recorded. It starts and ends one, shows the Live Activity, and
+  runs the transcription of each meeting.
+- `MeetingRecorderView.swift`: the screen with Start meeting and End meeting, and the list of meetings.
+- `MeetingCapture.swift`: the microphone. It writes the sound as it comes, and goes on in the same file after an
+  interruption.
+- `CaptureHealthPolicy.swift`: when the audio engine has stopped (a call, Siri, an alarm), and when to restart it.
+- `InterruptionWait.swift`: when to try for the microphone in an interruption that iOS announced. In the background,
+  only once iOS says it is over.
+- `MeetingRecordingWriter.swift`: writes the 16 kHz mono WAV file and keeps its header up to date.
+- `WavHeader.swift`: the 44-byte WAV header.
+- `MeetingAudio.swift`: reads the file while it is still written, and `MeetingChunker`, which cuts it into chunks.
+- `MeetingTranscriber.swift`: transcribes the chunks in order, with the server first when set, else Ribbon 1.
+- `MeetingStore.swift`: the meetings on the phone, their index and their files.
+- `Meeting.swift`: one meeting, its title, length and status.
+- `MeetingRecovery.swift`: puts right the meetings that the last run of the app left unfinished.
+- `MeetingActivity.swift`: shows, changes and ends the Live Activity.
+- `Sources/LiveActivity/MeetingActivityAttributes.swift`: what the Live Activity shows, and the signal the End button
+  sends.
+- `Sources/LiveActivity/EndMeetingIntent.swift`: the End button. It only posts that signal, in whichever process
+  iOS runs it.
+- `Sources/LiveActivity/Widget/MeetingActivityWidget.swift`: the layout on the Lock Screen and in the Dynamic Island.
+
+The flow of one meeting:
+
+1. Start meeting opens the microphone and a new meeting. The microphone keeps the app alive in the background.
+2. The sound is written to `audio.wav` as it comes.
+3. The transcriber cuts the sound into chunks of at most 15 s, each cut in a pause, and transcribes each one.
+4. Each chunk adds one line to `transcript.jsonl`, so the transcript shows how far it got.
+5. End meeting, in the app or on the Live Activity, stops the microphone. The rest is transcribed in background
+   time, and the meeting is done when the last chunk is.
+
+The files are in the app's container, under `Application Support/Meetings/`: `index.json` lists the meetings, and each
+meeting has a folder `<id>/` with `audio.wav` and `transcript.jsonl`. The audio is left out of backups.
+
+After a kill, `MeetingRecovery` runs at the next launch. It repairs the WAV header from the file's size, and it
+starts the transcription again. After 3 launches in a row that get no further, the meeting is `failed`, and its
+screen offers "Transcribe again". The recording is kept.
+
+iOS announces an interruption (a call, Siri, a timer) and its end. In the background the app waits for the end, then
+goes on in the same `audio.wav`. Measured on the iPhone 15 Pro: 0.3 s after a timer that rang for 47 s was stopped.
+On screen it also tries by itself after 10 s, in case iOS never sends the end. If the end never comes in the
+background, the meeting stays paused until the app is opened, and the Live Activity says "Recording paused", after 2 minutes with "Open the app to go on". The time
+lost is not in the meeting's length.
+
+Ribbon 1 is shared with the dictation. A meeting holds `RibbonTranscriber.shared` while it transcribes, and releases
+it when it is done, so the model stays loaded for both. A server that did not answer is left alone for 2 minutes.
+A chunk from a server has no word times, and F6 (speakers) needs them.
+
 ## Gotchas
 
 - Never write `@State`. The iOS 27 SDK declares it as a macro too, and the macro's plugin ships only in Xcode. Use
@@ -316,6 +371,17 @@ it (`docs/device-testing.md`, section 1).
   recording, so the person taps the key again.
 - In a test build with the test input option, the microphone is not used. The app plays silence through the speaker,
   which keeps it alive in the background.
+- The Live Activity extension links with `-e _NSExtensionMain`, like the keyboard. Started in its own `main`, it
+  crashes at once in ExtensionFoundation (`_EXRunningExtension`). iOS then shows no Live Activity, although
+  `Activity.request` succeeds.
+- iOS finds an App Intent only through `Metadata.appintents`, which Xcode writes. `ios/intent_metadata.py` writes it
+  for `EndMeetingIntent`, in the app and in the extension. Without a match the End button does nothing.
+- iOS starts a Live Activity only while the app is on screen, and ends it after 8 hours.
+- After an interruption, in the background: (1) do not call `setActive` before iOS says the interruption is over. With
+  a mixing session it succeeds while the timer still rings. iOS then never sends the end, and `engine.start` fails
+  from then on (`com.apple.coreaudio.avfaudio` 2003329396). (2) Do not set the same category again either. iOS then
+  treats the session as one that does not mix, and refuses with 560557684 (cannot interrupt others), as it does
+  every session that does not mix. Measured in Dec 2026 on the iPhone 15 Pro (`docs/device-testing.md`).
 
 ## Results so far
 
