@@ -57,6 +57,24 @@ struct ServerTestTests {
       let nothing = await ServerTest.cleanup(open, client: RemoteClient(transport: Server(body: empty)))
       expect(!nothing.works, nothing.message)
     }
+    await Harness.test("the transcription server gets the model name from Settings, else the usual one") {
+      let name = "owl-server-test-\(UUID().uuidString)"
+      let defaults = UserDefaults(suiteName: name)!
+      let settings = AppSettings(defaults: defaults)
+      settings.remoteTranscriptionURL = "desk:8000"
+      func sent() throws -> String {
+        let request = try RemoteClient().transcriptionRequest(
+          wav: Data(), language: "en", server: settings.remoteTranscription!, timeout: 1)
+        return String(decoding: request.httpBody ?? Data(), as: UTF8.self)
+      }
+      expect(try sent().contains("\r\n\r\nwhisper-1\r\n"))
+      settings.remoteTranscriptionModel = "large-v3"
+      expect(try sent().contains("\r\n\r\nlarge-v3\r\n"))
+      expect(settings.summaryModel == nil)
+      settings.summaryModel = .qwen2B
+      expectEqual(AppSettings(defaults: defaults).summaryModel, .qwen2B)
+      defaults.removePersistentDomain(forName: name)
+    }
     Harness.finish("ServerTestTests")
   }
 }

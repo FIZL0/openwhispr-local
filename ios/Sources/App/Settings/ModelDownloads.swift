@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Downloads, keeps and deletes the models, only ever on the person's tap. iOS does the downloading outside the app
 /// (a background URLSession), so it goes on while the app is in the background or closed by iOS. What is there after a
@@ -33,10 +34,13 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   private var finishing: Set<String> = []
   private var messages: [String: String] = [:]
   private var lastReport: [String: Date] = [:]
+  /// A suspended app can't start the next part, so before that every part is handed to iOS.
+  private var inBackground = false
   /// Taps from before iOS said what it was still downloading.
   private var waiting: [() -> Void]? = []
 
   private static let sessionID = "com.ryha.openwhisprlocal.models"
+  /// Parts under way at a time while the app is open. A pause loses what those have, so they are few.
   private static let atOnce = 4
   private static let maxRetries = 5
 
@@ -52,6 +56,15 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
     config.urlCache = nil
     session = URLSession(configuration: config, delegate: self, delegateQueue: queue)
     session.getAllTasks { running in self.work.async { self.pickUp(running) } }
+    for (name, background) in [(UIApplication.didEnterBackgroundNotification, true), (UIApplication.willEnterForegroundNotification, false)] {
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [self] _ in
+        // Waited for: the app may be suspended as soon as this returns.
+        work.sync {
+          inBackground = background
+          for item in ModelItem.all where tasks[item.id] != nil { fetchNext(of: item) }
+        }
+      }
+    }
   }
 
   // MARK: - The person's taps
@@ -77,9 +90,8 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
         messages[item.id] = error.localizedDescription
         return report(item)
       }
-      let missing = store.missing()
-      if missing.isEmpty { return finish(item) }
-      for part in missing { fetch(part, of: item) }
+      if store.missing().isEmpty { return finish(item) }
+      fetchNext(of: item)
       report(item)
     }
   }
@@ -131,12 +143,24 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
       received[item.id, default: [:]][part] = task.countOfBytesReceived
     }
     for item in ModelItem.all {
-      let store = store(item)
-      if store.isStarted, tasks[item.id] == nil, store.missing().isEmpty { finish(item) } else { report(item) }
+      if tasks[item.id] != nil { fetchNext(of: item) }
+      settle(item)
     }
     let taps = waiting ?? []
     waiting = nil
     for tap in taps { tap() }
+  }
+
+  /// Finishes a download whose last part is here; else only says how far it is.
+  private func settle(_ item: ModelItem) {
+    let store = store(item)
+    if tasks[item.id] == nil, !finishing.contains(item.id), store.isStarted, store.missing().isEmpty { finish(item) } else { report(item) }
+  }
+
+  private func fetchNext(of item: ModelItem) {
+    let running = tasks[item.id] ?? [:]
+    let free = inBackground ? Int.max : max(0, Self.atOnce - running.count)
+    for part in store(item).missing().filter({ running[$0] == nil }).prefix(free) { fetch(part, of: item) }
   }
 
   private func fetch(_ part: PartStore.Part, of item: ModelItem, after delay: TimeInterval = 0) {
@@ -256,7 +280,12 @@ extension ModelDownloads: URLSessionDownloadDelegate {
   }
 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-    guard let (item, part) = Self.parse(task), tasks[item.id]?[part] === task else { return }
+    guard let (item, part) = Self.parse(task) else { return }
+    guard tasks[item.id]?[part] === task else {
+      // One we stopped, or one that came in while the app was closed: iOS tells of those only after `pickUp`.
+      if waiting == nil { settle(item) }
+      return
+    }
     tasks[item.id]?[part] = nil
     received[item.id]?[part] = nil
     let store = store(item)
@@ -271,10 +300,8 @@ extension ModelDownloads: URLSessionDownloadDelegate {
       return fail(item, "The download stopped: \(why)")
     }
     retries[item.id] = nil
-    if tasks[item.id]?.isEmpty == true {
-      tasks[item.id] = nil
-      if store.missing().isEmpty { return finish(item) }
-    }
-    report(item)
+    fetchNext(of: item)
+    if tasks[item.id]?.isEmpty == true { tasks[item.id] = nil }
+    settle(item)
   }
 }

@@ -12,7 +12,7 @@ struct PartStore {
     var bytes: Int64 { range.upperBound - range.lowerBound }
   }
 
-  static let partBytes: Int64 = 32 * 1_048_576
+  static let partBytes: Int64 = 16 * 1_048_576
 
   let files: [ModelItem.File]
   let folder: URL
