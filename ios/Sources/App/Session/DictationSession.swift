@@ -18,6 +18,7 @@ final class DictationSession: ObservableObject {
   private var heartbeat: Timer?
 
   private init() {
+    _ = ReturnToHost.shared  // watches from launch on for the app the keyboard is in
     let settings = AppSettings.shared
     let ribbon = RibbonTranscriber.shared
     let log: @Sendable (String) -> Void = { line in Task { @MainActor in AppLog.shared.add(line) } }
@@ -68,6 +69,7 @@ final class DictationSession: ObservableObject {
   @discardableResult
   func open(_ url: URL) -> Bool {
     guard SessionLink.matches(url) else { return false }
+    ReturnToHost.shared.linkOpened(sessionIsOn: phase == .ready || phase == .recording)
     start()
     return true
   }
@@ -78,11 +80,15 @@ final class DictationSession: ObservableObject {
   private func changed() {
     if failure != controller.failure {
       failure = controller.failure
-      if let failure { AppLog.shared.add("error \(failure.code.rawValue)") }
+      if let failure {
+        AppLog.shared.add("error \(failure.code.rawValue)")
+        ReturnToHost.shared.sessionFailed(failure.message)
+      }
     }
     guard phase != controller.phase else { return }
     phase = controller.phase
     AppLog.shared.add("session \(phase.rawValue)")
+    if phase == .ready || phase == .recording { ReturnToHost.shared.sessionIsOn() }
     if phase == .off {
       heartbeat?.invalidate()
       heartbeat = nil
