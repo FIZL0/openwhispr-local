@@ -31,9 +31,8 @@ The build and the numbers are in `ios/README.md`.
    move it to a detached task and time it.
 4. Prompt speed first showed 12,921 tokens/s. Metal decodes asynchronously, so the prompt's time showed up in the
    first generated token. The fix was `llama_synchronize`. The real figure is 351 tokens/s.
-5. The rig's lock vanished twice mid-test. The first time, another runner's release freed it, since it used the
-   same slot name. The second time, the rig's tidy closed the app and locked the phone. Relocking without
-   `AGENT_SLOT` fixed it.
+5. The rig's lock vanished twice mid-test; the second time the screen was off too. Likely another runner's release,
+   which frees locks by slot number (not confirmed). It did not happen again after locking without `AGENT_SLOT`.
 
 ## Decisions
 
@@ -46,14 +45,23 @@ The build and the numbers are in `ios/README.md`.
 - The sample wav comes from the FluidAudio tarball at build time, so the repo holds no binary audio.
 - Ad hoc signing with entitlements, via rcodesign, because AltStore reads the entitlements to register the App
   Group.
-- The device RAM is shown on screen, so the person's report includes it.
+- The device RAM is shown on screen, so a screenshot of a test says which memory tier it ran on.
+- The person will not install test builds: the run tests on the iPhone 15 Pro and the simulator, and hands over only a
+  finished app. The IPA had already been Taildropped to `iphone192` (a guess at the 18 Pro) twice; it can be deleted.
+
+## Retest of the final build (15 Pro, fresh install)
+
+The Ribbon unpack check changed after the first phone run, so I ran it again. Metal backend start 11.29 s, and the app
+survived it. Ribbon: 14.0 s to download and unpack, 11.16 s first load, 0.24 s for 16.9 s of audio, 773 MB peak. A
+second tap skipped the download and loaded in 0.16 s. I then uninstalled the app and freed the rig.
 
 ## Not verified
 
-- The person's iPhone 18 Pro numbers and the AltStore install. Both need their phone and Apple ID, so I asked.
+- Not tested on an 18 Pro, and not installed through AltStore: both need the person's phone and Apple ID.
 - The keyboard opening and inserting text. It is registered on the 15 Pro, but not enabled or opened there, to
-  leave the rig's keyboard list as it was.
-- App Group sharing between the app and the keyboard after AltStore signing. The rig's profile has no App Group.
+  leave the rig's keyboard list as it was. T4 (on-device test rig) checks it.
+- App Group sharing between the app and the keyboard. The rig's profile has no App Group. T4 checks it.
+- The cut-off unpack itself: the retest covers a whole unpack and the skip, not an interrupted one.
 - The AltStore renamed-group lookup (`ALTAppGroups`) on a real AltStore install.
 - iOS 17 devices. Only iOS 27 was tested.
 - Memory with Ribbon and Text Edit loaded together.

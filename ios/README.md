@@ -109,9 +109,10 @@ The app has one screen.
   yet seen on a phone signed by AltStore.
 - A development profile with a wildcard App ID (`com.ryha.*`) carries no App Group. A build signed that way
   (iFizBox's `ui-15.sh install`) runs with "App Group: none" and keeps its models in Application Support.
-- The iPhone 15 Pro rig: lock it with `env -u AGENT_SLOT ~/repos/iFizBox/tools/ui-15.sh lock <ID>`. With
-  `AGENT_SLOT` set, another runner's task that finished in a slot of the same name freed the lock in the middle of
-  a test. The rig's tidy then closed the app and locked the screen.
+- The iPhone 15 Pro rig: its lock vanished twice in the middle of a test, and once the screen was off. Likely cause
+  (not confirmed): iFizBox's `tools/ui-release.sh` frees any lock whose slot number matches its own `AGENT_SLOT`, and
+  both runners number their slots from 1. Locking with `env -u AGENT_SLOT ~/repos/iFizBox/tools/ui-15.sh lock <ID>`
+  avoids the match, but then nothing frees the lock for you: `trap` an `unlock <ID>` in the same script.
 
 ## Results so far
 
@@ -125,7 +126,9 @@ iPhone 15 Pro (8 GB, iOS 27), 2026-12-25, signed with the rig's ad hoc profile.
   Thursday because half the team is out on Wednesday, and also can you send me the slides before then? Thanks."
 - Keyboard: Settings > Apps > OpenWhispr Local shows Keyboards > OpenWhispr Local. It is registered, but not
   enabled or opened.
-- The person's iPhone 18 Pro: results pending. They install it through AltStore.
+- Final build, fresh install: Metal backend start 11.3 s (off the main thread, so the app stays up). Test Ribbon gave
+  the same text and speed. A second tap skipped the download and loaded in 0.16 s.
+- Not tested on an 18 Pro.
 
 ## Install
 
