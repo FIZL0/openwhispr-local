@@ -71,6 +71,9 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/LiveActivity/EndMeetingIntent.swift and Widget/MeetingActivityWidget.swift: follow OpenWhispr,
   openwhispr-mobile/modules/live-activity/ios/EndMeetingIntent.swift and openwhispr-mobile/plugins/activity-extension/
   ios/OpenWhisprActivity.swift (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc. (the notice above).
+- ios/Sources/App/Meetings/Speakers/SpeakerFinder.swift: its set-up of FluidAudio follows OpenWhispr,
+  openwhispr-mobile/modules/speaker-diarization/ios/SpeakerDiarizationModule.swift (commit 41454d8). MIT License,
+  Copyright (c) 2026 Gizmo Labs Inc. (the notice above).
 - ios/Sources/Core/SpeechGate.swift: ported to Swift, with changes, from Handy (https://github.com/cjpais/Handy),
   src-tauri/src/audio_toolkit/vad/smoothed.rs and mod.rs (commit cbde284). MIT License, Copyright (c) 2025 CJ Pais.
   OpenWhispr, openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT
@@ -102,3 +105,11 @@ Third-party code that the build downloads and bundles (not in this repo):
   tests say the speaker cleared it for public release).
 - llama.cpp (https://github.com/ggml-org/llama.cpp), release b13714, MIT License, Copyright (c) 2023-2026 The ggml
   authors. Its source is compiled by ios/llama.sh and bundled as llama.framework and the ggml_cpu_* frameworks.
+
+Models the app downloads when the person taps Download (not in this repo or the app):
+
+- Speaker labels: Core ML files from FluidInference/speaker-diarization-coreml
+  (https://huggingface.co/FluidInference/speaker-diarization-coreml), Creative Commons Attribution 4.0
+  (https://creativecommons.org/licenses/by/4.0/). They are modified conversions, made by Fluid Inference, of pyannote's
+  speaker-diarization-community-1 (https://huggingface.co/pyannote/speaker-diarization-community-1), with WeSpeaker's
+  embedding model and PLDA parameters from Brno University of Technology (BUT Speech@FIT).

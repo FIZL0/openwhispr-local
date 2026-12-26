@@ -120,3 +120,17 @@ A stretch of a meeting of at most 15 seconds, cut in a pause, that is transcribe
 _Said_: a part of the meeting
 _In code_: MeetingChunk, MeetingChunker
 _Avoid_: segment, window
+
+**Speaker**:
+One of the voices told apart in a meeting, numbered in the order they are first heard. The person can give each a name, for that meeting only.
+_Said_: who is talking
+_On screen_: Speaker 1
+_In code_: SpeakerTurn, MeetingSpeakers, SpeakerFinder
+_Avoid_: participant, voice profile, attendee
+
+**Speaker labels**:
+The optional download that tells the speakers of a meeting apart.
+_Said_: who said what
+_On screen_: Speaker labels
+_In code_: ModelItem.speakers
+_Avoid_: diarization model, diarizer

@@ -24,6 +24,8 @@ final class MeetingFinisher: ObservableObject {
 
   private let store = MeetingStore.shared
   private var queue: [UUID] = []
+  /// Meetings whose summary is to be written again. The old one stays until the new one is there.
+  private var outdated: Set<UUID> = []
   private var worker: Task<Void, Never>?
   private var current: (id: UUID, task: Task<Void, Never>)?
   private var writer: SummaryWriter?
@@ -75,16 +77,16 @@ final class MeetingFinisher: ObservableObject {
   /// On the person's tap: writes the summary again, or for the first time after it failed too often.
   func summarizeAgain(_ id: UUID) {
     guard current?.id != id else { return }
-    try? FileManager.default.removeItem(at: store.folder(id).appendingPathComponent("summary.json"))
+    outdated.insert(id)
     try? store.save(MeetingTries(), for: id)
     problems[id] = nil
-    changes += 1
     add(id)
     if steps[id] == nil, !hasSummaryModel { problems[id] = Self.explain(NoSummaryModel()) }
   }
 
   func cancel(_ id: UUID) {
     queue.removeAll { $0 == id }
+    outdated.remove(id)
     if current?.id == id { current?.task.cancel() } else { steps[id] = nil }
     problems[id] = nil
   }
@@ -106,7 +108,7 @@ final class MeetingFinisher: ObservableObject {
   }
 
   private func needsSummary(_ id: UUID) -> Bool {
-    store.summary(id) == nil && hasSummaryModel && store.tries(id).summary < MeetingTries.most && hasSpeech(id)
+    (store.summary(id) == nil || outdated.contains(id)) && hasSummaryModel && store.tries(id).summary < MeetingTries.most && hasSpeech(id)
   }
 
   var hasSummaryModel: Bool { MeetingSummarizer.usable(AppSettings.shared.remoteCleanup) != nil || model != nil }
@@ -145,6 +147,8 @@ final class MeetingFinisher: ObservableObject {
       try Task.checkCancellation()
       try store.save(found, for: id)
       count(id) { $0.speakers = 0 }
+      // Written before the speakers were known, it can't say who takes on what.
+      if store.summary(id) != nil, !found.turns.isEmpty { outdated.insert(id) }
       changes += 1
       log(id, String(
         format: "%d speakers in %d turns, found in %.1f s, memory %.0f MB", Set(found.turns.map(\.speaker)).count,
@@ -177,6 +181,7 @@ final class MeetingFinisher: ObservableObject {
       let summary = try await summarizer.summarize(paragraphs) { part, all in await self.show(.summary(part, all), id) }
       try Task.checkCancellation()
       try store.save(summary, for: id)
+      outdated.remove(id)
       count(id) { $0.summary = 0 }
       changes += 1
       log(id, String(

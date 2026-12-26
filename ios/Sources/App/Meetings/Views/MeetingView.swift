@@ -25,6 +25,8 @@ struct MeetingView: View {
     var summary: MeetingSummary?
     /// How long each speaker spoke, the first one heard first.
     var times: [(speaker: Int, seconds: TimeInterval)] = []
+    /// Some of it came without word times, from a server.
+    var isGuessed = false
   }
 
   var body: some View {
@@ -88,6 +90,7 @@ struct MeetingView: View {
     new.times = spoken.keys.sorted().map { speaker in
       (speaker, (spoken[speaker] ?? []).reduce(0) { $0 + $1.end - $1.start })
     }
+    new.isGuessed = store.chunks(id).contains { $0.words.isEmpty && !$0.text.isEmpty }
     content = new
   }
 
@@ -114,6 +117,12 @@ struct MeetingView: View {
   @ViewBuilder
   private func summary(_ meeting: Meeting) -> some View {
     if let summary = content.summary {
+      // An older one stays until the new one is written.
+      if let step = finisher.steps[id] {
+        Section { progress(step) }
+      } else if let problem = finisher.problems[id] {
+        Section { Text(problem).foregroundStyle(.secondary) }
+      }
       if summary.isEmpty {
         Section("Summary") { Text("There was nothing to sum up.").foregroundStyle(.secondary) }
       }
@@ -131,11 +140,7 @@ struct MeetingView: View {
     } else if meeting.status == .done, !content.paragraphs.isEmpty {
       Section("Summary") {
         if let step = finisher.steps[id] {
-          HStack(spacing: 10) {
-            ProgressView()
-            Text(step.text.prefix(1).uppercased() + step.text.dropFirst() + "…").foregroundStyle(.secondary)
-          }
-          .accessibilityElement(children: .combine)
+          progress(step)
         } else if !finisher.hasSummaryModel {
           Text("Download a summary model, or set up a cleanup server in Settings, to get a summary.")
             .foregroundStyle(.secondary)
@@ -146,6 +151,14 @@ struct MeetingView: View {
         }
       }
     }
+  }
+
+  private func progress(_ step: MeetingFinisher.Step) -> some View {
+    HStack(spacing: 10) {
+      ProgressView()
+      Text(step.text.prefix(1).uppercased() + step.text.dropFirst() + "…").foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .combine)
   }
 
   @ViewBuilder
@@ -168,7 +181,9 @@ struct MeetingView: View {
           .accessibilityIdentifier("speaker \(speaker)")
           .accessibilityHint("Gives this speaker a name")
         }
-      } header: { Text("Speakers") } footer: { Text("Tap a speaker to give them a name.") }
+      } header: { Text("Speakers") } footer: {
+        Text("Tap a speaker to give them a name." + (content.isGuessed ? "\n\nYour transcription server does not say when each word was said, so who said what is partly a guess." : ""))
+      }
     }
   }
 
