@@ -199,6 +199,8 @@ cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explan
 plist Bundle/App-Info.plist "$app/Info.plist"
 ents Bundle/App.entitlements "$out/$name.entitlements"
 printf 'APPL????' > "$app/PkgInfo"
+# The home screen icon (App-Info.plist, CFBundleIcons), rendered from icon/icon.svg.
+cp icon/AppIcon60x60@2x.png icon/AppIcon60x60@3x.png "$app/"
 # About shows these: the licenses ask that they come with the app.
 cp ../NOTICE "$app/NOTICE.txt"
 cp ../docs/licenses/Apache-2.0.txt "$app/Apache-2.0.txt"

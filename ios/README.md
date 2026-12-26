@@ -118,6 +118,10 @@ Layout:
   - `TextChunks.swift`: cuts a transcript at sentence ends, and joins the cleaned parts again.
 - `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.
 - `patches`, `tests`.
+- `icon`: `icon.svg` is the source of the app's icon, `AppIcon1024.png` a large copy. `AppIcon60x60@2x.png` (120 px)
+  and `AppIcon60x60@3x.png` (180 px) are rendered from it. `build.sh` copies them into the app, and `CFBundleIcons`
+  in `Bundle/App-Info.plist` names them. After changing the svg, render both again: `rsvg-convert -w 120 -h 120
+  icon.svg`, then ImageMagick `-alpha off` (icons with no transparency), same with 180.
 
 ## Settings and model downloads
 

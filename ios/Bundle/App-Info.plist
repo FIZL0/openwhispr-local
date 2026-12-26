@@ -12,6 +12,11 @@
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+	<key>CFBundleIcons</key><dict>
+		<key>CFBundlePrimaryIcon</key><dict>
+			<key>CFBundleIconFiles</key><array><string>AppIcon60x60</string></array>
+		</dict>
+	</dict>
 	<key>DTPlatformName</key><string>iphoneos</string>
 	<key>MinimumOSVersion</key><string>@MIN@</string>
 	<key>UIDeviceFamily</key><array><integer>1</integer></array>
