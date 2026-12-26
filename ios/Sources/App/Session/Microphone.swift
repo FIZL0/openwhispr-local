@@ -47,7 +47,13 @@ final class Microphone: Capture {
     }
   }
 
-  func finish() -> DictationAudio {
+  func finish() async -> DictationAudio {
+    // The microphone hands over about a tenth of a second at a time. Without the piece it is filling now, the last
+    // word would be cut.
+    if TestInput.wav == nil, engine?.isRunning == true {
+      let count = sound.count
+      for _ in 0..<20 where sound.count == count { try? await Task.sleep(nanoseconds: 10_000_000) }
+    }
     testInput?.cancel()
     testInput = nil
     let samples = sound.stop()
@@ -62,7 +68,9 @@ final class Microphone: Capture {
   func close() {
     observers.forEach(NotificationCenter.default.removeObserver)
     observers = []
-    _ = finish()
+    testInput?.cancel()
+    testInput = nil
+    _ = sound.stop()
     stopEngine()
     guard !Self.leases.isHeld else { return }
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -157,6 +165,7 @@ private final class SoundKeeper: @unchecked Sendable {
 
   private let lock = NSLock()
   private var isKeeping = false
+  private var taken = 0
   private var samples: [Float] = []
   private var measured = 0
   private var bars: [Float] = []
@@ -176,6 +185,9 @@ private final class SoundKeeper: @unchecked Sendable {
     }
   }
 
+  /// How many buffers have come.
+  var count: Int { lock.withLock { taken } }
+
   func stop() -> [Float] {
     lock.withLock {
       isKeeping = false
@@ -189,6 +201,7 @@ private final class SoundKeeper: @unchecked Sendable {
     lock.lock()
     guard isKeeping else { return lock.unlock() }
     append(buffer)
+    taken += 1
     while samples.count - measured >= Self.bar {
       bars.append(Self.level(samples[measured..<measured + Self.bar]))
       measured += Self.bar

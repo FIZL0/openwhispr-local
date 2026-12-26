@@ -33,6 +33,7 @@ final class DictationSession: ObservableObject {
       capture: Microphone(), pipeline: DictationPipeline(transcriber: ribbon, cleaner: cleaner),
       channel: IPCChannel(defaults: AppGroup.defaults ?? .standard, notifier: DarwinNotifier()),
       defaults: AppGroup.defaults ?? .standard, settings: settings, results: .shared,
+      canTranscribe: { ModelFiles.hasRibbon || settings.remoteTranscription != nil },
       warmUp: {
         // With a transcription server Ribbon 1 is only the fallback, and loads when it is needed.
         guard settings.remoteTranscription == nil else { return }

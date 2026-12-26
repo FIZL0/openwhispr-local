@@ -38,7 +38,8 @@ Both Polished runs gave 32 words. The target was about 2 s for 30 words: met.
 - Memory: 1021 MB with Ribbon 1 and Text Edit 2B loaded, and 2355 MB still free.
 - Loading: Ribbon 1 in 0.52 s, 2B in 1.24 s, and the prompt start in 0.34 s, all while recording.
 - One take with the real microphone, app in the background: 15.2 s recorded, peak 0.013 (a quiet room). The speech
-  gate said no speech was heard, using the voice model.
+  gate said no speech was heard. The voice model was on the phone; the log does not say whether it or the low level
+  decided.
 - All three CPU builds ran on this iPhone, six threads with guessing, prompt plus reply: 2B base 1.64 s, dotprod 1.39 s,
   i8mm 1.39 s; 0.8B base 0.62 s, dotprod 0.55 s, i8mm 0.59 s.
 
@@ -70,6 +71,17 @@ Both Polished runs gave 32 words. The target was about 2 s for 30 words: met.
 - The first tap in Safari showed iOS's question "Open in OpenWhispr Local?".
 - Stop did nothing at first. iOS makes a new keyboard after the trip to the app, and the old one's dictation ID was
   gone. So the ID is now read from the app's session state.
+
+## Changed after the review
+
+- Stop now waits for the piece of sound the microphone is still filling (at most 0.2 s), so the last word is not cut.
+- A microphone that gives no sound is an error now, and ends the session. It ended silently before.
+- A missing speech model is said before anything is recorded. A transcription that fails is tried once more with the
+  model loaded afresh.
+- A new session waits until the last one's models are dropped, and a start that comes while a session ends is answered.
+- Kept, although the task did not ask for them by name: the llama.cpp build and the guessing (both for the 2 s target,
+  as the GPU cannot be used), the 5-minute limit (the recording is held in memory, so it needs one), and
+  `app-log.txt` (the device test reads the times from it).
 
 ## Not verified
 

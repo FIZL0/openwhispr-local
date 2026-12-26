@@ -10,6 +10,9 @@ final class KeyboardViewController: UIInputViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
+    channel.observe(DictationResult.self) { [weak self] in self?.insert($0.message.dictation, $0.message.text) }
+    channel.observe(SessionState.self) { [weak self] in self?.status.text = "Session: \($0.message.phase.rawValue)" }
+    channel.observe(DictationError.self) { [weak self] in self?.status.text = $0.message.message }
     view.backgroundColor = UIColor(white: 0.11, alpha: 1)
 
     let title = UILabel()
@@ -66,9 +69,6 @@ final class KeyboardViewController: UIInputViewController {
 
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    channel.observe(DictationResult.self) { [weak self] in self?.insert($0.message.dictation, $0.message.text) }
-    channel.observe(SessionState.self) { [weak self] in self?.status.text = "Session: \($0.message.phase.rawValue)" }
-    channel.observe(DictationError.self) { [weak self] in self?.status.text = $0.message.message }
     let isAlive = SessionHeartbeat.route(in: AppGroup.defaults ?? .standard) == .notifyApp
     for result in PendingResultStore.shared.toRedeliver(appIsAlive: isAlive) { insert(result.dictation, result.text) }
   }

@@ -18,7 +18,7 @@ final class FakeCapture: Capture {
     isOpen = true
   }
   func begin() { begun += 1 }
-  func finish() -> DictationAudio { sound }
+  func finish() async -> DictationAudio { sound }
   func close() { isOpen = false }
 }
 
@@ -69,6 +69,9 @@ final class Rig {
   var states: [SessionState.Phase] = [], texts: [DictationResult] = [], errors: [DictationError] = []
   var timings: [DictationTimings] = []
   var awake = 0
+  var hasModel = true
+  /// Runs when the speech model is dropped.
+  var coolDown: (@Sendable () async -> Void)?
   var clock = Date(timeIntervalSince1970: 1_800_000_000)
 
   init(left: ((IPCChannel) -> Void)? = nil) {
@@ -78,11 +81,15 @@ final class Rig {
     settings = AppSettings(defaults: defaults)
     left?(channel)
     var hold: ((Int) -> Void)?
+    let box = Box()
     session = SessionController(.init(
       capture: capture, pipeline: DictationPipeline(transcriber: speech, cleaner: cleaner), channel: channel,
-      defaults: defaults, settings: settings, results: results, warmUp: {}, coolDown: {}, voiceScores: { _ in nil },
+      defaults: defaults, settings: settings, results: results, canTranscribe: { box.hasModel() }, warmUp: {},
+      coolDown: { await box.coolDown() }, voiceScores: { _ in nil },
       voiceFrame: 4096, stayAwake: { hold?(1); return { hold?(-1) } }))
     hold = { [weak self] in self?.awake += $0 }
+    box.hasModel = { [weak self] in MainActor.assumeIsolated { self?.hasModel ?? true } }
+    box.coolDown = { [weak self] in await self?.coolDown?() }
     session.now = { [weak self] in self?.clock ?? Date() }
     session.onTimings = { [weak self] in self?.timings.append($0) }
     channel.observe(SessionState.self) { [weak self] m in MainActor.assumeIsolated { self?.states.append(m.message.phase) } }
@@ -241,6 +248,66 @@ struct SessionControllerTests {
       expectEqual(rig.texts.count, 0)
     }
 
+    await Harness.test("a microphone that gives no sound is an error, and the session ends") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.capture.sound = DictationAudio(samples: [])
+      let id = rig.start()
+      rig.clock += 5
+      rig.stop(id)
+      await rig.wait(for: .off)
+      expectEqual(rig.errors.map(\.code), [.microphoneBusy])
+      expectEqual(rig.errors.map(\.dictation), [id])
+    }
+
+    await Harness.test("a transcript with no words says no speech was heard") {
+      let rig = Rig()
+      rig.speech.text = " "
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.errors.map(\.code), [.noSpeech])
+      expectEqual(rig.texts.count, 0)
+    }
+
+    await Harness.test("no speech model: said before anything is recorded") {
+      let rig = Rig()
+      rig.hasModel = false
+      let id = rig.start()
+      await rig.session.open()
+      expectEqual(rig.session.phase, .ready)
+      expectEqual(rig.capture.begun, 0)
+      expectEqual(rig.errors.map(\.code), [.noSpeechModel])
+      expectEqual(rig.errors.map(\.dictation), [id])
+    }
+
+    await Harness.test("a start while the session ends gets an answer") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.start(.raw)
+      rig.session.end()
+      let late = rig.start(.raw)
+      await rig.wait(for: .off)
+      expectEqual(rig.texts.count, 1)
+      expectEqual(rig.errors.map(\.dictation), [late])
+    }
+
+    await Harness.test("a new session waits until the last one's models are dropped") {
+      let rig = Rig()
+      let order = Seen()
+      rig.coolDown = {
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        order.texts.append("dropped")
+      }
+      rig.capture.whileOpening = { order.texts.append("open") }
+      await rig.session.open()
+      rig.session.end()
+      await rig.session.open()
+      expectEqual(order.texts, ["open", "dropped", "open"])
+      expectEqual(rig.session.phase, .ready)
+    }
+
     await Harness.test("errors name the dictation") {
       let rig = Rig()
       await rig.session.open()
@@ -347,6 +414,11 @@ struct SessionControllerTests {
 
     Harness.finish("SessionControllerTests")
   }
+}
+
+final class Box: @unchecked Sendable {
+  var hasModel: () -> Bool = { true }
+  var coolDown: () async -> Void = {}
 }
 
 final class Seen: @unchecked Sendable { var texts: [String] = [] }

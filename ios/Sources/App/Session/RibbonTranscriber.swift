@@ -16,18 +16,30 @@ actor RibbonTranscriber: LocalTranscriber {
   func load() async throws { _ = try await manager() }
 
   func unload() async {
+    voice = nil
+    await unloadSpeech()
+  }
+
+  private func unloadSpeech() async {
     let old = loading
     loading = nil
-    voice = nil
     isLoaded.value = false
     if let manager = try? await old?.value { await manager.cleanup() }
   }
 
   func transcribe(_ audio: DictationAudio, language: String) async throws -> String {
-    let manager = try await manager()
-    var state = TdtDecoderState.make(decoderLayers: AsrModelVersion.v3.decoderLayers)
     // A language Ribbon 1 does not know is left for it to detect.
     let hint = DictationLanguage.transcriptionCode(for: language).flatMap(Language.init(rawValue:))
+    do { return try await transcribe(audio, hint) } catch let error where !(error is NoSpeechModel || error is CancellationError) {
+      // Once more with the model loaded afresh, before the person's words are given up.
+      await unloadSpeech()
+      return try await transcribe(audio, hint)
+    }
+  }
+
+  private func transcribe(_ audio: DictationAudio, _ hint: Language?) async throws -> String {
+    let manager = try await manager()
+    var state = TdtDecoderState.make(decoderLayers: AsrModelVersion.v3.decoderLayers)
     return try await manager.transcribe(audio.samples, decoderState: &state, language: hint).text
   }
 

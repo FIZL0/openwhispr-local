@@ -7,8 +7,8 @@ protocol Capture: AnyObject {
   func open() async throws
   /// Keeps the sound from here on.
   func begin()
-  /// The sound since `begin`.
-  func finish() -> DictationAudio
+  /// The sound since `begin`, up to this moment: it waits for the piece the microphone is still filling.
+  func finish() async -> DictationAudio
   func close()
   /// New loudness bars (0 to 1) of the running dictation, oldest first.
   var onLevels: (([Float]) -> Void)? { get set }
@@ -34,6 +34,8 @@ final class SessionController {
     let defaults: UserDefaults
     let settings: AppSettings
     let results: PendingResultStore
+    /// False when nothing here can transcribe: no Ribbon 1 and no server.
+    let canTranscribe: @Sendable () -> Bool
     /// Gets the speech model ready; called when a session opens.
     let warmUp: @Sendable () async -> Void
     /// Drops the speech model when the session ends.
@@ -48,6 +50,7 @@ final class SessionController {
   /// A longer recording is stopped, and still transcribed: a forgotten one must not run on for ever.
   static let longestTake: TimeInterval = 5 * 60
   static let maxLevels = 32
+  private static let noModelMessage = "Download the speech model in OpenWhispr Local first."
 
   private struct Take {
     let start: StartDictation
@@ -74,6 +77,8 @@ final class SessionController {
   private var opening = false
   /// The session ends once the text of the running dictation is delivered.
   private var closesWhenDone = false
+  /// The last session's models being dropped. The next session waits for it, or it would lose its own.
+  private var teardown: Task<Void, Never>?
   private var lastUse = Date.distantPast
 
   init(_ parts: Parts) {
@@ -103,6 +108,7 @@ final class SessionController {
     guard !opening else { return }
     opening = true
     failure = nil
+    await teardown?.value
     do {
       try await parts.capture.open()
     } catch {
@@ -147,7 +153,7 @@ final class SessionController {
     phase = .off
     tell(.off)
     let pipeline = parts.pipeline, coolDown = parts.coolDown
-    Task {
+    teardown = Task {
       await pipeline.sessionEnded()
       await coolDown()
     }
@@ -224,6 +230,8 @@ final class SessionController {
     guard gate.release(
       currentJobId: start.dictation.uuidString, stopRequested: isStopped(start.dictation), cancelled: false)
     else { return }
+    // Said before the person speaks, not after.
+    guard parts.canTranscribe() else { return report(.noSpeechModel, for: start.dictation, Self.noModelMessage) }
     var options = parts.settings.dictationOptions
     options.language = start.language
     options.mode = start.mode
@@ -255,16 +263,28 @@ final class SessionController {
 
   private func finishTake() {
     guard phase == .recording, let take else { return }
-    let audio = parts.capture.finish()
+    let length = now().timeIntervalSince(take.began)
+    let clock = StepClock()
     phase = .transcribing
     tell(.transcribing)
     let release = parts.stayAwake()
     Task {
-      await process(audio, take)
+      let audio = await parts.capture.finish()
+      if isStalled(audio, length: length) {
+        // The next session starts the microphone afresh.
+        closesWhenDone = true
+        report(.microphoneBusy, for: take.start.dictation, "The microphone gave no sound. Try again.")
+      } else {
+        await process(audio, take, clock)
+      }
       self.take = nil
       lastUse = now()
       if closesWhenDone {
+        let waiting = pendingStart?.message.dictation
+        pendingStart = nil
         close()
+        // It came too late for this session, and the keyboard waits for an answer.
+        if let waiting { report(.microphoneBusy, for: waiting, "The session has just ended. Tap again.") }
       } else {
         phase = .ready
         tell(.ready)
@@ -275,9 +295,17 @@ final class SessionController {
     }
   }
 
-  private func process(_ audio: DictationAudio, _ take: Take) async {
+  private func isStalled(_ audio: DictationAudio, length: TimeInterval) -> Bool {
+    let outcome = RecordingStopPolicy.evaluate(
+      isAudioInterruption: false, cancelRequested: false, writtenFrames: Int64(audio.samples.count),
+      capturedAudioMs: audio.duration * 1000, durationMs: Int64(length * 1000),
+      minSpeechDurationMs: SpeechGate.shortestTake * 1000)
+    if case .stalledZeroFrames = outcome { return true }
+    return false
+  }
+
+  private func process(_ audio: DictationAudio, _ take: Take, _ clock: StepClock) async {
     let id = take.start.dictation
-    let clock = StepClock()
     let scores = audio.duration >= SpeechGate.shortestTake ? await parts.voiceScores(audio) : nil
     let verdict = SpeechGate.check(audio, scores: scores, frameSamples: parts.voiceFrame)
     clock.mark(.gate)
@@ -297,9 +325,8 @@ final class SessionController {
         Task { @MainActor [weak self] in self?.startedCleaning(id) }
       }
       clock.mark(outcome.raw.isEmpty || take.options.mode == .raw ? .transcribed : .cleaned)
+      // The text pass and cleanup never empty a transcript that has words, so nothing was heard.
       guard !outcome.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-        // Nothing to insert, so nothing to keep either: only filler words were said.
-        try? results.confirm(id)
         return report(.noSpeech, for: id, "No speech was heard.")
       }
       _ = try results.deliver(DictationResult(dictation: id, outcome: outcome), over: parts.channel, now: now())
@@ -309,7 +336,7 @@ final class SessionController {
         gateSeconds: clock.seconds(.gate), transcribeSeconds: clock.seconds(.transcribed),
         cleanSeconds: clock.seconds(.cleaned), notes: outcome.notes.map(\.message)))
     } catch is NoSpeechModel {
-      report(.noSpeechModel, for: id, "Download the speech model in OpenWhispr Local first.")
+      report(.noSpeechModel, for: id, Self.noModelMessage)
     } catch {
       report(.transcriptionFailed, for: id, "Transcription failed: \(error.localizedDescription)")
     }
