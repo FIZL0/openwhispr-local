@@ -34,12 +34,14 @@ final class MeetingActivity {
     if let activity = shown.first(where: { $0.activityState == .active || $0.activityState == .stale }) {
       return await activity.update(content)
     }
-    guard state.phase != .finishing, UIApplication.shared.applicationState != .background,
-      ActivityAuthorizationInfo().areActivitiesEnabled
-    else { return }
-    do { _ = try Activity.request(attributes: MeetingActivityAttributes(), content: content) } catch {
-      AppLog.shared.add("no Live Activity: \(error.localizedDescription)")
+    guard state.phase != .finishing, UIApplication.shared.applicationState != .background else { return }
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+      return AppLog.shared.add("no Live Activity: they are off for this app")
     }
+    do {
+      _ = try Activity.request(attributes: MeetingActivityAttributes(), content: content)
+      AppLog.shared.add("Live Activity started")
+    } catch { AppLog.shared.add("no Live Activity: \(error)") }
   }
 
   nonisolated private static func endAll() async {

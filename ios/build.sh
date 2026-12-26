@@ -168,10 +168,11 @@ mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
   -module-name "$kb_name" -c Sources/Keyboard/*.swift "${shared[@]}" -o "$out/$kb_name.o"
 "${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/availability.o" -o "$out/$kb_name"
 
-# The Live Activity of a meeting: a WidgetKit extension. That kind starts in the main of its @main type.
+# The Live Activity of a meeting: a WidgetKit extension. NSExtensionMain finds its @main type; started in main itself,
+# it crashes in ExtensionFoundation.
 "$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension \
   -module-name "$la_name" -c Sources/LiveActivity/*.swift Sources/LiveActivity/Widget/*.swift -o "$out/$la_name.o"
-"${link[@]}" -fapplication-extension "$out/$la_name.o" "$out/availability.o" -o "$out/$la_name"
+"${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$la_name.o" "$out/availability.o" -o "$out/$la_name"
 if [ "$mode" = --compile ]; then echo "$out/$name, $out/$kb_name, $out/$la_name (compiled)"; exit 0; fi
 
 ipa=$out/ipa
