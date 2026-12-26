@@ -69,7 +69,7 @@ final class DictationSession: ObservableObject {
   @discardableResult
   func open(_ url: URL) -> Bool {
     guard SessionLink.matches(url) else { return false }
-    ReturnToHost.shared.linkOpened(sessionIsOn: phase == .ready || phase == .recording)
+    ReturnToHost.shared.linkOpened(from: SessionLink.app(in: url), sessionIsOn: phase == .ready || phase == .recording)
     start()
     return true
   }

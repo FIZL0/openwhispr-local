@@ -6,9 +6,10 @@ import UIKit
 
 /// Learns which app the dictation keyboard was in when it opened this one.
 ///
-/// Since iOS 26.4 a keyboard is no longer told. UIKit in this app still gets the bundle ID of the keyboard's app in
-/// `_UIRemoteKeyboards.currentState`, about a second after the keyboard opened it. iOS clears the value again soon, so
-/// it is watched from launch on.
+/// The keyboard finds that out itself (`HostFinder`); this is for when it can't. UIKit in this app can get the bundle ID
+/// of the keyboard's app in `_UIRemoteKeyboards.currentState`, about a second after the keyboard opened it. iOS clears
+/// the value again soon, so it is watched from launch on. Upstream saw this on iOS 26.4; on the test iPhone (iOS 27) it
+/// never named the app.
 ///
 /// This is private API. Every step is checked: when one is missing nothing is ever found, and the person gets the
 /// swipe screen.

@@ -88,6 +88,9 @@ Layout:
   - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
     keyboard, so a menu had room for one or two rows.
   - `AppIcon.swift`: the app's icon, drawn in code for the top row.
+  - `HostFinder.swift`: finds out which app the keyboard is in, for the way back.
+  - `HostArbiter.c`: switches UIKit's keyboard arbiter on while the keyboard is loaded.
+    `build.sh` compiles it with clang.
 - `Sources/LiveActivity`: the Live Activity of a meeting. Its top files are compiled into the app and the extension,
   and `Widget/` only into the extension.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
@@ -183,6 +186,10 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
   speech gate and the pipeline, and ends the session when it is idle. It holds no iOS calls, so the Linux tests run it.
 - `DictationSession.swift`: the app's one session, with the real microphone and models. It is made at launch, and it
   runs the heartbeat timer while a session is on.
+- `ReturnToHost.swift`: sends the person back to the app they were dictating in (below).
+- `ReturnTarget.swift`: the apps it can go back to, with the link that opens each (`HostAppCatalog`).
+- `HostAppObserver.swift`: the second way to learn the app, from UIKit in this app.
+- `SwipeBackView.swift`: the Swipe screen.
 - `Microphone.swift`: the microphone. It is on from `open` to `close`, which keeps the app alive in the background, and
   keeps sound only from `begin` to `finish`. A test build with the test input option plays a wav instead.
 - `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again
@@ -272,6 +279,29 @@ Without Full Access the large button is Open Settings, and the keyboard does not
 
 When it opens, it stamps the time in the App Group defaults. The test app shows that time, and the device test checks
 it (`docs/device-testing.md`, section 1).
+
+## Going back to the app
+
+- When no session is live, the keyboard opens `openwhisprlocal://dictate?from=<bundle ID of the app it is in>`.
+  Once the session is ready or recording, `ReturnToHost` opens that app again, with its link from `HostAppCatalog`.
+- The Swipe screen shows instead when:
+  - the app is unknown or not in the catalog;
+  - iOS refuses the link, or does not answer within 3 s;
+  - "Go back by itself" is off in Settings (`AppSettings.returnsToHost`, on by default).
+
+  It has a "Back to <app>" button when the app is known. When the dictation could not start, the screen says why and
+  does not go back.
+- No screen is shown when the keyboard is used in this app's own text field.
+- Private API, and why that is acceptable: the app is sideloaded, never in the App Store.
+  - (a) `_UIKeyboardArbiterClient` in the keyboard. It is off in a third-party keyboard, so `HostArbiter.c` makes its
+    `+enabled` say yes, at load time. It names an app by process ID, and it can still name the app from before. So a
+    name counts only when its process ID equals the controller's `_hostProcessIdentifier`. A late answer means the
+    Swipe screen, never the wrong app.
+  - (b) `_UIRemoteKeyboards.currentState` in the app, watched by KVO (upstream's way). On the test iPhone (iOS 27) it
+    never named the app. It is asked only when the keyboard could not tell.
+  - Every step of both is looked up by name and checked. When iOS changes, the Swipe screen shows.
+- Adding an app: its link must bring the app back as it was. `sms://` starts a new message, `ichat://` does not. Every
+  link known for Safari opens an empty page, so Safari is left out on purpose.
 
 ## Meeting mode
 

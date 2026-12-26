@@ -27,6 +27,7 @@ final class ReturnToHost: ObservableObject {
   @Published private(set) var screen: Screen?
 
   private var linkAt = Date.distantPast
+  private var keyboardApp: String?
   private var activeSince: Date?
   private var trip: Task<Void, Never>?
 
@@ -41,12 +42,13 @@ final class ReturnToHost: ObservableObject {
     on(UIApplication.didEnterBackgroundNotification) { [weak self] in self?.close() }
   }
 
-  /// The keyboard's link opened the app.
-  func linkOpened(sessionIsOn: Bool) {
+  /// The keyboard's link opened the app. `app` is the bundle ID of the app the keyboard is in, when it could tell.
+  func linkOpened(from app: String?, sessionIsOn: Bool) {
     // The keyboard was used in this app itself, which was on screen already.
     if let activeSince, Date().timeIntervalSince(activeSince) > 1 { return }
     close()
     linkAt = Date()
+    keyboardApp = app
     screen = .starting
     if sessionIsOn { self.sessionIsOn() }
   }
@@ -93,6 +95,12 @@ final class ReturnToHost: ObservableObject {
   }
 
   private func findHost() async -> HostApp? {
+    if let keyboardApp {
+      let host = HostAppCatalog.lookup(keyboardApp)
+      if host == nil { AppLog.shared.add("return: no way back to \(keyboardApp)") }
+      return host
+    }
+    // From iOS 26.4 on, UIKit may tell the app itself. On the test iPhone (iOS 27) it did not.
     let since = linkAt.addingTimeInterval(-Self.lookBack)
     var host: HostApp?
     await wait(Self.hostWait) {

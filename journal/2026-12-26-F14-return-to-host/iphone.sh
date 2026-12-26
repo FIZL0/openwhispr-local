@@ -1,71 +1,87 @@
 # A --then file for tools/device-test.sh: dictate from Messages and Notes, and end up back in the same app each time.
-# Nothing is sent: the message stays a draft, and is deleted again.
+# Nothing is sent: the message stays a draft and is thrown away, and the new note is deleted.
 front() { curl -s -m 20 http://127.0.0.1:8100/wda/activeAppInfo | python3 -Ic 'import json, sys; print(json.load(sys.stdin)["value"]["bundleId"])'; }
 back_in() {  # back_in BUNDLE SECS: wait until this app is in front again
   local end=$((SECONDS + $2))
   until [ "$(front)" = "$1" ]; do
-    [ $SECONDS -lt $end ] || fail "still in $(front), not back in $1"
+    [ $SECONDS -lt $end ] || { app_log; tail -8 "$out/app-log.txt"; fail "still in $(front), not back in $1"; }
     sleep 0.5
   done
   say "back in $1"
 }
-allow_open() { wda tap "type == 'XCUIElementTypeButton' AND name == 'Open'" 3 2>/dev/null || true; }
-ready_app() {  # the app afresh with the test input, no session, and a host app that can be dictated into
-  open_app -testInput "$input"; sleep 2
-}
-dictate() {  # dictate NAME BUNDLE: with the keyboard up in the app BUNDLE
-  wda key Dictate; allow_open
-  sleep 1; shot "$1-app-opened"
-  allow_open
-  back_in "$2" 15
-  sleep 2; shot "$1-back"
-  wda seen Stop 10 || use_keyboard Stop
-  sleep 8; wda key Stop; sleep 6; shot "$1-inserted"
-}
+tap_if() { wda tap "type == 'XCUIElementTypeButton' AND name == '$1'" "${2:-2}" 2>/dev/null || true; }
+afresh() { open_app -testInput "$input"; sleep 2; }  # no session, and the test input in place of the microphone
+new_note() { ui launch com.apple.mobilenotes; sleep 2; wda tap "label == 'New note'"; sleep 2; use_keyboard; }
+stop_dictation() { wda seen Stop 3 2>/dev/null || use_keyboard Stop; sleep "${1:-8}"; wda key Stop; sleep 5; }
 
 say "downloading Ribbon 1"
-open_app; wda tap "name == 'openSettings'"; wda tap "label BEGINSWITH 'Models'"
-if wda wait "label == 'Download Ribbon 1'" 5 2>/dev/null; then wda tap "label == 'Download Ribbon 1'"; fi
-wda wait "name BEGINSWITH 'status ribbon' AND (value CONTAINS 'ownloaded' OR label CONTAINS 'ownloaded')" 1200
+open_app; wda tap "name == 'openSettings'"; wda tap "label BEGINSWITH 'Models'"; sleep 1
+if wda wait "label == 'Download Ribbon 1'" 5 2>/dev/null; then
+  wda tap "label == 'Download Ribbon 1'"
+  wda wait "name == 'status ribbon-1' AND (label CONTAINS 'downloaded' OR label CONTAINS 'in use')" 1200
+fi
 
 say "Messages"
-ready_app
-ui open 'sms:+15555550100'; sleep 3; shot messages-before
-wda tap "name == 'messageBodyField'"
-use_keyboard; wda key Raw; sleep 1
-dictate messages com.apple.MobileSMS
+afresh
+ui open 'sms:+15555550100'; sleep 3
+wda tap "name == 'messageBodyField'"; use_keyboard; wda key Raw; sleep 1
+wda key Dictate; tap_if Open; shot messages-opened
+back_in com.apple.MobileSMS 15
+sleep 1; shot messages-back
+stop_dictation; shot messages-inserted
 wda text "name == 'messageBodyField'" | tee "$out/messages.txt"
+grep -q '[a-z]' "$out/messages.txt" || fail "nothing was inserted in Messages"
 
 say "Notes"
-ready_app
-ui launch com.apple.mobilenotes; sleep 3; shot notes-first
-wda tap "label == 'New Note' OR label == 'New note' OR label == 'Compose'"; sleep 2
-use_keyboard; wda key Raw; sleep 1
-dictate notes com.apple.mobilenotes
+afresh; new_note
+wda key Dictate; tap_if Open; shot notes-opened
+back_in com.apple.mobilenotes 15
+sleep 1; shot notes-back
+stop_dictation; shot notes-inserted
 wda text "type == 'XCUIElementTypeTextView'" | tee "$out/notes.txt"
-app_log; cat "$out/app-log.txt"
+grep -q '[a-z]' "$out/notes.txt" || fail "nothing was inserted in Notes"
 
-say "Notes again, with the app not running: the real microphone"
+say "Notes again, with the app not running, and the real microphone"
 wda stop $app; sleep 1
-wda key Dictate; allow_open; sleep 1; shot cold-opened
-wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 3 2>/dev/null || true
+wda key Dictate; tap_if Open; tap_if Allow 3
 back_in com.apple.mobilenotes 15
 sleep 1; shot cold-back
-wda key Discard || true
+wda seen Discard 3 2>/dev/null || use_keyboard Discard
+wda key Discard
 
 say "with Go back by itself off"
 open_app; wda tap "name == 'openSettings'"; sleep 1
 wda off "type == 'XCUIElementTypeSwitch' AND (name == 'returnsToHost' OR label BEGINSWITH 'Go back')"; sleep 1; shot setting-off
-ready_app
-ui launch com.apple.mobilenotes; sleep 2; use_keyboard
-wda key Dictate; allow_open; sleep 3; shot swipe-screen
+afresh; ui launch com.apple.mobilenotes; sleep 2; use_keyboard
+wda key Dictate; tap_if Open; sleep 4; shot swipe-screen
 [ "$(front)" = $app ] || fail "it went back with the setting off"
 wda tap "label == 'Back to Notes'"
 back_in com.apple.mobilenotes 8
-wda key Discard || true
+wda seen Discard 3 2>/dev/null || use_keyboard Discard
+wda key Discard
+say "the swipe along the bottom edge that the screen asks for"
+afresh; ui launch com.apple.mobilenotes; sleep 2; use_keyboard
+wda key Dictate; tap_if Open; sleep 4
+ui swipe 200 2545 1000 2545 0.3
+back_in com.apple.mobilenotes 8
+wda seen Discard 3 2>/dev/null || use_keyboard Discard
+wda key Discard
 open_app; wda tap "name == 'openSettings'"; sleep 1
 wda on "type == 'XCUIElementTypeSwitch' AND (name == 'returnsToHost' OR label BEGINSWITH 'Go back')"
 
+say "from Safari, which has no way back: the swipe screen"
+afresh; ui launch com.apple.mobilesafari; sleep 2
+wda tap "name == 'TabBarItemTitle' OR label == 'Address' OR name == 'Address'" 10; sleep 1; use_keyboard
+wda key Dictate; tap_if Open; sleep 4; shot safari-swipe-screen
+[ "$(front)" = $app ] || fail "it left for $(front)"
+
 say "from the app's own field: no screen over it"
-ready_app; wda tap "name == 'tryField'"; use_keyboard; wda key Dictate; sleep 3; shot own-field
+afresh; wda tap "name == 'tryField'"; use_keyboard; wda key Dictate; sleep 4; shot own-field
+if wda seen 'The microphone is on' 1 2>/dev/null; then fail "the swipe screen covers the app's own field"; fi
 app_log; cat "$out/app-log.txt"
+
+say "putting Notes and Messages back"
+ui launch com.apple.mobilenotes; sleep 2; shot notes-before-delete
+wda tap "label == 'More'"; sleep 1; wda tap "label == 'Delete'"; sleep 2; shot notes-after-delete
+ui launch com.apple.MobileSMS; sleep 2; shot messages-before-close
+tap_if Close; tap_if Cancel; sleep 1; tap_if 'Delete Draft'; sleep 1; shot messages-after-close

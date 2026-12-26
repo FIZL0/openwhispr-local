@@ -59,6 +59,17 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/Session/RibbonTranscriber.swift: loading and transcribing follow OpenWhispr,
   openwhispr-mobile/modules/parakeet-asr/ios/ParakeetASRModule.swift (commit 41454d8). MIT License, Copyright (c) 2026
   Gizmo Labs Inc. (the notice above).
+- ios/Sources/App/Session/ReturnTarget.swift and HostAppObserver.swift: copied, with changes, from OpenWhispr,
+  openwhispr-mobile/modules/app-group-storage/ios/ReturnTargetResolver.swift and HostAppObserver.swift (commit 41454d8);
+  ReturnToHost.swift beside them follows AppGroupStorageModule.swift there, and ios/tests/ReturnTargetTests.swift takes
+  cases from the test there. MIT License, Copyright (c) 2026 Gizmo Labs Inc. (the notice above). Some links in
+  ReturnTarget.swift are from Dictus (https://github.com/getdictus/dictus-ios), DictusCore/Sources/DictusCore/
+  KnownAppSchemes.swift (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions. The terms are those of the
+  notice above.
+- ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
+  (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m and
+  DictusCore/Sources/DictusCore/HostPidTable.swift (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.
+  The terms are those of the notice above.
 - ios/Sources/App/Session/Microphone.swift: the audio session's set-up follows OpenWhispr,
   openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT License, Copyright
   (c) 2026 Gizmo Labs Inc. (the notice above).
