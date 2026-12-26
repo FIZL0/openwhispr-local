@@ -1,0 +1,112 @@
+import Foundation
+
+enum DictationMode: String, Codable, CaseIterable, Sendable {
+  /// The words as they were heard.
+  case raw
+  /// Cleaned up before they are inserted.
+  case polished
+}
+
+/// The settings the app and the keyboard share. Each is its own key in the App Group's defaults and is read afresh,
+/// so a change made in one process is seen in the other and never overwrites a different setting.
+final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
+  static let defaultIdleTimeout: TimeInterval = 5 * 60
+
+  private let defaults: UserDefaults
+
+  init(defaults: UserDefaults) { self.defaults = defaults }
+
+  private enum Key: String {
+    case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupModel
+    case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
+    case remoteTranscriptionURL, remoteTranscriptionKey
+    var name: String { "settings." + rawValue }
+  }
+
+  private func string(_ key: Key) -> String { defaults.string(forKey: key.name) ?? "" }
+  private func set(_ value: Any?, _ key: Key) {
+    if let value { defaults.set(value, forKey: key.name) } else { defaults.removeObject(forKey: key.name) }
+  }
+
+  /// A `DictationLanguage` code; "auto" detects the language.
+  var language: String {
+    get { let code = string(.language); return code.isEmpty ? DictationLanguage.auto : code }
+    set { set(newValue, .language) }
+  }
+
+  var mode: DictationMode {
+    get { DictationMode(rawValue: string(.mode)) ?? .polished }
+    set { set(newValue.rawValue, .mode) }
+  }
+
+  /// The prompt Settings shows. Saving blank text or the unedited default stores nothing, so the default stays in use.
+  var cleanupPrompt: String {
+    get { customCleanupPrompt ?? CleanupPrompt.upstreamDefault }
+    set {
+      let blank = newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      set(blank || newValue == CleanupPrompt.upstreamDefault ? nil : newValue, .cleanupPrompt)
+    }
+  }
+
+  /// The person's own prompt, or nil while the default is in use (each model then gets the default made for it).
+  var customCleanupPrompt: String? {
+    let prompt = string(.cleanupPrompt)
+    return prompt.isEmpty ? nil : prompt
+  }
+
+  func resetCleanupPrompt() { set(nil, .cleanupPrompt) }
+
+  /// Names and terms whose spelling cleanup keeps.
+  var wordList: [String] {
+    get { defaults.stringArray(forKey: Key.wordList.name) ?? [] }
+    set { set(newValue, .wordList) }
+  }
+
+  /// How long a session stays open with no dictation, in seconds.
+  var idleTimeout: TimeInterval {
+    get { let t = defaults.double(forKey: Key.idleTimeout.name); return t > 0 ? t : Self.defaultIdleTimeout }
+    set { set(newValue, .idleTimeout) }
+  }
+
+  /// The on-device cleanup model the person picked; nil uses the one recommended for the phone.
+  var cleanupModel: CleanupModel? {
+    get { CleanupModel(rawValue: string(.cleanupModel)) }
+    set { set(newValue?.rawValue, .cleanupModel) }
+  }
+
+  var remoteCleanupURL: String {
+    get { string(.remoteCleanupURL) }
+    set { set(newValue, .remoteCleanupURL) }
+  }
+  var remoteCleanupKey: String {
+    get { string(.remoteCleanupKey) }
+    set { set(newValue, .remoteCleanupKey) }
+  }
+  var remoteCleanupModel: String {
+    get { string(.remoteCleanupModel) }
+    set { set(newValue, .remoteCleanupModel) }
+  }
+  var remoteTranscriptionURL: String {
+    get { string(.remoteTranscriptionURL) }
+    set { set(newValue, .remoteTranscriptionURL) }
+  }
+  var remoteTranscriptionKey: String {
+    get { string(.remoteTranscriptionKey) }
+    set { set(newValue, .remoteTranscriptionKey) }
+  }
+
+  /// The servers as the pipeline uses them; nil while the address is empty or not one.
+  var remoteCleanup: RemoteServer? {
+    RemoteServer(address: remoteCleanupURL, apiKey: remoteCleanupKey, model: remoteCleanupModel)
+  }
+  var remoteTranscription: RemoteServer? {
+    RemoteServer(address: remoteTranscriptionURL, apiKey: remoteTranscriptionKey)
+  }
+}
+
+#if os(iOS)
+extension AppSettings {
+  /// The App Group's settings. Without an App Group (a signature that carries none) each process has its own.
+  static let shared = AppSettings(defaults: AppGroup.defaults ?? .standard)
+}
+#endif
