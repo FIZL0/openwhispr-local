@@ -43,7 +43,7 @@ source.
   Output: an unsigned IPA (with the app + keyboard appex and their entitlements declared) that AltStore/SideStore
   signs on the phone — they register the App IDs and App Group for the user's Apple ID.
 - Released two ways: (1) a tailnet-only AltStore source rebuilt by the runner's idle hook, copied from comeover's
-  `tools/altstore.sh` (`[hooks] idle`), for the user's testing; (2) GitHub Releases on the public repo with an
+  `tools/altstore.sh` (`[hooks] idle`), where the user gets the finished app and its updates; (2) GitHub Releases on the public repo with an
   AltStore v2 `altstore-source.json`, like opentennis (`tools/ios-ipa.sh`, `ios-source.sh`, `release.sh`).
 
 - **Meeting mode** (added by the user mid-design: "I'd like meeting mode too"), in the main app:
@@ -83,9 +83,10 @@ source.
 
 - No Mac, no Xcode, no SwiftPM build for iOS: dependencies (FluidAudio's Swift sources, llama.cpp) are compiled by
   the build script with swiftc/clang against the SDK, or linked from a prebuilt static library/xcframework slice.
-- Phones: the user's own is an **iPhone 18 Pro** (iOS 27) — the reference device for speed targets and on-phone
-  checks — but other people's devices will use it too, so it must work on any iPhone that runs iOS 17 (FluidAudio
-  needs 17), with smaller models on low-RAM phones. Deployment target iOS 17.
+- Phones: the user's own is an **iPhone 18 Pro** (iOS 27), but agents never test on it: on-phone checks and speed
+  targets are measured by the agents on the **iPhone 15 Pro** test phone (8 GB, iOS 27). Other people's devices will
+  use it too, so it must work on any iPhone that runs iOS 17 (FluidAudio needs 17), with smaller models on low-RAM
+  phones. Deployment target iOS 17.
 - Keyboard extensions have a small, unpublished memory limit. Upstream measured Ribbon in the keyboard
   (`plugins/keyboard-extension/ios/KeyboardParakeetTranscriber.swift`: memory budget checks, Neural Engine memory not
   counted below iOS 27). Text Edit 2B (~1.5 GB resident) will not fit in the keyboard.
@@ -136,12 +137,11 @@ hint — never lose the dictation.
   `LOCAL_CLEANUP_GGUF_IOS_ENABLED = false`, so this path is ours to make work.) On iOS 27+ the Neural Engine's memory
   counts against the app's limit (upstream `KeyboardParakeetTranscriber.swift` notes), so budget Ribbon + LLM
   together there. Load Ribbon and the LLM once per session; never both on the CPU at once.
-- **Speed target.** Polished adds at most ~2 s after stop for a 30-word dictation on the iPhone 18 Pro with 2B (Raw:
-  text within ~1 s). Log per-stage timings (capture end → transcript → cleaned) to a debug screen so the user can
-  report them. Streaming partial text into the field is out of scope.
-- **The spike also proves 2B loads and completes once on the phone** (a "Test cleanup" button in the spike app) —
-  on the user's iPhone 18 Pro; if it can't, report it (it should: upstream's own threshold puts the 18 Pro in the 2B
-  tier).
+- **Speed target.** Polished adds at most ~2 s after stop for a 30-word dictation on the iPhone 15 Pro with 2B (Raw:
+  text within ~1 s). Log per-stage timings (capture end → transcript → cleaned) to a debug screen and the app's log,
+  so the agents can read them. Streaming partial text into the field is out of scope.
+- **The spike also proves 2B loads and completes once on the phone** (a "Test cleanup" button in the spike app),
+  run by the agent on the iPhone 15 Pro.
 
 ## Left to the builder
 
@@ -151,12 +151,13 @@ hint — never lose the dictation.
   (pin a tag).
 - Which upstream Swift files to copy vs rewrite; copied files keep their MIT header + a NOTICE entry.
 - Tests: Swift unit tests for the pieces that run on Linux (settings, prompt building, chunking, remote client
-  request/response, fallback decisions, the telemetry grep). On-device behaviour is checked by the user on the phone.
+  request/response, fallback decisions, the telemetry grep). On-device behaviour is checked by the agents on
+  the iPhone 15 Pro, never by the user.
 
 ## First task: feasibility spike
 
 Before any app work: prove the Linux build makes an IPA containing an app + keyboard appex (`PlugIns/*.appex`) that
 links **FluidAudio** and **llama.cpp** (calls one symbol from each), and that `ld64.lld` produces a loadable
-Metal-using binary. The user installs it once to confirm the keyboard shows up. If either cannot link, stop and report; the fallback for that library
+Metal-using binary. The agent installs it on the iPhone 15 Pro to confirm the keyboard shows up. If either cannot link, stop and report; the fallback for that library
 is upstream's approach of last resort (sherpa-onnx's prebuilt iOS xcframework for speech; building llama.cpp with
 clang + CMake outside SwiftPM and linking the static lib).

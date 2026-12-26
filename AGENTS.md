@@ -17,6 +17,12 @@ Read `docs/superpowers/specs/2026-12-25-openwhispr-local-design.md` before any t
 - No network calls the user did not configure: no accounts, telemetry, analytics, crash reporting, update pings.
   Only model downloads from Hugging Face (on the user's tap) and the user's own servers.
 - It is unofficial: README and About say "not affiliated with OpenWhispr / Gizmo Labs". Keep the upstream MIT notice.
+- Never ask the person to install, try or report on a build, and never send them one (no Taildrop, no notify): they
+  want only the finished app, which the plan's last task hands over once everything passes. Test on the devices
+  yourself, under their locks: the iPhone 15 Pro (`~/repos/iFizBox/tools/ui-15.sh`, `docs/iphone15.md` there) for
+  anything on-phone, the iOS Simulator (`tools/ui-sim.sh`, `docs/simulator.md` there) for layout, and
+  `tools/device-test.sh` here once it exists. Device busy: wait for it. What neither can show (an iPhone 18 Pro)
+  goes under **Not verified** in the journal; it never blocks a task.
 - Never lose a dictation: on any cleanup failure, insert the raw transcript.
 - Commits as FIZL0 (repo config handles it).
 - One plain shell command at a time; delete only paths named in full; never `git reset --hard`, `git clean`,
