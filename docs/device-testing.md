@@ -1,0 +1,194 @@
+# Device testing
+
+Agents test the app and its keyboard on the test iPhone (an iPhone 15 Pro, iOS 27) with no person at it. The
+simulator checks layout only. The person's own phone never runs these scripts.
+
+## 1. The one command
+
+    tools/device-test.sh        on the test iPhone
+    tools/device-test.sh sim    in the simulator: install, open, one screenshot (layout only)
+
+On the test iPhone the script builds and signs the app and its dictation keyboard, installs them, and then:
+
+- turns the dictation keyboard on in Settings, with Full Access;
+- opens the test app with the test input, taps its "Try the keyboard" field and types with the keyboard;
+- waits for the test input to show in the app's log;
+- checks that the app shows when the keyboard last opened, at a time in this run (so the App Group is shared);
+- takes screenshots, copies the app's log, and cleans up (section 5).
+
+Options:
+
+- `--then FILE`: after the checks, run FILE (section 2), then clean up.
+- `--wav FILE`: the speech to feed in instead of the bundled sample. It goes in the build as `test-input.wav`.
+- `--out DIR`: the folder for pictures and logs. It must be new or empty. Default `ios/build/device-test/<date-time>`.
+- `--no-build`: use the build already in `ios/build`.
+- `--keep`: leave the app, its keyboard and its data on the phone, models too, so the next run does not download
+  them again. A run without `--keep` cleans up.
+
+Exit codes: 0 every check passed; 1 a check or the build failed; 2 a bad option (the usage is printed); 75 the phone
+stayed busy for `OWL_DEVICE_WAIT` seconds (default 2400); 130 the run was interrupted.
+
+The build runs first, so the phone is locked only while it is used. The script takes the phone's lock through
+iFizBox's `ui-15.sh` (`ui-sim.sh` in the simulator). If another run has it, the script waits, up to
+`OWL_DEVICE_WAIT` seconds, and says "waiting" once. The lock is given back however the run ends.
+
+Output: each run writes to its own folder. The script stops when the folder is not empty, so an old picture cannot
+pass for this run. In the folder:
+
+- `build.log` and `lock.log`;
+- `1-keyboard-settings.png`, `2-keyboard-typed.png`, `3-app-saw-keyboard.png` (`sim-app.png` in the simulator);
+- `failed.png` and `failed.xml` (the screen's accessibility tree), after a failure only;
+- the app's `.txt` files from Documents, such as `spike-log.txt`.
+
+The folder belongs to one run. Copy the pictures you want to keep into the journal.
+
+## 2. A --then file
+
+Write a bash file and pass it with `--then`. The script sources it, so it can call these functions and read these
+variables. The script stops at the first failed command, so a failure ends the file, and clean-up still runs.
+
+Functions:
+
+- `ui ARGS`: iFizBox's own commands for the phone, such as `ui open URL` or `ui home`. Works in the simulator too.
+- `wda ARGS`: find and touch things by name, such as `wda tap "name == 'tryField'"`. Test iPhone only. The
+  commands are in `tools/wda.py`.
+- `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
+- `open_app ARGS`: start the app afresh with these launch arguments, such as `-testInput`.
+- `app_log`: copy the app's `Documents/*.txt` into `$out`.
+- `wait_log TEXT SECS`: wait until a line of the app's log has TEXT, or fail.
+- `use_keyboard [TEXT]`: with a text field focused, switch to the dictation keyboard. It checks that TEXT (default
+  "Full Access: on") shows, and opens the keyboard again when WebDriverAgent cannot see into it.
+- `ios15 ARGS`: iFizBox's `ios` tool for the test iPhone, such as `ios15 file ls`.
+- `say MSG` and `fail MSG`: print a line, or print FAILED and stop.
+
+Variables: `$app` (the app's bundle ID), `$input` (the test input: `ribbon-sample.wav`, or `test-input.wav` with
+`--wav`), `$out` (the output folder), `$device` (`iphone` or `sim`), and `$group` (the App Group the app reported).
+
+On the simulator only `ui` and `shot` work. There is no WebDriverAgent there, so no `wda` and no `ios15`.
+
+An example. It opens the app with the test input, focuses the field, switches to the keyboard, types, and waits for
+the log:
+
+    open_app -testInput "$input"
+    wda tap "name == 'tryField'"
+    use_keyboard
+    wda key 'Insert test text'
+    wait_log "test input $input" 90
+
+Run it with `tools/device-test.sh --then FILE`.
+
+## 3. Signing
+
+There are two routes.
+
+### (a) The test iPhone
+
+`ios/build.sh --device` signs the app and the dictation keyboard with iFizBox's existing ad hoc profile. The files are
+in `~/.local/share/ifizbox-rig/sign` (`cert.pem`, `key.pem`, `app.mobileprovision`), and zsign, the signer, is
+`~/.local/share/ifizbox-rig/zsign`. Nothing secret is in this repo, and nothing new is made in the Apple account. The
+profile has the explicit App ID `com.ryha.sideload`, lists the test iPhone, and has the App Groups
+`group.com.ryha.sideload.1` to `.5`.
+
+iOS checks the `application-identifier` entitlement against the profile, not the bundle ID in Info.plist. So the app
+and the keyboard both sign with the profile's App ID, and each keeps its own bundle ID (`com.ryha.openwhisprlocal` and
+`com.ryha.openwhisprlocal.keyboard`).
+
+`ios/device_sign.py` writes the entitlements: the profile's App ID and team, one of its App Groups (`OWL_TEST_GROUP`,
+else the profile's last by name), the app's keychain group, and `get-task-allow` false, as the profile has it. It
+leaves out the rest of what the profile allows, such as its raised memory limit. So a test gets what a user's own
+signature gets, and the memory numbers are honest. It also sets `OWLTestBuild` in both Info.plists, which
+`TestInput.swift` needs.
+
+Other routes, and why not:
+
+- The wildcard profile `com.ryha.*` has no App Groups.
+- App Store Connect's API can switch App Groups on for an App ID, but it cannot create or assign a group. A profile
+  made that way has an empty list of groups.
+- A free Apple ID was not needed.
+
+### (b) The person's phone
+
+It gets only the unsigned IPA, `ios/build.sh` (the default, `--unsigned`). iFizBox signs it on the phone.
+
+### The iFizBox route, checked once
+
+On 2026-12-25 iFizBox (1.6.0) signed and installed the unsigned test app on the test iPhone. The team's
+`com.ryha.sideload` profile was imported first, the kind of profile the person's phone uses. iFizBox's log said
+`Group fix: group.com.ryha.openwhisprlocal -> the app's own folder`, the trap in section 4. The test app and the
+dictation keyboard both showed `group.com.ryha.sideload.5`. The test app showed the time the keyboard opened ("not
+yet" before), so the group was shared. Pictures: `journal/2026-12-25-T4-device-test-rig/ifizbox-*.png`.
+
+To do it again:
+
+1. Build with `ios/build.sh`.
+2. Push the IPA into iFizBox's Documents: `ios fsync --app=com.ryha.ifizbox push`.
+3. Open `ifizbox://myipas?file=<name>.ipa`, tap Install, then Confirm.
+
+An `ifizbox://install?url=http://<this machine>:<port>/...` link did not work here. After Install Anyway, no request
+reached the server. The cause is not found: this machine's firewall, or the phone's local network permission.
+
+iFizBox holds one signing identity. The test iPhone's is a free Apple ID used by iFizBox's own tests, and it answers
+"Sign In Needed" for a new app. So the identity is swapped for the run:
+
+1. Export it first: `signing.export` over Web Inspector (`pymobiledevice3 webinspector cdp`).
+2. Import the team's: `signing.import`.
+3. Import the original again afterwards.
+4. Delete our IPA (`library.delete`) and its record (`signing.forget`).
+
+The exported file is a private key. Keep it out of the repo, and delete it.
+
+## 4. How the App Group is found
+
+`Sources/Shared/AppGroup.swift` tries these in order, and uses the first one iOS gives a container for. The app
+and the keyboard use the same order.
+
+1. `ALTAppGroups` in Info.plist. AltStore and SideStore list their renamed groups there.
+2. The groups in `embedded.mobileprovision`: the keyboard's own copy if it has one, else the containing app's, since
+   zsign embeds the profile only in the app.
+3. `group.com.ryha.openwhisprlocal`.
+4. `group.<bundle ID>` of the app.
+
+The profile's groups come before our own name on purpose. In an app iFizBox signed, a group the profile lacks is
+mapped into the app's own container (iFizBox's "group fix"). The keyboard does not get that fix, so the app and the
+keyboard would not share. See iFizBox's `docs/signing.md`, "App Groups".
+
+Rules for later code:
+
+- Keep files in `AppGroup.folder` (the `OpenWhisprLocal` folder in the group), never beside it.
+- Start every key in `AppGroup.defaults` with `AppGroup.keyPrefix` (`owl.`).
+
+Other apps signed with the same profile can have the same group, so these rules keep our data apart from theirs.
+
+## 5. The test input, the reset and clean-up
+
+- `-testInput NAME` (a launch argument) plays a wav from the app bundle in place of the microphone. It works only in a
+  `--device` build, which has `OWLTestBuild`. A build for people ignores it. `TestInput.buffers(of:)` gives the
+  wav as float buffers in real time, as the microphone would.
+- The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
+  microphone alone.
+- `-testReset` deletes our folder in the App Group and the `owl.` keys at launch. It works in test builds only. iOS
+  keeps an App Group after its apps are uninstalled, so a setting or a recording would outlive the test. The script
+  runs `-testReset` before the test and again in clean-up.
+- Clean-up (unless `--keep`) resets, uninstalls the app (which takes its dictation keyboard with it), and checks that
+  no `OpenWhisprLocal` folder is left in the App Group. Other apps' data in the group is not touched.
+- A real microphone recording must be kept in `AppGroup.folder` or the app's own container, so that clean-up
+  deletes it.
+
+## 6. Gotchas
+
+- WebDriverAgent gives positions inside a third-party keyboard from the keyboard's own corner, so `wda tap` misses
+  there. Use `wda key NAME`, which corrects for it.
+- About every second time, WebDriverAgent sees nothing inside the dictation keyboard until it is opened again.
+  `use_keyboard` does that.
+- A tap in the middle of a Settings row does not flip a switch. Use `wda on QUERY`, which taps near the switch.
+- Just after an install, the `App-prefs:<bundle ID>` link stops at the Apps list, because Settings does not know the
+  app yet. The script retries.
+- Links into General > Keyboard (`App-prefs:` with that path) don't work on iOS 27. Go through the app's own page and
+  tap Keyboards.
+- Settings' own search field moves and is unreliable as a test field. The test app has "Try the keyboard" instead.
+- Removing the app removes its dictation keyboard from the list.
+- A silent stretch of over 30 minutes with no `ui` command makes the lock stale.
+- The lock is taken without `AGENT_SLOT`, and as `owl-<ID>`, where ID is the branch name after `task/`. iFizBox's
+  `ui-release.sh` frees locks by slot number and by task ID. Without `AGENT_SLOT` a slot number cannot match, and the
+  `owl-` prefix keeps the task ID from matching iFizBox's own tasks. This is the likely cause of the T1 lock vanishing
+  twice (not confirmed).

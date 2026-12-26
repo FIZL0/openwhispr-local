@@ -65,9 +65,17 @@ wait_log() {  # wait_log TEXT SECS: wait for a line with TEXT in the app's log
     sleep 2
   done
 }
-use_keyboard() {  # with a text field focused: switch to the OpenWhispr Local keyboard
-  wda hold "name == 'Next keyboard'"
-  wda tap "type == 'XCUIElementTypeCell' AND name BEGINSWITH 'OpenWhispr Local'"
+pick_keyboard() { wda hold "name == 'Next keyboard'"; wda tap "type == 'XCUIElementTypeCell' AND name BEGINSWITH '$1'"; }
+use_keyboard() {  # use_keyboard [TEXT]: with a text field focused, switch to our keyboard; TEXT is something it shows
+  local try
+  for try in 1 2 3 4 5; do
+    pick_keyboard 'OpenWhispr Local'
+    if wda seen "${1:-Full Access: on}" 6 2>/dev/null; then return; fi
+    # The keyboard is up, but about every second time WebDriverAgent sees nothing inside it. Opened again, it does.
+    say "WebDriverAgent can't see into the keyboard: opening it again ($try)"
+    pick_keyboard English
+  done
+  fail "the keyboard never showed '${1:-Full Access: on}'"
 }
 
 # --- the lock ------------------------------------------------------------------------------------------------------
@@ -123,7 +131,9 @@ take_lock
 
 # --- the simulator: layout only ------------------------------------------------------------------------------------
 if [ $device = sim ]; then
-  ui boot
+  # One left running for long can stop answering: start it again then.
+  ui boot || { say "restarting the simulator"; ui shutdown || true; ui boot; }
+  sleep 20  # it says booted before it takes an install (iFizBox's docs/simulator.md)
   ui install "$ipa"
   ui launch $app
   sleep 8
@@ -166,7 +176,6 @@ say "typing with the keyboard"
 open_app -testInput "$input"
 wda tap "name == 'tryField'"
 use_keyboard
-wda seen "Full Access: on" 30
 wda key 'Insert test text'
 sleep 1
 shot 2-keyboard-typed

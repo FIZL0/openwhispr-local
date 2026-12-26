@@ -34,6 +34,7 @@ for name, p in (("app", app), ("keyboard", kb)):
 group = "com.apple.security.application-groups"
 need(app_ents.get(group) == ["@APP_GROUP@"], "app declares the App Group")
 need(kb_ents.get(group) == ["@APP_GROUP@"], "keyboard declares the App Group")
+need("OWLTestBuild" not in app and "OWLTestBuild" not in kb, "no test options outside build.sh --device")
 need("OpenWhispr Local" == app.get("CFBundleDisplayName"), "app display name OpenWhispr Local")
 
 if errors:

@@ -48,7 +48,9 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
   - rcodesign ad hoc signs each bundle with its entitlements embedded (the App Group from
     `ios/Bundle/*.entitlements`). AltStore or SideStore reads them to register the App Group for the user's
     Apple ID when they sign on the phone.
-  - This machine has no signing identity for the app, so there is no signed mode.
+- `ios/build.sh --device` signs for the test iPhone with iFizBox's ad hoc profile, and writes
+  `ios/build/OpenWhisprLocal-device.ipa`. `ios/device_sign.py` writes the entitlements and sets `OWLTestBuild` in
+  both Info.plists. The person's phone gets the unsigned IPA. See `docs/device-testing.md`.
 - `ios/build.sh --compile` compiles and links only.
 - `ios/build.sh --probe` says what is missing and exits 3.
 - `ios/VERSION` holds major.minor (`0.1`). `build.sh` appends the commit count.
@@ -62,7 +64,8 @@ Layout:
 
 - `Sources/App`: the app.
 - `Sources/Keyboard`: the keyboard extension.
-- `Sources/Shared`: compiled into both targets. `Sources/Core` joins it once it exists.
+- `Sources/Shared`: compiled into both targets. `Sources/Core` joins it once it exists. `TestInput.swift` plays a
+  test wav in place of the microphone, in test builds only.
 - `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.
 - `patches`, `tests`.
 
@@ -72,6 +75,7 @@ The app has one screen.
 
 - Linked: calls one FluidAudio symbol (`ModelNames.ASR`) and `llama_print_system_info()`. It shows the device RAM.
 - Keyboard: the App Group the app found, and when the keyboard last opened.
+- Try the keyboard: a text field (`tryField`) that the device tests type into with the dictation keyboard.
 - Test cleanup: downloads OpenWhispr Text Edit 2B (GGUF, 1.27 GB) from the pinned Hugging Face URL and checks its
   sha256. It loads the model with all layers on Metal, `n_ctx` 4096 and a q8_0 KV cache. It runs one greedy
   completion with upstream's system prompt and Qwen 3.5 ChatML with an empty think block. It logs load time,
@@ -104,15 +108,14 @@ The app has one screen.
 - The keyboard appex links with `-e _NSExtensionMain` and `-fapplication-extension`. lld points LC_MAIN at the stub
   for Foundation's NSExtensionMain, as ld64 does, and iOS registers the keyboard.
 - AltStore or SideStore may rename the App Group when they sign (adding the team ID) and list the real names in
-  Info.plist `ALTAppGroups`. `Sources/Shared/AppGroup.swift` tries `ALTAppGroups`, then
-  `group.com.ryha.openwhisprlocal`, then `group.<bundle id>`. It uses the first one iOS gives a container for. Not
-  yet seen on a phone signed by AltStore.
-- A development profile with a wildcard App ID (`com.ryha.*`) carries no App Group. A build signed that way
-  (iFizBox's `ui-15.sh install`) runs with "App Group: none" and keeps its models in Application Support.
-- The iPhone 15 Pro rig: its lock vanished twice in the middle of a test, and once the screen was off. Likely cause
-  (not confirmed): iFizBox's `tools/ui-release.sh` frees any lock whose slot number matches its own `AGENT_SLOT`, and
-  both runners number their slots from 1. Locking with `env -u AGENT_SLOT ~/repos/iFizBox/tools/ui-15.sh lock <ID>`
-  avoids the match, but then nothing frees the lock for you: `trap` an `unlock <ID>` in the same script.
+  Info.plist `ALTAppGroups`. `Sources/Shared/AppGroup.swift` tries `ALTAppGroups`, then the groups in the
+  embedded profile, then `group.com.ryha.openwhisprlocal`, then `group.<bundle id>`. It uses the first one iOS
+  gives a container for. Not yet seen on a phone signed by AltStore. See `docs/device-testing.md`, section 4.
+- A wildcard profile (`com.ryha.*`) carries no App Group, so a build signed with one runs with "App Group: none"
+  and keeps its models in Application Support. `--device` uses iFizBox's `com.ryha.sideload` profile instead,
+  which has App Groups (see `docs/device-testing.md`, section 3).
+- The test iPhone's lock vanished twice in the middle of a test. See `docs/device-testing.md`, section 6, for
+  the likely cause and how the script takes the lock.
 
 ## Results so far
 
@@ -129,6 +132,11 @@ iPhone 15 Pro (8 GB, iOS 27), 2026-12-25, signed with the rig's ad hoc profile.
 - Final build, fresh install: Metal backend start 11.3 s (off the main thread, so the app stays up). Test Ribbon gave
   the same text and speed. A second tap skipped the download and loaded in 0.16 s.
 - Not tested on an 18 Pro.
+
+## Device tests
+
+`tools/device-test.sh` tests the app and its keyboard on the test iPhone, with no person at it: it builds, signs,
+installs, types with the keyboard, checks the shared App Group, and cleans up. See `docs/device-testing.md`.
 
 ## Install
 
