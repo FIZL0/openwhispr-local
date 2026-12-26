@@ -71,12 +71,12 @@ use_keyboard() {  # use_keyboard [TEXT]: with a text field focused, switch to ou
   local try
   for try in 1 2 3 4 5; do
     pick_keyboard 'OpenWhispr Local'
-    if wda seen "${1:-Full Access: on}" 6 2>/dev/null; then return; fi
+    if wda seen "${1:-Polished}" 6 2>/dev/null; then return; fi
     # The keyboard is up, but about every second time WebDriverAgent sees nothing inside it. Opened again, it does.
     say "WebDriverAgent can't see into the keyboard: opening it again ($try)"
     pick_keyboard English
   done
-  fail "the keyboard never showed '${1:-Full Access: on}'"
+  fail "the keyboard never showed '${1:-Polished}'"
 }
 
 # --- the lock ------------------------------------------------------------------------------------------------------
@@ -176,11 +176,11 @@ say "typing with the keyboard"
 open_app -testInput "$input"
 wda tap "name == 'tryField'"
 use_keyboard
-wda key 'Insert test text'
+for key in Comma Period 'Question mark' 'Exclamation mark' Delete Space Apostrophe; do wda key "$key"; done
 sleep 1
 shot 2-keyboard-typed
 typed=$(wda text "name == 'tryField'")
-case $typed in *"OpenWhispr Local keyboard works."*) ;; *) fail "the text field has '$typed'" ;; esac
+case $typed in ",.? '") ;; *) fail "the text field has '$typed'" ;; esac
 
 say "checking the test input and the shared App Group"
 wait_log "test input $input: " "${OWL_INPUT_WAIT:-90}"
