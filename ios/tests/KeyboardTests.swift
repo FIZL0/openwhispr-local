@@ -184,6 +184,9 @@ struct KeyboardTests {
       keyboard.tapDictate()
       expectEqual(keyboard.phase, .resting)
       expectEqual(rig.hints.count, 1)
+      // Taken back, so that opening the app by hand records nothing.
+      expect(rig.app.latest(StartDictation.self) != nil)
+      expectEqual(rig.app.latest(StopDictation.self)?.message.dictation, rig.app.latest(StartDictation.self)?.message.dictation)
     }
     await Harness.test("an app that is gone: its raw text is inserted, else a hint says so") {
       for hasText in [true, false] {

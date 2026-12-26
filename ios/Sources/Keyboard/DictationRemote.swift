@@ -60,8 +60,6 @@ final class DictationRemote {
   private var hasOpenedApp = false
   /// Asked to stop: a late "recording" about it no longer counts.
   private var stopped: UUID?
-  /// The app had no words for these. They are not confirmed, so they stay in Recent.
-  private var wordless = Set<UUID>()
 
   init(channel: IPCChannel, defaults: UserDefaults, settings: AppSettings, results: PendingResultStore) {
     self.channel = channel
@@ -119,6 +117,8 @@ final class DictationRemote {
     switch phase {
     case .resting: start()
     case .starting(let id):
+      // The app drops the request. If it had begun to record already, this ends the recording like any other: what was
+      // said is still inserted, not lost.
       guard send(StopDictation(dictation: id)) else { return }
       stopped = id
       phase = .resting
@@ -145,6 +145,8 @@ final class DictationRemote {
     hasOpenedApp = true
     openApp? { [weak self] didOpen in
       guard let self, !didOpen, self.phase == .starting(id) else { return }
+      // Taken back: the app must not record when the person opens it by hand.
+      self.send(StopDictation(dictation: id))
       self.phase = .resting
       self.onHint?("Could not open OpenWhispr Local. Open it yourself, then try again.")
     }
@@ -229,7 +231,8 @@ final class DictationRemote {
       if done.contains(id) {
         try? results.confirm(id)  // confirming it failed the first time
       } else if result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        if wordless.insert(id).inserted { onHint?("No words to insert.") }
+        // Not confirmed, so what was heard stays in Recent.
+        if phase.dictation == id { onHint?("No words to insert.") }
       } else {
         new.append(result)
       }
