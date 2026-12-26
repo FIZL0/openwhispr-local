@@ -50,6 +50,7 @@ final class LanguageList: UIView {
     }
 
     scroll.contentInsetAdjustmentBehavior = .never
+    if #available(iOS 26, *) { scroll.topEdgeEffect.isHidden = true }  // it blurs the first row
     scroll.addSubview(rows)
     for part in [title, closeKey, scroll] { addSubview(part) }
     for part in [title, closeKey, scroll, rows] { part.translatesAutoresizingMaskIntoConstraints = false }
