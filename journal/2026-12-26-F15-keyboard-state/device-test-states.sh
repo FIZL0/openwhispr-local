@@ -14,7 +14,7 @@ download() {  # NAME ID
 
 say "downloading the models"
 open_app; wda tap "name == 'openSettings'"; wda tap "label BEGINSWITH 'Models'"; sleep 1
-shot models; ui source >"$out/models.xml"
+shot models
 download 'Ribbon 1' ribbon-1
 download 'Text Edit 0.8B' openwhispr-text-edit-0.8b-v1-q8_0
 shot models-after
@@ -44,7 +44,7 @@ say "without Full Access"
 settings_page; wda tap "name == 'KEYBOARDS'"
 wda off "type == 'XCUIElementTypeSwitch' AND label CONTAINS 'Full Access'"; sleep 1; shot full-access-off
 field; use_keyboard 'Open Settings'; shot needs-full-access
-wda key 'Open Settings'; sleep 3; shot open-settings-no-access; wda wait "name == 'KEYBOARDS'" 5; ui source >"$out/open-settings-no-access.xml"
+wda key 'Open Settings'; sleep 3; shot open-settings-no-access; wda wait "name == 'KEYBOARDS'" 5
 settings_page; wda tap "name == 'KEYBOARDS'"
 wda on "type == 'XCUIElementTypeSwitch' AND label CONTAINS 'Full Access'"
 wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 4 2>/dev/null || true
@@ -55,7 +55,7 @@ wda tap "type == 'XCUIElementTypeButton' AND name CONTAINS 'Allow' AND name != '
 sleep 1; shot denied-app
 field; use_keyboard; wda key Dictate; sleep 3; shot denied-dictate
 # When iOS opened the app for it, go back: the keyboard says it then.
-# Not use_keyboard: it opens the keyboard a second time, and the message is said once.
-field; shot denied; shows 'Open Settings'
-wda key 'Open Settings'; sleep 3; shot open-settings-denied; wda wait "name == 'KEYBOARDS'" 5; ui source >"$out/open-settings-denied.xml"
+field; use_keyboard; shot denied; shows 'Open Settings'
+wda key 'Open Settings'; sleep 3; shot open-settings-denied; wda wait "name == 'KEYBOARDS'" 5
+field; use_keyboard; shot back-from-settings; shows 'Dictate'
 app_log; tail -25 "$out/app-log.txt"

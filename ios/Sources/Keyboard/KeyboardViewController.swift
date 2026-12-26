@@ -84,7 +84,9 @@ final class KeyboardViewController: UIInputViewController {
 
   private func tapMain() {
     switch machine.mainButton {
-    case .openSettings: openSettings()
+    case .openSettings:
+      remote.forgetError()  // back from Settings it may be allowed
+      openSettings()
     case .dictate, .retry, .cancel, .stop:
       machine.clearMessages()
       remote.tapDictate()

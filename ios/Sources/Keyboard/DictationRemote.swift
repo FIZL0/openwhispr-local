@@ -144,7 +144,11 @@ final class DictationRemote {
     phase = .resting
   }
 
+  /// The person does something about the last error.
+  func forgetError() { channel.clear(DictationError.self) }
+
   private func start() {
+    forgetError()
     let id = UUID()
     let isAlive = isAppAlive
     guard send(StartDictation(dictation: id, language: settings.language, mode: settings.mode)) else { return }
@@ -215,7 +219,8 @@ final class DictationRemote {
     guard isVisible, isRecent(received.sentAt) else { return }
     if let id = error.dictation, let running = phase.dictation, id != running { return }
     // The next keyboard must not say it again, unless this one went away before anyone could read it.
-    if !isLeaving { channel.clear(DictationError.self) }
+    // iOS can open the keyboard twice in a row, so a microphone that is not allowed is said until the person acts on it.
+    if !isLeaving, error.code != .microphoneDenied { forgetError() }
     if let id = error.dictation, inserted.contains(id) { return }
     phase = .resting
     onError?(error)
