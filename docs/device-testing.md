@@ -11,7 +11,8 @@ simulator checks layout only. The person's own phone never runs these scripts.
 On the test iPhone the script builds and signs the app and its dictation keyboard, installs them, and then:
 
 - turns the dictation keyboard on in Settings, with Full Access;
-- opens the test app with the test input, taps its "Try the keyboard" field and types with the keyboard;
+- opens the test app with the test input, taps its "Try the keyboard" field and types with the keyboard: the keys
+  Comma, Period, Question mark, Exclamation mark, Delete, Space and Apostrophe;
 - waits for the test input to show in the app's log;
 - checks that the app shows when the keyboard last opened, at a time in this run (so the App Group is shared);
 - takes screenshots, copies the app's log, and cleans up (section 5).
@@ -51,13 +52,13 @@ Functions:
 
 - `ui ARGS`: iFizBox's own commands for the phone, such as `ui open URL` or `ui home`. Works in the simulator too.
 - `wda ARGS`: find and touch things by name, such as `wda tap "name == 'tryField'"`. Test iPhone only. The
-  commands are in `tools/wda.py`.
+  commands are in `tools/wda.py`. `wda key NAME` takes the key's VoiceOver name, such as `Comma`.
 - `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
 - `open_app ARGS`: start the app afresh with these launch arguments, such as `-testInput`.
 - `app_log`: copy the app's `Documents/*.txt` into `$out`.
 - `wait_log TEXT SECS`: wait until a line of the app's log has TEXT, or fail.
 - `use_keyboard [TEXT]`: with a text field focused, switch to the dictation keyboard. It checks that TEXT (default
-  "Full Access: on") shows, and opens the keyboard again when WebDriverAgent cannot see into it.
+  "Polished") shows, and opens the keyboard again when WebDriverAgent cannot see into it.
 - `ios15 ARGS`: iFizBox's `ios` tool for the test iPhone, such as `ios15 file ls`.
 - `say MSG` and `fail MSG`: print a line, or print FAILED and stop.
 
@@ -72,7 +73,7 @@ the log:
     open_app -testInput "$input"
     wda tap "name == 'tryField'"
     use_keyboard
-    wda key 'Insert test text'
+    wda key 'Comma'
     wait_log "test input $input" 90
 
 Run it with `tools/device-test.sh --then FILE`.

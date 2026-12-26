@@ -1,0 +1,285 @@
+import Foundation
+// sources: Sources/Keyboard/TextInsertion.swift Sources/Keyboard/DictationRemote.swift
+
+@main
+struct KeyboardTests {
+  static func main() async {
+    await spacing()
+    await dictating()
+    await trouble()
+    await delivery()
+    Harness.finish("KeyboardTests")
+  }
+
+  // MARK: - The spacing rule
+
+  static func spacing() async {
+    await Harness.test("a space goes in front only when the text before the cursor needs one") {
+      for (context, text, want) in [
+        ("Hello.", "How are you?", " How are you?"),
+        ("Hello", "world", " world"),
+        ("Hello. ", "How", "How"),
+        ("Hello.\n", "How", "How"),
+        ("", "How", "How"),
+        (nil, "How", "How"),
+        ("Hello", "\nworld", "\nworld"),
+        ("Hello", " world", " world"),
+        ("Hello", ", world", ", world"),
+        ("Hello", ".", "."),
+        ("Hello", "?", "?"),
+        ("Hello", "", ""),
+      ] as [(String?, String, String)] {
+        expectEqual(TextInsertion.spaced(text, after: context), want)
+      }
+    }
+    await Harness.test("several texts are spaced from each other too") {
+      expectEqual(TextInsertion.joined(["One.", "Two.", "\nThree."], after: "Zero."), " One. Two.\nThree.")
+      expectEqual(TextInsertion.joined(["One.", "Two."], after: nil), "One. Two.")
+      expectEqual(TextInsertion.joined([], after: "Zero."), "")
+    }
+  }
+
+  // MARK: - Both ends
+
+  final class LocalNotifier: IPCNotifier {
+    var handlers: [String: [() -> Void]] = [:]
+    var isDeaf = false
+    func post(_ name: String) { if !isDeaf { handlers[name]?.forEach { $0() } } }
+    func observe(_ name: String, _ handler: @escaping () -> Void) { handlers[name, default: []].append(handler) }
+  }
+
+  final class Rig {
+    let suite = "KeyboardTests-\(UUID().uuidString)"
+    let defaults: UserDefaults
+    let notifier = LocalNotifier()
+    /// The app's end.
+    let app: IPCChannel
+    let results: PendingResultStore
+    var clock = Date(timeIntervalSince1970: 1_800_000_000)
+    var inserted: [String] = []
+    var hints: [String] = []
+    var opened = 0
+    var opens = true
+
+    init() {
+      defaults = UserDefaults(suiteName: suite)!
+      app = IPCChannel(defaults: defaults, notifier: notifier)
+      results = PendingResultStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(suite))
+    }
+
+    deinit {
+      defaults.removePersistentDomain(forName: suite)
+      try? FileManager.default.removeItem(at: results.directory)
+    }
+
+    func keyboard(appears: Bool = true) -> DictationRemote {
+      let remote = DictationRemote(
+        channel: IPCChannel(defaults: defaults, notifier: notifier), defaults: defaults,
+        settings: AppSettings(defaults: defaults), results: results)
+      remote.now = { [unowned self] in clock }
+      remote.insert = { [unowned self] in inserted += $0 }
+      remote.onHint = { [unowned self] in hints.append($0) }
+      remote.openApp = { [unowned self] in opened += 1; $0(opens) }
+      if appears { remote.appear() }
+      return remote
+    }
+
+    func beat() { SessionHeartbeat.beat(in: defaults, now: clock) }
+    func say(_ phase: SessionState.Phase, _ id: UUID? = nil) throws {
+      beat()
+      try app.send(SessionState(phase: phase, dictation: id), at: clock)
+    }
+    func deliver(_ text: String, _ id: UUID, notes: [DictationNote] = []) throws {
+      let outcome = DictationOutcome(text: text, raw: "raw", notes: notes)
+      try results.deliver(DictationResult(dictation: id, outcome: outcome), over: app, now: clock)
+    }
+    func waiting() -> Int { results.toRedeliver(appIsAlive: true, now: clock).count }
+  }
+
+  static func dictating() async {
+    await Harness.test("a whole dictation in a live session") {
+      let rig = Rig()
+      try rig.say(.ready)
+      AppSettings(defaults: rig.defaults).language = "de"
+      AppSettings(defaults: rig.defaults).mode = .raw
+      let keyboard = rig.keyboard()
+      keyboard.tapDictate()
+      guard let start = rig.app.latest(StartDictation.self)?.message else { return expect(false, "a start message") }
+      let id = start.dictation
+      expectEqual(start, StartDictation(dictation: id, language: "de", mode: .raw))
+      expectEqual(rig.opened, 0)
+      expectEqual(keyboard.phase, .starting(id))
+      try rig.say(.recording, id)
+      expectEqual(keyboard.phase, .recording(id))
+      try rig.app.send(AudioLevels(dictation: UUID(), levels: [1]))
+      expectEqual(keyboard.levels, [])
+      try rig.app.send(AudioLevels(dictation: id, levels: [0.5, 1]))
+      expectEqual(keyboard.levels, [0.5, 1])
+      keyboard.tapDictate()
+      expectEqual(rig.app.latest(StopDictation.self)?.message.dictation, id)
+      expectEqual(keyboard.phase, .transcribing(id))
+      keyboard.tick()  // the app's own state still says recording
+      expectEqual(keyboard.phase, .transcribing(id))
+      try rig.say(.cleaning, id)
+      expectEqual(keyboard.phase, .cleaning(id))
+      try rig.deliver("Hallo.", id)
+      expectEqual(keyboard.phase, .resting)
+      try rig.say(.cleaning, id)  // late
+      expectEqual(keyboard.phase, .resting)
+      try rig.say(.ready)
+      expectEqual(rig.inserted, ["Hallo."])
+      expectEqual(rig.waiting(), 0)
+      expectEqual(rig.hints, [])
+    }
+    await Harness.test("with no session the app is opened, and the next keyboard goes on with its dictation") {
+      let rig = Rig()
+      let before = rig.keyboard()
+      before.tapDictate()
+      expectEqual(rig.opened, 1)
+      guard let id = rig.app.latest(StartDictation.self)?.message.dictation else { return expect(false, "a start") }
+      before.disappear()
+      try rig.say(.ready)
+      try rig.say(.recording, id)
+      let after = rig.keyboard()
+      expectEqual(after.phase, .recording(id))
+      after.tapDictate()
+      expectEqual(rig.app.latest(StopDictation.self)?.message.dictation, id)
+      try rig.deliver("Hello.", id)
+      expectEqual(rig.inserted, ["Hello."])  // once: the keyboard behind the scenes stays out of it
+    }
+    await Harness.test("a tap while it starts takes the request back") {
+      let rig = Rig()
+      try rig.say(.ready)
+      let keyboard = rig.keyboard()
+      keyboard.tapDictate()
+      let id = keyboard.phase.dictation
+      keyboard.tapDictate()
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.app.latest(StopDictation.self)?.message.dictation, id)
+    }
+  }
+
+  static func trouble() async {
+    await Harness.test("a live app that does not answer is opened, then given up on") {
+      let rig = Rig()
+      try rig.say(.ready)
+      let keyboard = rig.keyboard()
+      keyboard.tapDictate()
+      rig.clock += 2
+      keyboard.tick()
+      expectEqual(rig.opened, 0)
+      rig.clock += 1
+      keyboard.tick()
+      keyboard.tick()
+      expectEqual(rig.opened, 1)
+      rig.clock += 8
+      keyboard.tick()
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.hints.count, 1)
+    }
+    await Harness.test("an app that can't be opened") {
+      let rig = Rig()
+      rig.opens = false
+      let keyboard = rig.keyboard()
+      keyboard.tapDictate()
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.hints.count, 1)
+      // Taken back, so that opening the app by hand records nothing.
+      expect(rig.app.latest(StartDictation.self) != nil)
+      expectEqual(rig.app.latest(StopDictation.self)?.message.dictation, rig.app.latest(StartDictation.self)?.message.dictation)
+    }
+    await Harness.test("an app that is gone: its raw text is inserted, else a hint says so") {
+      for hasText in [true, false] {
+        let rig = Rig()
+        let id = UUID()
+        try rig.say(.cleaning, id)
+        if hasText { try rig.results.saveRaw("raw words", dictation: id, now: rig.clock) }
+        let keyboard = rig.keyboard()
+        expectEqual(keyboard.phase, .cleaning(id))
+        expectEqual(rig.inserted, [])
+        rig.clock += 6
+        keyboard.tick()
+        expectEqual(keyboard.phase, .resting)
+        expectEqual(rig.inserted, hasText ? ["raw words"] : [])
+        expectEqual(rig.hints, [hasText ? DictationNote.cleanupFailed.message : "OpenWhispr Local was closed. Tap Dictate to start again."])
+      }
+    }
+    await Harness.test("an error ends its dictation and is said once") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.transcribing, id)
+      let keyboard = rig.keyboard()
+      try rig.app.send(DictationError(dictation: UUID(), code: .transcriptionFailed, message: "Other"), at: rig.clock)
+      expectEqual(keyboard.phase, .transcribing(id))
+      try rig.app.send(DictationError(dictation: id, code: .transcriptionFailed, message: "Failed"), at: rig.clock)
+      expectEqual(keyboard.phase, .resting)
+      keyboard.disappear()
+      _ = rig.keyboard()
+      expectEqual(rig.hints, ["Failed"])
+      // One that came while the app was in front.
+      let away = Rig()
+      try away.app.send(DictationError(dictation: nil, code: .microphoneDenied, message: "Denied"), at: away.clock)
+      _ = away.keyboard()
+      expectEqual(away.hints, ["Denied"])
+    }
+    await Harness.test("a dictation that ends with no text just ends") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.transcribing, id)
+      let keyboard = rig.keyboard()
+      try rig.say(.ready)
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.hints, [])
+    }
+  }
+
+  static func delivery() async {
+    await Harness.test("a result whose message got lost is still inserted, once") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.cleaning, id)
+      let keyboard = rig.keyboard()
+      rig.notifier.isDeaf = true
+      try rig.deliver("Hello.", id, notes: [.cleanupFailed])
+      keyboard.tick()
+      keyboard.tick()
+      rig.notifier.isDeaf = false
+      try rig.app.send(DictationResult(
+        dictation: id, outcome: DictationOutcome(text: "Hello.", raw: "hello", notes: [])), at: rig.clock)
+      expectEqual(rig.inserted, ["Hello."])
+      expectEqual(rig.hints, [DictationNote.cleanupFailed.message])
+      expectEqual(keyboard.phase, .resting)
+    }
+    await Harness.test("a keyboard that appears inserts what waits, oldest first, and leaves what is too old") {
+      let rig = Rig()
+      try rig.deliver("Old.", UUID())
+      rig.clock += 60
+      try rig.deliver("One.", UUID())
+      rig.clock += 1
+      try rig.deliver("Two.", UUID())
+      _ = rig.keyboard()
+      expectEqual(rig.inserted, ["One.", "Two."])
+      expectEqual(rig.results.recent(now: rig.clock + 60).map(\.text), ["Old."])
+    }
+    await Harness.test("a keyboard that iOS paused does not insert an old result") {
+      let rig = Rig()
+      let keyboard = rig.keyboard()
+      try rig.app.send(DictationResult(
+        dictation: UUID(), outcome: DictationOutcome(text: "Old.", raw: "old", notes: [])), at: rig.clock - 60)
+      expectEqual(rig.inserted, [])
+      expectEqual(keyboard.phase, .resting)
+    }
+    await Harness.test("a result with no words is not inserted, and stays in Recent") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.transcribing, id)
+      let keyboard = rig.keyboard()
+      try rig.deliver("", id)
+      expectEqual(keyboard.phase, .resting)
+      try rig.say(.ready)
+      expectEqual(rig.inserted, [])
+      expectEqual(rig.hints.count, 1)
+      expectEqual(rig.waiting(), 1)
+    }
+  }
+}
