@@ -87,6 +87,7 @@ enum CleanupTest {
     let tPrompt = CFAbsoluteTimeGetCurrent()
     var rc = tokens.withUnsafeMutableBufferPointer { llama_decode(ctx, llama_batch_get_one($0.baseAddress, Int32($0.count))) }
     guard rc == 0 else { throw NSError(domain: "Spike", code: 5, userInfo: [NSLocalizedDescriptionKey: "prompt decode failed (\(rc))"]) }
+    llama_synchronize(ctx)  // the Metal backend decodes asynchronously: wait, so the prompt's time is its own
     let promptSec = CFAbsoluteTimeGetCurrent() - tPrompt
 
     var text = ""

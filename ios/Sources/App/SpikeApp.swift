@@ -12,13 +12,14 @@ struct SpikeApp: App {
 struct SpikeView: View {
   @ObservedObject var log: SpikeLog
   @ViewState private var keyboardSeen = "not yet"
+  @ViewState private var llamaInfo = "starting the Metal backend…"
 
   var body: some View {
     NavigationView {
       List {
         Section("Linked") {
           Text(RibbonTest.linkCheck).font(.footnote)
-          Text("llama.cpp: " + CleanupTest.systemInfo).font(.footnote)
+          Text("llama.cpp: " + llamaInfo).font(.footnote)
           Text("Device RAM: \(Spike.mb(ProcessInfo.processInfo.physicalMemory))").font(.footnote)
         }
         Section("Keyboard") {
@@ -45,6 +46,14 @@ struct SpikeView: View {
       }
       .navigationTitle("OpenWhispr Local spike")
       .onAppear(perform: refresh)
+      .task {
+        // llama.cpp's first call starts its Metal backend, which compiles the embedded Metal source: seconds on the
+        // phone. On the main thread that tripped the launch watchdog (0x8BADF00D), so it runs off it and is timed.
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let info = await Task.detached(priority: .userInitiated) { CleanupTest.systemInfo }.value
+        llamaInfo = info
+        log.add("llama.cpp Metal backend start: \(Spike.seconds(since: t0))")
+      }
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in refresh() }
     }
   }
