@@ -10,7 +10,7 @@ enum IPCKind: String, CaseIterable, Sendable {
 
   /// Darwin notification names are shared by the whole phone, so they carry the app's id.
   var notificationName: String { "com.ryha.openwhisprlocal.ipc." + rawValue }
-  var storageKey: String { "ipc." + rawValue }
+  var storageKey: String { "owl.ipc." + rawValue }
 }
 
 protocol IPCMessage: Codable, Equatable, Sendable {
@@ -69,7 +69,7 @@ struct DictationResult: IPCMessage {
 /// The dictation gave no text at all.
 struct DictationError: IPCMessage {
   static let kind = IPCKind.error
-  enum Code: String, Codable, Sendable { case microphoneDenied, microphoneBusy, noSpeechModel, transcriptionFailed }
+  enum Code: String, Codable, Sendable { case microphoneDenied, microphoneBusy, noSpeechModel, transcriptionFailed, noSpeech }
   /// nil when the session failed before a dictation began.
   let dictation: UUID?
   let code: Code

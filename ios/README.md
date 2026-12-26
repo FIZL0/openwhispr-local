@@ -16,7 +16,7 @@ feasibility spike". OpenWhispr Local is unofficial and not affiliated with OpenW
   `~/.local/share/ios-sdk/iPhoneOS27.1.sdk`. `~/repos/iFizBox/tools/ios-sdk.sh` makes one.
 - `LD64_LLD`: an `ld64.lld`. The default is rustup's `gcc-ld/ld64.lld`, else `ld64.lld` on PATH.
 - `RCODESIGN`: `rcodesign`, on PATH or at `~/.cargo/bin/rcodesign` (`cargo install apple-codesign`).
-- clang, curl, patch, unzip, zip, sha256sum.
+- clang, clang++, curl, patch, unzip, zip, sha256sum.
 
 ## Dependencies
 
@@ -35,15 +35,21 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
     later builds reuse the cache.
   - NemoTextProcessing, a prebuilt binary target in FluidAudio's `Package.swift`, is not linked. FluidAudio uses
     it only under `canImport`.
-- llama.cpp release b13714 (2026-12-25): the `ios-arm64` slice of the official `llama-b13714-xcframework.zip`.
-  It is a dynamic `llama.framework` with the Metal kernels embedded, and it has the qwen35 architecture. The app
-  embeds it in `OpenWhisprLocal.app/Frameworks/` (rpath `@executable_path/Frameworks`). Headers and Modules are
-  removed from the copy.
+- llama.cpp b13714 (2026-12-25), built from source. `build.sh` downloads the source tarball of tag `b13714` and checks
+  its sha256. `ios/llama.sh` compiles it, which takes about 50 s, once; the result is cached as `llama-<key>` in the
+  deps cache. It makes `llama.framework`, with the Metal backend and Accelerate but no CPU backend, and three
+  frameworks with llama.cpp's CPU code: `ggml_cpu_base` (A12), `ggml_cpu_dotprod` (A13) and `ggml_cpu_i8mm` (A15 and
+  later). The release's CPU code uses none of the dot-product or matrix instructions. iOS refuses GPU work from the
+  background, and a dictation is cleaned up in the background, so cleanup runs on the CPU and needs the chip's own
+  instructions. The Metal kernels are embedded as source, and it has the qwen35 architecture. The app embeds all four
+  in `OpenWhisprLocal.app/Frameworks/` (rpath `@executable_path/Frameworks`). Headers and Modules are removed from the
+  copy of `llama.framework`. `ios/llama.sh` says why in its header comment.
 
 ## Build, check
 
 - `ios/build.sh --unsigned` (also the default with no argument) writes `ios/build/OpenWhisprLocal-unsigned.ipa`.
-  It holds `Payload/OpenWhisprLocal.app` with `Frameworks/llama.framework` and
+  It holds `Payload/OpenWhisprLocal.app` with `Frameworks/llama.framework`, `Frameworks/ggml_cpu_base.framework`,
+  `Frameworks/ggml_cpu_dotprod.framework`, `Frameworks/ggml_cpu_i8mm.framework` and
   `PlugIns/OpenWhisprLocalKeyboard.appex`.
   - rcodesign ad hoc signs each bundle with its entitlements embedded (the App Group from
     `ios/Bundle/*.entitlements`). AltStore or SideStore reads them to register the App Group for the user's
@@ -109,11 +115,63 @@ The app has one screen.
   `ZipArchiveExtractor`. It loads the model the way upstream's `ParakeetASRModule` does: preprocessor on CPU, the
   rest on CPU and Neural Engine, as v3 with blank ID = vocabulary max + 1. It transcribes the bundled
   `ribbon-sample.wav` twice. It logs load time, speed against real time, the text, and memory.
+- Debug: a link to the Debug screen. It shows the session's state, the last dictations' times and the log. It never
+  shows the dictated text.
 - Models go in the App Group container (`Models/`), or in Application Support when there is no App Group. They
   are excluded from backup.
 - The log is also written to `Documents/spike-log.txt`, which the Files app can read. A Copy log button copies it.
 - Keyboard: a minimal spike. It shows a title, the App Group and Full Access status, a globe key when iOS asks for
-  one, "Insert test text", space and backspace. It stamps the time it opened into the App Group defaults.
+  one, "Insert test text", space and backspace, and the Raw, Polished and Stop keys (see "The dictation session"). It stamps the time it opened into the App Group defaults.
+
+## The dictation session
+
+The test app runs the dictation session (F2). It answers the dictation keyboard: it records in the background,
+transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the text back. The code is in
+`ios/Sources/App/Session/`. The link and the state it reads are in `Sources/Core/SessionLink.swift` and
+`SessionPolicy.swift`.
+
+- `SessionController.swift`: the session. It answers the start and stop messages, runs each recording through the
+  speech gate and the pipeline, and ends the session when it is idle. It holds no iOS calls, so the Linux tests run it.
+- `DictationSession.swift`: the app's one session, with the real microphone and models. It is made at launch, and it
+  runs the heartbeat timer while a session is on.
+- `Microphone.swift`: the microphone. It is on from `open` to `close`, which keeps the app alive in the background, and
+  keeps sound only from `begin` to `finish`. A test build with the test input option plays a wav instead.
+- `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load
+  once per session, and only from files on the phone.
+- `LlamaCleaner.swift`: runs the Text Edit models on the CPU, one job at a time. It also has `LlamaBackend`, which opens
+  the best llama.cpp CPU build for the phone's chip.
+- `LlamaEngine.swift`: one model loaded in llama.cpp, with its context. It keeps the start of the prompt, and guesses
+  the next words of the reply from the transcript.
+- `Guesser.swift`: the guesses for `LlamaEngine`: the transcript's next words, checked in one step.
+- `MemoryBudget.swift`: whether a cleanup model fits beside Ribbon 1.
+- `ModelFiles.swift`: where the models are.
+- `AppLog.swift`: the log, on the Debug screen and in `Documents/app-log.txt`.
+- `DebugView.swift`: the Debug screen. It shows the session's state, with Start and End session buttons, the last
+  dictations' times, and the log.
+- `DictationTimings.swift`: how long each step of a dictation took.
+
+The flow of one dictation:
+
+1. The dictation keyboard sends `StartDictation`. If `SessionHeartbeat.route` says the app has no session, it then
+   opens `SessionLink.url` (`openwhisprlocal://dictate`).
+2. The app opens the microphone, and the session is ready. A link alone records nothing: only a fresh start message
+   from the keyboard begins a recording.
+3. The microphone records. `StopDictation` ends the recording. A recording also stops by itself after 5 minutes.
+4. The speech gate drops a recording that holds no speech, and cuts its long pauses. Then Ribbon 1 transcribes it.
+5. The text pass applies the fixed rules to the transcript. Raw inserts that text. Polished runs cleanup with the Text
+   Edit model. When cleanup fails, it inserts that same text.
+6. The result goes through `PendingResultStore` (`PendingResult.swift`). It stays on disk until the dictation keyboard
+   confirms it inserted the text.
+7. The session ends after the idle timeout (`AppSettings.idleTimeout`, 5 minutes by default), or with End session on
+   the Debug screen.
+
+The models are looked for only in `Models/` in the App Group container, or in Application Support when there is no
+App Group (`ModelFiles.swift`). A model that is missing or incomplete is not used.
+
+The Debug screen and `Documents/app-log.txt` show times and steps, never the dictated text.
+
+The dictation keyboard in this build has Raw, Polished and Stop keys. They test this session only, until the real
+keyboard (F3) replaces them.
 
 ## Gotchas
 
@@ -143,6 +201,17 @@ The app has one screen.
   the likely cause and how the script takes the lock.
 - On Linux, URLSession ignores `URLRequest.timeoutInterval`: a 1 s limit took 60 s. So `RemoteClient` puts its own
   hard deadline (`withDeadline`) around each request.
+- `llama.framework` has no CPU backend. Touch `LlamaBackend.isReady` before any llama.cpp call that loads a model. It
+  opens the CPU build for the phone's chip, and `LlamaCleaner.load` throws `Failure.backend` when none opened.
+- GPU work from the background fails with `Insufficient Permission (to submit GPU work from background)`. The app was
+  not killed on iOS 27, but `llama_decode` returned -3, and the GPU backend stays broken after it. So cleanup stays on
+  the CPU (`LlamaEngine.Settings.gpu` is false).
+- `VadManager()` without a model downloads one by itself. Use only `VadManager(vadModel:)`, as `RibbonTranscriber` does.
+- The first time the dictation keyboard opens the app from another app, iOS asks "Open in OpenWhispr Local?". A start
+  message is good for 10 s (`DarwinStartRequest.maxAgeMs`). A slower answer opens the session without starting the
+  recording, so the person taps the key again.
+- In a test build with the test input option, the microphone is not used. The app plays silence through the speaker,
+  which keeps it alive in the background.
 
 ## Results so far
 
@@ -159,6 +228,9 @@ iPhone 15 Pro (8 GB, iOS 27), 2026-12-25, signed with the rig's ad hoc profile.
 - Final build, fresh install: Metal backend start 11.3 s (off the main thread, so the app stays up). Test Ribbon gave
   the same text and speed. A second tap skipped the download and loaded in 0.16 s.
 - Not tested on an 18 Pro.
+- 2026-12-26, the dictation session on the test iPhone: Raw text 0.55 s after stop; Polished 1.52-1.56 s, for the
+  bundled 16.9 s wav (32 words). Memory 1021 MB with Ribbon 1 and Text Edit 2B loaded. Cleanup runs on the CPU, because
+  iOS refuses GPU work from the background. See `journal/2026-12-26-F2-dictation-session/`.
 
 ## Device tests
 

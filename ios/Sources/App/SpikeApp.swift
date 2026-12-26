@@ -4,11 +4,12 @@ import UIKit
 @main
 struct SpikeApp: App {
   var body: some Scene {
-    WindowGroup { SpikeView(log: SpikeLog.shared) }
+    WindowGroup { SpikeView(log: SpikeLog.shared).onOpenURL { DictationSession.shared.open($0) } }
   }
 
   init() {
     TestInput.resetIfAsked()
+    _ = DictationSession.shared  // answers the keyboard from here on
   }
 }
 
@@ -25,6 +26,7 @@ struct SpikeView: View {
         Section("Try the keyboard") {
           TextField("Tap here, then switch to OpenWhispr Local", text: $tryText).accessibilityIdentifier("tryField")
         }
+        Section { NavigationLink("Debug") { DebugView() } }
         Section("Linked") {
           Text(RibbonTest.linkCheck).font(.footnote)
           Text("llama.cpp: " + llamaInfo).font(.footnote)

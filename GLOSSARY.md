@@ -65,3 +65,17 @@ _Said_: recent dictations
 _On screen_: Recent
 _In code_: ios/Sources/Core/PendingResult.swift
 _Avoid_: history, rescued, pending
+
+**Session**:
+The time the app keeps the microphone ready so the dictation keyboard can start and stop dictations. It ends by itself after a while without one.
+_Said_: session
+_On screen_: Session
+_In code_: ios/Sources/App/Session, SessionController, DictationSession
+_Avoid_: warm mic, background mode
+
+**Debug screen**:
+The screen that shows how long each step of the last dictations took, and the app's log. Never the dictated text.
+_Said_: debug
+_On screen_: Debug
+_In code_: DebugView, AppLog, DictationTimings
+_Avoid_: diagnostics, console

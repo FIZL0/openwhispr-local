@@ -6,6 +6,7 @@ import UIKit
 final class KeyboardViewController: UIInputViewController {
   private let status = UILabel()
   private let globe = UIButton(type: .system)
+  private let channel = IPCChannel(defaults: AppGroup.defaults ?? .standard, notifier: DarwinNotifier())
 
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -31,13 +32,23 @@ final class KeyboardViewController: UIInputViewController {
     globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
 
     let hello = key("Insert test text") { [weak self] in self?.textDocumentProxy.insertText("OpenWhispr Local keyboard works. ") }
+    let raw = key("Raw") { [weak self] in self?.dictate(.raw) }
+    let polished = key("Polished") { [weak self] in self?.dictate(.polished) }
+    let stop = key("Stop") { [weak self] in
+      // iOS makes a new keyboard when the person comes back from the app: only the app's state still knows the dictation.
+      guard let self, let id = self.channel.latest(SessionState.self)?.message.dictation else { return }
+      try? self.channel.send(StopDictation(dictation: id))
+    }
     let space = key("space") { [weak self] in self?.textDocumentProxy.insertText(" ") }
     let back = key("⌫") { [weak self] in self?.textDocumentProxy.deleteBackward() }
 
     let keys = UIStackView(arrangedSubviews: [globe, hello, space, back])
     keys.spacing = 8
     keys.distribution = .fill
-    let stack = UIStackView(arrangedSubviews: [title, status, keys])
+    let dictateKeys = UIStackView(arrangedSubviews: [raw, polished, stop])
+    dictateKeys.spacing = 8
+    dictateKeys.distribution = .fillEqually
+    let stack = UIStackView(arrangedSubviews: [title, status, dictateKeys, keys])
     stack.axis = .vertical
     stack.spacing = 8
     stack.translatesAutoresizingMaskIntoConstraints = false
@@ -47,8 +58,35 @@ final class KeyboardViewController: UIInputViewController {
       stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
       stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 10),
       stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -10),
-      view.heightAnchor.constraint(equalToConstant: 180),
+      view.heightAnchor.constraint(equalToConstant: 220),
     ])
+  }
+
+  // Dictation, just enough to test the app's session (F2). The real keyboard (F3) replaces it.
+
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    channel.observe(DictationResult.self) { [weak self] in self?.insert($0.message.dictation, $0.message.text) }
+    channel.observe(SessionState.self) { [weak self] in self?.status.text = "Session: \($0.message.phase.rawValue)" }
+    channel.observe(DictationError.self) { [weak self] in self?.status.text = $0.message.message }
+    let isAlive = SessionHeartbeat.route(in: AppGroup.defaults ?? .standard) == .notifyApp
+    for result in PendingResultStore.shared.toRedeliver(appIsAlive: isAlive) { insert(result.dictation, result.text) }
+  }
+
+  private func insert(_ id: UUID, _ text: String) {
+    textDocumentProxy.insertText(text + " ")
+    try? PendingResultStore.shared.confirm(id)
+  }
+
+  private func dictate(_ mode: DictationMode) {
+    let start = StartDictation(dictation: UUID(), language: "en", mode: mode)
+    let route = SessionHeartbeat.route(in: AppGroup.defaults ?? .standard)
+    try? channel.send(start)
+    guard route == .openApp else { return }
+    // A keyboard has no API to open its app: the way up the responder chain ends at the host's UIApplication.
+    var responder: UIResponder? = self
+    while let current = responder, !(current is UIApplication) { responder = current.next }
+    (responder as? UIApplication)?.open(SessionLink.url, options: [:], completionHandler: nil)
   }
 
   override func viewWillLayoutSubviews() {

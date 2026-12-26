@@ -3,6 +3,7 @@
 the keyboard is a keyboard-service appex that asks for Full Access, its bundle id sits under the app's, and both
 declare the same App Group. Run from ios/ (ios/check.sh does)."""
 import plistlib
+import re
 import sys
 
 def load(path):
@@ -34,6 +35,14 @@ for name, p in (("app", app), ("keyboard", kb)):
 group = "com.apple.security.application-groups"
 need(app_ents.get(group) == ["@APP_GROUP@"], "app declares the App Group")
 need(kb_ents.get(group) == ["@APP_GROUP@"], "keyboard declares the App Group")
+need("audio" in app.get("UIBackgroundModes", []), "app records in the background")
+need(bool(app.get("NSMicrophoneUsageDescription")), "app says why it uses the microphone")
+need(bool(app.get("NSLocalNetworkUsageDescription")), "app says why it uses the local network")
+need(app.get("NSAppTransportSecurity", {}).get("NSAllowsArbitraryLoads") is True, "app may reach an http server")
+with open("Sources/Core/SessionLink.swift") as f:
+    link = re.search(r'URL\(string: "(\w+)://', f.read())
+need(link and [link[1]] in [t.get("CFBundleURLSchemes") for t in app.get("CFBundleURLTypes", [])],
+     "app opens the link in Sources/Core/SessionLink.swift")
 need("OWLTestBuild" not in app and "OWLTestBuild" not in kb, "no test options outside build.sh --device")
 need("OpenWhispr Local" == app.get("CFBundleDisplayName"), "app display name OpenWhispr Local")
 

@@ -20,7 +20,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
     case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupModel
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
-    var name: String { "settings." + rawValue }
+    var name: String { "owl.settings." + rawValue }
   }
 
   private func string(_ key: Key) -> String { defaults.string(forKey: key.name) ?? "" }

@@ -43,6 +43,9 @@ enum CleanupTest {
   /// Loads the model, runs one completion and frees everything; returns the log lines.
   static func complete(modelPath: String) throws -> [String] {
     var out: [String] = [Spike.memoryLine("before load")]
+    guard LlamaBackend.isReady else {
+      throw NSError(domain: "Spike", code: 7, userInfo: [NSLocalizedDescriptionKey: "no CPU backend"])
+    }
     llama_backend_init()
     defer { llama_backend_free() }
 

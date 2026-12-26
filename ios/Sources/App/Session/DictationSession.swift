@@ -1,0 +1,115 @@
+import SwiftUI
+import UIKit
+import FluidAudio
+
+/// The app's one dictation session, with the real microphone and models. Start it at launch: from then on it answers
+/// the keyboard.
+@MainActor
+final class DictationSession: ObservableObject {
+  static let shared = DictationSession()
+
+  @Published private(set) var phase = SessionState.Phase.off
+  /// Why the last session or dictation gave nothing.
+  @Published private(set) var failure: DictationError?
+  /// The last dictations' timings, newest first.
+  @Published private(set) var timings: [DictationTimings] = []
+
+  private let controller: SessionController
+  private var heartbeat: Timer?
+
+  private init() {
+    let settings = AppSettings.shared
+    let ribbon = RibbonTranscriber()
+    let log: @Sendable (String) -> Void = { line in Task { @MainActor in AppLog.shared.add(line) } }
+    let cleaner = LlamaCleaner(
+      fits: { model in
+        var countsNeuralEngine = false
+        if #available(iOS 27.0, *) { countsNeuralEngine = true }
+        return MemoryBudget.allows(
+          model, available: MemoryProbe.availableBytes(), ribbonLoaded: ribbon.isLoaded.value,
+          countsNeuralEngine: countsNeuralEngine)
+      }, log: log)
+    controller = SessionController(.init(
+      capture: Microphone(), pipeline: DictationPipeline(transcriber: ribbon, cleaner: cleaner),
+      channel: IPCChannel(defaults: AppGroup.defaults ?? .standard, notifier: DarwinNotifier()),
+      defaults: AppGroup.defaults ?? .standard, settings: settings, results: .shared,
+      warmUp: {
+        // With a transcription server Ribbon 1 is only the fallback, and loads when it is needed.
+        guard settings.remoteTranscription == nil else { return }
+        let start = Date()
+        do {
+          try await ribbon.load()
+          log(String(format: "Ribbon 1 loaded in %.2f s, ", -start.timeIntervalSinceNow) + memory())
+        } catch { log("Ribbon 1 not loaded: \(error)") }
+      },
+      coolDown: { await ribbon.unload() },
+      voiceScores: { await ribbon.voiceScores($0) }, voiceFrame: VadManager.chunkSize, stayAwake: stayAwake))
+    controller.onChange = { [weak self] in self?.changed() }
+    controller.onTimings = { [weak self] timings in
+      self?.timings.insert(timings, at: 0)
+      self?.timings.removeLast(max(0, (self?.timings.count ?? 0) - 20))
+      AppLog.shared.add(timings.line + " | " + memory())
+    }
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated {
+        guard let self, self.phase != .off else { return }
+        AppLog.shared.add("memory warning, " + memory())
+        self.controller.memoryWarning()
+      }
+    }
+  }
+
+  /// A link opened the app. False when it is not the keyboard's.
+  @discardableResult
+  func open(_ url: URL) -> Bool {
+    guard SessionLink.matches(url) else { return false }
+    start()
+    return true
+  }
+
+  func start() { Task { await controller.open() } }
+  func end() { controller.end() }
+
+  private func changed() {
+    if failure != controller.failure {
+      failure = controller.failure
+      if let failure { AppLog.shared.add("error \(failure.code.rawValue)") }
+    }
+    guard phase != controller.phase else { return }
+    phase = controller.phase
+    AppLog.shared.add("session \(phase.rawValue)")
+    if phase == .off {
+      heartbeat?.invalidate()
+      heartbeat = nil
+    } else if heartbeat == nil {
+      let timer = Timer(timeInterval: SessionHeartbeat.interval, repeats: true) { [weak self] _ in
+        MainActor.assumeIsolated { self?.controller.tick() }
+      }
+      // .common: it must go on while the person scrolls.
+      RunLoop.main.add(timer, forMode: .common)
+      heartbeat = timer
+    }
+  }
+}
+
+private func memory() -> String {
+  String(
+    format: "memory %.0f MB, %.0f MB free", Double(MemoryProbe.footprintBytes()) / 1_048_576,
+    Double(MemoryProbe.availableBytes()) / 1_048_576)
+}
+
+/// iOS suspends the app soon after the microphone stops. This asks for the time to finish a dictation.
+@MainActor
+private func stayAwake() -> () -> Void {
+  let app = UIApplication.shared
+  var task = UIBackgroundTaskIdentifier.invalid
+  let end = {
+    guard task != .invalid else { return }
+    app.endBackgroundTask(task)
+    task = .invalid
+  }
+  task = app.beginBackgroundTask(withName: "dictation", expirationHandler: end)
+  return end
+}
