@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Find and touch things on the test iPhone by name, through WebDriverAgent (tools/device-test.sh uses it; the phone's
+lock is held and `ui-15.sh ME up` has run by then). QUERY is a WebDriverAgent predicate, such as "name == 'General'".
+
+  wda.py tap QUERY [SECS]    wait up to SECS (10) for the element, then tap its middle
+  wda.py hold QUERY [SECS]   the same with a long press
+  wda.py key NAME            tap a key of the OpenWhispr Local keyboard (`tap` misses there: see key_middle)
+  wda.py seen TEXT [SECS]    wait for TEXT anywhere on screen, our keyboard too (`wait` can miss what is in there)
+  wda.py on QUERY            turn a switch on, unless it is
+  wda.py wait QUERY [SECS]   wait for it; exit 1 when it never shows
+  wda.py text QUERY [SECS]   print its value, or its label when it has none
+  wda.py scroll QUERY        scroll down until it is on screen (exit 1 at the end)
+  wda.py launch BUNDLE ARG…  start the app afresh with these launch arguments
+  wda.py stop BUNDLE         close the app
+  wda.py state BUNDLE        1 not running, 2-3 in the background, 4 in front
+"""
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+
+BASE = "http://127.0.0.1:8100"
+
+
+def call(method, path, body=None):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data, {"Content-Type": "application/json"}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        value = json.load(e).get("value") or {}
+        raise LookupError(f"{value.get('error')}: {value.get('message', '')[:300]}") from None
+
+
+def session():
+    sid = call("GET", "/status").get("sessionId")
+    return "/session/" + (sid or call("POST", "/session", {"capabilities": {}})["sessionId"])
+
+
+S = session()
+
+
+def find(query, secs):
+    end = time.time() + secs
+    while True:
+        try:
+            return call("POST", S + "/element", {"using": "predicate string", "value": query})["value"]["ELEMENT"]
+        except LookupError as e:
+            if "no such element" not in str(e):
+                raise
+            if time.time() > end:
+                sys.exit(f"not on the iPhone's screen: {query}")
+        time.sleep(0.5)
+
+
+def rect(el):
+    """Where the element is, once it has stopped moving (a page still sliding in would take the tap elsewhere)."""
+    last = None
+    for _ in range(20):
+        r = call("GET", f"{S}/element/{el}/rect")["value"]
+        if r == last:
+            break
+        last = r
+        time.sleep(0.25)
+    return r
+
+
+def middle(el):
+    r = rect(el)
+    return r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
+
+
+def key_middle(source, name):
+    """The screen position of a key of our keyboard, or None. WebDriverAgent gives positions inside a third-party
+    keyboard from the keyboard's own corner, so add where its holder is: the nearest ancestor away from the top whose
+    child, of the same size, claims to be at 0,0."""
+    root = ET.fromstring(source.encode())
+    parent = {child: p for p in root.iter() for child in p}
+    box = lambda e: [int(e.get(k, 0)) for k in ("x", "y", "width", "height")]
+    for el in root.iter():
+        if name not in (el.get("name"), el.get("label")):
+            continue
+        x, y, w, h = box(el)
+        child = el
+        while child in parent:
+            p = parent[child]
+            if box(child)[:2] == [0, 0] and box(p)[1] > 0 and box(p)[2:] == box(child)[2:]:
+                return x + w / 2 + box(p)[0], y + h / 2 + box(p)[1]
+            child = p
+    return None
+
+
+def press(x, y, ms):
+    call("POST", S + "/actions", {"actions": [{"type": "pointer", "id": "f", "parameters": {"pointerType": "touch"},
+         "actions": [{"type": "pointerMove", "duration": 0, "x": round(x), "y": round(y)}, {"type": "pointerDown"},
+                     {"type": "pause", "duration": ms}, {"type": "pointerUp"}]}]})
+
+
+def main(cmd, what, *rest):
+    secs = float(rest[0]) if rest and cmd in ("tap", "hold", "wait", "text", "seen") else 10
+    if cmd in ("tap", "hold"):
+        press(*middle(find(what, secs)), 80 if cmd == "tap" else 1200)
+    elif cmd == "seen":
+        end = time.time() + secs
+        while not any(what in (e.get("label") or "") for e in
+                      ET.fromstring(call("GET", S + "/source")["value"].encode()).iter()):
+            if time.time() > end:
+                sys.exit(f"not on the iPhone's screen: {what}")
+            time.sleep(0.5)
+    elif cmd == "key":
+        end, last = time.time() + 20, None
+        while True:
+            at = key_middle(call("GET", S + "/source")["value"], what)
+            if at and at == last:  # the keyboard has finished sliding in
+                break
+            if time.time() > end:
+                sys.exit(f"no key {what} on the keyboard")
+            last = at
+            time.sleep(0.3)
+        press(*at, 80)
+    elif cmd == "on":
+        el = find(what, 10)
+        if call("GET", f"{S}/element/{el}/attribute/value")["value"] != "1":
+            r = rect(el)
+            press(r["x"] + r["width"] - 30, r["y"] + r["height"] / 2, 80)  # a tap mid-row does not flip a switch
+    elif cmd == "wait":
+        find(what, secs)
+    elif cmd == "text":
+        el = find(what, secs)
+        a = [call("GET", f"{S}/element/{el}/attribute/{n}")["value"] for n in ("value", "label")]
+        print(a[0] or a[1] or "")
+    elif cmd == "scroll":
+        size = call("GET", S + "/window/size")["value"]
+        x, h = size["width"] / 2, size["height"]
+        for _ in range(12):
+            try:
+                y = middle(find(what, 1))[1]
+                if h * 0.12 < y < h * 0.88:
+                    return
+            except SystemExit:
+                pass
+            call("POST", S + "/wda/dragfromtoforduration",
+                 {"fromX": x, "fromY": h * 0.7, "toX": x, "toY": h * 0.4, "duration": 0.05})
+            time.sleep(0.7)
+        sys.exit(f"scrolled to the end without finding {what}")
+    elif cmd == "launch":
+        call("POST", S + "/wda/apps/terminate", {"bundleId": what})
+        call("POST", S + "/wda/apps/launch", {"bundleId": what, "arguments": list(rest)})
+    elif cmd == "stop":
+        call("POST", S + "/wda/apps/terminate", {"bundleId": what})
+    elif cmd == "state":
+        print(call("POST", S + "/wda/apps/state", {"bundleId": what})["value"])
+    else:
+        sys.exit(__doc__)
+
+
+if len(sys.argv) < 3:
+    sys.exit(__doc__)
+main(*sys.argv[1:])

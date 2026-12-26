@@ -41,7 +41,7 @@ enum Spike {
   /// Where the spike keeps downloaded models: the App Group container when there is one (the real app shares models
   /// with the keyboard that way), else the app's own Application Support. Excluded from backups.
   static var modelsDir: URL {
-    let base = AppGroup.resolved?.url
+    let base = AppGroup.folder
       ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     var dir = base.appendingPathComponent("Models", isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
