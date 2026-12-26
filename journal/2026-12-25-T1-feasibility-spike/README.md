@@ -2,7 +2,8 @@
 
 Task T1 is the "First task: feasibility spike" in `docs/superpowers/specs/2026-12-25-openwhispr-local-design.md`.
 The goal was to show that the Linux build makes an IPA with an app and a keyboard appex (`PlugIns/*.appex`), that
-both link FluidAudio and llama.cpp, and that ld64.lld makes a binary that loads and uses Metal on the phone.
+the app links FluidAudio and llama.cpp (the keyboard links neither: see Decisions), and that ld64.lld makes a
+binary that loads and uses Metal on the phone.
 The build and the numbers are in `ios/README.md`.
 
 ## What I did
@@ -10,7 +11,7 @@ The build and the numbers are in `ios/README.md`.
 - Wrote `ios/build.sh`, modelled on comeover's, plus `ios/check.sh` and `ios/tests/bundle_check.py`.
 - Wrote the spike app (`ios/Sources/App`) and the keyboard (`ios/Sources/Keyboard`).
 - Pinned FluidAudio 0.18.5 (upstream's revision, with the Ribbon patch) and the llama.cpp b13714 xcframework
-  (ios-arm64 slice). Both link.
+  (ios-arm64 slice). Both link into the app.
 - `ios/build.sh --unsigned` writes `ios/build/OpenWhisprLocal-unsigned.ipa` (7.3 MB). `unzip -l` shows
   `Payload/OpenWhisprLocal.app/PlugIns/OpenWhisprLocalKeyboard.appex/OpenWhisprLocalKeyboard` and
   `Payload/OpenWhisprLocal.app/Frameworks/llama.framework/llama`. `rcodesign print-signature-info` shows each

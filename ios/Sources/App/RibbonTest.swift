@@ -23,7 +23,9 @@ enum RibbonTest {
   static func run(log: SpikeLog) async {
     do {
       let dir = Spike.modelsDir.appendingPathComponent("openwhispr-ribbon-1", isDirectory: true)
-      if !entries.allSatisfy({ FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path) }) {
+      // Written only after a whole unpack, so one cut off partway (the entries are folders) is done again.
+      let unpacked = dir.appendingPathComponent(".unpacked")
+      if !FileManager.default.fileExists(atPath: unpacked.path) {
         let zip = Spike.modelsDir.appendingPathComponent("openwhispr-ribbon-1-coreml.zip")
         let t0 = CFAbsoluteTimeGetCurrent()
         _ = try await ModelDownload.fetch(url, to: zip, expectedBytes: bytes) { p in
@@ -34,6 +36,10 @@ enum RibbonTest {
         try await Task.detached(priority: .userInitiated) {
           try ZipArchiveExtractor.extract(zipURL: zip, to: dir, expectedSha256: sha256, archiveRoot: archiveRoot)
         }.value
+        guard entries.allSatisfy({ FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path) }) else {
+          throw NSError(domain: "Spike", code: 11, userInfo: [NSLocalizedDescriptionKey: "the Ribbon zip lacks a model file"])
+        }
+        FileManager.default.createFile(atPath: unpacked.path, contents: Data())
         try? FileManager.default.removeItem(at: zip)
         await log.add("Ribbon 1 ready (\(Spike.seconds(since: t0)) to download and unpack)")
       }
