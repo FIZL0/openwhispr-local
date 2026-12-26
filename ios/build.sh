@@ -6,7 +6,9 @@
 #                            entitlements declared, for AltStore/SideStore to sign on the phone)
 #   ios/build.sh --compile   compile and link only (ios/check.sh)
 #   ios/build.sh --probe     exit 0 when the toolchain is all there, else say what's missing and exit 3
-#   ios/build.sh             the same as --unsigned (there is no signing identity for this app on this machine)
+#   ios/build.sh             the same as --unsigned
+#   ios/build.sh --device    a test build signed for the test iPhone -> ios/build/OpenWhisprLocal-device.ipa
+#                            (tools/device-test.sh; docs/device-testing.md says how the signing works)
 #
 # Needs:
 #   SWIFT_TOOLCHAIN  a swift.org Linux toolchain whose Swift matches the SDK's (6.4.x for the iOS 27.1 SDK)
@@ -14,12 +16,17 @@
 #   LD64_LLD         an ld64.lld (default: rustup's gcc-ld/ld64.lld, else ld64.lld on PATH)
 #   RCODESIGN        rcodesign, to embed the entitlements (default: rcodesign on PATH, else ~/.cargo/bin/rcodesign)
 #   clang, curl, patch, unzip, zip, sha256sum
+# For --device:
+#   OWL_SIGN_DIR     a folder with cert.pem, key.pem and app.mobileprovision, a profile with an App Group in it
+#                    (default ~/.local/share/ifizbox-rig/sign)
+#   ZSIGN            zsign (default ~/.local/share/ifizbox-rig/zsign)
+#   OWL_TEST_WAV     a wav to bundle as test-input.wav, for the test input option (Sources/Shared/TestInput.swift)
 # Dependencies, pinned below and checked by sha256, are downloaded once into OWL_DEPS_CACHE
 # (default ~/.cache/openwhispr-local): FluidAudio's source (compiled here) and llama.cpp's release xcframework.
 set -euo pipefail
 cd "$(dirname "$0")"
 mode=${1:---unsigned}
-case $mode in --unsigned|--compile|--probe) ;; *) echo "usage: build.sh [--unsigned|--compile|--probe]" >&2; exit 2 ;; esac
+case $mode in --unsigned|--device|--compile|--probe) ;; *) echo "usage: build.sh [--unsigned|--device|--compile|--probe]" >&2; exit 2 ;; esac
 
 # FluidAudio 0.18.5: the revision upstream OpenWhispr pins and patches for Ribbon 1 (ensure-patched-fluidaudio.js).
 fa_rev=84f3724aa6fd7b53cb90360270acdf0276665fb4
@@ -174,6 +181,26 @@ cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explan
 plist Bundle/App-Info.plist "$app/Info.plist"
 ents Bundle/App.entitlements "$out/$name.entitlements"
 printf 'APPL????' > "$app/PkgInfo"
+if [ "$mode" = --device ]; then
+  # zsign puts one set of entitlements on the app and the keyboard, so both get the profile's App Group.
+  sign_dir=${OWL_SIGN_DIR:-$HOME/.local/share/ifizbox-rig/sign}
+  zsign=${ZSIGN:-$HOME/.local/share/ifizbox-rig/zsign}
+  for f in "$sign_dir/cert.pem" "$sign_dir/key.pem" "$sign_dir/app.mobileprovision" "$zsign"; do
+    [ -f "$f" ] || { echo "ios build: --device needs $f" >&2; exit 1; }
+  done
+  if [ -n "${OWL_TEST_WAV:-}" ]; then cp "$OWL_TEST_WAV" "$app/test-input.wav"; fi
+  python3 -I device_sign.py "$sign_dir/app.mobileprovision" "$bundle_id" "$out/device.entitlements" \
+    "$app/Info.plist" "$appex/Info.plist"
+  rm -f "$out/$name-device-in.ipa" "$out/$name-device.ipa"
+  (cd "$ipa" && zip -qr -X "../$name-device-in.ipa" Payload)
+  # zsign keeps a cache folder in the current directory, and signs the zipped IPA (comeover's Gotchas).
+  (cd "$out" && "$zsign" -q -z 1 -k "$sign_dir/key.pem" -c "$sign_dir/cert.pem" -m "$sign_dir/app.mobileprovision" \
+    -e device.entitlements -o "$name-device.ipa" "$name-device-in.ipa" >/dev/null)
+  rm -f "$out/$name-device-in.ipa"
+  [ -f "$out/$name-device.ipa" ] || { echo "ios build: zsign made no $out/$name-device.ipa" >&2; exit 1; }
+  echo "$out/$name-device.ipa ($(du -h "$out/$name-device.ipa" | cut -f1))"
+  exit 0
+fi
 # Ad hoc signatures that carry the entitlements, inside out: AltStore/SideStore read them to register the App Group
 # for the user's Apple ID, then sign again with that ID.
 sign() { "$rcodesign" sign "$@" >/dev/null 2>"$out/rcodesign.log" || { cat "$out/rcodesign.log" >&2; exit 1; }; }

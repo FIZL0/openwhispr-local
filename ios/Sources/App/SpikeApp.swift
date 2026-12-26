@@ -6,17 +6,25 @@ struct SpikeApp: App {
   var body: some Scene {
     WindowGroup { SpikeView(log: SpikeLog.shared) }
   }
+
+  init() {
+    TestInput.resetIfAsked()
+  }
 }
 
 /// The feasibility spike's one screen: what linked, whether the App Group and the keyboard work, and the two tests.
 struct SpikeView: View {
   @ObservedObject var log: SpikeLog
   @ViewState private var keyboardSeen = "not yet"
+  @ViewState private var tryText = ""
   @ViewState private var llamaInfo = "starting the Metal backend…"
 
   var body: some View {
     NavigationView {
       List {
+        Section("Try the keyboard") {
+          TextField("Tap here, then switch to OpenWhispr Local", text: $tryText).accessibilityIdentifier("tryField")
+        }
         Section("Linked") {
           Text(RibbonTest.linkCheck).font(.footnote)
           Text("llama.cpp: " + llamaInfo).font(.footnote)
@@ -26,6 +34,7 @@ struct SpikeView: View {
           Text(AppGroup.resolved.map { "App Group: \($0.id)" } ?? "App Group: none (\(AppGroup.candidates.joined(separator: ", ")))")
             .font(.footnote)
           Text("Keyboard last opened: \(keyboardSeen)").font(.footnote)
+          if let wav = TestInput.wav { Text("Test input: \(wav.lastPathComponent)").font(.footnote) }
           Text("Settings › General › Keyboard › Keyboards › Add New Keyboard › OpenWhispr Local").font(.footnote)
             .foregroundColor(.secondary)
         }
@@ -46,6 +55,7 @@ struct SpikeView: View {
       }
       .navigationTitle("OpenWhispr Local spike")
       .onAppear(perform: refresh)
+      .task { await runTestInput() }
       .task {
         // llama.cpp's first call starts its Metal backend, which compiles the embedded Metal source: seconds on the
         // phone. On the main thread that tripped the launch watchdog (0x8BADF00D), so it runs off it and is timed.
@@ -61,6 +71,24 @@ struct SpikeView: View {
   private func refresh() {
     guard let t = AppGroup.defaults?.double(forKey: AppGroup.keyboardSeenKey), t > 0 else { return }
     keyboardSeen = DateFormatter.localizedString(from: Date(timeIntervalSince1970: t), dateStyle: .short, timeStyle: .medium)
+  }
+
+  /// With the test input option on (TestInput), takes the wav the way a dictation would take the microphone, and logs
+  /// what arrived.
+  private func runTestInput() async {
+    guard let wav = TestInput.wav else { return }
+    do {
+      var seconds = 0.0, peak: Float = 0
+      for await buffer in try TestInput.buffers(of: wav) {
+        seconds += Double(buffer.frameLength) / buffer.format.sampleRate
+        if let samples = buffer.floatChannelData?[0] {
+          for i in 0..<Int(buffer.frameLength) { peak = max(peak, abs(samples[i])) }
+        }
+      }
+      log.add(String(format: "test input %@: %.1f s captured, peak %.2f", wav.lastPathComponent, seconds, peak))
+    } catch {
+      log.add("test input FAILED: \(error.localizedDescription)")
+    }
   }
 
   private func start(_ test: @escaping (SpikeLog) async -> Void) {

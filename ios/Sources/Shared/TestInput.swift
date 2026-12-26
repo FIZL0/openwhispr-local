@@ -1,0 +1,67 @@
+import AVFoundation
+
+/// Speech from a wav in place of the microphone, for tests on the test iPhone (docs/device-testing.md).
+/// It is off unless both hold: the build is a test build (`build.sh --device` sets `OWLTestBuild` in Info.plist; a
+/// build for people has no such key), and the app was launched with `-testInput NAME`, a wav in the app bundle.
+/// A capture asks `TestInput.wav` first: when it is set, read `buffers(of:)` and leave the microphone alone.
+enum TestInput {
+  static let option = "-testInput"
+
+  private static let isTestBuild = Bundle.main.object(forInfoDictionaryKey: "OWLTestBuild") as? Bool == true
+
+  static let wav: URL? = {
+    guard isTestBuild else { return nil }
+    let args = ProcessInfo.processInfo.arguments
+    guard let i = args.firstIndex(of: option), i + 1 < args.count else { return nil }
+    return Bundle.main.url(forResource: args[i + 1], withExtension: nil)
+  }()
+
+  /// `-testReset` (test builds only) deletes what the app and the keyboard keep in the App Group, at launch: iOS keeps
+  /// the group when the app is uninstalled, so a recording or a setting in it would outlive the test. It leaves what
+  /// other apps with the same group have there. The app's Documents (its log) go too, so an old line can't pass for a
+  /// new one. With `-testKeepModels` the downloaded models stay.
+  static func resetIfAsked() {
+    let args = ProcessInfo.processInfo.arguments
+    guard isTestBuild, args.contains("-testReset"),
+          let folder = AppGroup.folder, let defaults = AppGroup.defaults else { return }
+    let fm = FileManager.default
+    let kept = args.contains("-testKeepModels") ? "Models" : nil
+    let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    var failed: [String] = []
+    for place in [folder, documents] {
+      for file in (try? fm.contentsOfDirectory(at: place, includingPropertiesForKeys: nil)) ?? []
+      where file.lastPathComponent != kept {
+        do { try fm.removeItem(at: file) } catch { failed.append("\(error)") }
+      }
+    }
+    if !failed.isEmpty {
+      try? failed.joined(separator: "\n").write(to: documents.appendingPathComponent("test-reset-failed.txt"), atomically: true, encoding: .utf8)
+    }
+    if kept == nil { try? fm.removeItem(at: folder) }
+    for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(AppGroup.keyPrefix) {
+      defaults.removeObject(forKey: key)
+    }
+  }
+
+  /// The wav as a microphone tap would deliver it: float buffers of `frames` samples, in the wav's own sample rate,
+  /// one each time that much speech has gone by. It ends with the wav, or when the reader stops reading.
+  static func buffers(of url: URL, frames: AVAudioFrameCount = 1024) throws -> AsyncStream<AVAudioPCMBuffer> {
+    let file = try AVAudioFile(forReading: url)
+    let format = file.processingFormat
+    return AsyncStream { continuation in
+      let task = Task.detached(priority: .userInitiated) {
+        let start = ContinuousClock.now
+        var sent = 0.0
+        while !Task.isCancelled, file.framePosition < file.length,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
+              (try? file.read(into: buffer, frameCount: frames)) != nil, buffer.frameLength > 0 {
+          sent += Double(buffer.frameLength) / format.sampleRate
+          try? await Task.sleep(until: start + .seconds(sent), clock: .continuous)
+          continuation.yield(buffer)
+        }
+        continuation.finish()
+      }
+      continuation.onTermination = { _ in task.cancel() }
+    }
+  }
+}
