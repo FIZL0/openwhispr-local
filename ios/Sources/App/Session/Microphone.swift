@@ -30,7 +30,8 @@ final class Microphone: Capture {
       try await activate()
       try startEngine()
     } catch {
-      close()
+      // Paused: switching the audio session off now could lose iOS's word that the interruption is over.
+      if observers.isEmpty { close() } else { stopEngine() }
       throw CaptureError.busy
     }
     stopObserving()

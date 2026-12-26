@@ -448,6 +448,38 @@ struct SessionControllerTests {
       expectEqual(rig.capture.begun, 0)
     }
 
+    await Harness.test("a session that was ended before the call does not start again after it") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.start()
+      rig.session.end()
+      rig.capture.onLost?()
+      rig.capture.onBack?()
+      await rig.wait(for: .off)
+      rig.capture.onBack?()
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expectEqual(rig.session.phase, .off)
+      expectEqual(rig.capture.opens, 1)
+      expectEqual(rig.texts.count, 1)
+    }
+
+    await Harness.test("a second call right after the session came back: it comes back again") {
+      let rig = Rig()
+      rig.session.retryDelay = 0.1
+      await rig.session.open()
+      rig.capture.onLost?()
+      rig.capture.onBack?()
+      await rig.wait(for: .ready)
+      rig.speech.before = { try? await Task.sleep(nanoseconds: 200_000_000) }
+      rig.start(.raw)
+      rig.capture.onLost?()
+      rig.capture.onBack?()
+      await rig.wait(for: .off)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.count, 1)
+      expectEqual(rig.capture.opens, 3)
+    }
+
     await Harness.test("a session that was ended does not start again") {
       let rig = Rig()
       await rig.session.open()

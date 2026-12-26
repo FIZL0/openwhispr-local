@@ -189,7 +189,8 @@ final class SessionController {
   /// What was said is transcribed and delivered, then the session is off until the microphone is back.
   private func lostMicrophone() {
     guard phase != .off else { return }
-    warm.lost(stayAwake: parts.stayAwake)
+    // Not when the person has already ended the session, and only its last text is still on the way.
+    if warm.isAway || !closesWhenDone { warm.lost(stayAwake: parts.stayAwake) }
     finishSession()
   }
 
@@ -210,9 +211,10 @@ final class SessionController {
         // The keyboard may have started it, or the person ended it.
         guard warm.isBack, phase == .off else { break }
         await openMicrophone(byItself: true)
+        if phase != .off { break }
       }
       resuming = false
-      warm.refused()
+      if phase == .off { warm.refused() }
       release()
     }
   }

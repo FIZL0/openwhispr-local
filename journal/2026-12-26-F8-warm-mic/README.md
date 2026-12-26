@@ -42,7 +42,23 @@ The test iPhone (iPhone 15 Pro), iOS 27.0.1, 2026-12-26. The real app in the bac
 - Recordings are only held in memory, never written to a file. The last run removed the app, its keyboard and its data
   from the test iPhone.
 
+## Changed after the review
+
+- Opening the app during an interruption, and being refused the microphone, switched the audio session off. iOS might
+  then never have said that the interruption was over. Now the audio session is left alone.
+- A session the person had already ended, whose last text was still on the way, started again after a call. Now it stays
+  off.
+- A second interruption within a second of a restart could leave the session off. The loop of tries now stops at the
+  first success.
+- Run again on the test iPhone with these changes, real microphone: a timer in a recording (9.2 s recorded, session ready
+  0.2 s after the timer was stopped, then 26.3 s recorded without opening the app), and the app opened while a timer
+  rang (iOS gave the microphone at once, and the session stayed on after the timer was stopped). This run also removed the
+  app and its data.
+
 ## Failed on the way
+
+- One run failed because Clock offered another length than 3 minutes: another run had used an 8-second timer. The timer
+  rang before the session began.
 
 - Siri through WebDriverAgent (`/wda/siri/activate`) only showed "Turn On Siri", as Siri is off on the test iPhone. It
   was left off, and a Clock timer was used instead.
@@ -52,11 +68,13 @@ The test iPhone (iPhone 15 Pro), iOS 27.0.1, 2026-12-26. The real app in the bac
 
 ## Linux tests
 
-SessionControllerTests has 6 tests about interruptions (5 new, 1 changed). `ios/check.sh` passes, with the iOS compile.
+SessionControllerTests has 8 tests about interruptions (7 new, 1 changed). `ios/check.sh` passes, with the iOS compile.
 
 ## Not verified
 
 - A real phone call and Siri. There is no second phone or SIM service, and Siri is off.
+- The microphone refused while an interruption lasts, as in a call. The timer never refused it. The Linux tests cover the
+  session's part, not iOS's.
 - An interruption that ends without "should resume".
 - A restart of the audio service.
 - Speech (not just a quiet room) into the real microphone.
