@@ -36,7 +36,7 @@ result was checked by the tests and by the diff.
 ## Tools
 
 - Added `wda off QUERY` to `tools/wda.py` for the test script.
-- `device-test-states.sh` is a draft. It has never run.
+- `device-test-states.sh` was a draft when F15 was written. F15a rewrote it and ran it.
 
 ## Review
 
@@ -52,6 +52,8 @@ Kept: Undo in Raw mode, since the text pass changes words too, and `wda off`, wh
 ## Not verified
 
 All of these are in F15a, unless said otherwise.
+
+F15a checked the strip, Undo, Discard, Open Settings and the microphone message on the test iPhone. See `journal/2026-12-26-F15a-keyboard-on-iphone/README.md`.
 
 - Anything on a phone: the layout of the strip, Undo in a real text field, Discard.
 - Open Settings. Also whether iOS allows it without Full Access. The fallback is a hint.

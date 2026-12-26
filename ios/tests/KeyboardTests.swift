@@ -256,6 +256,33 @@ struct KeyboardTests {
       _ = away.keyboard()
       expectEqual(away.hints, ["Denied"])
     }
+    await Harness.test("an error said as the app opens is said again by the next keyboard, and by no other") {
+      let rig = Rig()
+      let leaving = rig.keyboard()
+      leaving.tapDictate()
+      expectEqual(rig.opened, 1)
+      try rig.app.send(DictationError(dictation: nil, code: .microphoneBusy, message: "Busy"), at: rig.clock)
+      expectEqual(rig.hints, ["Busy"])
+      leaving.disappear()
+      let next = rig.keyboard()
+      expectEqual(rig.hints, ["Busy", "Busy"])
+      next.disappear()
+      leaving.appear()
+      expectEqual(rig.hints, ["Busy", "Busy"])
+    }
+    await Harness.test("a microphone that is not allowed is said until the person acts on it") {
+      for acts in [{ $0.forgetError() }, { $0.tapDictate() }] as [(DictationRemote) -> Void] {
+        let rig = Rig()
+        try rig.app.send(DictationError(dictation: nil, code: .microphoneDenied, message: "Denied"), at: rig.clock)
+        rig.keyboard().disappear()
+        let next = rig.keyboard()
+        expectEqual(rig.hints, ["Denied", "Denied"])
+        acts(next)
+        next.disappear()
+        _ = rig.keyboard()
+        expectEqual(rig.hints, ["Denied", "Denied"])
+      }
+    }
     await Harness.test("a dictation that ends with no text just ends") {
       let rig = Rig()
       let id = UUID()
