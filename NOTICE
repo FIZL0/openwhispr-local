@@ -46,6 +46,10 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/Core/DictationLanguage.swift: ported to Swift from OpenWhispr,
   openwhispr-mobile/src/config/languageRegistry.json (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc.
   (the notice above).
+- ios/Sources/Core/SessionPolicy.swift: copied from OpenWhispr, openwhispr-mobile/modules/app-group-storage/ios/
+  KeyboardRecordingStartupGate.swift and CaptureLeasePolicy.swift (commit 41454d8), with a heartbeat added.
+  ios/tests/SessionPolicyTests.swift takes its cases from the tests beside them. MIT License, Copyright (c) 2026 Gizmo
+  Labs Inc. (the notice above).
 - ios/Sources/Core/TextPass.swift: the word replacements and removals are copied, with changes, from Hex
   (https://github.com/kitlangton/Hex), HexCore/Sources/HexCore/Models/WordRemapping.swift and WordRemoval.swift
   (commit 3e30072). MIT License, Copyright (c) 2025 Kit Langton. The filler words and stutters are ported to Swift from
