@@ -18,6 +18,8 @@ struct CleanupPrompt: Equatable, Sendable {
 
   let system: String
   let parts: [Part]
+  /// Whether the reply should be the transcript in nearly the same words. The person's own prompt may ask for others.
+  let keepsWords: Bool
 
   static let temperature = 0.0
   /// llama.cpp's context and batch sizes for the on-device models.
@@ -55,7 +57,8 @@ struct CleanupPrompt: Equatable, Sendable {
       return tuned(transcript, system: system, isCustom: false)
     }
     let system = withSuffixes(filled(customPrompt ?? upstreamDefault), language: known(language), words: words)
-    return CleanupPrompt(system: system, parts: [part(transcript, isCustom: true)])
+    return CleanupPrompt(
+      system: system, parts: [part(transcript, isCustom: true)], keepsWords: customPrompt == nil)
   }
 
   /// Whether a server's model name is one of OpenWhispr's cleanup models, however the server spells it
@@ -68,7 +71,7 @@ struct CleanupPrompt: Equatable, Sendable {
   private static func tuned(_ transcript: String, system: String, isCustom: Bool) -> CleanupPrompt {
     let chunks = TextChunks.split(
       transcript, maxWords: maxChunkWords, maxChars: maxChunkChars(transcript, system: system))
-    return CleanupPrompt(system: system, parts: chunks.map { part($0, isCustom: isCustom) })
+    return CleanupPrompt(system: system, parts: chunks.map { part($0, isCustom: isCustom) }, keepsWords: !isCustom)
   }
 
   private static func part(_ raw: String, isCustom: Bool) -> Part {
@@ -151,22 +154,10 @@ struct CleanupPrompt: Equatable, Sendable {
 
   // MARK: - Reading the reply
 
-  /// The reply without its `<think>` blocks: closed ones (also nested), an unclosed one at the end, stray end tags.
-  static func strippingThinking(_ reply: String) -> String {
-    var text = reply
-    while let close = text.range(of: "</think>", options: .caseInsensitive) {
-      let open = text.range(
-        of: "<think>", options: [.caseInsensitive, .backwards], range: text.startIndex..<close.lowerBound)
-      text.removeSubrange((open?.lowerBound ?? close.lowerBound)..<close.upperBound)
-    }
-    if let open = text.range(of: "<think>", options: .caseInsensitive) { text.removeSubrange(open.lowerBound...) }
-    return text.trimmingCharacters(in: .whitespacesAndNewlines)
-  }
-
   /// The cleaned parts as one text. A part that came back empty keeps its raw words, unless all of them did: then
   /// the cleanup failed, and this is empty.
   func joined(_ replies: [String]) -> String {
-    let cleaned = replies.map(Self.strippingThinking)
+    let cleaned = replies.map(CleanupGuards.strippingReasoning)
     if cleaned.allSatisfy(\.isEmpty) { return "" }
     return TextChunks.join(zip(parts, cleaned).map { part, text in
       text.isEmpty ? part.raw.trimmingCharacters(in: .whitespacesAndNewlines) : text

@@ -30,7 +30,7 @@ enum DictationNote: Codable, Equatable, Sendable {
   var message: String {
     switch self {
     case .remoteTranscriptionFailed: return "Transcription server not available. Used this iPhone."
-    case .remoteCleanupFailed: return "Cleanup server not available."
+    case .remoteCleanupFailed: return "Cleanup server gave no usable text."
     case .smallerCleanupModel(let model): return "Low memory. Cleanup now uses \(model.title)."
     case .noCleanupModel: return "No cleanup model on this iPhone. Inserted the raw text."
     case .cleanupTimedOut: return "Cleanup took too long. Inserted the raw text."
@@ -144,8 +144,7 @@ actor DictationPipeline {
         raw, model: server.model, language: options.language, words: options.words, customPrompt: options.customPrompt)
       let remote = self.remote
       if let replies = try? await withDeadline(timeout, { try await remote.complete(prompt, on: server, timeout: timeout) }) {
-        let text = prompt.joined(replies)
-        if !text.isEmpty { return DictationOutcome(text: text, raw: raw, notes: notes) }
+        if let text = try? prompt.accepted(replies) { return DictationOutcome(text: text, raw: raw, notes: notes) }
       }
       notes.append(.remoteCleanupFailed)
     }
@@ -220,9 +219,7 @@ actor DictationPipeline {
           }
           return replies
         }
-        let text = prompt.joined(replies)
-        if text.isEmpty { throw OnDeviceFailure(note: .cleanupFailed) }
-        return text
+        return try prompt.accepted(replies)
       } catch let error as DeadlineExceeded {
         throw error
       } catch {

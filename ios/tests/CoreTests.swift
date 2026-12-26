@@ -224,9 +224,9 @@ struct CoreTests {
       expect(CleanupPrompt.capped(Array(repeating: String(repeating: "x", count: 98), count: 50)).count == 16)
     }
     await Harness.test("thinking is taken out of a reply") {
-      expectEqual(CleanupPrompt.strippingThinking("<think>a <think>b</think> c</think>\nHello."), "Hello.")
-      expectEqual(CleanupPrompt.strippingThinking("Hello. <THINK>and then"), "Hello.")
-      expectEqual(CleanupPrompt.strippingThinking("Hello</think> there"), "Hello there")
+      expectEqual(CleanupGuards.strippingReasoning("<think>a <think>b</think> c</think>\nHello."), "Hello.")
+      expectEqual(CleanupGuards.strippingReasoning("Hello. <THINK>and then"), "Hello.")
+      expectEqual(CleanupGuards.strippingReasoning("Hello</think> there"), "Hello there")
     }
     await Harness.test("the time allowed grows with the transcript") {
       expectEqual(CleanupPrompt.timeout(for: "short"), 12)

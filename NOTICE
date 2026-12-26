@@ -43,6 +43,9 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/Core/CleanupPromptDefault.swift: ported to Swift from OpenWhispr,
   openwhispr-mobile/src/config/prompts/defaultPrompts.json (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo
   Labs Inc. (the notice above).
+- ios/Sources/Core/CleanupGuards.swift: ported to Swift, with changes, from OpenWhispr,
+  openwhispr-mobile/src/lib/cleanupOutput.ts (commit 41454d8). ios/tests/CleanupGuardsTests.swift takes cases from the
+  test beside it. MIT License, Copyright (c) 2026 Gizmo Labs Inc. (the notice above).
 - ios/Sources/Core/DictationLanguage.swift: ported to Swift from OpenWhispr,
   openwhispr-mobile/src/config/languageRegistry.json (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc.
   (the notice above).
