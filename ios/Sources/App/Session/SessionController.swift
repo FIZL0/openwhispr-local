@@ -10,10 +10,14 @@ protocol Capture: AnyObject {
   /// The sound since `begin`, up to this moment: it waits for the piece the microphone is still filling.
   func finish() async -> DictationAudio
   func close()
+  /// Lets go of the microphone iOS took, and still listens for `onBack`.
+  func pause()
   /// New loudness bars (0 to 1) of the running dictation, oldest first.
   var onLevels: (([Float]) -> Void)? { get set }
   /// iOS took the microphone away: a call, Siri, a restart of its audio service. What was recorded is still there.
   var onLost: (() -> Void)? { get set }
+  /// After `onLost`: the microphone can be had again.
+  var onBack: (() -> Void)? { get set }
 }
 
 enum CaptureError: Error { case denied, busy }
@@ -80,11 +84,16 @@ final class SessionController {
   /// The last session's models being dropped. The next session waits for it, or it would lose its own.
   private var teardown: Task<Void, Never>?
   private var lastUse = Date.distantPast
+  private let warm = WarmMic()
+  private var resuming = false
+  /// Between two tries to get the microphone back.
+  var retryDelay: TimeInterval = 1
 
   init(_ parts: Parts) {
     self.parts = parts
     parts.capture.onLevels = { [weak self] in self?.add(levels: $0) }
     parts.capture.onLost = { [weak self] in self?.lostMicrophone() }
+    parts.capture.onBack = { [weak self] in self?.microphoneIsBack() }
     parts.channel.observe(StartDictation.self) { [weak self] _ in
       MainActor.assumeIsolated { self?.look(for: StartDictation.self) }
     }
@@ -105,9 +114,14 @@ final class SessionController {
     // A message that came with no session, and no link after it, must not start a recording minutes later.
     if let start = pendingStart, !isFresh(start) { pendingStart = nil }
     _ = takeStart()  // before the wait: its stamp is only good for some seconds
+    await openMicrophone()
+  }
+
+  /// `byItself`: after an interruption, with nobody waiting for it.
+  private func openMicrophone(byItself: Bool = false) async {
     guard !opening else { return }
     opening = true
-    failure = nil
+    if !byItself { failure = nil }
     await teardown?.value
     do {
       try await parts.capture.open()
@@ -116,6 +130,9 @@ final class SessionController {
       let pending = pendingStart?.message.dictation
       pendingStart = nil
       gate.reset()
+      if warm.isAway { parts.capture.pause() }
+      // A start can have come meanwhile, and its keyboard waits for an answer.
+      if byItself, pending == nil { return }
       let isDenied = (error as? CaptureError) == .denied
       report(
         isDenied ? .microphoneDenied : .microphoneBusy, for: pending,
@@ -124,7 +141,9 @@ final class SessionController {
     }
     opening = false
     closesWhenDone = false
-    lastUse = now()
+    // After an interruption the rest of the idle time counts on.
+    if !byItself { lastUse = now() }
+    warm.settled()
     SessionHeartbeat.beat(in: parts.defaults, now: now())
     phase = .ready
     tell(.ready)
@@ -135,6 +154,11 @@ final class SessionController {
 
   /// Ends the session. A recording that is running is transcribed first.
   func end() {
+    if warm.isAway { stopWaiting() }
+    finishSession()
+  }
+
+  private func finishSession() {
     switch phase {
     case .off: return
     case .ready: close()
@@ -148,7 +172,7 @@ final class SessionController {
   private func close() {
     take = nil
     gate.reset()
-    parts.capture.close()
+    if warm.isAway { parts.capture.pause() } else { parts.capture.close() }
     SessionHeartbeat.stop(in: parts.defaults)
     phase = .off
     tell(.off)
@@ -157,10 +181,45 @@ final class SessionController {
       await pipeline.sessionEnded()
       await coolDown()
     }
+    resume()
   }
 
+  // MARK: - Interruptions
+
+  /// What was said is transcribed and delivered, then the session is off until the microphone is back.
   private func lostMicrophone() {
-    if phase == .ready { close() } else { end() }
+    guard phase != .off else { return }
+    warm.lost(stayAwake: parts.stayAwake)
+    finishSession()
+  }
+
+  private func microphoneIsBack() {
+    warm.cameBack()
+    resume()
+  }
+
+  /// Starts the session again when the microphone is back and the idle time has not run out.
+  private func resume() {
+    guard warm.isBack, phase == .off, !resuming else { return }
+    guard now().timeIntervalSince(lastUse) < parts.settings.idleTimeout else { return stopWaiting() }
+    resuming = true
+    let release = parts.stayAwake()
+    Task {
+      for attempt in 0..<WarmMic.tries {
+        if attempt > 0 { try? await Task.sleep(nanoseconds: UInt64(retryDelay * 1_000_000_000)) }
+        // The keyboard may have started it, or the person ended it.
+        guard warm.isBack, phase == .off else { break }
+        await openMicrophone(byItself: true)
+      }
+      resuming = false
+      warm.refused()
+      release()
+    }
+  }
+
+  private func stopWaiting() {
+    warm.settled()
+    if phase == .off { parts.capture.close() }
   }
 
   /// Once a second while a session runs (`SessionHeartbeat.interval`).

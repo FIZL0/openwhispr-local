@@ -13,6 +13,7 @@ import UIKit
 final class Microphone: Capture {
   var onLevels: (([Float]) -> Void)?
   var onLost: (() -> Void)?
+  var onBack: (() -> Void)?
 
   /// Who else holds the audio session. While meeting mode does, a session that ends does not switch it off.
   static var leases = CaptureLeasePolicy()
@@ -32,6 +33,7 @@ final class Microphone: Capture {
       close()
       throw CaptureError.busy
     }
+    stopObserving()
     observe()
   }
 
@@ -65,9 +67,15 @@ final class Microphone: Capture {
     return DictationAudio(samples: samples)
   }
 
+  /// The audio session is left alone: iOS has switched it off, and says when it can go on only while the app has not
+  /// switched it off too.
+  func pause() {
+    stopEngine()
+    if observers.isEmpty { observe() }
+  }
+
   func close() {
-    observers.forEach(NotificationCenter.default.removeObserver)
-    observers = []
+    stopObserving()
     testInput?.cancel()
     testInput = nil
     _ = sound.stop()
@@ -136,6 +144,11 @@ final class Microphone: Capture {
     engine = nil
   }
 
+  private func stopObserving() {
+    observers.forEach(NotificationCenter.default.removeObserver)
+    observers = []
+  }
+
   private func observe() {
     let center = NotificationCenter.default
     func on(_ name: Notification.Name, _ handle: @escaping @MainActor (Notification) -> Void) {
@@ -145,13 +158,31 @@ final class Microphone: Capture {
     }
     on(AVAudioSession.interruptionNotification) { [weak self] note in
       let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
-      if type == .began { self?.onLost?() }
+      if type == .began {
+        AppLog.shared.add("interruption began")
+        self?.onLost?()
+      } else if type == .ended {
+        let options = AVAudioSession.InterruptionOptions(
+          rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+        AppLog.shared.add("interruption ended, should resume: \(options.contains(.shouldResume))")
+        // Without it another app still has the microphone. The session then waits until this app is opened.
+        if options.contains(.shouldResume) { self?.onBack?() }
+      }
     }
-    on(AVAudioSession.mediaServicesWereResetNotification) { [weak self] _ in self?.onLost?() }
+    on(UIApplication.didBecomeActiveNotification) { [weak self] _ in self?.onBack?() }
+    // Nothing says when these end: start again at once.
+    on(AVAudioSession.mediaServicesWereResetNotification) { [weak self] _ in
+      AppLog.shared.add("audio service restarted")
+      self?.onLost?()
+      self?.onBack?()
+    }
     // Another microphone: headphones came or went. The engine has stopped; what was recorded stays.
     on(.AVAudioEngineConfigurationChange) { [weak self] note in
       guard let self, let engine = self.engine, note.object as? AVAudioEngine === engine, !engine.isRunning else { return }
-      do { try self.startEngine() } catch { self.onLost?() }
+      do { try self.startEngine() } catch {
+        self.onLost?()
+        self.onBack?()
+      }
     }
   }
 }
