@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key><string>OpenWhisprLocalKeyboard</string>
+	<key>CFBundleIdentifier</key><string>com.ryha.openwhisprlocal.keyboard</string>
+	<key>CFBundleName</key><string>OpenWhisprLocalKeyboard</string>
+	<key>CFBundleDisplayName</key><string>OpenWhispr Local</string>
+	<key>CFBundlePackageType</key><string>XPC!</string>
+	<key>CFBundleShortVersionString</key><string>@VERSION@</string>
+	<key>CFBundleVersion</key><string>@BUILD@</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+	<key>DTPlatformName</key><string>iphoneos</string>
+	<key>MinimumOSVersion</key><string>@MIN@</string>
+	<key>UIDeviceFamily</key><array><integer>1</integer></array>
+	<key>NSExtension</key><dict>
+		<key>NSExtensionPointIdentifier</key><string>com.apple.keyboard-service</string>
+		<key>NSExtensionPrincipalClass</key><string>KeyboardViewController</string>
+		<key>NSExtensionAttributes</key><dict>
+			<key>IsASCIICapable</key><false/>
+			<key>PrefersRightToLeft</key><false/>
+			<key>PrimaryLanguage</key><string>en-US</string>
+			<key>RequestsOpenAccess</key><true/>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""The app's and the keyboard's Info.plist and entitlements (ios/Bundle) parse and say what the spec needs:
+the keyboard is a keyboard-service appex that asks for Full Access, its bundle id sits under the app's, and both
+declare the same App Group. Run from ios/ (ios/check.sh does)."""
+import plistlib
+import sys
+
+def load(path):
+    with open(path, "rb") as f:
+        return plistlib.load(f)
+
+errors = []
+def need(cond, what):
+    if not cond:
+        errors.append(what)
+
+app = load("Bundle/App-Info.plist")
+kb = load("Bundle/Keyboard-Info.plist")
+app_ents = load("Bundle/App.entitlements")
+kb_ents = load("Bundle/Keyboard.entitlements")
+
+need(app.get("CFBundleIdentifier") == "com.ryha.openwhisprlocal", "app bundle id is com.ryha.openwhisprlocal")
+need(kb.get("CFBundleIdentifier") == app.get("CFBundleIdentifier", "") + ".keyboard",
+     "keyboard bundle id is the app's + .keyboard")
+need(app.get("CFBundlePackageType") == "APPL", "app package type APPL")
+need(kb.get("CFBundlePackageType") == "XPC!", "keyboard package type XPC!")
+ext = kb.get("NSExtension", {})
+need(ext.get("NSExtensionPointIdentifier") == "com.apple.keyboard-service", "keyboard extension point")
+need(bool(ext.get("NSExtensionPrincipalClass")), "keyboard principal class")
+need(ext.get("NSExtensionAttributes", {}).get("RequestsOpenAccess") is True, "keyboard RequestsOpenAccess = true")
+for name, p in (("app", app), ("keyboard", kb)):
+    need(p.get("MinimumOSVersion") == "@MIN@", f"{name} MinimumOSVersion is filled in by build.sh")
+    need(p.get("CFBundleShortVersionString") == "@VERSION@", f"{name} version is filled in by build.sh")
+group = "com.apple.security.application-groups"
+need(app_ents.get(group) == ["@APP_GROUP@"], "app declares the App Group")
+need(kb_ents.get(group) == ["@APP_GROUP@"], "keyboard declares the App Group")
+need("OpenWhispr Local" == app.get("CFBundleDisplayName"), "app display name OpenWhispr Local")
+
+if errors:
+    print("ios bundle check: FAILED\n  " + "\n  ".join(errors), file=sys.stderr)
+    sys.exit(1)
+print("ios bundle check ok")

@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+# Build OpenWhispr Local (app + keyboard extension) on Linux, no Mac or Xcode, the way ~/repos/comeover/ios/build.sh
+# does: a swift.org toolchain + an iPhoneOS.sdk + rustup's ld64.lld, arm64, iOS 17+.
+#
+#   ios/build.sh --unsigned  compile, link, bundle -> ios/build/OpenWhisprLocal-unsigned.ipa (ad hoc signed, with the
+#                            entitlements declared, for AltStore/SideStore to sign on the phone)
+#   ios/build.sh --compile   compile and link only (ios/check.sh)
+#   ios/build.sh --probe     exit 0 when the toolchain is all there, else say what's missing and exit 3
+#   ios/build.sh             the same as --unsigned (there is no signing identity for this app on this machine)
+#
+# Needs:
+#   SWIFT_TOOLCHAIN  a swift.org Linux toolchain whose Swift matches the SDK's (6.4.x for the iOS 27.1 SDK)
+#   IOS_SDK          iPhoneOS.sdk pulled from an Xcode .xip (~/repos/iFizBox/tools/ios-sdk.sh makes one)
+#   LD64_LLD         an ld64.lld (default: rustup's gcc-ld/ld64.lld, else ld64.lld on PATH)
+#   RCODESIGN        rcodesign, to embed the entitlements (default: rcodesign on PATH, else ~/.cargo/bin/rcodesign)
+#   clang, curl, patch, unzip, zip, sha256sum
+# Dependencies, pinned below and checked by sha256, are downloaded once into OWL_DEPS_CACHE
+# (default ~/.cache/openwhispr-local): FluidAudio's source (compiled here) and llama.cpp's release xcframework.
+set -euo pipefail
+cd "$(dirname "$0")"
+mode=${1:---unsigned}
+case $mode in --unsigned|--compile|--probe) ;; *) echo "usage: build.sh [--unsigned|--compile|--probe]" >&2; exit 2 ;; esac
+
+# FluidAudio 0.18.5: the revision upstream OpenWhispr pins and patches for Ribbon 1 (ensure-patched-fluidaudio.js).
+fa_rev=84f3724aa6fd7b53cb90360270acdf0276665fb4
+fa_sha=025ace2cc33b7d7acd6f48f0edabd8cd811d9034b85024171abefdb7c2d1672b
+# llama.cpp b13714 (2026-12-25): has the qwen35 architecture (Text Edit 2B) and the Metal kernels embedded.
+llama_tag=b13714
+llama_sha=daf383be486aca805910e745bec7c982be61c9499828476ccdc6c585cf9e0b73
+
+missing=()
+tc=${SWIFT_TOOLCHAIN:-}
+if [ -z "$tc" ] && command -v swiftc >/dev/null; then tc=$(dirname "$(dirname "$(dirname "$(readlink -f "$(command -v swiftc)")")")"); fi
+swiftc=$tc/usr/bin/swiftc
+[ -n "$tc" ] && [ -x "$swiftc" ] || missing+=("swiftc (set SWIFT_TOOLCHAIN to a swift.org 6.4.x toolchain)")
+sdk=${IOS_SDK:-}
+if [ -z "$sdk" ]; then missing+=("IOS_SDK (an iPhoneOS.sdk: ~/repos/iFizBox/tools/ios-sdk.sh Xcode_<version>.xip)")
+elif [ ! -d "$sdk" ]; then missing+=("IOS_SDK=$sdk (not a directory)"); fi
+lld=${LD64_LLD:-$(rustc --print sysroot 2>/dev/null || true)/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld64.lld}
+[ -x "$lld" ] || lld=$(command -v ld64.lld || true)
+[ -n "$lld" ] || missing+=("ld64.lld (rustup's, or set LD64_LLD)")
+rcodesign=${RCODESIGN:-$(command -v rcodesign || echo "$HOME/.cargo/bin/rcodesign")}
+[ -x "$rcodesign" ] || missing+=("rcodesign (cargo install apple-codesign, or set RCODESIGN)")
+for t in clang curl patch unzip zip sha256sum; do command -v $t >/dev/null || missing+=("$t"); done
+if [ ${#missing[@]} -gt 0 ]; then
+  printf 'ios build: missing %s\n' "${missing[@]}" >&2
+  exit 3
+fi
+[ "$mode" = --probe ] && exit 0
+
+name=OpenWhisprLocal bundle_id=com.ryha.openwhisprlocal
+kb_name=OpenWhisprLocalKeyboard kb_bundle_id=$bundle_id.keyboard
+app_group=group.$bundle_id
+min=17.0 target=arm64-apple-ios17.0
+build=$(git rev-list --count HEAD 2>/dev/null || echo 1)
+version="$(cat VERSION).$build"  # VERSION holds major.minor; every build gets its own
+out=build
+mkdir -p "$out"
+# Clang's module cache records its absolute path: one made in another worktree fails. Start it again then.
+if [ -d "$out/modules" ] && [ "$(cat "$out/modules/.path" 2>/dev/null)" != "$PWD/$out/modules" ]; then rm -rf "$out/modules"; fi
+mkdir -p "$out/modules" && printf '%s' "$PWD/$out/modules" > "$out/modules/.path"
+# The ubuntu24.04 toolchain wants libncurses.so.6; Arch ships only the wide one.
+if [[ "$(ldd "$swiftc" 2>/dev/null || true)" == *'libncurses.so.6 => not found'* ]]; then
+  mkdir -p "$out/libshim" && ln -sf /usr/lib/libncursesw.so.6 "$out/libshim/libncurses.so.6"
+  export LD_LIBRARY_PATH=$PWD/$out/libshim${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+fi
+# A resource dir with only SwiftShims and clang's headers: the toolchain's own (Linux) one brings Glibc-flavoured
+# CoreFoundation/dispatch module maps that clash with the SDK's.
+rd=$out/resource
+mkdir -p "$rd"
+rm -rf "$rd/shims" && cp -r "$tc/usr/lib/swift/shims" "$rd/shims"
+ln -sfn "$tc/usr/lib/swift/clang" "$rd/clang"
+
+# --- dependencies -------------------------------------------------------------------------------------------------
+cache=${OWL_DEPS_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/openwhispr-local}
+mkdir -p "$cache"
+fetch() {  # fetch URL FILE SHA256: download once into the cache, refuse a file whose hash is not the pinned one
+  local url=$1 file=$cache/$2 sha=$3
+  if [ ! -f "$file" ] || [ "$(sha256sum "$file" | cut -d' ' -f1)" != "$sha" ]; then
+    curl -fsSL --retry 3 -o "$file.part" "$url"
+    local got; got=$(sha256sum "$file.part" | cut -d' ' -f1)
+    if [ "$got" != "$sha" ]; then echo "ios build: $url has sha256 $got, not the pinned $sha" >&2; exit 1; fi
+    mv "$file.part" "$file"
+  fi
+  printf '%s' "$file"
+}
+deps=$out/deps
+mkdir -p "$deps"
+fa_tar=$(fetch "https://github.com/FluidInference/FluidAudio/archive/$fa_rev.tar.gz" "FluidAudio-$fa_rev.tar.gz" "$fa_sha")
+fa=$deps/FluidAudio-$fa_rev
+patches=$(cat patches/fluidaudio-*.patch | sha256sum | cut -d' ' -f1)
+if [ "$(cat "$fa/.owl-patched" 2>/dev/null)" != "$patches" ]; then
+  rm -rf "$fa"
+  tar -xzf "$fa_tar" -C "$deps"
+  for p in patches/fluidaudio-*.patch; do patch -s -p1 -d "$fa" < "$p"; done
+  printf '%s' "$patches" > "$fa/.owl-patched"
+fi
+llama_zip=$(fetch "https://github.com/ggml-org/llama.cpp/releases/download/$llama_tag/llama-$llama_tag-xcframework.zip" \
+  "llama-$llama_tag-xcframework.zip" "$llama_sha")
+llama=$deps/llama-$llama_tag  # holds llama.framework, the xcframework's ios-arm64 slice
+if [ ! -f "$llama/llama.framework/llama" ]; then
+  rm -rf "$llama" "$deps/llama-unzip"
+  unzip -q "$llama_zip" 'build-apple/llama.xcframework/ios-arm64/*' -d "$deps/llama-unzip"
+  mkdir -p "$llama"
+  mv "$deps/llama-unzip/build-apple/llama.xcframework/ios-arm64/llama.framework" "$llama/"
+  rm -rf "$deps/llama-unzip"
+fi
+
+swift_flags=(-parse-as-library -O -wmo -target "$target" -sdk "$sdk" -resource-dir "$rd" -I "$rd/shims"
+  -module-cache-path "$out/modules" -Xcc -Wno-nullability-completeness -Xcc -Wno-nullability-inferred-on-nested-type)
+c_flags=(-target "$target" -isysroot "$sdk" -O2)
+fa_cmods=(-Xcc -fmodule-map-file="$fa/Sources/FastClusterWrapper/include/module.modulemap"
+  -Xcc -fmodule-map-file="$fa/Sources/MachTaskSelfWrapper/include/module.modulemap")
+
+# FluidAudio: its Swift sources (no TTS: the app speaks nothing) as one static module, and its two C helpers.
+# It is the slow part of the build (minutes), so it is kept in the cache, shared by worktrees, keyed by what goes in.
+fa_key=$(printf '%s\n' "$fa_rev" "$patches" "$("$swiftc" --version 2>&1)" "$(basename "$sdk")" "${swift_flags[*]}" |
+  sha256sum | cut -c1-16)
+fa_out=$cache/fluidaudio-$fa_key
+if [ ! -f "$fa_out/FluidAudio.o" ]; then
+  tmp=$fa_out.tmp.$$
+  rm -rf "$tmp" && mkdir -p "$tmp"
+  # Package.swift's TTS trait is left off, so every TTS/ file compiles to nothing (each is `#if TTS`).
+  mapfile -t fa_srcs < <(find "$fa/Sources/FluidAudio" -name '*.swift' | sort)
+  "$swiftc" "${swift_flags[@]}" -swift-version 6 -D Diarizer "${fa_cmods[@]}" \
+    -module-name FluidAudio -package-name FluidAudio -emit-module -emit-module-path "$tmp/FluidAudio.swiftmodule" \
+    -c "${fa_srcs[@]}" -o "$tmp/FluidAudio.o"
+  clang++ "${c_flags[@]}" -std=c++17 -I "$fa/Sources/FastClusterWrapper/include" \
+    -c "$fa/Sources/FastClusterWrapper/FastClusterWrapper.cpp" -o "$tmp/FastClusterWrapper.o"
+  clang "${c_flags[@]}" -I "$fa/Sources/MachTaskSelfWrapper/include" \
+    -c "$fa/Sources/MachTaskSelfWrapper/MachTaskSelf.c" -o "$tmp/MachTaskSelf.o"
+  # Another worktree may have finished the same build meanwhile: keep the first.
+  mv -T "$tmp" "$fa_out" 2>/dev/null || rm -rf "$tmp"
+fi
+
+# Code both targets compile in: Sources/Shared, and Sources/Core once it exists (the Linux-tested core).
+shopt -s nullglob
+shared=(Sources/Shared/*.swift Sources/Core/*.swift)
+shopt -u nullglob
+
+# #available needs __isPlatformVersionAtLeast, which Linux clang has no iOS compiler-rt for (iFizBox's availability.c).
+clang "${c_flags[@]}" -c Sources/Shared/availability.c -o "$out/availability.o"
+link=(clang -target "$target" -isysroot "$sdk" -fuse-ld=lld --ld-path="$lld" -L "$sdk/usr/lib/swift"
+  -Wl,-rpath,/usr/lib/swift -Wl,-dead_strip -Wl,-adhoc_codesign)
+
+# The app: links FluidAudio (static) and llama.framework (embedded in Frameworks/).
+"$swiftc" "${swift_flags[@]}" -swift-version 5 "${fa_cmods[@]}" -I "$fa_out" -F "$llama" \
+  -module-name "$name" -c Sources/App/*.swift "${shared[@]}" -o "$out/$name.o"
+"${link[@]}" "$out/$name.o" "$out/availability.o" "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" \
+  "$fa_out/MachTaskSelf.o" -F "$llama" -framework llama -lc++ -Wl,-rpath,@executable_path/Frameworks -o "$out/$name"
+
+# The keyboard extension: a remote control for the app (spec, "Session model"), so it links neither library.
+# An appex starts in Foundation's NSExtensionMain, not in main.
+"$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension \
+  -module-name "$kb_name" -c Sources/Keyboard/*.swift "${shared[@]}" -o "$out/$kb_name.o"
+"${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/availability.o" -o "$out/$kb_name"
+if [ "$mode" = --compile ]; then echo "$out/$name, $out/$kb_name (compiled)"; exit 0; fi
+
+ipa=$out/ipa
+app=$ipa/Payload/$name.app
+appex=$app/PlugIns/$kb_name.appex
+rm -rf "$ipa"
+mkdir -p "$app/Frameworks" "$appex"
+plist() { sed -e "s/@VERSION@/$version/" -e "s/@BUILD@/$build/" -e "s/@MIN@/$min/" "$1" > "$2"; }
+ents() { sed -e "s/@APP_GROUP@/$app_group/" "$1" > "$2"; }
+cp "$out/$kb_name" "$appex/$kb_name"
+plist Bundle/Keyboard-Info.plist "$appex/Info.plist"
+ents Bundle/Keyboard.entitlements "$out/$kb_name.entitlements"
+cp "$out/$name" "$app/$name"
+cp -R "$llama/llama.framework" "$app/Frameworks/"
+rm -rf "$app/Frameworks/llama.framework/Headers" "$app/Frameworks/llama.framework/Modules"
+# Test Ribbon's sample: 16.9 s of English speech from FluidAudio's own tests (Apache-2.0, NOTICE).
+cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav" "$app/ribbon-sample.wav"
+plist Bundle/App-Info.plist "$app/Info.plist"
+ents Bundle/App.entitlements "$out/$name.entitlements"
+printf 'APPL????' > "$app/PkgInfo"
+# Ad hoc signatures that carry the entitlements, inside out: AltStore/SideStore read them to register the App Group
+# for the user's Apple ID, then sign again with that ID.
+sign() { "$rcodesign" sign "$@" >/dev/null 2>"$out/rcodesign.log" || { cat "$out/rcodesign.log" >&2; exit 1; }; }
+sign "$app/Frameworks/llama.framework"
+sign --entitlements-xml-file "$out/$kb_name.entitlements" "$appex"
+sign --entitlements-xml-file "$out/$name.entitlements" "$app"
+
+rm -f "$out/$name-unsigned.ipa"
+(cd "$ipa" && zip -qr -X "../$name-unsigned.ipa" Payload)
+echo "$out/$name-unsigned.ipa ($(du -h "$out/$name-unsigned.ipa" | cut -f1))"
