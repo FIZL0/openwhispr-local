@@ -16,4 +16,6 @@
 - Dictus, ThumbFree, KeyVox, VivaDicta: read, not built or run; KeyVox's AudioUnit-extension memory claim and star
   counts are from the subagent and `gh search`, unchecked.
 - Line numbers in upstream `AppGroupStorageModule.swift` are from the shallow clone of 2026-12-25 and drift.
-- Licences of the five keyboard repos checked from their LICENSE headers only (Dictus, VivaDicta, KeyVox MIT; ThumbFree Apache-2.0).
+- Licences of Dictus, VivaDicta, KeyVox (MIT) and ThumbFree (Apache-2.0) checked from their LICENSE headers only; the AGPL repo's licence is from `gh search`.
+- Start latency: no source publishes it; not measured.
+- Spec review (fresh subagent) found wording errors, fixed in the doc; plan tasks live in the plan repo, not this diff.

@@ -14,7 +14,7 @@ session, runs Ribbon 1 and Text Edit, and returns the text over App Group + Darw
 | 1 | Keep-alive heartbeat, stamped Darwin requests, startup gate, audio-session activation retry, warm-mic idle timer | upstream OpenWhispr (MIT) | R1-a, R1-b |
 | 2 | Never-lose-a-dictation store: result kept until the keyboard confirms insertion | KeyVox idea, Wispr "History + Retry" | R1-c |
 | 3 | Cleanup output guards (duplicated / empty / runaway output → raw text; strip `<think>` blocks) | upstream (MIT), VoiceInk idea | R1-d |
-| 4 | Speech gate: VAD with pre-roll and hangover, short-clip discard and zero-padding | Handy (MIT), Hex (MIT), ThumbFree (Apache), upstream | R1-e |
+| 4 | Speech gate: VAD with pre-roll and hangover (Handy, ThumbFree, upstream); short-clip discard and zero-padding (Hex) | Handy (MIT), Hex (MIT), ThumbFree (Apache), upstream | R1-e |
 | 5 | Deterministic text pass: word remapping, filler list, stutter collapse, fuzzy custom words | Hex (MIT), Handy (MIT), ThumbFree (Apache) | R1-f |
 | 6 | Insertion rules: spacing and capitalisation from the text before the cursor | ThumbFree (Apache), VivaDicta (MIT), upstream (MIT) | R1-g |
 | 7 | Return to the host app: host catalog, observer, swipe-back fallback | upstream (MIT), Dictus/ThumbFree (private API, see risk) | R1-h |
@@ -68,7 +68,7 @@ Already named in the spec as the base. What is worth reading in detail beyond th
   `MemoryProbe.swift`; imitate the residency policy.
 - **Insertion.** `plugins/keyboard-extension/ios/KeyboardCapitalization.swift` (`AutoCapitalization.capitalizesNext`,
   pure, 20 lines) for whether the text after the cursor starts a sentence. Upstream's spacing logic lives in the
-  4 MB-ish `KeyboardViewController.swift`; better to start from ThumbFree's (below).
+  390 KB `KeyboardViewController.swift`; better to start from ThumbFree's (below).
 - **Chunking.** `modules/audio-tools/ios/SilenceChunker.swift`: cut at the quietest 200 ms of the last 10 s. For
   meeting-mode chunks (F5).
 
@@ -255,6 +255,16 @@ tiny or silent takes not kept.
 | Per-app tone from the field | not possible on iOS | not possible |
 | Hot-mic feedback, "Taking longer", Undo | yes (R1-i) | n/a |
 | History + Retry, grace window | yes (R1-c, R1-k) | n/a |
+
+## Start latency: not measurable from here
+
+No repo or vendor publishes a keyboard-tap-to-recording latency (Wispr says only to wait for the haptic). Everything
+above is read from source and docs; measuring it needs a phone. The warm session (heartbeat live, engine running) is
+what removes the cold-launch cost in every app surveyed, so F2 should log tap → first frame in the Debug screen. Wispr's
+figures (< 700 ms p99, 200 ms per stage) are its own claims for a cloud pipeline. Hex and VoiceInk have no
+handoff or keep-alive (macOS), so they inform text handling and UX only; Hex and VoiceInk load models once and do not
+manage memory beyond that. Reviews, App Store notes and third-party teardowns of Wispr Flow were not found beyond its own
+docs and the Baseten case study.
 
 ## Risks and calls made
 
