@@ -1,0 +1,20 @@
+2026-12-26 03:23:25.374 session ready
+2026-12-26 03:23:38.730 Ribbon 1 loaded in 13.36 s, memory 689 MB, 2687 MB free
+2026-12-26 03:23:53.355 session recording
+2026-12-26 03:24:19.091 session transcribing
+2026-12-26 03:24:19.113 recorded 16.9 s, peak 0.418
+2026-12-26 03:24:19.653 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.29 s, transcribe 0.27 s, clean up 0.00 s | text 0.56 s after stop | voice model | memory 766 MB, 2610 MB free
+2026-12-26 03:24:19.653 session ready
+2026-12-26 03:26:28.311 session recording
+2026-12-26 03:26:51.700 session transcribing
+2026-12-26 03:26:51.713 recorded 16.9 s, peak 0.418
+2026-12-26 03:26:52.014 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.04 s, transcribe 0.27 s, clean up 0.00 s | text 0.31 s after stop | voice model | memory 751 MB, 2625 MB free
+2026-12-26 03:26:52.014 session ready
+2026-12-26 03:26:58.334 session off
+2026-12-26 03:27:06.039 session ready
+2026-12-26 03:27:06.195 Ribbon 1 loaded in 0.15 s, memory 693 MB, 2683 MB free
+2026-12-26 03:27:30.036 session recording
+2026-12-26 03:27:42.510 session transcribing
+2026-12-26 03:27:42.634 recorded 12.6 s, peak 0.017
+2026-12-26 03:27:42.704 error noSpeech
+2026-12-26 03:27:42.705 session ready

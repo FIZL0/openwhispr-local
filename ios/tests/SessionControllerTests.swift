@@ -1,4 +1,4 @@
-// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift
+// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift
 import Foundation
 
 @MainActor
@@ -11,7 +11,10 @@ final class FakeCapture: Capture {
   var whileOpening: (() -> Void)?
   var onLevels: (([Float]) -> Void)?
   var onLost: (() -> Void)?
+  var onBack: (() -> Void)?
+  var opens = 0, pauses = 0, closes = 0
   func open() async throws {
+    opens += 1
     await Task.yield()
     whileOpening?()
     if let error { throw error }
@@ -19,7 +22,8 @@ final class FakeCapture: Capture {
   }
   func begin() { begun += 1 }
   func finish() async -> DictationAudio { sound }
-  func close() { isOpen = false }
+  func close() { isOpen = false; closes += 1 }
+  func pause() { isOpen = false; pauses += 1 }
 }
 
 final class Speech: LocalTranscriber, @unchecked Sendable {
@@ -90,6 +94,7 @@ final class Rig {
     hold = { [weak self] in self?.awake += $0 }
     box.hasModel = { [weak self] in MainActor.assumeIsolated { self?.hasModel ?? true } }
     box.coolDown = { [weak self] in await self?.coolDown?() }
+    session.retryDelay = 0.01
     session.now = { [weak self] in self?.clock ?? Date() }
     session.onTimings = { [weak self] in self?.timings.append($0) }
     channel.observe(SessionState.self) { [weak self] m in MainActor.assumeIsolated { self?.states.append(m.message.phase) } }
@@ -355,7 +360,7 @@ struct SessionControllerTests {
       expectEqual(rig.cleaner.unloads, 1)
     }
 
-    await Harness.test("a call in the middle: what was said is still delivered, then the session ends") {
+    await Harness.test("a call in the middle: what was said is delivered, and the session is back after the call") {
       let rig = Rig()
       await rig.session.open()
       rig.start()
@@ -363,6 +368,131 @@ struct SessionControllerTests {
       expectEqual(rig.session.phase, .transcribing)
       await rig.wait(for: .off)
       expectEqual(rig.texts.count, 1)
+      expect(!rig.isAlive, "the keyboard opens the app meanwhile")
+      expectEqual(rig.capture.pauses, 1)
+      expectEqual(rig.capture.closes, 0)
+      expectEqual(rig.awake, 1)
+      rig.capture.onBack?()
+      await rig.wait(for: .ready)
+      expect(rig.isAlive && rig.capture.isOpen, "on again")
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expectEqual(rig.awake, 0)
+      let id = rig.start(.raw)
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.count, 2)
+      expectEqual(rig.errors, [])
+    }
+
+    await Harness.test("the microphone is back before the text is done: the session starts again after it") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.start()
+      rig.capture.onLost?()
+      rig.capture.onBack?()
+      expectEqual(rig.session.phase, .transcribing)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.count, 1)
+      expectEqual(rig.capture.opens, 2)
+    }
+
+    await Harness.test("a session that was interrupted keeps its idle time, and stays off when that has run out") {
+      let rig = Rig()
+      rig.settings.idleTimeout = 60
+      await rig.session.open()
+      rig.clock += 40
+      rig.capture.onLost?()
+      expectEqual(rig.session.phase, .off)
+      rig.clock += 10
+      rig.capture.onBack?()
+      await rig.wait(for: .ready)
+      rig.clock += 11
+      rig.session.tick()
+      expectEqual(rig.session.phase, .off)
+      await rig.session.open()
+      rig.capture.onLost?()
+      rig.clock += 61
+      rig.capture.onBack?()
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expectEqual(rig.session.phase, .off)
+      expectEqual(rig.capture.opens, 3)
+      expectEqual(rig.awake, 0)
+    }
+
+    await Harness.test("a microphone refused after a call is tried again, silently, and once more when the app is opened") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.capture.onLost?()
+      rig.capture.error = CaptureError.busy
+      rig.capture.onBack?()
+      try await Task.sleep(nanoseconds: 200_000_000)
+      expectEqual(rig.capture.opens, 1 + WarmMic.tries)
+      expectEqual(rig.errors, [])
+      expectEqual(rig.awake, 0)
+      rig.capture.error = nil
+      rig.capture.onBack?()
+      await rig.wait(for: .ready)
+    }
+
+    await Harness.test("a tap during a call says the microphone is busy, and the session still comes back") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.capture.onLost?()
+      rig.capture.error = CaptureError.busy
+      let id = rig.start()
+      await rig.session.open()
+      expectEqual(rig.errors.map(\.dictation), [id])
+      rig.capture.error = nil
+      rig.capture.onBack?()
+      await rig.wait(for: .ready)
+      expectEqual(rig.capture.begun, 0)
+    }
+
+    await Harness.test("a session that was ended before the call does not start again after it") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.start()
+      rig.session.end()
+      rig.capture.onLost?()
+      rig.capture.onBack?()
+      await rig.wait(for: .off)
+      rig.capture.onBack?()
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expectEqual(rig.session.phase, .off)
+      expectEqual(rig.capture.opens, 1)
+      expectEqual(rig.texts.count, 1)
+    }
+
+    await Harness.test("a second call right after the session came back: it comes back again") {
+      let rig = Rig()
+      rig.session.retryDelay = 0.1
+      await rig.session.open()
+      rig.capture.onLost?()
+      rig.capture.onBack?()
+      await rig.wait(for: .ready)
+      rig.speech.before = { try? await Task.sleep(nanoseconds: 200_000_000) }
+      rig.start(.raw)
+      rig.capture.onLost?()
+      rig.capture.onBack?()
+      await rig.wait(for: .off)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.count, 1)
+      expectEqual(rig.capture.opens, 3)
+    }
+
+    await Harness.test("a session that was ended does not start again") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.start()
+      rig.capture.onLost?()
+      rig.session.end()
+      rig.capture.onBack?()
+      await rig.wait(for: .off)
+      rig.capture.onBack?()
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expectEqual(rig.session.phase, .off)
+      expectEqual(rig.capture.opens, 1)
+      expectEqual(rig.awake, 0)
     }
 
     await Harness.test("a forgotten recording stops by itself, and an idle check never cuts one off") {
