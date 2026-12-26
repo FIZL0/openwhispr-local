@@ -27,6 +27,7 @@ Pictures:
 - [Cleaning up](7-cleaning-up.png)
 - [Polished inserted](8-polished-inserted.png)
 - [The hint when the speech model is missing](9-error-hint.png)
+- [The language list](10-languages.png)
 
 ## Merge note
 
