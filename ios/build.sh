@@ -151,8 +151,9 @@ link=(clang -target "$target" -isysroot "$sdk" -fuse-ld=lld --ld-path="$lld" -L 
   -Wl,-rpath,/usr/lib/swift -Wl,-dead_strip -Wl,-adhoc_codesign)
 
 # The app: links FluidAudio (static) and llama.framework (embedded in Frameworks/).
+mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
 "$swiftc" "${swift_flags[@]}" -swift-version 5 "${fa_cmods[@]}" -I "$fa_out" -F "$llama" \
-  -module-name "$name" -c Sources/App/*.swift "${shared[@]}" -o "$out/$name.o"
+  -module-name "$name" -c "${app_srcs[@]}" "${shared[@]}" -o "$out/$name.o"
 "${link[@]}" "$out/$name.o" "$out/availability.o" "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" \
   "$fa_out/MachTaskSelf.o" -F "$llama" -framework llama -lc++ -Wl,-rpath,@executable_path/Frameworks -o "$out/$name"
 
@@ -181,6 +182,9 @@ cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explan
 plist Bundle/App-Info.plist "$app/Info.plist"
 ents Bundle/App.entitlements "$out/$name.entitlements"
 printf 'APPL????' > "$app/PkgInfo"
+# About shows these: the licenses ask that they come with the app.
+cp ../NOTICE "$app/NOTICE.txt"
+cp ../docs/licenses/Apache-2.0.txt "$app/Apache-2.0.txt"
 if [ "$mode" = --device ]; then
   # zsign puts one set of entitlements on the app and the keyboard, so both get the profile's App Group.
   sign_dir=${OWL_SIGN_DIR:-$HOME/.local/share/ifizbox-rig/sign}
