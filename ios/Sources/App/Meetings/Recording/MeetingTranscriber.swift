@@ -1,0 +1,105 @@
+import Foundation
+
+/// Transcribes a meeting's recording chunk by chunk, while it is recorded or after. It goes on where the transcript
+/// ends, so it can be stopped and started again at any time, also in another run of the app.
+///
+/// It holds no iOS calls, so ios/tests/MeetingTests.swift runs it on Linux.
+struct MeetingTranscriber: Sendable {
+  struct Heard: Sendable {
+    let text: String
+    /// Timed from the start of the sound it was given.
+    var words: [MeetingWord] = []
+  }
+
+  let store: MeetingStore
+  /// Ribbon 1. Throws `NoSpeechModel` when it is not on the phone.
+  let onPhone: @Sendable (DictationAudio, _ language: String) async throws -> Heard
+  /// Silero's voice scores, or nil without the voice model.
+  let voiceScores: @Sendable (DictationAudio) async -> [Float]?
+  let voiceFrame: Int
+  let language: String
+  /// The person's transcription server, if they set one up.
+  let server: RemoteServer?
+  var client = RemoteClient()
+  /// How often to look for more sound while the meeting is recorded.
+  var pollSeconds: TimeInterval = 1
+  /// A server that did not answer is left alone for this long: each try costs seconds.
+  var serverRest: TimeInterval = 120
+
+  /// Returns once the whole recording is transcribed and `isRecording` says it has ended. Throws when nothing can
+  /// transcribe (`NoSpeechModel`), or when it fails for two chunks in a row; those are then left for the next try.
+  func run(
+    _ id: UUID, isRecording: @Sendable () async -> Bool, onChunk: @Sendable (MeetingChunk) async -> Void = { _ in }
+  ) async throws {
+    let audio = store.audio(id), rate = Double(MeetingAudio.sampleRate)
+    var position = Int(((store.chunks(id).last?.end ?? 0) * rate).rounded())
+    /// The chunk before, when it could not be transcribed. It counts as lost only once a later one can be.
+    var lost: MeetingChunk?
+    var hasWorked = false
+    var serverFailedAt: Date?
+
+    func keep(_ chunk: MeetingChunk) async throws {
+      try store.append(chunk, to: id)
+      store.update(id) { $0.resumes = 0 }
+      await onChunk(chunk)
+    }
+
+    while true {
+      try Task.checkCancellation()
+      // Asked before the size is read: what is written after the answer is found the next time round.
+      let isLast = !(await isRecording())
+      let available = MeetingAudio.sampleCount(of: audio) - position
+      if isLast, available <= 0 { break }
+      guard isLast || available >= MeetingChunker.longest else {
+        try await Task.sleep(nanoseconds: UInt64(pollSeconds * 1_000_000_000))
+        continue
+      }
+      let samples = try MeetingAudio.samples(of: audio, from: position, count: MeetingChunker.longest)
+      guard !samples.isEmpty, let count = MeetingChunker.cut(samples, isLast: isLast) else {
+        throw CocoaError(.fileReadCorruptFile)
+      }
+      let start = Double(position) / rate, end = Double(position + count) / rate
+      do {
+        let heard = try await hear(Array(samples[..<count]), serverFailedAt: &serverFailedAt)
+        if let chunk = lost { try await keep(chunk) }
+        lost = nil
+        hasWorked = true
+        try await keep(MeetingChunk(
+          start: start, end: end, text: heard.text,
+          words: heard.words.map { MeetingWord(text: $0.text, start: $0.start + start, end: $0.end + start) }))
+      } catch let error where error is NoSpeechModel || error is CancellationError || lost != nil {
+        throw error
+      } catch {
+        lost = MeetingChunk(start: start, end: end, text: "", failed: true)
+        // Alone at the end there is no later chunk to tell whether it is the sound or the model.
+        if isLast, position + count >= MeetingAudio.sampleCount(of: audio), !hasWorked { throw error }
+      }
+      position += count
+    }
+    if let lost { try await keep(lost) }
+  }
+
+  private func hear(_ samples: [Float], serverFailedAt: inout Date?) async throws -> Heard {
+    let audio = DictationAudio(samples: samples)
+    let scores = audio.duration >= SpeechGate.shortestTake ? await voiceScores(audio) : nil
+    // Only its verdict counts. Its sound has the pauses cut out, and the times would no longer be right.
+    guard case .transcribe = SpeechGate.check(audio, scores: scores, frameSamples: voiceFrame) else { return Heard(text: "") }
+    let missing = Int(SpeechGate.shortestClip * Double(DictationAudio.sampleRate)) - samples.count
+    let clip = missing > 0 ? DictationAudio(samples: samples + [Float](repeating: 0, count: missing)) : audio
+
+    if let server, serverFailedAt.map({ -$0.timeIntervalSinceNow >= serverRest }) ?? true {
+      do {
+        let text = try await client.transcribe(
+          wav: clip.wav(), language: language, on: server, timeout: 15 + clip.duration)
+        serverFailedAt = nil
+        if !text.isEmpty { return Heard(text: text) }
+        // The server heard nothing where there was a voice: let the phone listen too.
+        return (try? await onPhone(clip, language)) ?? Heard(text: "")
+      } catch {
+        try Task.checkCancellation()
+        serverFailedAt = Date()
+      }
+    }
+    return try await onPhone(clip, language)
+  }
+}

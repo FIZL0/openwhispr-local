@@ -21,13 +21,14 @@
 	</dict>
 	<key>UILaunchScreen</key><dict/>
 	<key>UIBackgroundModes</key><array><string>audio</string></array>
-	<key>NSMicrophoneUsageDescription</key><string>Records what you dictate. The audio stays on this iPhone, unless you set up a transcription server of your own.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Records what you dictate, and a meeting when you start one. The audio stays on this iPhone, unless you set up a transcription server of your own.</string>
 	<key>CFBundleURLTypes</key><array>
 		<dict>
 			<key>CFBundleURLName</key><string>com.ryha.openwhisprlocal</string>
 			<key>CFBundleURLSchemes</key><array><string>openwhisprlocal</string></array>
 		</dict>
 	</array>
+	<key>NSSupportsLiveActivities</key><true/>
 	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
 	<key>UIFileSharingEnabled</key><true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key><true/>

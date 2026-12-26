@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The app's and the keyboard's Info.plist and entitlements (ios/Bundle) parse and say what the spec needs:
+"""The app's, the keyboard's and the Live Activity's Info.plist and entitlements (ios/Bundle) parse and say what the spec needs:
 the keyboard is a keyboard-service appex that asks for Full Access, its bundle id sits under the app's, and both
-declare the same App Group. Run from ios/ (ios/check.sh does)."""
+declare the same App Group, and the Live Activity is a widget extension under the app. Run from ios/ (ios/check.sh does)."""
 import plistlib
 import re
 import sys
@@ -17,6 +17,7 @@ def need(cond, what):
 
 app = load("Bundle/App-Info.plist")
 kb = load("Bundle/Keyboard-Info.plist")
+la = load("Bundle/Activity-Info.plist")
 app_ents = load("Bundle/App.entitlements")
 kb_ents = load("Bundle/Keyboard.entitlements")
 
@@ -29,7 +30,13 @@ ext = kb.get("NSExtension", {})
 need(ext.get("NSExtensionPointIdentifier") == "com.apple.keyboard-service", "keyboard extension point")
 need(bool(ext.get("NSExtensionPrincipalClass")), "keyboard principal class")
 need(ext.get("NSExtensionAttributes", {}).get("RequestsOpenAccess") is True, "keyboard RequestsOpenAccess = true")
-for name, p in (("app", app), ("keyboard", kb)):
+need(la.get("CFBundleIdentifier") == app.get("CFBundleIdentifier", "") + ".activity",
+     "Live Activity bundle id is the app's + .activity")
+need(la.get("CFBundlePackageType") == "XPC!", "Live Activity package type XPC!")
+need(la.get("NSExtension", {}).get("NSExtensionPointIdentifier") == "com.apple.widgetkit-extension",
+     "Live Activity extension point")
+need(app.get("NSSupportsLiveActivities") is True, "app may show Live Activities")
+for name, p in (("app", app), ("keyboard", kb), ("Live Activity", la)):
     need(p.get("MinimumOSVersion") == "@MIN@", f"{name} MinimumOSVersion is filled in by build.sh")
     need(p.get("CFBundleShortVersionString") == "@VERSION@", f"{name} version is filled in by build.sh")
 group = "com.apple.security.application-groups"
@@ -43,7 +50,7 @@ with open("Sources/Core/SessionLink.swift") as f:
     link = re.search(r'URL\(string: "(\w+)://', f.read())
 need(link and [link[1]] in [t.get("CFBundleURLSchemes") for t in app.get("CFBundleURLTypes", [])],
      "app opens the link in Sources/Core/SessionLink.swift")
-need("OWLTestBuild" not in app and "OWLTestBuild" not in kb, "no test options outside build.sh --device")
+need(all("OWLTestBuild" not in p for p in (app, kb, la)), "no test options outside build.sh --device")
 need("OpenWhispr Local" == app.get("CFBundleDisplayName"), "app display name OpenWhispr Local")
 
 if errors:

@@ -19,7 +19,7 @@ final class DictationSession: ObservableObject {
 
   private init() {
     let settings = AppSettings.shared
-    let ribbon = RibbonTranscriber()
+    let ribbon = RibbonTranscriber.shared
     let log: @Sendable (String) -> Void = { line in Task { @MainActor in AppLog.shared.add(line) } }
     let cleaner = LlamaCleaner(
       fits: { model in
@@ -35,6 +35,7 @@ final class DictationSession: ObservableObject {
       defaults: AppGroup.defaults ?? .standard, settings: settings, results: .shared,
       canTranscribe: { ModelFiles.hasRibbon || settings.remoteTranscription != nil },
       warmUp: {
+        await ribbon.hold("dictation")
         // With a transcription server Ribbon 1 is only the fallback, and loads when it is needed.
         guard settings.remoteTranscription == nil else { return }
         let start = Date()
@@ -43,8 +44,9 @@ final class DictationSession: ObservableObject {
           log(String(format: "Ribbon 1 loaded in %.2f s, ", -start.timeIntervalSinceNow) + memory())
         } catch { log("Ribbon 1 not loaded: \(error)") }
       },
-      coolDown: { await ribbon.unload() },
-      voiceScores: { await ribbon.voiceScores($0) }, voiceFrame: VadManager.chunkSize, stayAwake: stayAwake))
+      coolDown: { await ribbon.release("dictation") },
+      voiceScores: { await ribbon.voiceScores($0) }, voiceFrame: VadManager.chunkSize,
+      stayAwake: { stayAwake("dictation") }))
     controller.onChange = { [weak self] in self?.changed() }
     controller.onTimings = { [weak self] timings in
       self?.timings.insert(timings, at: 0)
@@ -101,9 +103,9 @@ private func memory() -> String {
     Double(MemoryProbe.availableBytes()) / 1_048_576)
 }
 
-/// iOS suspends the app soon after the microphone stops. This asks for the time to finish a dictation.
+/// iOS suspends the app soon after the microphone stops. This asks for the time to finish what it is at.
 @MainActor
-private func stayAwake() -> () -> Void {
+func stayAwake(_ name: String) -> () -> Void {
   let app = UIApplication.shared
   var task = UIBackgroundTaskIdentifier.invalid
   let end = {
@@ -111,6 +113,6 @@ private func stayAwake() -> () -> Void {
     app.endBackgroundTask(task)
     task = .invalid
   }
-  task = app.beginBackgroundTask(withName: "dictation", expirationHandler: end)
+  task = app.beginBackgroundTask(withName: name, expirationHandler: end)
   return end
 }
