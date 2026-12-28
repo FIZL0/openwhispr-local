@@ -169,3 +169,10 @@ _Said_: clean up while I talk
 _On screen_: Clean up while I talk
 _In code_: LiveChunks, AppSettings.cleansWhileTalking
 _Avoid_: streaming, live transcription, partial text
+
+**Home screen**:
+The app's first screen: what is still missing, whether the microphone is on, how to dictate, and the way to the other screens.
+_Said_: the first screen
+_On screen_: OpenWhispr Local
+_In code_: ios/Sources/App/Home, HomeView
+_Avoid_: main menu, dashboard

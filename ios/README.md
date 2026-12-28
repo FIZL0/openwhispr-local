@@ -4,9 +4,10 @@ The iOS app and keyboard extension of OpenWhispr Local. iOS 17+, arm64. Bundle i
 (the app) and `com.ryha.openwhisprlocal.keyboard` (the keyboard), App Group `group.com.ryha.openwhisprlocal`.
 It is built on Linux with no Mac or Xcode, the same way `~/repos/comeover/ios` and `~/repos/iFizBox` build
 their native apps (see iFizBox's `docs/native.md`, "Building on Linux").
-Right now it is the feasibility spike. It checks that the build links FluidAudio and llama.cpp and that both run
-on the phone. The spec is `docs/superpowers/specs/2026-12-25-openwhispr-local-design.md`, section "First task:
-feasibility spike". OpenWhispr Local is unofficial and not affiliated with OpenWhispr or Gizmo Labs.
+The app opens on the home screen (`Sources/App/Home`): what is still missing, whether the microphone is on, and how
+to dictate. It began as a feasibility check that the build links FluidAudio and llama.cpp and that both run on the
+phone. The spec is `docs/superpowers/specs/2026-12-25-openwhispr-local-design.md`, section "First task". OpenWhispr
+Local is unofficial and not affiliated with OpenWhispr or Gizmo Labs.
 
 ## What the build needs
 
@@ -138,7 +139,7 @@ Layout:
 
 The settings and the model downloads are in `Sources/App/Settings`.
 
-- `SettingsRow`: the row on the first screen that opens Settings. It starts `ModelDownloads.shared` at launch, which
+- `SettingsRow`: the row on the home screen that opens Settings. It starts `ModelDownloads.shared` at launch, which
   picks up downloads iOS kept going.
 - `SettingsView`: the first screen of Settings. It has the first things a person sets: the Dictation keyboard setup,
   the models, the language, Raw or Polished mode, Clean up while I talk, the cleanup prompt and the Word list. Then
@@ -164,30 +165,28 @@ The settings and the model downloads are in `Sources/App/Settings`.
 The Recent list shows the dictations the keyboard never confirmed inserting, once they are over 30 s old
 (`PendingResultStore.recent` in `Sources/Core/PendingResult.swift`). It is not a history of all dictations.
 
-- `RecentRow`: the row on the first screen, always there, with the count when there are any. A new first screen must keep it.
+- `RecentRow`: the row on the home screen, always there, with the count when there are any. A new home screen must keep it.
 - `RecentView`: each dictation with its time, its text, the raw transcript ("As it was heard") when it differs, Copy, and Delete. Delete asks first and calls `PendingResultStore.confirm`. An empty state when there is none. It reads the store again every 2 s while on screen, because the keyboard changes it too.
 - `RecentDictations.swift`: what is listed, with no iOS calls, so `tests/RecentTests.swift` runs it on Linux. It leaves out the dictation being cleaned up now, whose id it reads from the session's last `SessionState` message. An entry with an empty text shows and copies its raw transcript.
 
-## The spike app
+## The home screen
 
-The app has one screen.
+`Sources/App/Home/HomeView.swift` is the first screen. The entry point is still `Sources/App/SpikeApp.swift` (`@main`);
+only its name is old. From the top:
 
-- Linked: calls one FluidAudio symbol (`ModelNames.ASR`) and `llama_print_system_info()`. It shows the device RAM.
-- Keyboard: the App Group the app found, and when the keyboard last opened.
-- Try the keyboard: a text field (`tryField`) that the device tests type into with the dictation keyboard.
-- Test cleanup: downloads OpenWhispr Text Edit 2B (GGUF, 1.27 GB) from the pinned Hugging Face URL and checks its
-  sha256. It loads the model with all layers on Metal, `n_ctx` 4096 and a q8_0 KV cache. It runs one greedy
-  completion with upstream's system prompt and Qwen 3.5 ChatML with an empty think block. It logs load time,
-  prompt and generation tokens/s, total time, peak footprint, lowest headroom, and the raw and cleaned text.
-- Test Ribbon: downloads the Ribbon 1 Core ML zip (556 MB) and unpacks it with the copied upstream
-  `ZipArchiveExtractor`. It loads the model the way upstream's `ParakeetASRModule` does: preprocessor on CPU, the
-  rest on CPU and Neural Engine, as v3 with blank ID = vocabulary max + 1. It transcribes the bundled
-  `ribbon-sample.wav` twice. It logs load time, speed against real time, the text, and memory.
-- Debug: a link to the Debug screen. It shows the session's state, the last dictations' times and the log. It never
-  shows the dictated text.
-- Models go in the App Group container (`Models/`), or in Application Support when there is no App Group. They
-  are excluded from backup.
-- The log is also written to `Documents/spike-log.txt`, which the Files app can read. A Copy log button copies it.
+- Finish setting up: a row for each thing that is missing, and nothing when all is set up. Add the keyboard, or finish
+  it (Full Access not yet seen), download Ribbon 1, or download a cleanup model when Polished is on and there is no
+  cleanup server. Each row opens `KeyboardSetupView` or `ModelsView` and shows the download's progress.
+- Dictation: whether the microphone is off, ready, listening or writing the text, and how to dictate in 3 steps.
+- Settings (`SettingsRow`), Meetings, Recent (`RecentRow`) and Debug.
+
+`HomePrompt.swift` says which prompts are missing. It makes no iOS calls, so `tests/HomeTests.swift` runs it on Linux.
+
+`TestPage.swift` is the test page for `tools/device-test.sh`. It takes the place of the first two parts only in a
+test build started with `-testPage`: the field `tryField`, the App Group the app found, and when the keyboard last opened.
+Without `-testPage` a test build shows the home screen as the person sees it.
+
+The app has one log: `Documents/app-log.txt` (`AppLog`). The Debug screen shows it, and the Files app can read the file.
 
 ## The dictation session
 
@@ -273,7 +272,7 @@ restarts, the session starts again by itself, within the idle time: up to 3 trie
 is shown.
 
 The models are looked for only in `Models/` in the App Group container, or in Application Support when there is no
-App Group (`ModelFiles.swift`). A model that is missing or incomplete is not used.
+App Group (`ModelFiles.swift`). A model that is missing or incomplete is not used. They are excluded from backup.
 
 Models leave memory when they are idle or after a memory warning (`ModelResidency.swift`). When there is no dictation,
 the cleanup model is dropped after `AppSettings.cleanupIdleTimeout` (2, 5 or 15 minutes, 5 by default; Settings >
@@ -362,7 +361,7 @@ saying it shows it again, until the person taps Open Settings or Dictate. Someon
 within those 30 s still sees it, and Open Settings clears it. Other errors are said once,
 except when the app was just being opened over the keyboard: then the next keyboard says them again.
 
-When it opens, it stamps the time in the App Group defaults. The test app shows that time, and the device test checks
+When it opens, it stamps the time in the App Group defaults. The test page shows that time, and the device test checks
 it (`docs/device-testing.md`, section 1).
 
 ## Going back to the app

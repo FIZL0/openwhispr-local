@@ -22,7 +22,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   @Published private(set) var states: [String: State] = [:]
 
   /// The models folder, the same for the whole app.
-  let folder = Spike.modelsDir
+  let folder = ModelFiles.folder
 
   private let work = DispatchQueue(label: "model-downloads", qos: .userInitiated)
   private let queue = OperationQueue()

@@ -195,7 +195,7 @@ cp "$out/$name" "$app/$name"
 # With the ggml_cpu_* frameworks, of which the app opens the one for the phone's chip.
 cp -R "$llama"/*.framework "$app/Frameworks/"
 rm -rf "$app/Frameworks/llama.framework/Headers" "$app/Frameworks/llama.framework/Modules"
-# Test Ribbon's sample: 16.9 s of English speech from FluidAudio's own tests (Apache-2.0, NOTICE).
+# The device tests' speech: 16.9 s of English speech from FluidAudio's own tests (Apache-2.0, NOTICE).
 cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav" "$app/ribbon-sample.wav"
 plist Bundle/App-Info.plist "$app/Info.plist"
 ents Bundle/App.entitlements "$out/$name.entitlements"
