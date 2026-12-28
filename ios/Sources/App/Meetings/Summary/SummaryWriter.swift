@@ -2,8 +2,8 @@ import Foundation
 
 /// Runs a summary model on the phone's CPU, as `LlamaCleaner` does the cleanup models: iOS refuses GPU work from an app
 /// in the background.
-final class SummaryWriter: @unchecked Sendable {
-  enum Failure: Error { case missing, memory, backend, interrupted }
+final class SummaryWriter: SummaryWriting, @unchecked Sendable {
+  typealias Failure = SummaryFailure
 
   private let queue = DispatchQueue(label: "openwhispr-local.summary", qos: .userInitiated)
   /// Only used on `queue`.
@@ -50,6 +50,7 @@ final class SummaryWriter: @unchecked Sendable {
 
   private func write(_ prompt: CleanupPrompt, _ stop: StopFlag) throws -> String {
     if stop.isRaised { throw Failure.interrupted }
+    TestInput.blockIfAsked(.summary)
     let engine = try self.engine ?? load()
     self.engine = engine
     let part = prompt.parts[0]

@@ -62,6 +62,17 @@ enum TestInput {
     if hangs { await withUnsafeContinuation { (_: UnsafeContinuation<Void, Never>) in } }
   }
 
+  /// `-testFinishHangs` (test builds only): the first search for a meeting's speakers after the launch, and the first
+  /// request to the Summary model, never return. They keep their thread, as a hang in Core ML or llama.cpp does.
+  enum FinishStep { case speakers, summary }
+  private static let finishLock = NSLock()
+  nonisolated(unsafe) private static var hangingSteps: Set<FinishStep> =
+    isTestBuild && ProcessInfo.processInfo.arguments.contains("-testFinishHangs") ? [.speakers, .summary] : []
+  static func blockIfAsked(_ step: FinishStep) {
+    guard finishLock.withLock({ hangingSteps.remove(step) }) != nil else { return }
+    while true { Thread.sleep(forTimeInterval: 60) }
+  }
+
   /// The Darwin notification that stands for a memory warning in a test build: iOS sends none on request.
   static let memoryWarning = "com.ryha.openwhisprlocal.test.memory-warning"
   @MainActor private static var notifier: DarwinNotifier?
