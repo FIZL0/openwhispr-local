@@ -15,12 +15,15 @@ warned_during_load() {  # N: the last warning came while Ribbon 1 was still load
   awk -v n="$1" '/Ribbon 1 still loading/ { w = NR } /Ribbon 1 is ready/ { if (++r == n) exit !(w > last); last = NR }' "$A" ||
     fail "the warning did not come during the load"
 }
-dropped() {  # a second warning, whose log line says what is in use once Ribbon 1 has left memory
+dropped() {  # [FILLED]: a second warning, whose log line says what is in use once Ribbon 1 has left memory
   sleep 4; warn; sleep 2; app_log
   local mb; mb=$(grep -F 'Ribbon 1 not loaded, memory' "$A" | tail -1 | sed 's/.*memory \([0-9]*\) MB,.*/\1/')
-  [ -n "$mb" ] && [ "$mb" -lt 300 ] || fail "Ribbon 1 did not leave memory: ${mb:-no line} MB"
+  # With FILLED MB of test memory still there, it is also the same app: iOS did not end it.
+  [ -n "$mb" ] && [ "$mb" -ge "${1:-0}" ] && [ "$mb" -lt $((${1:-0} + 300)) ] || fail "Ribbon 1 did not leave memory, or the app was ended: ${mb:-no line} MB"
 }
 # WebDriverAgent ends now and then: `ui` starts it again.
+filled() { app_log; grep -F 'test: filled' "$A" | tail -1 | sed 's/.*filled \([0-9]*\) MB.*/\1/'; }
+real_warning() { [ "$(count 'memory warning')" -gt "$1" ] || fail "iOS sent no memory warning of its own"; }  # COUNT before
 fresh() { ui up; open_app "$@"; }
 awake() { ui launch "$app"; sleep 1; }  # brings the app back as it was
 models() { wda tap "name == 'openSettings'"; sleep 1; wda tap "label BEGINSWITH 'Models'"; sleep 1; }
@@ -71,11 +74,15 @@ say "4. a dictation with too little memory to load ahead"
 fresh -testInput "$input"; sleep 1; models; delete; download_and_close
 fresh -testInput "$input" -testFreeMemory 900
 wait_count 'Ribbon 1 not made ready: NoRoom' 2 20
+warnings=$(count 'memory warning')
 awake; start_session; dictate 4-dictation-with-little-memory
+real_warning "$warnings"; dropped "$(filled)"
 
 say "5. only just enough memory to get ready"
 fresh -testInput "$input"; sleep 1; models; delete; download_and_close
+warnings=$(count 'memory warning')
 fresh -testFreeMemory 1020
 wait_count 'Ribbon 1 is ready' 3 40
-sleep 3; awake; models; shot 5-just-enough
+real_warning "$warnings"; dropped "$(filled)"
+awake; models; shot 5-just-enough
 app_log; cat "$A"
