@@ -1,0 +1,63 @@
+2026-12-28 07:44:02.067 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:44:40.807 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:44:57.409 test: filled 2456 MB, 903 MB free
+2026-12-28 07:44:57.612 Ribbon 1 not made ready: NoRoom()
+2026-12-28 07:45:02.921 test: 882 MB free at the least
+2026-12-28 07:45:13.085 memory warning, memory 75 MB, 3301 MB free
+2026-12-28 07:45:13.085 Ribbon 1 still loading, memory 75 MB, 3301 MB free
+2026-12-28 07:45:22.836 Ribbon 1 is ready, after 11.11 s, memory 604 MB, 2772 MB free
+2026-12-28 07:45:27.245 memory warning, memory 39 MB, 3337 MB free
+2026-12-28 07:45:27.246 Ribbon 1 not loaded, memory 39 MB, 3337 MB free
+2026-12-28 07:45:28.663 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:45:35.587 session ready
+2026-12-28 07:45:35.596 Ribbon 1 not loaded: NoRoom()
+2026-12-28 07:46:11.228 session recording
+2026-12-28 07:46:36.858 session transcribing
+2026-12-28 07:46:36.867 recorded 16.9 s, peak 0.418
+2026-12-28 07:46:37.986 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.29 s, transcribe 0.84 s, clean up 0.00 s | text 1.13 s after stop | voice model | memory 681 MB, 2695 MB free
+2026-12-28 07:46:37.986 session ready
+2026-12-28 07:47:00.429 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:47:15.431 session ready
+2026-12-28 07:47:19.492 memory warning, memory 73 MB, 3303 MB free
+2026-12-28 07:47:19.499 Ribbon 1 still loading, memory 74 MB, 3302 MB free
+2026-12-28 07:47:23.382 voice detector loaded in 7.95 s
+2026-12-28 07:47:23.595 Ribbon 1 loaded in 8.16 s, memory 669 MB, 2707 MB free
+2026-12-28 07:47:23.601 Ribbon 1 is ready, after 11.21 s, memory 127 MB, 3249 MB free
+2026-12-28 07:47:29.324 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:47:29.951 memory warning, memory 60 MB, 3316 MB free
+2026-12-28 07:47:29.983 Ribbon 1 not loaded, memory 53 MB, 3323 MB free
+2026-12-28 07:47:59.666 session recording
+2026-12-28 07:48:22.807 session transcribing
+2026-12-28 07:48:22.817 recorded 16.9 s, peak 0.418
+2026-12-28 07:48:23.301 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.05 s, transcribe 0.45 s, clean up 0.00 s | text 0.49 s after stop | voice model | memory 684 MB, 2692 MB free
+2026-12-28 07:48:23.301 session ready
+2026-12-28 07:48:46.405 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:49:05.845 test: filled 2456 MB, 903 MB free
+2026-12-28 07:49:06.039 Ribbon 1 not made ready: NoRoom()
+2026-12-28 07:49:11.372 test: 881 MB free at the least
+2026-12-28 07:49:13.285 session ready
+2026-12-28 07:49:13.288 Ribbon 1 not loaded: NoRoom()
+2026-12-28 07:49:13.527 voice detector loaded in 0.24 s
+2026-12-28 07:49:13.848 test: 857 MB free at the least
+2026-12-28 07:49:22.968 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:49:41.792 session recording
+2026-12-28 07:50:04.702 session transcribing
+2026-12-28 07:50:04.727 recorded 16.9 s, peak 0.418
+2026-12-28 07:50:05.351 test: 825 MB free at the least
+2026-12-28 07:50:10.935 memory warning, memory 2532 MB, 844 MB free
+2026-12-28 07:50:10.954 Ribbon 1 still loading, memory 2532 MB, 844 MB free
+2026-12-28 07:50:17.293 memory warning, memory 3106 MB, 270 MB free
+2026-12-28 07:50:17.299 Ribbon 1 still loading, memory 3106 MB, 270 MB free
+2026-12-28 07:50:17.350 test: 252 MB free at the least
+2026-12-28 07:50:17.844 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.05 s, transcribe 13.09 s, clean up 0.00 s | text 13.14 s after stop | voice model | memory 3133 MB, 243 MB free
+2026-12-28 07:50:17.851 test: 214 MB free at the least
+2026-12-28 07:50:17.852 session ready
+2026-12-28 07:50:39.674 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 07:51:05.287 test: filled 2336 MB, 1023 MB free
+2026-12-28 07:51:05.790 test: 967 MB free at the least
+2026-12-28 07:51:13.087 memory warning, memory 2404 MB, 972 MB free
+2026-12-28 07:51:13.089 Ribbon 1 still loading, memory 2404 MB, 972 MB free
+2026-12-28 07:51:16.848 memory warning, memory 2978 MB, 398 MB free
+2026-12-28 07:51:16.849 Ribbon 1 still loading, memory 2978 MB, 398 MB free
+2026-12-28 07:51:17.092 Ribbon 1 is ready, after 11.62 s, memory 2965 MB, 411 MB free
+2026-12-28 07:51:17.290 test: 381 MB free at the least

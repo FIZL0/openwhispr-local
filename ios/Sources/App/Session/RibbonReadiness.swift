@@ -41,7 +41,7 @@ final class RibbonReadiness: ObservableObject {
       let start = Date()
       do {
         try await RibbonTranscriber.shared.getReady()
-        AppLog.shared.add(String(format: "Ribbon 1 is ready, after %.2f s", -start.timeIntervalSinceNow))
+        AppLog.shared.add(String(format: "Ribbon 1 is ready, after %.2f s, ", -start.timeIntervalSinceNow) + memory())
       } catch { AppLog.shared.add("Ribbon 1 not made ready: \(error)") }  // the next opening tries again
       isGettingReady = false
       isReady = isInstalled && RibbonTranscriber.firstLoad.isDone

@@ -186,6 +186,9 @@ only its name is old. From the top:
 test build started with `-testPage`: the field `tryField`, the App Group the app found, and when the keyboard last opened.
 Without `-testPage` a test build shows the home screen as the person sees it.
 
+`TestMemory.swift` is the test launch argument `-testFreeMemory MB` (test builds only). It fills the app's memory until iOS
+allows only that much more (`docs/device-testing.md`, section 5).
+
 The app has one log: `Documents/app-log.txt` (`AppLog`). The Debug screen shows it, and the Files app can read the file.
 
 ## The dictation session

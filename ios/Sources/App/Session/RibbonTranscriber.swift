@@ -19,6 +19,9 @@ actor RibbonTranscriber: LocalTranscriber {
   /// Whether Ribbon 1 is loaded, for the memory budget; read from other threads.
   nonisolated let isLoaded = Flag()
 
+  /// Its load is running: a memory warning lets that end.
+  var isLoading: Bool { loading != nil && !isLoaded.value }
+
   static let firstLoad = RibbonFirstLoad(
     note: URL.cachesDirectory.appendingPathComponent("ribbon-1-loaded"), unpackedMark: ModelFiles.ribbonMark,
     system: ProcessInfo.processInfo.operatingSystemVersionString + ", "
