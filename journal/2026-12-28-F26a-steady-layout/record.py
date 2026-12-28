@@ -44,7 +44,8 @@ def main_button(shot):
     im = Image.open(shot).convert("RGB")
     w, h = im.size
     green = [(x, y) for y in range(h // 2, h, 4) for x in range(w // 2, w, 4)
-             if all(abs(c - want) < 14 for c, want in zip(im.getpixel((x, y)), (76, 194, 160)))]
+             # A screenshot has the screen's colours, so not quite KeyboardColor.accent.
+             if (p := im.getpixel((x, y))) and 170 < p[1] < 215 and p[1] - p[0] > 60 and p[1] - p[2] > 15]
     if len(green) < 100:
         sys.exit("no green button in " + shot)
     xs, ys = zip(*green)

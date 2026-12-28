@@ -12,6 +12,7 @@ final class KeyboardViewController: UIInputViewController {
 
   private let languageButton = UIButton(type: .system)
   private let modePicker = UISegmentedControl()
+  private lazy var modeBox = row([modePicker])
   private let waveform = WaveformView()
   private let message = FadingStack()
   private let sideButton = FadingButton()
@@ -279,11 +280,11 @@ final class KeyboardViewController: UIInputViewController {
     languageButton.isUserInteractionEnabled = can
     languageButton.accessibilityTraits = can ? .button : [.button, .notEnabled]
     modePicker.isUserInteractionEnabled = can
-    // Its two halves are elements of their own, which know nothing of the picker's traits: it speaks for them.
-    modePicker.isAccessibilityElement = !can
-    modePicker.accessibilityLabel = can ? nil : "Mode"
-    modePicker.accessibilityValue = can ? nil : modePicker.titleForSegment(at: max(0, modePicker.selectedSegmentIndex))
-    modePicker.accessibilityTraits = can ? .none : [.button, .notEnabled]
+    // Its two halves stay elements of their own whatever is set on the picker, so what is around it speaks for them.
+    modeBox.isAccessibilityElement = !can
+    modeBox.accessibilityLabel = "Mode"
+    modeBox.accessibilityValue = modePicker.titleForSegment(at: max(0, modePicker.selectedSegmentIndex))
+    modeBox.accessibilityTraits = [.button, .notEnabled]
   }
 
   private func refreshPickers() {
@@ -368,7 +369,7 @@ final class KeyboardViewController: UIInputViewController {
 
     let spacer = UIView()
     spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-    let top = row([icon, languageButton, spacer, modePicker])
+    let top = row([icon, languageButton, spacer, modeBox])
 
     message.isUserInteractionEnabled = false
     dictateButton.addAction(UIAction { [weak self] _ in self?.tapMain() }, for: .touchUpInside)
