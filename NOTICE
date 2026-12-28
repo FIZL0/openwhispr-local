@@ -85,6 +85,10 @@ Copied and patched code (in this repo, under ios/):
   ReturnTarget.swift are from Dictus (https://github.com/getdictus/dictus-ios), DictusCore/Sources/DictusCore/
   KnownAppSchemes.swift (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions. The terms are those of the
   notice above.
+- ios/Sources/Keyboard/DotScope.swift and DotScopeShader.metal: copied from Hex (https://github.com/anomalyco/hex),
+  ios/HEXShared/ (commit 00ff25e), the first with small changes. DictationDots.swift beside them sets them up as Hex's
+  KeyboardSurface.swift does. MIT License, Copyright (c) 2026 Christopher Langton. The terms are those of the notice
+  above.
 - ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
   (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m
   (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.

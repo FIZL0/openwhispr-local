@@ -183,3 +183,9 @@ _Said_: first-run setup
 _On screen_: Go through setup again
 _In code_: ios/Sources/App/Onboarding, Setup, SetupStep
 _Avoid_: onboarding, wizard, tutorial
+
+**Dots**:
+The field of small dots in the dictation keyboard that lies still at rest, follows the voice while you speak and flows while the text is made. Taken from Hex.
+_Said_: the waveform
+_In code_: DictationDots, DotScope
+_Avoid_: waveform, bars, visualizer
