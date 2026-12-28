@@ -10,7 +10,12 @@ installed() { wda wait "name == 'status $1' AND (label CONTAINS 'downloaded' OR 
 get() {  # get TITLE ID SECS
   if installed "$2" 2 2>/dev/null; then return; fi
   wda tap "label == 'Download $1'" 5
-  installed "$2" "$3"
+  local end=$((SECONDS + $3))
+  # WebDriverAgent sometimes ends during a long download: start it again and bring the app back.
+  until installed "$2" 10 2>/dev/null; do
+    [ "$SECONDS" -lt "$end" ] || fail "$1 was not downloaded"
+    wda wait "name == 'status $2'" 2 >/dev/null 2>&1 || { ui up || true; ui launch "$app" || true; sleep 2; }
+  done
 }
 say "downloading the models"
 open_app; wda tap "name == 'openSettings'"; wda tap "label BEGINSWITH 'Models'"; sleep 1
@@ -23,6 +28,7 @@ open_app -testInput test-input.wav; wda tap "name == 'openMeetings'"; wda tap "n
 wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 3 2>/dev/null || true
 wda wait "name == 'meetingElapsed'" 20
 sleep "${MEETING_SECS:-150}"
+ui launch "$app"; sleep 1  # also starts WebDriverAgent again when it has ended
 wda tap "name == 'endMeeting'"
 wait_log ': 2 speakers in' 120
 # The summary takes about 17 s from here on.
