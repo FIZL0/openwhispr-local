@@ -57,7 +57,15 @@ meeting after the other; `MeetingFinisher`'s own queue only runs on the iPhone.
 
 ## On the Test iPhone (iPhone 15 Pro, iOS 27)
 
-TODO-DEVICE
+`iphone.sh` recorded two meetings (40 s and 30 s) in a test build of the final code, where the first speaker search and
+the first Summary model request never return (`-testFinishHangs`). `app-log.txt` and `iphone.png` are from that run:
+
+- The first meeting's speakers were let go of at 15:19:17, and its summary was begun.
+- That summary was let go of at 15:29:43, after its 600 s. The meeting said "The summary could not be written."
+- The second meeting followed at once: speakers in 1.2 s, summary in 18.8 s.
+- A tap on "Write the summary" then gave the first meeting its speakers and its summary, in 8 s.
+
+The script passed, and the app was removed again.
 
 ## Not verified
 
