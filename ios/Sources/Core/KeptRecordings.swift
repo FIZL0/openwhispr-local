@@ -16,6 +16,12 @@ struct KeptRecordings: Sendable {
 
   func keep(_ audio: DictationAudio, as recording: KeptRecording) throws {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    #if os(iOS)
+    // As with meetings, a voice does not go into iCloud backups.
+    var folder = directory, values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try? folder.setResourceValues(values)
+    #endif
     try audio.wav().write(to: file(recording.dictation, "wav"), options: .atomic)
     // Last: a recording is there once this is.
     try JSONEncoder().encode(recording).write(to: file(recording.dictation, "json"), options: .atomic)

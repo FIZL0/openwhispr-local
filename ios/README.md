@@ -169,9 +169,12 @@ The settings and the model downloads are in `Sources/App/Settings`.
 ## Recent
 
 The Recent list shows the dictations the keyboard never confirmed inserting, once they are over 30 s old
-(`PendingResultStore.recent` in `Sources/Core/PendingResult.swift`). It is not a history of all dictations.
+(`PendingResultStore.recent` in `Sources/Core/PendingResult.swift`). It is not a history of all dictations. Above them
+it lists the kept recordings, the ones that gave no text (below, in "The dictation session").
 
 - `RecentRow`: the row on the home screen, always there, with the count when there are any. A new home screen must keep it.
+- `KeptRecordingsSection.swift`: the kept recordings, each with its time and length, Try again and Delete. Try again
+  turns the recording into text, which then shows below; it is never inserted by itself. Delete asks first.
 - `RecentView`: each dictation with its time, its text, the raw transcript ("As it was heard") when it differs, Copy, and Delete. Delete asks first and calls `PendingResultStore.confirm`. An empty state when there is none. It reads the store again every 2 s while on screen, because the keyboard changes it too.
 - `RecentDictations.swift`: what is listed, with no iOS calls, so `tests/RecentTests.swift` runs it on Linux. It leaves out the dictation being cleaned up now, whose id it reads from the session's last `SessionState` message. An entry with an empty text shows and copies its raw transcript.
 
@@ -206,6 +209,10 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 
 - `SessionController.swift`: the session. It answers the start and stop messages, runs each recording through the
   speech gate and the pipeline, and ends the session when it is idle. It holds no iOS calls, so the Linux tests run it.
+  It also ends work that hangs (`endWorkThatHangs`, the once-a-second tick).
+- `Sources/Core/SpeechLimits.swift`: how long each step of a dictation may take (below).
+- `Sources/Core/KeptRecordings.swift`: the recordings that gave no text, in `Recordings/` in the App Group folder, excluded
+  from backup (below).
 - `LiveChunks.swift`: "Clean up while I talk" (below): the stretches of speech worked on during the recording, and what
   is left after Stop.
 - `DictationSession.swift`: the app's one session, with the real microphone and models. It is made at launch, and it
@@ -263,6 +270,20 @@ The flow of one dictation:
    confirms it inserted the text.
 7. The session ends after the idle timeout (`AppSettings.idleTimeout`, 5 minutes by default), or with End session on
    the Debug screen.
+
+Each step has a limit (`SpeechLimits.swift`), so a model that hangs in Core ML cannot keep the keyboard waiting. The
+voice detector gets 10 s plus a tenth of the recording; then the speech gate goes by loudness. Ribbon 1 gets 20 s plus
+half the recording, and 60 s more when it is not loaded yet. A model that does not return is let go of
+(`LocalTranscriber.giveUp`, `RibbonTranscriber.giveUp`), and the next dictation loads a fresh one. The next session waits
+at most 5 s for the last one's models to be dropped. A transcription cancelled after 5 s while Ribbon 1 is loaded counts
+as hung too. Behind all of them, a whole dictation ends at 240 s plus 3 times the recording's length
+(`SessionController.endWorkThatHangs`), and inserts the raw transcript if there is one.
+
+When a recording gives no text (a limit reached, or transcription failed), it is kept: a wav and a json in `Recordings/`
+(`KeptRecordings.swift`). The keyboard then says "Turning speech into text took too long. The recording is in Recent."
+(or the failure, with the same ending), and Recent lists it with Try again and Delete. A discarded recording is never
+kept. Try again gives the recording another go; its text goes to Recent, dated when it was said, so it is never inserted
+by itself. The recording is deleted once its text is saved.
 
 With "Clean up while I talk" on (Settings > Dictation, `AppSettings.cleansWhileTalking`, off by default), each stretch
 of speech that ends in a pause goes through the speech gate and the pipeline during the recording. A stretch is at least
@@ -375,7 +396,8 @@ list (seen on iOS 27), so it is only the second try. A hint is the last. `App-pr
 The message that the microphone is not allowed is kept in the App Group: a keyboard that appears within 30 s of the app
 saying it shows it again, until the person taps Open Settings or Dictate. Someone who allows the microphone another way
 within those 30 s still sees it, and Open Settings clears it. Other errors are said once,
-except when the app was just being opened over the keyboard: then the next keyboard says them again.
+except when the app was just being opened over the keyboard: then the next keyboard says them again. When the message
+with the error got lost, the keyboard reads it as soon as it sees the session is ready (`DictationRemote.follow`).
 
 When it opens, it stamps the time in the App Group defaults. The test page shows that time, and the device test checks
 it (`docs/device-testing.md`, section 1).

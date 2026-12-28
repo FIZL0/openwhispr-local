@@ -183,3 +183,10 @@ _Said_: first-run setup
 _On screen_: Go through setup again
 _In code_: ios/Sources/App/Onboarding, Setup, SetupStep
 _Avoid_: onboarding, wizard, tutorial
+
+**Kept recording**:
+A dictation's sound that could not be turned into text. It is in Recent, to try again or delete.
+_Said_: the recording
+_On screen_: Not turned into text yet
+_In code_: KeptRecordings, KeptRecordingsSection, SessionController.retry
+_Avoid_: failed dictation, audio backup
