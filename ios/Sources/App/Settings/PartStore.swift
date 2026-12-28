@@ -27,7 +27,19 @@ struct PartStore {
   /// Whether a download was begun and not finished or thrown away.
   var isStarted: Bool { FileManager.default.fileExists(atPath: folder.path) }
 
-  func begin() throws { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+  /// Begins it, or goes on with it after a stop.
+  func begin() throws {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    if isStopped { try FileManager.default.removeItem(at: stopMark) }
+  }
+
+  /// Whether it waits for the person: they paused it, or it failed. One that was only cut off, as when iOS closes the
+  /// app and cancels its downloads, goes on at the next launch.
+  var isStopped: Bool { FileManager.default.fileExists(atPath: stopMark.path) }
+
+  func stop() { if isStarted { try? Data().write(to: stopMark) } }
+
+  private var stopMark: URL { folder.appendingPathComponent("stopped") }
 
   func discard() throws { if isStarted { try FileManager.default.removeItem(at: folder) } }
 
@@ -53,6 +65,13 @@ struct PartStore {
 
   /// How much of the model is here.
   func bytesHere() -> Int64 { files.reduce(0) { $0 + $1.bytes } - missing().reduce(0) { $0 + $1.bytes } }
+
+  /// The same with what has come of the parts under way. One that is here already is not counted twice: after a restart
+  /// iOS can still name it as under way.
+  func bytesHere(with received: [Part: Int64]) -> Int64 {
+    let missing = missing()
+    return files.reduce(0) { $0 + $1.bytes } - missing.reduce(0) { $0 + $1.bytes - min($1.bytes, max(0, received[$1] ?? 0)) }
+  }
 
   /// Takes a part that has landed at `temporary`. One of the wrong size is refused.
   func add(_ part: Part, from temporary: URL) throws {

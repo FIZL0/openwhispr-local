@@ -2,8 +2,9 @@ import Foundation
 import UIKit
 
 /// Downloads, keeps and deletes the models, only ever on the person's tap. iOS does the downloading outside the app
-/// (a background URLSession), so it goes on while the app is in the background or closed by iOS. What is there after a
-/// pause, a lost connection or a restart is kept (`PartStore`). Each file is checked against its pinned sha256 before
+/// (a background URLSession), so it goes on while the app is in the background or closed by iOS. One they began and did
+/// not pause also goes on at the next launch, when iOS had cancelled it. What is there after a pause, a lost connection
+/// or a restart is kept (`PartStore`). Each file is checked against its pinned sha256 before
 /// it goes into the models folder.
 final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  // all but `states` is used on `work` only
   enum State: Equatable {
@@ -40,6 +41,8 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   private var inBackground = false
   /// Taps from before iOS said what it was still downloading.
   private var waiting: [() -> Void]? = []
+  /// Parts that iOS said had ended before that.
+  private var endedEarly: [(task: URLSessionTask, error: Error?)] = []
 
   private static let sessionID = "com.ryha.openwhisprlocal.models"
   /// Parts under way at a time while the app is open. What those have can be lost, so they are few.
@@ -113,6 +116,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   func pause(_ item: ModelItem) {
     onWork { [self] in
       guard isRunning(item) else { return report(item) }
+      store(item).stop()
       for (part, task) in tasks[item.id] ?? [:] {
         if received[item.id]?[part] ?? 0 > 0 {
           task.suspend()
@@ -161,21 +165,37 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
 
   /// At launch: takes over the downloads iOS kept going, and finishes the ones that came in whole meanwhile.
   private func pickUp(_ running: [URLSessionTask]) {
-    for task in running where task.state == .running || task.state == .suspended {
+    // A completed one came in while the app was closed. It is under way until iOS hands it over, just after this:
+    // left out, its part would be fetched again, and with all of them completed the download would look stopped.
+    let early = endedEarly
+    endedEarly = []
+    let known = running.filter { task in !early.contains { $0.task === task } } + early.map(\.task)
+    for task in known where task.state != .canceling {
       guard let (item, part) = Self.parse(task), store(item).isStarted else { task.cancel(); continue }
+      // One that was cancelled and has not been handed over yet can be of the same part as one that runs.
+      if let other = tasks[item.id]?[part], other.state == .running || other.state == .suspended { continue }
       tasks[item.id, default: [:]][part] = task
       received[item.id, default: [:]][part] = task.countOfBytesReceived
     }
     for item in ModelItem.all {
       let mine = (tasks[item.id] ?? [:]).values
-      if !mine.isEmpty, mine.allSatisfy({ $0.state == .suspended }) { held.insert(item.id) }
-      if isRunning(item) { fetchNext(of: item) }
+      let store = store(item)
+      if store.isStopped {
+        // The mark decides: the app can have been closed between writing it and telling iOS.
+        // iOS counts suspends: one too many, and Resume would not start it.
+        for task in mine where task.state == .running { task.suspend() }
+        if !mine.isEmpty { held.insert(item.id) }
+      } else if store.isStarted, !item.isInstalled(in: folder) {
+        for task in mine where task.state == .suspended { task.resume() }
+        fetchNext(of: item)
+      }
       // Closed between putting a model in place and throwing its download away.
-      if mine.isEmpty, item.isInstalled(in: folder) { try? store(item).discard() }
+      if mine.isEmpty, item.isInstalled(in: folder) { try? store.discard() }
       settle(item)
     }
     let taps = waiting ?? []
     waiting = nil
+    for ended in early { urlSession(session, task: ended.task, didCompleteWithError: ended.error) }
     for tap in taps { tap() }
   }
 
@@ -220,6 +240,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
 
   private func fail(_ item: ModelItem, _ message: String) {
     stop(item)
+    store(item).stop()
     messages[item.id] = message
     report(item)
   }
@@ -244,7 +265,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   /// The parts that are here, and what has come of those under way or held.
   private func bytesHere(_ item: ModelItem) -> Int64 {
     let under = tasks[item.id] ?? [:]
-    return store(item).bytesHere() + (received[item.id] ?? [:]).reduce(0) { $0 + (under[$1.key] == nil ? 0 : $1.value) }
+    return store(item).bytesHere(with: (received[item.id] ?? [:]).filter { under[$0.key] != nil })
   }
 
   /// Checks what came, puts it in place and throws the rest away.
@@ -317,11 +338,8 @@ extension ModelDownloads: URLSessionDownloadDelegate {
 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
     guard let (item, part) = Self.parse(task) else { return }
-    guard tasks[item.id]?[part] === task else {
-      // One we stopped, or one that came in while the app was closed: iOS tells of those only after `pickUp`.
-      if waiting == nil { settle(item) }
-      return
-    }
+    if waiting != nil { return endedEarly.append((task, error)) }
+    guard tasks[item.id]?[part] === task else { return settle(item) }  // one we stopped
     tasks[item.id]?[part] = nil
     received[item.id]?[part] = nil
     let store = store(item)
@@ -337,7 +355,13 @@ extension ModelDownloads: URLSessionDownloadDelegate {
       let status = (task.response as? HTTPURLResponse)?.statusCode ?? 0
       let tried = (retries[item.id]?[part] ?? 0) + 1
       retries[item.id, default: [:]][part] = tried
-      if tried <= Self.maxRetries, error == nil ? status >= 500 || status == 429 : (error as? URLError)?.code != .cancelled {
+      if tried <= Self.maxRetries, (error as? URLError)?.code == .cancelled {
+        // Not by us: iOS cancels them all when it closes the app because a switch of it changed in Settings, and when
+        // the person closes it in the app switcher.
+        fetchNext(of: item)
+        return report(item)
+      }
+      if tried <= Self.maxRetries, error != nil || status >= 500 || status == 429 {
         return fetch(part, of: item, after: Double(tried) * 2)
       }
       let saved = status == 200 || status == 206
