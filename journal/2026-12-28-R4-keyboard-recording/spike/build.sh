@@ -203,6 +203,7 @@ printf 'APPL????' > "$app/PkgInfo"
 cp icon/AppIcon60x60@2x.png icon/AppIcon60x60@3x.png "$app/"
 # About shows these: the licenses ask that they come with the app.
 cp ../NOTICE "$app/NOTICE.txt"
+cp -R clips "$app/clips"
 cp ../docs/licenses/Apache-2.0.txt "$app/Apache-2.0.txt"
 if [ "$mode" = --device ]; then
   # zsign puts one set of entitlements on the app and the keyboard, so both get the profile's App Group.

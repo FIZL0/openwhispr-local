@@ -1,0 +1,16 @@
+1798482035.195 app pid 856 [mem 4 MB, free 3371 MB] app launch -testPage -testReset -testKeepModels mic=1970168948
+1798482061.461 app pid 861 [mem 3 MB, free 3372 MB] app launch -testPage mic=1970168948
+1798482066.444 kb  pid 863 [mem 7 MB, free 169 MB] viewDidLoad
+1798482066.482 kb  pid 863 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1970168948
+1798482066.597 kb  pid 863 [mem 15 MB, free 161 MB] web capability mic=false audio=true
+1798482066.597 kb  pid 863 [mem 15 MB, free 161 MB] web view prepared, page loaded in 0.12 s
+1798482086.487 kb  pid 871 [mem 7 MB, free 169 MB] viewDidLoad
+1798482086.525 kb  pid 871 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1970168948
+1798482086.629 kb  pid 871 [mem 14 MB, free 162 MB] web capability mic=false audio=true
+1798482086.629 kb  pid 871 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.10 s
+1798482099.153 kb  pid 871 [mem 14 MB, free 162 MB] pid 871 limit=176 MB ram=7681 MB
+1798482104.785 kb  pid 871 [mem 14 MB, free 162 MB] rec prepared micPermission=1970168948
+1798482104.795 kb  pid 871 [mem 14 MB, free 162 MB] capture FAILED: TypeError: undefined is not an object (evaluating 'navigator.mediaDevices.getUserMedia')
+1798482105.790 kb  pid 871 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482106.790 kb  pid 871 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482107.790 kb  pid 871 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true

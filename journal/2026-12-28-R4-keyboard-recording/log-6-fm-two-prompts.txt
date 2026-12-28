@@ -1,0 +1,18 @@
+1798483199.326 app pid 987 [mem 4 MB, free 3371 MB] app launch -testPage -testReset -testKeepModels mic=1735552628
+1798483295.538 kb  pid 1000 [mem 7 MB, free 169 MB] viewDidLoad
+1798483295.579 kb  pid 1000 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1735552628
+1798483295.703 kb  pid 1000 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798483295.703 kb  pid 1000 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.12 s
+1798483311.138 kb  pid 1000 [mem 14 MB, free 162 MB] fm…
+1798483311.154 kb  pid 1000 [mem 15 MB, free 161 MB] fm: availability=available en=true languages=24
+1798483314.114 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 2.96 s: So I think we should meet on Tuesday—no, wait, Wednesday at three pm to go over the budget.
+1798483315.149 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 1.03 s: Hey, can you send me the report when you get a chance? I need it before Friday, thanks.
+1798483315.976 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 0.83 s: What time does the pharmacy close tonight?
+1798483316.959 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 0.98 s: The main problem is that the login page times out after thirty seconds. We should raise that to two minutes.
+1798483318.126 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 1.17 s: Remind me to buy milk, eggs, and bread. Oh, and also scratch the bread. We have some.
+1798483319.582 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.46 s: We should meet on Wednesday at 3:00 PM to go over the budget.
+1798483320.876 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.29 s: Can you send me the report before Friday?
+1798483322.190 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.31 s: What time does the pharmacy close tonight?
+1798483323.747 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.56 s: Okay, so the main problem is that the login page times out after thirty seconds, and we should probably raise that to two minutes.
+1798483325.248 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.50 s: Remind me to buy milk, eggs, and bread. Also, scratch the bread.
+1798483325.249 kb  pid 1000 [mem 16 MB, free 160 MB] fm done
