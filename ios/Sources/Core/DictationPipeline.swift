@@ -194,8 +194,8 @@ actor DictationPipeline {
   }
 
   /// The app got a memory warning: frees the loaded model and steps down one size for the rest of the session. With
-  /// no smaller model downloaded it keeps the size, and loads it again for the next dictation. Returns the model it
-  /// freed.
+  /// no smaller model downloaded it keeps the size, and tries to load it again for the next dictation: the cleaner may
+  /// refuse for a while (`CleanupResidency`), and the raw text is then inserted. Returns the model it freed.
   @discardableResult
   func memoryWarning() async -> CleanupModel? {
     guard let model = current else { return nil }

@@ -53,7 +53,7 @@ enum RibbonTest {
       let tLoad = CFAbsoluteTimeGetCurrent()
       let models = try await Task.detached(priority: .userInitiated) { try loadOffline(from: dir) }.value
       let blankId = (models.vocabulary.keys.max() ?? -1) + 1
-      let manager = AsrManager(config: ASRConfig(tdtConfig: TdtConfig(blankId: blankId)))
+      let manager = AsrManager(config: ASRConfig(tdtConfig: TdtConfig(blankId: blankId), parallelChunkConcurrency: 1))
       try await manager.loadModels(models)
       await log.add("load: \(Spike.seconds(since: tLoad)), blank ID \(blankId)")
       await log.add(Spike.memoryLine("after load"))
@@ -83,15 +83,16 @@ enum RibbonTest {
       config.computeUnits = units
       return try MLModel(contentsOf: dir.appendingPathComponent(name), configuration: config)
     }
+    let units: MLComputeUnits = RibbonUnits.current == .cpuOnly ? .cpuOnly : .cpuAndNeuralEngine
     let json = try JSONSerialization.jsonObject(with: Data(contentsOf: dir.appendingPathComponent(ModelNames.ASR.vocabularyFile)))
     guard let raw = json as? [String: String] else { throw CocoaError(.fileReadCorruptFile) }
     var vocabulary: [Int: String] = [:]
     for (k, v) in raw { if let id = Int(k) { vocabulary[id] = v } }
     return AsrModels(
-      encoder: try load(ModelNames.ASR.encoderFile, .cpuAndNeuralEngine),
+      encoder: try load(ModelNames.ASR.encoderFile, units),
       preprocessor: try load(ModelNames.ASR.preprocessorFile, .cpuOnly),
-      decoder: try load(ModelNames.ASR.decoderFile, .cpuAndNeuralEngine),
-      joint: try load(ModelNames.ASR.jointV3File, .cpuAndNeuralEngine),
+      decoder: try load(ModelNames.ASR.decoderFile, units),
+      joint: try load(ModelNames.ASR.jointV3File, units),
       configuration: AsrModels.defaultConfiguration(),
       vocabulary: vocabulary,
       version: .v3

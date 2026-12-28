@@ -14,6 +14,9 @@ struct SpikeApp: App {
     _ = DictationSession.shared  // answers the keyboard from here on
     _ = MeetingRecorder.shared  // picks up a meeting that was cut off
     MeetingFinisher.shared.start()  // and speakers and summaries that are still to come
+    TestInput.onMemoryWarning {
+      NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: UIApplication.shared)
+    }
   }
 }
 

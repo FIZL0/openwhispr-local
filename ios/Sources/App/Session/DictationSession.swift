@@ -24,7 +24,13 @@ final class DictationSession: ObservableObject {
     let log: @Sendable (String) -> Void = { line in Task { @MainActor in AppLog.shared.add(line) } }
     let residency = CleanupResidency()
     let cleaner = LlamaCleaner(
-      fits: { residency.mayLoad($0, now: Date()) && MemoryBudget.allowsNow($0) }, log: log)
+      fits: { model in
+        guard residency.mayLoad(model, now: Date()) else {
+          log("\(model.title): too soon after a memory warning")
+          return false
+        }
+        return MemoryBudget.allowsNow(model)
+      }, log: log)
     controller = SessionController(.init(
       capture: Microphone(), pipeline: DictationPipeline(transcriber: ribbon, cleaner: cleaner),
       channel: IPCChannel(defaults: AppGroup.defaults ?? .standard, notifier: DarwinNotifier()),

@@ -7,7 +7,8 @@ import Foundation
 /// When a model has to leave memory, and when it may come back. `MemoryBudget` says whether it fits.
 ///
 /// A memory warning drops the model, but never under a dictation that is being worked on: then it goes when that ends.
-/// For a while after a warning nothing is loaded ahead of its use, so the app is not driven straight into the next one.
+/// For a while after a warning the app is cooling down: what the warning dropped is not loaded again ahead of its use,
+/// so the app is not driven straight into the next one.
 struct ModelResidency: Sendable {
   /// Upstream's keyboard waits 5 minutes. The app may use far more memory than a keyboard, so it waits less.
   static let coolDown: TimeInterval = 60
@@ -51,7 +52,7 @@ struct ModelResidency: Sendable {
 
 /// The cleanup model's `ModelResidency`, shared by the session, which tells it what happens, and the cleaner, which
 /// asks it before it loads. While it cools down, the size a warning dropped, and anything larger, stays out; a smaller
-/// one may load at once.
+/// one may load at once. A warning that found no cleanup model loaded keeps none out: `MemoryBudget` alone decides.
 final class CleanupResidency: @unchecked Sendable {
   private let lock = NSLock()
   private var residency = ModelResidency()
