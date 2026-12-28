@@ -195,8 +195,6 @@ cp "$out/$name" "$app/$name"
 # With the ggml_cpu_* frameworks, of which the app opens the one for the phone's chip.
 cp -R "$llama"/*.framework "$app/Frameworks/"
 rm -rf "$app/Frameworks/llama.framework/Headers" "$app/Frameworks/llama.framework/Modules"
-# The device tests' speech: 16.9 s of English speech from FluidAudio's own tests (Apache-2.0, NOTICE).
-cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav" "$app/ribbon-sample.wav"
 plist Bundle/App-Info.plist "$app/Info.plist"
 ents Bundle/App.entitlements "$out/$name.entitlements"
 printf 'APPL????' > "$app/PkgInfo"
@@ -212,6 +210,8 @@ if [ "$mode" = --device ]; then
   for f in "$sign_dir/cert.pem" "$sign_dir/key.pem" "$sign_dir/app.mobileprovision" "$zsign"; do
     [ -f "$f" ] || { echo "ios build: --device needs $f" >&2; exit 1; }
   done
+  # The device tests' speech: 16.9 s of English speech from FluidAudio's own tests (Apache-2.0, NOTICE).
+  cp "$fa/Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav" "$app/ribbon-sample.wav"
   if [ -n "${OWL_TEST_WAV:-}" ]; then cp "$OWL_TEST_WAV" "$app/test-input.wav"; fi
   python3 -I device_sign.py "$sign_dir/app.mobileprovision" "$bundle_id" "$out/device.entitlements" \
     "$app/Info.plist" "$appex/Info.plist" "$activity/Info.plist"
