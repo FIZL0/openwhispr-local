@@ -1,0 +1,661 @@
+1798482151.608 app pid 884 [mem 4 MB, free 3371 MB] app launch -testPage -testReset -testKeepModels mic=1970168948
+1798482274.879 kb  pid 894 [mem 7 MB, free 169 MB] viewDidLoad
+1798482274.918 kb  pid 894 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1970168948
+1798482275.022 kb  pid 894 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798482275.023 kb  pid 894 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.10 s
+1798482291.500 kb  pid 894 [mem 14 MB, free 162 MB] rec prepared micPermission=1970168948
+1798482292.506 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482293.506 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482294.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482295.506 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482296.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482297.506 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482298.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482299.506 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482300.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482301.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482302.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482303.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482304.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=0 audio=0.0 s peak=0.0 inWindow=true
+1798482305.136 kb  pid 894 [mem 14 MB, free 162 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482305.136 kb  pid 894 [mem 14 MB, free 162 MB] page state cause=statechange context=running muted=false ended=false
+1798482305.239 kb  pid 894 [mem 15 MB, free 161 MB] first audio +13761 ms after touch-down (start +85, web view -16496, page -16392, script +88, devices +92, getUserMedia +13711, microphone +13711, audio +13721, started +13721, first buffer +13825)
+1798482305.360 kb  pid 894 [mem 15 MB, free 161 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482305.370 kb  pid 894 [mem 15 MB, free 161 MB] notification NSExtensionHostDidBecomeActiveNotification 
+1798482305.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=5 audio=0.3 s peak=0.00047123453 inWindow=true
+1798482306.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=20 audio=1.3 s peak=0.0013873496 inWindow=true
+1798482307.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=36 audio=2.3 s peak=0.0013873496 inWindow=true
+1798482308.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=52 audio=3.3 s peak=0.0013873496 inWindow=true
+1798482309.504 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=67 audio=4.3 s peak=0.0013873496 inWindow=true
+1798482310.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=83 audio=5.3 s peak=0.0013873496 inWindow=true
+1798482311.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=98 audio=6.3 s peak=0.0013873496 inWindow=true
+1798482312.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=114 audio=7.3 s peak=0.0013873496 inWindow=true
+1798482313.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=130 audio=8.3 s peak=0.0013873496 inWindow=true
+1798482314.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=145 audio=9.3 s peak=0.0013873496 inWindow=true
+1798482315.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=161 audio=10.3 s peak=0.0013873496 inWindow=true
+1798482316.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=177 audio=11.3 s peak=0.0013873496 inWindow=true
+1798482317.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=192 audio=12.3 s peak=0.0013873496 inWindow=true
+1798482318.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=208 audio=13.3 s peak=0.0013873496 inWindow=true
+1798482319.505 kb  pid 894 [mem 14 MB, free 162 MB] tick: chunks=223 audio=14.3 s peak=0.0013873496 inWindow=true
+1798482320.346 kb  pid 894 [mem 14 MB, free 162 MB] stop: 15.2 s, 237 chunks, peak 0.0013873496
+1798482320.433 kb  pid 894 [mem 15 MB, free 161 MB] capture stopped
+1798482328.049 kb  pid 894 [mem 14 MB, free 162 MB] rec prepared micPermission=1735552628
+1798482328.322 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482328.323 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482328.423 kb  pid 894 [mem 16 MB, free 160 MB] first audio +398 ms after touch-down (start +87, web view -53043, page -52938, script +90, devices +236, getUserMedia +352, microphone +352, audio +361, started +361, first buffer +462)
+1798482329.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=10 audio=0.6 s peak=0.00087653386 inWindow=true
+1798482330.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=26 audio=1.7 s peak=0.0011250372 inWindow=true
+1798482331.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=42 audio=2.7 s peak=0.0011250372 inWindow=true
+1798482332.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=57 audio=3.6 s peak=0.0011250372 inWindow=true
+1798482333.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=73 audio=4.7 s peak=0.0011250372 inWindow=true
+1798482334.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=88 audio=5.6 s peak=0.0011250372 inWindow=true
+1798482335.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=104 audio=6.7 s peak=0.0037980052 inWindow=true
+1798482336.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=120 audio=7.7 s peak=0.0037980052 inWindow=true
+1798482337.051 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=135 audio=8.6 s peak=0.0037980052 inWindow=true
+1798482338.052 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=151 audio=9.7 s peak=0.0037980052 inWindow=true
+1798482339.053 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=167 audio=10.7 s peak=0.06670773 inWindow=true
+1798482339.833 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.5 s, 179 chunks, peak 0.06670773
+1798482339.906 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482349.353 kb  pid 894 [mem 16 MB, free 160 MB] rec prepared micPermission=1735552628
+1798482349.518 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482349.519 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482349.614 kb  pid 894 [mem 16 MB, free 160 MB] first audio +285 ms after touch-down (start +88, web view -74347, page -74242, script +90, devices +101, getUserMedia +240, microphone +240, audio +251, started +252, first buffer +349)
+1798482350.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=12 audio=0.8 s peak=0.0005207284 inWindow=true
+1798482351.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=28 audio=1.8 s peak=0.0014038219 inWindow=true
+1798482352.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=43 audio=2.8 s peak=0.0014038219 inWindow=true
+1798482353.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=59 audio=3.8 s peak=0.0014038219 inWindow=true
+1798482354.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=75 audio=4.8 s peak=0.0014038219 inWindow=true
+1798482355.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=90 audio=5.8 s peak=0.0014038219 inWindow=true
+1798482356.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=106 audio=6.8 s peak=0.0014038219 inWindow=true
+1798482357.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=121 audio=7.7 s peak=0.0014038219 inWindow=true
+1798482358.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=137 audio=8.8 s peak=0.0029295264 inWindow=true
+1798482359.356 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=153 audio=9.8 s peak=0.0033475724 inWindow=true
+1798482360.357 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=168 audio=10.8 s peak=0.0033697775 inWindow=true
+1798482361.263 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.6 s, 182 chunks, peak 0.0036536772
+1798482361.356 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482370.748 kb  pid 894 [mem 16 MB, free 160 MB] rec prepared micPermission=1735552628
+1798482370.914 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482370.916 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482371.010 kb  pid 894 [mem 16 MB, free 160 MB] first audio +285 ms after touch-down (start +87, web view -95742, page -95638, script +90, devices +102, getUserMedia +236, microphone +236, audio +253, started +253, first buffer +349)
+1798482371.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=12 audio=0.8 s peak=0.00072551594 inWindow=true
+1798482372.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=28 audio=1.8 s peak=0.0019659966 inWindow=true
+1798482373.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=43 audio=2.8 s peak=0.0021100924 inWindow=true
+1798482374.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=59 audio=3.8 s peak=0.002787589 inWindow=true
+1798482375.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=75 audio=4.8 s peak=0.002787589 inWindow=true
+1798482376.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=90 audio=5.8 s peak=0.002787589 inWindow=true
+1798482377.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=106 audio=6.8 s peak=0.002787589 inWindow=true
+1798482378.778 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=122 audio=7.8 s peak=0.002787589 inWindow=true
+1798482379.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=137 audio=8.8 s peak=0.002787589 inWindow=true
+1798482380.752 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=153 audio=9.8 s peak=0.002787589 inWindow=true
+1798482381.751 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=168 audio=10.8 s peak=0.002787589 inWindow=true
+1798482382.266 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.3 s, 176 chunks, peak 0.002787589
+1798482382.297 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482391.187 kb  pid 894 [mem 16 MB, free 160 MB] rec prepared micPermission=1735552628
+1798482391.352 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482391.353 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482391.463 kb  pid 894 [mem 16 MB, free 160 MB] first audio +301 ms after touch-down (start +88, web view -116180, page -116075, script +90, devices +101, getUserMedia +246, microphone +246, audio +253, started +254, first buffer +365)
+1798482392.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=12 audio=0.8 s peak=0.00093492336 inWindow=true
+1798482393.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=27 audio=1.7 s peak=0.0009965233 inWindow=true
+1798482394.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=43 audio=2.8 s peak=0.0009965233 inWindow=true
+1798482395.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=59 audio=3.8 s peak=0.0009965233 inWindow=true
+1798482396.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=74 audio=4.7 s peak=0.0009965233 inWindow=true
+1798482397.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=90 audio=5.8 s peak=0.0012586757 inWindow=true
+1798482398.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=106 audio=6.8 s peak=0.0012586757 inWindow=true
+1798482399.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=121 audio=7.7 s peak=0.0012586757 inWindow=true
+1798482400.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=137 audio=8.8 s peak=0.0012586757 inWindow=true
+1798482401.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=152 audio=9.7 s peak=0.0012586757 inWindow=true
+1798482402.189 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=168 audio=10.8 s peak=0.0012586757 inWindow=true
+1798482402.687 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.3 s, 176 chunks, peak 0.0012586757
+1798482402.755 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482412.219 kb  pid 894 [mem 16 MB, free 160 MB] rec cold micPermission=1735552628
+1798482412.289 kb  pid 894 [mem 16 MB, free 160 MB] web capability mic=true audio=true
+1798482412.289 kb  pid 894 [mem 16 MB, free 160 MB] page loaded
+1798482412.459 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482412.460 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482412.563 kb  pid 894 [mem 16 MB, free 160 MB] first audio +392 ms after touch-down (start +111, web view +85, page +183, script +183, devices +213, getUserMedia +342, microphone +342, audio +351, started +352, first buffer +456)
+1798482413.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=11 audio=0.7 s peak=0.0012813226 inWindow=true
+1798482414.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=26 audio=1.7 s peak=0.0012813226 inWindow=true
+1798482415.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=42 audio=2.7 s peak=0.0012813226 inWindow=true
+1798482416.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=58 audio=3.7 s peak=0.0012813226 inWindow=true
+1798482417.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=73 audio=4.7 s peak=0.0012813226 inWindow=true
+1798482418.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=89 audio=5.7 s peak=0.0012813226 inWindow=true
+1798482419.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=105 audio=6.7 s peak=0.0012813226 inWindow=true
+1798482420.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=120 audio=7.7 s peak=0.0012813226 inWindow=true
+1798482421.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=136 audio=8.7 s peak=0.0012813226 inWindow=true
+1798482422.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=151 audio=9.7 s peak=0.0012813226 inWindow=true
+1798482423.220 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=167 audio=10.7 s peak=0.01149909 inWindow=true
+1798482423.759 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.2 s, 175 chunks, peak 0.01149909
+1798482423.786 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482433.216 kb  pid 894 [mem 16 MB, free 160 MB] rec cold micPermission=1735552628
+1798482433.297 kb  pid 894 [mem 16 MB, free 160 MB] web capability mic=true audio=true
+1798482433.298 kb  pid 894 [mem 16 MB, free 160 MB] page loaded
+1798482433.465 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482433.467 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482433.566 kb  pid 894 [mem 16 MB, free 160 MB] first audio +396 ms after touch-down (start +110, web view +85, page +192, script +192, devices +221, getUserMedia +350, microphone +350, audio +358, started +359, first buffer +460)
+1798482434.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=11 audio=0.7 s peak=0.0009380914 inWindow=true
+1798482435.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=26 audio=1.7 s peak=0.0009380914 inWindow=true
+1798482436.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=42 audio=2.7 s peak=0.0009380914 inWindow=true
+1798482437.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=58 audio=3.7 s peak=0.007180129 inWindow=true
+1798482438.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=73 audio=4.7 s peak=0.007180129 inWindow=true
+1798482439.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=89 audio=5.7 s peak=0.007180129 inWindow=true
+1798482440.221 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=104 audio=6.7 s peak=0.007180129 inWindow=true
+1798482441.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=120 audio=7.7 s peak=0.007180129 inWindow=true
+1798482442.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=136 audio=8.7 s peak=0.007180129 inWindow=true
+1798482443.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=151 audio=9.7 s peak=0.007180129 inWindow=true
+1798482444.218 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=167 audio=10.7 s peak=0.007180129 inWindow=true
+1798482444.571 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.0 s, 172 chunks, peak 0.007180129
+1798482444.598 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482454.023 kb  pid 894 [mem 16 MB, free 160 MB] rec cold micPermission=1735552628
+1798482454.103 kb  pid 894 [mem 16 MB, free 160 MB] web capability mic=true audio=true
+1798482454.104 kb  pid 894 [mem 16 MB, free 160 MB] page loaded
+1798482454.277 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482454.278 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482454.375 kb  pid 894 [mem 16 MB, free 160 MB] first audio +396 ms after touch-down (start +108, web view +84, page +189, script +189, devices +222, getUserMedia +351, microphone +351, audio +361, started +362, first buffer +460)
+1798482455.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=11 audio=0.7 s peak=0.0005716422 inWindow=true
+1798482456.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=26 audio=1.7 s peak=0.00065654283 inWindow=true
+1798482457.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=42 audio=2.7 s peak=0.00065654283 inWindow=true
+1798482458.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=58 audio=3.7 s peak=0.00065654283 inWindow=true
+1798482459.024 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=73 audio=4.7 s peak=0.00065654283 inWindow=true
+1798482460.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=89 audio=5.7 s peak=0.00065654283 inWindow=true
+1798482461.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=104 audio=6.7 s peak=0.00065654283 inWindow=true
+1798482462.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=120 audio=7.7 s peak=0.00065654283 inWindow=true
+1798482463.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=136 audio=8.7 s peak=0.00065654283 inWindow=true
+1798482464.024 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=151 audio=9.7 s peak=0.00069111364 inWindow=true
+1798482465.025 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=167 audio=10.7 s peak=0.0010554703 inWindow=true
+1798482465.575 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.2 s, 175 chunks, peak 0.0010877826
+1798482465.601 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482475.105 kb  pid 894 [mem 16 MB, free 160 MB] rec cold micPermission=1735552628
+1798482475.185 kb  pid 894 [mem 16 MB, free 160 MB] web capability mic=true audio=true
+1798482475.185 kb  pid 894 [mem 16 MB, free 160 MB] page loaded
+1798482475.357 kb  pid 894 [mem 16 MB, free 160 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482475.358 kb  pid 894 [mem 16 MB, free 160 MB] page state cause=statechange context=running muted=false ended=false
+1798482475.452 kb  pid 894 [mem 16 MB, free 160 MB] first audio +390 ms after touch-down (start +107, web view +83, page +187, script +187, devices +218, getUserMedia +348, microphone +348, audio +358, started +359, first buffer +454)
+1798482476.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=11 audio=0.7 s peak=0.00070181163 inWindow=true
+1798482477.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=26 audio=1.7 s peak=0.00070181163 inWindow=true
+1798482478.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=42 audio=2.7 s peak=0.00070181163 inWindow=true
+1798482479.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=58 audio=3.7 s peak=0.0015866656 inWindow=true
+1798482480.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=73 audio=4.7 s peak=0.0015866656 inWindow=true
+1798482481.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=89 audio=5.7 s peak=0.0015866656 inWindow=true
+1798482482.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=104 audio=6.7 s peak=0.0015866656 inWindow=true
+1798482483.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=120 audio=7.7 s peak=0.0015866656 inWindow=true
+1798482484.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=136 audio=8.7 s peak=0.0015866656 inWindow=true
+1798482485.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=151 audio=9.7 s peak=0.0015866656 inWindow=true
+1798482486.107 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=167 audio=10.7 s peak=0.0015866656 inWindow=true
+1798482486.546 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.1 s, 174 chunks, peak 0.0015866656
+1798482486.617 kb  pid 894 [mem 16 MB, free 160 MB] capture stopped
+1798482495.759 kb  pid 894 [mem 16 MB, free 160 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482496.576 kb  pid 894 [mem 16 MB, free 160 MB] viewWillDisappear recording=false chunks=175
+1798482496.579 kb  pid 894 [mem 16 MB, free 160 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482496.582 kb  pid 894 [mem 16 MB, free 160 MB] viewDidDisappear recording=false chunks=175
+1798482507.651 kb  pid 894 [mem 16 MB, free 160 MB] viewDidLoad
+1798482507.710 kb  pid 894 [mem 16 MB, free 160 MB] appear: fullAccess=true micPermission=1735552628
+1798482525.167 kb  pid 894 [mem 16 MB, free 160 MB] rec prepared micPermission=1735552628
+1798482525.321 kb  pid 894 [mem 17 MB, free 159 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482525.325 kb  pid 894 [mem 17 MB, free 159 MB] page state cause=statechange context=running muted=false ended=false
+1798482525.429 kb  pid 894 [mem 17 MB, free 159 MB] first audio +287 ms after touch-down (start +87, web view -49997, page -49893, script +91, devices +106, getUserMedia +238, microphone +238, audio +242, started +243, first buffer +351)
+1798482526.170 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=12 audio=0.8 s peak=0.0005243048 inWindow=true
+1798482527.170 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=28 audio=1.8 s peak=0.0005829267 inWindow=true
+1798482528.170 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=43 audio=2.8 s peak=0.0005829267 inWindow=true
+1798482529.170 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=59 audio=3.8 s peak=0.0005829267 inWindow=true
+1798482530.170 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=75 audio=4.8 s peak=0.0005829267 inWindow=true
+1798482531.170 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=90 audio=5.8 s peak=0.0006962941 inWindow=true
+1798482532.169 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=106 audio=6.8 s peak=0.0006962941 inWindow=true
+1798482533.170 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=121 audio=7.7 s peak=0.0006962941 inWindow=true
+1798482534.170 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=137 audio=8.8 s peak=0.0006962941 inWindow=true
+1798482535.170 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=153 audio=9.8 s peak=0.0006962941 inWindow=true
+1798482536.170 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=168 audio=10.8 s peak=0.0006962941 inWindow=true
+1798482536.480 kb  pid 894 [mem 16 MB, free 160 MB] stop: 11.1 s, 173 chunks, peak 0.0006962941
+1798482536.524 kb  pid 894 [mem 17 MB, free 159 MB] capture stopped
+1798482546.604 kb  pid 894 [mem 16 MB, free 160 MB] rec prepared micPermission=1735552628
+1798482546.766 kb  pid 894 [mem 17 MB, free 159 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482546.768 kb  pid 894 [mem 17 MB, free 159 MB] page state cause=statechange context=running muted=false ended=false
+1798482546.865 kb  pid 894 [mem 17 MB, free 159 MB] first audio +285 ms after touch-down (start +87, web view -71435, page -71331, script +90, devices +101, getUserMedia +234, microphone +234, audio +249, started +250, first buffer +349)
+1798482547.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=12 audio=0.8 s peak=0.0005005924 inWindow=true
+1798482548.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=28 audio=1.8 s peak=0.00052819384 inWindow=true
+1798482549.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=43 audio=2.8 s peak=0.00059270766 inWindow=true
+1798482550.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=59 audio=3.8 s peak=0.00059270766 inWindow=true
+1798482551.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=75 audio=4.8 s peak=0.00059270766 inWindow=true
+1798482552.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=90 audio=5.8 s peak=0.00059270766 inWindow=true
+1798482553.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=106 audio=6.8 s peak=0.00059270766 inWindow=true
+1798482554.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=121 audio=7.7 s peak=0.00059270766 inWindow=true
+1798482555.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=137 audio=8.8 s peak=0.00059270766 inWindow=true
+1798482556.607 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=153 audio=9.8 s peak=0.0007588734 inWindow=true
+1798482557.606 kb  pid 894 [mem 16 MB, free 160 MB] tick: chunks=168 audio=10.8 s peak=0.0007588734 inWindow=true
+1798482557.668 kb  pid 894 [mem 16 MB, free 160 MB] stop: 10.8 s, 169 chunks, peak 0.0007588734
+1798482557.702 kb  pid 894 [mem 17 MB, free 159 MB] capture stopped
+1798482561.951 kb  pid 894 [mem 16 MB, free 160 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482561.953 kb  pid 894 [mem 16 MB, free 160 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482562.793 kb  pid 894 [mem 16 MB, free 160 MB] viewWillDisappear recording=false chunks=170
+1798482562.798 kb  pid 894 [mem 17 MB, free 159 MB] viewDidDisappear recording=false chunks=170
+1798482567.628 kb  pid 894 [mem 16 MB, free 160 MB] viewDidLoad
+1798482616.916 kb  pid 894 [mem 16 MB, free 160 MB] viewDidLoad
+1798482616.950 kb  pid 894 [mem 17 MB, free 159 MB] appear: fullAccess=true micPermission=1735552628
+1798482635.222 kb  pid 894 [mem 17 MB, free 159 MB] rec prepared micPermission=1735552628
+1798482635.384 kb  pid 894 [mem 17 MB, free 159 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482635.385 kb  pid 894 [mem 17 MB, free 159 MB] page state cause=statechange context=running muted=false ended=false
+1798482635.484 kb  pid 894 [mem 17 MB, free 159 MB] first audio +286 ms after touch-down (start +88, web view -160052, page -159948, script +91, devices +102, getUserMedia +235, microphone +235, audio +242, started +250, first buffer +350)
+1798482636.226 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=12 audio=0.8 s peak=0.00056940614 inWindow=true
+1798482637.226 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=28 audio=1.8 s peak=0.0006270127 inWindow=true
+1798482638.226 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=43 audio=2.8 s peak=0.0006270127 inWindow=true
+1798482639.224 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=59 audio=3.8 s peak=0.0006270127 inWindow=true
+1798482640.225 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=75 audio=4.8 s peak=0.0006270127 inWindow=true
+1798482641.225 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=90 audio=5.8 s peak=0.0006270127 inWindow=true
+1798482642.225 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=106 audio=6.8 s peak=0.0006270127 inWindow=true
+1798482643.225 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=121 audio=7.7 s peak=0.0006270127 inWindow=true
+1798482644.225 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=137 audio=8.8 s peak=0.0006270127 inWindow=true
+1798482644.731 kb  pid 894 [mem 17 MB, free 159 MB] stop: 9.3 s, 145 chunks, peak 0.0006270127
+1798482644.793 kb  pid 894 [mem 17 MB, free 159 MB] capture stopped
+1798482653.334 kb  pid 894 [mem 17 MB, free 159 MB] rec prepared micPermission=1735552628
+1798482653.502 kb  pid 894 [mem 17 MB, free 159 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482653.503 kb  pid 894 [mem 17 MB, free 159 MB] page state cause=statechange context=running muted=false ended=false
+1798482653.594 kb  pid 894 [mem 17 MB, free 159 MB] first audio +285 ms after touch-down (start +88, web view -178164, page -178060, script +90, devices +101, getUserMedia +234, microphone +234, audio +249, started +256, first buffer +349)
+1798482654.337 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=12 audio=0.8 s peak=0.0007285917 inWindow=true
+1798482655.337 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=28 audio=1.8 s peak=0.0007285917 inWindow=true
+1798482656.337 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=43 audio=2.8 s peak=0.0007285917 inWindow=true
+1798482657.337 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=59 audio=3.8 s peak=0.0007285917 inWindow=true
+1798482658.337 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=75 audio=4.8 s peak=0.0007285917 inWindow=true
+1798482659.337 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=90 audio=5.8 s peak=0.0007285917 inWindow=true
+1798482660.337 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=106 audio=6.8 s peak=0.0007285917 inWindow=true
+1798482661.336 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=121 audio=7.7 s peak=0.0007285917 inWindow=true
+1798482662.336 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=137 audio=8.8 s peak=0.0007285917 inWindow=true
+1798482663.046 kb  pid 894 [mem 17 MB, free 159 MB] stop: 9.5 s, 148 chunks, peak 0.0007285917
+1798482663.093 kb  pid 894 [mem 17 MB, free 159 MB] capture stopped
+1798482675.854 kb  pid 894 [mem 17 MB, free 159 MB] rec prepared micPermission=1735552628
+1798482676.016 kb  pid 894 [mem 17 MB, free 159 MB] capture started rate=16000 frames=1024 device=iPhone Microphone
+1798482676.018 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=statechange context=running muted=false ended=false
+1798482676.117 kb  pid 894 [mem 17 MB, free 159 MB] first audio +286 ms after touch-down (start +87, web view -200685, page -200581, script +91, devices +102, getUserMedia +236, microphone +236, audio +244, started +249, first buffer +350)
+1798482676.257 kb  pid 894 [mem 17 MB, free 159 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482676.258 kb  pid 894 [mem 17 MB, free 159 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482676.259 kb  pid 894 [mem 17 MB, free 159 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482676.260 kb  pid 894 [mem 17 MB, free 159 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482676.858 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=12 audio=0.8 s peak=0.0007176883 inWindow=true
+1798482677.027 kb  pid 894 [mem 17 MB, free 159 MB] viewWillDisappear recording=true chunks=15
+1798482677.038 kb  pid 894 [mem 17 MB, free 159 MB] viewDidDisappear recording=true chunks=15
+1798482677.040 kb  pid 894 [mem 17 MB, free 159 MB] viewWillDisappear recording=true chunks=15
+1798482677.042 kb  pid 894 [mem 17 MB, free 159 MB] page state cause=mute context=running muted=true ended=false
+1798482677.858 kb  pid 894 [mem 17 MB, free 159 MB] tick: chunks=28 audio=1.8 s peak=0.000724036 inWindow=false
+1798482700.412 kb  pid 894 [mem 17 MB, free 159 MB] viewDidLoad
+1798482701.825 kb  pid 894 [mem 17 MB, free 159 MB] viewDidLoad
+1798482701.859 kb  pid 894 [mem 18 MB, free 158 MB] appear: fullAccess=true micPermission=1735552628
+1798482729.140 kb  pid 894 [mem 18 MB, free 158 MB] rec prepared micPermission=1735552628
+1798482729.172 kb  pid 894 [mem 18 MB, free 158 MB] first audio +36 ms after touch-down (first buffer +121)
+1798482730.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=16 audio=1.0 s peak=0.0008043516 inWindow=true
+1798482730.520 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482730.522 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482730.523 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482730.524 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482730.527 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482730.528 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482731.144 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=31 audio=2.0 s peak=0.0008043516 inWindow=true
+1798482731.352 kb  pid 894 [mem 18 MB, free 158 MB] viewWillDisappear recording=true chunks=35
+1798482731.362 kb  pid 894 [mem 18 MB, free 158 MB] viewDidDisappear recording=true chunks=35
+1798482731.364 kb  pid 894 [mem 18 MB, free 158 MB] viewWillDisappear recording=true chunks=35
+1798482731.372 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=mute context=running muted=true ended=false
+1798482732.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=47 audio=3.0 s peak=0.0008043516 inWindow=false
+1798482733.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=63 audio=4.0 s peak=0.0008043516 inWindow=false
+1798482734.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=78 audio=5.0 s peak=0.0008043516 inWindow=false
+1798482735.078 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=opening the microphone again, track muted context=running muted=true ended=false
+1798482735.144 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=94 audio=6.0 s peak=0.0008043516 inWindow=false
+1798482736.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=109 audio=7.0 s peak=0.0008043516 inWindow=false
+1798482737.148 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=125 audio=8.0 s peak=0.0008043516 inWindow=false
+1798482738.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=141 audio=9.0 s peak=0.0008043516 inWindow=false
+1798482739.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=156 audio=10.0 s peak=0.0008043516 inWindow=false
+1798482740.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=172 audio=11.0 s peak=0.0008043516 inWindow=false
+1798482741.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=188 audio=12.0 s peak=0.0008043516 inWindow=false
+1798482742.144 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=203 audio=13.0 s peak=0.0008043516 inWindow=false
+1798482743.144 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=219 audio=14.0 s peak=0.0008043516 inWindow=false
+1798482744.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=234 audio=15.0 s peak=0.0008043516 inWindow=false
+1798482745.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=250 audio=16.0 s peak=0.0008043516 inWindow=false
+1798482746.145 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=266 audio=17.0 s peak=0.0008043516 inWindow=false
+1798482747.147 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=281 audio=18.0 s peak=0.0008043516 inWindow=false
+1798482748.144 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=297 audio=19.0 s peak=0.0008043516 inWindow=false
+1798482748.638 kb  pid 894 [mem 18 MB, free 158 MB] viewDidLoad
+1798482748.675 kb  pid 894 [mem 18 MB, free 158 MB] appear: fullAccess=true micPermission=1735552628
+1798482748.685 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=unmute context=running muted=false ended=false
+1798482748.693 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=microphone opened again context=running muted=false ended=false
+1798482749.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=313 audio=20.0 s peak=0.0008043516 inWindow=false
+1798482750.159 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=328 audio=21.0 s peak=0.0008043516 inWindow=false
+1798482751.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=344 audio=22.0 s peak=0.0008043516 inWindow=false
+1798482752.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=359 audio=23.0 s peak=0.0008043516 inWindow=false
+1798482753.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=375 audio=24.0 s peak=0.0008043516 inWindow=false
+1798482754.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=391 audio=25.0 s peak=0.0008043516 inWindow=false
+1798482755.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.0008043516 inWindow=false
+1798482756.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=422 audio=27.0 s peak=0.000825883 inWindow=false
+1798482757.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=438 audio=28.0 s peak=0.000825883 inWindow=false
+1798482758.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=453 audio=29.0 s peak=0.000825883 inWindow=false
+1798482759.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=469 audio=30.0 s peak=0.000825883 inWindow=false
+1798482760.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=484 audio=31.0 s peak=0.0009827658 inWindow=false
+1798482761.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=500 audio=32.0 s peak=0.0009827658 inWindow=false
+1798482762.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=516 audio=33.0 s peak=0.0009827658 inWindow=false
+1798482763.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=531 audio=34.0 s peak=0.0009827658 inWindow=false
+1798482764.144 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=547 audio=35.0 s peak=0.0009827658 inWindow=false
+1798482764.651 kb  pid 894 [mem 18 MB, free 158 MB] rec prepared micPermission=1735552628
+1798482764.692 kb  pid 894 [mem 19 MB, free 157 MB] first audio +44 ms after touch-down (first buffer +129)
+1798482765.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482765.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=16 audio=1.0 s peak=0.0005685048 inWindow=true
+1798482766.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482766.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=31 audio=2.0 s peak=0.00066838256 inWindow=true
+1798482767.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482767.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=47 audio=3.0 s peak=0.00066838256 inWindow=true
+1798482768.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482768.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=62 audio=4.0 s peak=0.00066838256 inWindow=true
+1798482769.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482769.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=78 audio=5.0 s peak=0.00066838256 inWindow=true
+1798482770.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482770.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=94 audio=6.0 s peak=0.00066838256 inWindow=true
+1798482771.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482771.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=109 audio=7.0 s peak=0.00066838256 inWindow=true
+1798482772.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482772.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=125 audio=8.0 s peak=0.00066838256 inWindow=true
+1798482773.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482773.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=141 audio=9.0 s peak=0.00068257126 inWindow=true
+1798482774.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482774.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=156 audio=10.0 s peak=0.00068257126 inWindow=true
+1798482775.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482775.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=172 audio=11.0 s peak=0.00068257126 inWindow=true
+1798482776.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482776.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=187 audio=12.0 s peak=0.00068257126 inWindow=true
+1798482777.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482777.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=203 audio=13.0 s peak=0.00069224124 inWindow=true
+1798482778.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482778.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=219 audio=14.0 s peak=0.00072172034 inWindow=true
+1798482779.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482779.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=234 audio=15.0 s peak=0.00088608405 inWindow=true
+1798482780.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482780.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=250 audio=16.0 s peak=0.00088608405 inWindow=true
+1798482781.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482781.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=266 audio=17.0 s peak=0.00088608405 inWindow=true
+1798482782.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482782.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=281 audio=18.0 s peak=0.00088608405 inWindow=true
+1798482783.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482783.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=297 audio=19.0 s peak=0.00088608405 inWindow=true
+1798482784.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482784.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=312 audio=20.0 s peak=0.00088608405 inWindow=true
+1798482785.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482785.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=328 audio=21.0 s peak=0.00088608405 inWindow=true
+1798482786.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482786.655 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=344 audio=22.0 s peak=0.00088608405 inWindow=true
+1798482787.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482787.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=359 audio=23.0 s peak=0.00088608405 inWindow=true
+1798482788.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482788.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=375 audio=24.0 s peak=0.00088608405 inWindow=true
+1798482789.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482789.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=391 audio=25.0 s peak=0.00088608405 inWindow=true
+1798482790.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482790.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482790.805 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=mute context=interrupted muted=true ended=false
+1798482790.806 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=statechange context=interrupted muted=true ended=false
+1798482791.014 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=statechange context=suspended muted=true ended=false
+1798482791.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482791.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482792.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482792.500 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=statechange context=running muted=true ended=false
+1798482792.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482793.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482793.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482794.039 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=opening the microphone again, track muted context=running muted=true ended=false
+1798482794.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482794.154 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=unmute context=running muted=false ended=false
+1798482794.162 kb  pid 894 [mem 18 MB, free 158 MB] page state cause=microphone opened again context=running muted=false ended=false
+1798482794.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482795.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482795.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482796.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482796.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482797.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482797.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482798.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482798.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482799.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482799.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482800.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482800.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482801.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482801.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482802.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482802.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482803.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482803.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482804.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482804.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482805.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482805.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482806.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482806.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482807.143 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482807.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482808.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482808.653 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482809.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482809.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482810.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482810.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482811.145 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482811.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482812.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482812.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482813.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482813.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482814.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482814.654 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=406 audio=26.0 s peak=0.00088608405 inWindow=true
+1798482815.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482815.518 kb  pid 894 [mem 18 MB, free 158 MB] stop: 26.0 s, 406 chunks, peak 0.00088608405
+1798482815.795 kb  pid 894 [mem 19 MB, free 157 MB] capture stopped
+1798482816.142 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482817.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482818.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482819.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482820.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482821.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482822.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482823.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482824.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482825.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482826.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482827.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482827.652 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482827.653 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482827.654 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482827.654 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482827.655 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482827.657 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482827.657 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostWillResignActiveNotification 
+1798482828.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482828.461 kb  pid 894 [mem 18 MB, free 158 MB] viewWillDisappear recording=false chunks=406
+1798482828.464 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482828.465 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482828.466 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482828.466 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482828.467 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482828.468 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482828.469 kb  pid 894 [mem 18 MB, free 158 MB] notification NSExtensionHostDidEnterBackgroundNotification 
+1798482828.472 kb  pid 894 [mem 18 MB, free 158 MB] viewDidDisappear recording=false chunks=406
+1798482829.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482830.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482831.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482832.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482833.142 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482913.971 kb  pid 894 [mem 18 MB, free 158 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482914.073 kb  pid 894 [mem 18 MB, free 158 MB] viewDidLoad
+1798482914.125 kb  pid 894 [mem 19 MB, free 157 MB] appear: fullAccess=true micPermission=1735552628
+1798482914.140 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482915.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482916.140 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482917.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482918.158 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482919.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482920.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482921.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482922.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482923.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482924.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482925.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482926.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482927.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482928.141 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482929.144 kb  pid 894 [mem 19 MB, free 157 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482929.647 kb  pid 894 [mem 19 MB, free 157 MB] speech…
+1798482929.717 kb  pid 894 [mem 19 MB, free 157 MB] speech: available=true en-US status=supported installed=["en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG", "en-US", "en-ZA"] supported=45 ["bn-IN", "de-AT", "de-CH", "de-DE", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG", "en-US", "en-ZA", "es-CL", "es-ES", "es-MX", "es-US", "fr-BE", "fr-CA", "fr-CH", "fr-FR", "gu-IN", "hi-IN", "it-CH", "it-IT", "ja-JP", "kn-IN", "ko-KR", "ks-IN", "mai-IN", "ml-IN", "mr-IN", "mul-IN", "ne-IN", "or-IN", "pa-IN", "pt-BR", "pt-PT", "ta-IN", "te-IN", "ur-IN", "yue-CN", "zh-CN", "zh-HK", "zh-TW"] dictationSupported=54 dictationInstalled=["en-US"] reserved=[] auth=0
+1798482930.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482930.171 kb  pid 894 [mem 20 MB, free 156 MB] speech spike-sample.wav (16.9 s audio) in 0.45 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798482930.172 kb  pid 894 [mem 20 MB, free 156 MB] speech done
+1798482931.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482932.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482933.140 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482934.140 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482935.140 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482936.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482937.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482938.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482939.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482940.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482941.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482942.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482943.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482944.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482945.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482946.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482947.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482948.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482949.140 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482950.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482951.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482952.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482953.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482954.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482955.140 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482956.140 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482957.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482958.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482959.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482960.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482961.141 kb  pid 894 [mem 20 MB, free 156 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482961.770 kb  pid 894 [mem 20 MB, free 156 MB] fm…
+1798482961.789 kb  pid 894 [mem 20 MB, free 156 MB] fm: availability=available en=true languages=24
+1798482962.141 kb  pid 894 [mem 21 MB, free 155 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482963.140 kb  pid 894 [mem 23 MB, free 153 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482964.141 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482965.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482965.501 kb  pid 894 [mem 27 MB, free 149 MB] fm in 3.71 s: So I think we should meet on Tuesday—no, wait, Wednesday at three pm to go over the budget.
+1798482966.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482966.705 kb  pid 894 [mem 27 MB, free 149 MB] fm in 1.20 s: Hey, can you send me the report when you get a chance? I need it before Friday, thanks.
+1798482967.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482967.539 kb  pid 894 [mem 27 MB, free 149 MB] fm in 0.83 s: What time does the pharmacy close tonight?
+1798482968.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482968.579 kb  pid 894 [mem 27 MB, free 149 MB] fm in 1.04 s: The main problem is that the login page times out after thirty seconds. We should raise that to two minutes.
+1798482969.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482969.615 kb  pid 894 [mem 27 MB, free 149 MB] fm in 1.04 s: Remind me to buy milk, eggs, and bread. Oh, and also scratch the bread. We have some.
+1798482969.616 kb  pid 894 [mem 27 MB, free 149 MB] fm done
+1798482970.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482971.141 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482972.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482973.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482974.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482975.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482976.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482977.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482978.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482979.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482980.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482981.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482982.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482983.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482984.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482985.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482986.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482987.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482988.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482989.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482990.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482991.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482992.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482993.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482994.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482995.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482996.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482997.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482998.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798482999.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483000.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483001.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483002.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483003.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483004.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483005.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483006.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483007.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483008.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483009.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483010.067 kb  pid 894 [mem 27 MB, free 149 MB] speech dl…
+1798483010.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483010.151 kb  pid 894 [mem 27 MB, free 149 MB] speech download de-DE: request, downloading
+1798483011.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483012.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483013.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483014.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483015.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483016.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483017.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483018.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483019.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483020.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483021.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483022.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483022.368 kb  pid 894 [mem 27 MB, free 149 MB] speech download de-DE: installed in 12.30 s
+1798483022.380 kb  pid 894 [mem 27 MB, free 149 MB] speech: available=true en-US status=supported installed=["de-AT", "de-CH", "de-DE", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG", "en-US", "en-ZA"] supported=45 ["bn-IN", "de-AT", "de-CH", "de-DE", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG", "en-US", "en-ZA", "es-CL", "es-ES", "es-MX", "es-US", "fr-BE", "fr-CA", "fr-CH", "fr-FR", "gu-IN", "hi-IN", "it-CH", "it-IT", "ja-JP", "kn-IN", "ko-KR", "ks-IN", "mai-IN", "ml-IN", "mr-IN", "mul-IN", "ne-IN", "or-IN", "pa-IN", "pt-BR", "pt-PT", "ta-IN", "te-IN", "ur-IN", "yue-CN", "zh-CN", "zh-HK", "zh-TW"] dictationSupported=54 dictationInstalled=["en-US"] reserved=["de-DE"] auth=0
+1798483022.382 kb  pid 894 [mem 27 MB, free 149 MB] speech dl done
+1798483023.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483024.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483025.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483026.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483027.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483028.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483029.140 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483030.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483031.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483032.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483033.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483034.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483035.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483036.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483037.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483038.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483039.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483040.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483041.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483042.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483043.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483044.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483045.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483046.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483047.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483048.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483049.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483050.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483051.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483052.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483053.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483054.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483055.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483056.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483057.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483058.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483059.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483060.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483061.139 kb  pid 894 [mem 27 MB, free 149 MB] tick: chunks=555 audio=35.5 s peak=0.0009827658 inWindow=false
+1798483062.354 app pid 979 [mem 3 MB, free 3372 MB] app launch -testPage -spikeModels mic=1735552628
+1798483072.361 app pid 979 [mem 28 MB, free 3347 MB] models: ribbon=false cleanup=[]
+1798483082.360 app pid 979 [mem 29 MB, free 3346 MB] models: ribbon=false cleanup=[]
+1798483087.237 app pid 979 [mem 32 MB, free 3343 MB] Text Edit 0.8B downloaded 
+1798483092.362 app pid 979 [mem 27 MB, free 3348 MB] models: ribbon=false cleanup=["Text Edit 0.8B"]
+1798483094.019 app pid 979 [mem 23 MB, free 3352 MB] Text Edit 2B downloaded 
+1798483102.361 app pid 979 [mem 23 MB, free 3352 MB] models: ribbon=false cleanup=["Text Edit 2B", "Text Edit 0.8B"]
+1798483112.361 app pid 979 [mem 22 MB, free 3353 MB] models: ribbon=false cleanup=["Text Edit 0.8B", "Text Edit 2B"]
+1798483122.361 app pid 979 [mem 22 MB, free 3353 MB] models: ribbon=false cleanup=["Text Edit 2B", "Text Edit 0.8B"]
+1798483132.357 app pid 979 [mem 59 MB, free 3316 MB] models: ribbon=true cleanup=["Text Edit 2B", "Text Edit 0.8B"]
+1798483142.361 app pid 979 [mem 47 MB, free 3328 MB] models: ribbon=true cleanup=["Text Edit 2B", "Text Edit 0.8B"]
+1798483152.361 app pid 979 [mem 47 MB, free 3328 MB] models: ribbon=true cleanup=["Text Edit 2B", "Text Edit 0.8B"]
+1798483162.361 app pid 979 [mem 37 MB, free 3338 MB] models: ribbon=true cleanup=["Text Edit 0.8B", "Text Edit 2B"]
+1798483172.361 app pid 979 [mem 26 MB, free 3349 MB] models: ribbon=true cleanup=["Text Edit 2B", "Text Edit 0.8B"]
+1798483182.361 app pid 979 [mem 26 MB, free 3349 MB] models: ribbon=true cleanup=["Text Edit 2B", "Text Edit 0.8B"]
+1798483192.361 app pid 979 [mem 24 MB, free 3351 MB] models: ribbon=true cleanup=["Text Edit 2B", "Text Edit 0.8B"]

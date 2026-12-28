@@ -4,7 +4,12 @@ struct DeadlineExceeded: Error {}
 
 /// Runs `work` for at most `seconds`, then cancels it and throws `DeadlineExceeded` without waiting for it to stop:
 /// a hung model or server must not hold back the raw transcript.
-func withDeadline<T: Sendable>(_ seconds: TimeInterval, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+///
+/// With `step` the time is counted in steps of that many seconds. Time in which iOS had the app suspended then counts
+/// as one step at most, so work that was only suspended is not taken for hung.
+func withDeadline<T: Sendable>(
+  _ seconds: TimeInterval, step: TimeInterval = .infinity, _ work: @escaping @Sendable () async throws -> T
+) async throws -> T {
   let race = Race<T>()
   return try await withTaskCancellationHandler {
     try await withCheckedThrowingContinuation { continuation in
@@ -13,7 +18,11 @@ func withDeadline<T: Sendable>(_ seconds: TimeInterval, _ work: @escaping @Senda
         do { race.finish(.success(try await work())) } catch { race.finish(.failure(error)) }
       }
       let timer = Task {
-        try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+        var left = seconds
+        while left > 0, !Task.isCancelled {
+          try? await Task.sleep(nanoseconds: UInt64(min(left, step) * 1_000_000_000))
+          left -= step
+        }
         if !Task.isCancelled { race.finish(.failure(DeadlineExceeded())) }
       }
       race.onEnd { job.cancel(); timer.cancel() }

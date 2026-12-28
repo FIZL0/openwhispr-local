@@ -211,7 +211,7 @@ final class MeetingRecorder: ObservableObject {
   }
 
   private func work(on id: UUID) async {
-    var skipsFailures = false
+    var skipsFailures = false, hungRuns = 0
     while !Task.isCancelled {
       let wasRecording = current == id
       do {
@@ -229,9 +229,15 @@ final class MeetingRecorder: ObservableObject {
           store.update(id) { $0.status = error is NoSpeechModel ? .waiting : .failed }
           return log(id, "not transcribed: \(error)")
         }
-        // The recording is what matters now: try again in a while, and once more when it has ended.
+        // The recording is what matters now: try again in a while, and once more when it has ended. Each hang keeps
+        // memory that the recording needs, so after two runs that hung only once it has ended.
         log(id, "transcription stopped for now: \(error)")
-        for _ in 0..<30 where current == id { try? await Task.sleep(nanoseconds: 1_000_000_000) }
+        if error is DeadlineExceeded { hungRuns += 1 }
+        var seconds = 0
+        while current == id, !Task.isCancelled, seconds < 30 || hungRuns >= 2 {
+          try? await Task.sleep(nanoseconds: 1_000_000_000)
+          seconds += 1
+        }
       }
     }
   }
@@ -249,7 +255,15 @@ final class MeetingRecorder: ObservableObject {
         return .init(text: result.text, words: words)
       },
       voiceScores: { await ribbon.voiceScores($0) }, voiceFrame: VadManager.chunkSize, language: settings.language,
-      server: settings.remoteTranscription)
+      server: settings.remoteTranscription, isReady: { ribbon.isReady },
+      giveUp: {
+        await ribbon.giveUp()
+        await AppLog.shared.add("meeting: Ribbon 1 took too long")
+      },
+      giveUpVoiceDetector: {
+        await ribbon.giveUpVoiceDetector()
+        await AppLog.shared.add("meeting: the voice detector took too long")
+      })
   }
 
   private func added(_ chunk: MeetingChunk, to id: UUID) {

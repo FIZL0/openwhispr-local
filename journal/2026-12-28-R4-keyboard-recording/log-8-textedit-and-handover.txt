@@ -1,0 +1,110 @@
+1798483199.326 app pid 987 [mem 4 MB, free 3371 MB] app launch -testPage -testReset -testKeepModels mic=1735552628
+1798483295.538 kb  pid 1000 [mem 7 MB, free 169 MB] viewDidLoad
+1798483295.579 kb  pid 1000 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1735552628
+1798483295.703 kb  pid 1000 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798483295.703 kb  pid 1000 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.12 s
+1798483311.138 kb  pid 1000 [mem 14 MB, free 162 MB] fm…
+1798483311.154 kb  pid 1000 [mem 15 MB, free 161 MB] fm: availability=available en=true languages=24
+1798483314.114 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 2.96 s: So I think we should meet on Tuesday—no, wait, Wednesday at three pm to go over the budget.
+1798483315.149 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 1.03 s: Hey, can you send me the report when you get a chance? I need it before Friday, thanks.
+1798483315.976 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 0.83 s: What time does the pharmacy close tonight?
+1798483316.959 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 0.98 s: The main problem is that the login page times out after thirty seconds. We should raise that to two minutes.
+1798483318.126 kb  pid 1000 [mem 16 MB, free 160 MB] fm in 1.17 s: Remind me to buy milk, eggs, and bread. Oh, and also scratch the bread. We have some.
+1798483319.582 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.46 s: We should meet on Wednesday at 3:00 PM to go over the budget.
+1798483320.876 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.29 s: Can you send me the report before Friday?
+1798483322.190 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.31 s: What time does the pharmacy close tonight?
+1798483323.747 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.56 s: Okay, so the main problem is that the login page times out after thirty seconds, and we should probably raise that to two minutes.
+1798483325.248 kb  pid 1000 [mem 16 MB, free 160 MB] fmFull in 1.50 s: Remind me to buy milk, eggs, and bread. Also, scratch the bread.
+1798483325.249 kb  pid 1000 [mem 16 MB, free 160 MB] fm done
+1798483353.441 kb  pid 1000 [mem 16 MB, free 160 MB] ribbon…
+1798483353.461 kb  pid 1000 [mem 16 MB, free 160 MB] ribbon loading Encoder.mlmodelc
+1798483365.309 kb  pid 1000 [mem 51 MB, free 125 MB] ribbon loaded Encoder.mlmodelc in 11.85 s
+1798483365.309 kb  pid 1000 [mem 51 MB, free 125 MB] ribbon loading Preprocessor.mlmodelc
+1798483365.371 kb  pid 1000 [mem 51 MB, free 125 MB] ribbon loaded Preprocessor.mlmodelc in 0.06 s
+1798483365.371 kb  pid 1000 [mem 51 MB, free 125 MB] ribbon loading Decoder.mlmodelc
+1798483365.452 kb  pid 1000 [mem 51 MB, free 125 MB] ribbon loaded Decoder.mlmodelc in 0.08 s
+1798483365.452 kb  pid 1000 [mem 51 MB, free 125 MB] ribbon loading JointDecisionv3.mlmodelc
+1798483365.524 kb  pid 1000 [mem 51 MB, free 125 MB] ribbon loaded JointDecisionv3.mlmodelc in 0.07 s
+1798483365.543 kb  pid 1000 [mem 52 MB, free 124 MB] ribbon loaded in 12.10 s
+1798483365.847 kb  pid 1000 [mem 62 MB, free 114 MB] ribbon spike-sample.wav in 0.30 s: Diff means comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798483366.085 kb  pid 1000 [mem 62 MB, free 114 MB] ribbon spike-sample.wav in 0.24 s: Diff means comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798483614.889 kb  pid 1000 [mem 22 MB, free 154 MB] viewDidLoad
+1798483614.923 kb  pid 1000 [mem 22 MB, free 154 MB] appear: fullAccess=true micPermission=1735552628
+1798483636.015 kb  pid 1012 [mem 7 MB, free 169 MB] viewDidLoad
+1798483636.057 kb  pid 1012 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1735552628
+1798483636.268 kb  pid 1012 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798483636.268 kb  pid 1012 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.21 s
+1798483652.834 kb  pid 1012 [mem 14 MB, free 162 MB] ribbon…
+1798483652.852 kb  pid 1012 [mem 14 MB, free 162 MB] ribbon loading Encoder.mlmodelc
+1798483652.992 kb  pid 1012 [mem 44 MB, free 132 MB] ribbon loaded Encoder.mlmodelc in 0.14 s
+1798483652.993 kb  pid 1012 [mem 44 MB, free 132 MB] ribbon loading Preprocessor.mlmodelc
+1798483652.994 kb  pid 1012 [mem 44 MB, free 132 MB] ribbon loaded Preprocessor.mlmodelc in 0.00 s
+1798483652.995 kb  pid 1012 [mem 44 MB, free 132 MB] ribbon loading Decoder.mlmodelc
+1798483653.002 kb  pid 1012 [mem 44 MB, free 132 MB] ribbon loaded Decoder.mlmodelc in 0.01 s
+1798483653.003 kb  pid 1012 [mem 44 MB, free 132 MB] ribbon loading JointDecisionv3.mlmodelc
+1798483653.010 kb  pid 1012 [mem 44 MB, free 132 MB] ribbon loaded JointDecisionv3.mlmodelc in 0.01 s
+1798483653.015 kb  pid 1012 [mem 47 MB, free 129 MB] ribbon loaded in 0.18 s
+1798483653.295 kb  pid 1012 [mem 56 MB, free 120 MB] ribbon spike-sample.wav in 0.28 s: Diff means comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798483653.530 kb  pid 1012 [mem 57 MB, free 119 MB] ribbon spike-sample.wav in 0.23 s: Diff means comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798483692.030 kb  pid 1019 [mem 7 MB, free 169 MB] viewDidLoad
+1798483692.069 kb  pid 1019 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1735552628
+1798483692.173 kb  pid 1019 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798483692.174 kb  pid 1019 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.10 s
+1798483708.767 kb  pid 1019 [mem 14 MB, free 162 MB] TE08small…
+1798483720.835 kb  pid 1019 [mem 70 MB, free 106 MB] TE08small: backend ggml_cpu_i8mm, loading gpu=false ctx=1024 batch=64 guess=0
+1798483720.931 kb  pid 1019 [mem 144 MB, free 32 MB] MEMORY WARNING
+1798483721.632 kb  pid 1019 [mem 142 MB, free 34 MB] MEMORY WARNING
+1798483721.637 kb  pid 1019 [mem 174 MB, free 2 MB] TE08small: loaded in 0.80 s
+1798483795.806 kb  pid 1028 [mem 7 MB, free 169 MB] viewDidLoad
+1798483795.845 kb  pid 1028 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1735552628
+1798483795.946 kb  pid 1028 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798483795.946 kb  pid 1028 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.10 s
+1798483806.232 kb  pid 1028 [mem 14 MB, free 162 MB] TE08gpu…
+1798483806.297 kb  pid 1028 [mem 70 MB, free 106 MB] TE08gpu: backend ggml_cpu_i8mm, loading gpu=true ctx=1024 batch=64 guess=0
+1798483806.393 kb  pid 1028 [mem 142 MB, free 34 MB] MEMORY WARNING
+1798483806.443 kb  pid 1028 [mem 143 MB, free 33 MB] MEMORY WARNING
+1798483806.451 kb  pid 1028 [mem 169 MB, free 7 MB] TE08gpu: loaded in 0.15 s
+1798483882.529 kb  pid 1037 [mem 7 MB, free 169 MB] viewDidLoad
+1798483882.568 kb  pid 1037 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1735552628
+1798483882.675 kb  pid 1037 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798483882.675 kb  pid 1037 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.11 s
+1798483899.421 kb  pid 1037 [mem 14 MB, free 162 MB] hand over…
+1798483899.475 kb  pid 1037 [mem 14 MB, free 162 MB] notification NSExtensionHostWillResignActiveNotification 
+1798483899.494 kb  pid 1037 [mem 14 MB, free 162 MB] hand: open returned true
+1798483899.526 app pid 1042 [mem 3 MB, free 3372 MB] app launch  mic=1735552628
+1798483899.830 app pid 1042 [mem 19 MB, free 3356 MB] handover: app got the URL 0.49 s after the tap
+1798483900.271 kb  pid 1037 [mem 14 MB, free 162 MB] viewWillDisappear recording=false chunks=0
+1798483900.280 kb  pid 1037 [mem 14 MB, free 162 MB] viewDidDisappear recording=false chunks=0
+1798483900.374 kb  pid 1037 [mem 14 MB, free 162 MB] viewDidLoad
+1798483900.405 kb  pid 1037 [mem 15 MB, free 161 MB] appear: fullAccess=true micPermission=1735552628
+1798483911.202 app pid 1042 [mem 94 MB, free 3281 MB] handTE2: backend ggml_cpu_i8mm, loading gpu=false ctx=4096 batch=512 guess=12
+1798483912.421 app pid 1042 [mem 255 MB, free 3120 MB] handTE2: loaded in 1.22 s
+1798483912.724 app pid 1042 [mem 264 MB, free 3111 MB] handTE2: prefilled in 0.30 s
+1798483913.787 app pid 1042 [mem 324 MB, free 3051 MB] handTE2 in 1.06 s (61 prompt, 17 reply tokens): I think we should meet on Wednesday at 3 PM to go over the budget.
+1798483914.955 app pid 1042 [mem 332 MB, free 3043 MB] handTE2 in 1.17 s (59 prompt, 22 reply tokens): Hey, can you send me the report when you get a chance? I need it before Friday. Thanks.
+1798483915.439 app pid 1042 [mem 328 MB, free 3047 MB] handTE2 in 0.48 s (47 prompt, 8 reply tokens): What time does the pharmacy close tonight?
+1798483916.776 app pid 1042 [mem 327 MB, free 3048 MB] handTE2 in 1.34 s (70 prompt, 28 reply tokens): Okay, so the main problem is that the login page times out after 30 seconds and we should probably raise that to two minutes.
+1798483918.071 app pid 1042 [mem 327 MB, free 3048 MB] handTE2 in 1.29 s (58 prompt, 24 reply tokens): Remind me to buy milk, eggs and bread. Oh, and also, scratch the bread, we have some.
+1798483918.089 app pid 1042 [mem 138 MB, free 3237 MB] handover: done 18.75 s after the tap (all samples)
+1798483945.098 kb  pid 1055 [mem 7 MB, free 169 MB] viewDidLoad
+1798483945.140 kb  pid 1055 [mem 9 MB, free 167 MB] appear: fullAccess=true micPermission=1735552628
+1798483945.259 kb  pid 1055 [mem 14 MB, free 162 MB] web capability mic=true audio=true
+1798483945.260 kb  pid 1055 [mem 14 MB, free 162 MB] web view prepared, page loaded in 0.12 s
+1798483961.983 kb  pid 1055 [mem 14 MB, free 162 MB] hand over…
+1798483962.035 kb  pid 1055 [mem 14 MB, free 162 MB] notification NSExtensionHostWillResignActiveNotification 
+1798483962.058 kb  pid 1055 [mem 14 MB, free 162 MB] hand: open returned true
+1798483962.080 app pid 1060 [mem 3 MB, free 3372 MB] app launch  mic=1735552628
+1798483962.306 app pid 1060 [mem 19 MB, free 3356 MB] handover: app got the URL 0.40 s after the tap
+1798483962.342 app pid 1060 [mem 84 MB, free 3291 MB] handTE2: backend ggml_cpu_i8mm, loading gpu=false ctx=4096 batch=512 guess=12
+1798483962.527 app pid 1060 [mem 248 MB, free 3127 MB] handTE2: loaded in 0.18 s
+1798483962.833 kb  pid 1055 [mem 14 MB, free 162 MB] viewWillDisappear recording=false chunks=0
+1798483962.841 kb  pid 1055 [mem 14 MB, free 162 MB] viewDidDisappear recording=false chunks=0
+1798483962.916 kb  pid 1055 [mem 14 MB, free 162 MB] viewDidLoad
+1798483962.949 kb  pid 1055 [mem 15 MB, free 161 MB] appear: fullAccess=true micPermission=1735552628
+1798483963.155 app pid 1060 [mem 285 MB, free 3090 MB] handTE2: prefilled in 0.63 s
+1798483964.281 app pid 1060 [mem 325 MB, free 3050 MB] handTE2 in 1.13 s (61 prompt, 17 reply tokens): I think we should meet on Wednesday at 3 PM to go over the budget.
+1798483965.459 app pid 1060 [mem 329 MB, free 3046 MB] handTE2 in 1.18 s (59 prompt, 22 reply tokens): Hey, can you send me the report when you get a chance? I need it before Friday. Thanks.
+1798483965.915 app pid 1060 [mem 329 MB, free 3046 MB] handTE2 in 0.46 s (47 prompt, 8 reply tokens): What time does the pharmacy close tonight?
+1798483967.257 app pid 1060 [mem 329 MB, free 3046 MB] handTE2 in 1.34 s (70 prompt, 28 reply tokens): Okay, so the main problem is that the login page times out after 30 seconds and we should probably raise that to two minutes.
+1798483968.560 app pid 1060 [mem 329 MB, free 3046 MB] handTE2 in 1.30 s (58 prompt, 24 reply tokens): Remind me to buy milk, eggs and bread. Oh, and also, scratch the bread, we have some.
+1798483968.577 app pid 1060 [mem 136 MB, free 3239 MB] handover: done 6.67 s after the tap (all samples)

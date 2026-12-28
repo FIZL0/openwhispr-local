@@ -36,6 +36,11 @@ private final class Locked<Value>: @unchecked Sendable {
   func change<T>(_ body: (inout Value) -> T) -> T { lock.withLock { body(&stored) } }
 }
 
+/// As a call that hangs in Core ML: it does not hear that it is cancelled either.
+private func never() async {
+  await withUnsafeContinuation { (_: UnsafeContinuation<Void, Never>) in }
+}
+
 private struct Server: HTTPTransport {
   let answer: @Sendable () throws -> String
   func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
@@ -55,6 +60,12 @@ private final class Rig {
   /// The seconds of each clip the phone was asked to transcribe.
   let heard = Locked<[Double]>([])
   let failing = Locked<Set<Int>>([])
+  /// These clips never come back, and the voice detector never does when `voiceHangs`.
+  let hanging = Locked<Set<Int>>([])
+  let voiceHangs = Locked(false)
+  let voiceAsked = Locked(0)
+  /// "ribbon" or "voice", each time one is let go of.
+  let givenUp = Locked<[String]>([])
 
   init() throws {
     store = MeetingStore(directory: directory)
@@ -74,14 +85,22 @@ private final class Rig {
   func transcriber(server: (@Sendable () throws -> String)? = nil) -> MeetingTranscriber {
     MeetingTranscriber(
       store: store,
-      onPhone: { [heard, failing] audio, _ in
+      onPhone: { [heard, failing, hanging] audio, _ in
         let n = heard.change { $0.append(audio.duration); return $0.count }
+        if hanging.value.contains(n) { await never() }
         if failing.value.contains(n) { throw CocoaError(.featureUnsupported) }
         return .init(text: "part \(n)", words: [MeetingWord(text: "part", start: 1, end: 1.5)])
       },
-      voiceScores: { _ in nil }, voiceFrame: 4096, language: "en",
+      voiceScores: { [voiceHangs, voiceAsked] _ in
+        voiceAsked.change { $0 += 1 }
+        if voiceHangs.value { await never() }
+        return nil
+      }, voiceFrame: 4096, language: "en",
       server: server == nil ? nil : RemoteServer(address: "http://desk:1"),
-      client: RemoteClient(transport: Server(answer: server ?? { "" })), pollSeconds: 0.01)
+      client: RemoteClient(transport: Server(answer: server ?? { "" })), pollSeconds: 0.01,
+      giveUp: { [givenUp] in givenUp.change { $0.append("ribbon") } },
+      giveUpVoiceDetector: { [givenUp] in givenUp.change { $0.append("voice") } },
+      limits: SpeechLimits(voice: 0.3, transcription: 0.5, load: 0, lengthShare: 0))
   }
 
   var texts: [String] { store.chunks(id).map(\.text) }
@@ -101,6 +120,7 @@ enum MeetingTests {
   static func main() async {
     await chunking()
     await transcribing()
+    await hanging()
     await storing()
     await recovering()
     await writing()
@@ -254,6 +274,81 @@ enum MeetingTests {
       expectEqual(asked.value, 1)
       expectEqual(rig.texts.first, "part 1")
       rig.expectCovered()
+    }
+  }
+
+  static func hanging() async {
+    await Harness.test("a voice detector and a Ribbon 1 that hang: the chunk has failed, and the rest goes on") {
+      let rig = try Rig()
+      rig.voiceHangs.value = true
+      rig.hanging.value = [2]
+      rig.record(sound(60))
+      rig.writer.finish()
+      try await rig.transcriber().run(rig.id, isRecording: { false })
+      expectEqual(rig.store.chunks(rig.id).map(\.failed).prefix(3), [false, true, false])
+      rig.expectCovered()
+      // The voice detector is not waited for at every chunk.
+      expectEqual(rig.givenUp.value, ["voice", "voice", "ribbon"])
+      expectEqual(rig.voiceAsked.value, MeetingTranscriber.mostVoiceHangs)
+    }
+    await Harness.test("two hangs in a row stop it, and the retry goes on past them") {
+      let rig = try Rig()
+      rig.hanging.value = [2, 3, 4, 5]
+      rig.record(sound(100))
+      rig.writer.finish()
+      do {
+        try await rig.transcriber().run(rig.id, isRecording: { false })
+        expect(false, "to throw")
+      } catch { expect(error is DeadlineExceeded, "DeadlineExceeded, got \(error)") }
+      expectEqual(rig.texts, ["part 1"])
+      try await rig.transcriber().run(rig.id, skipsFailures: true, isRecording: { false })
+      expectEqual(rig.store.chunks(rig.id).map(\.failed).prefix(4), [false, true, true, false])
+      rig.expectCovered()
+    }
+    await Harness.test("a Ribbon 1 that always hangs ends the retry too, and loses nothing") {
+      let rig = try Rig()
+      rig.hanging.value = Set(2...40)
+      rig.record(sound(100))
+      rig.writer.finish()
+      do {
+        try await rig.transcriber().run(rig.id, skipsFailures: true, isRecording: { false })
+        expect(false, "to throw")
+      } catch { expect(error is DeadlineExceeded, "DeadlineExceeded, got \(error)") }
+      expectEqual(rig.givenUp.value.count, MeetingTranscriber.mostHangs)
+      expectEqual(rig.texts, ["part 1"])
+    }
+    await Harness.test("the server heard nothing and Ribbon 1 hangs: failed, not silence") {
+      let rig = try Rig()
+      rig.hanging.value = [1]
+      rig.record(sound(40))
+      rig.writer.finish()
+      try await rig.transcriber(server: { "" }).run(rig.id, isRecording: { false })
+      expectEqual(rig.store.chunks(rig.id).map(\.failed).prefix(2), [true, false])
+    }
+    await Harness.test("a meeting deleted while Ribbon 1 hangs: the run ends") {
+      let rig = try Rig()
+      rig.hanging.value = [1]
+      rig.record(sound(5))
+      rig.writer.finish()
+      let run = Task { try await rig.transcriber().run(rig.id, isRecording: { false }) }
+      while rig.heard.value.isEmpty { try await Task.sleep(nanoseconds: 5_000_000) }
+      run.cancel()
+      do { try await run.value; expect(false, "to throw") } catch { expect(error is CancellationError, "cancelled, got \(error)") }
+    }
+    await Harness.test("work that was only suspended with the app is not taken for hung") {
+      // Stops this program for 1.5 s, as iOS does with an app in the background.
+      let me = ProcessInfo.processInfo.processIdentifier
+      let shell = Process()
+      shell.executableURL = URL(fileURLWithPath: "/bin/sh")
+      shell.arguments = ["-c", "sleep 0.1; kill -STOP \(me); sleep 1.5; kill -CONT \(me)"]
+      try shell.run()
+      let began = Date()
+      let steps = try await withDeadline(1, step: 0.05) {
+        for _ in 0..<6 { try await Task.sleep(nanoseconds: 50_000_000) }
+        return 6
+      }
+      expectEqual(steps, 6)
+      expect(-began.timeIntervalSinceNow >= 1.4, "to have been stopped meanwhile")
     }
   }
 

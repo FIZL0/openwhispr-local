@@ -1,0 +1,121 @@
+1798487313.904 app pid 1364 [mem 4 MB, free 3371 MB] app launch -spikeModels -spikeRibbonOnly -testReset mic=1970168948
+1798487323.907 app pid 1364 [mem 19 MB, free 3356 MB] models: ribbon=false cleanup=[]
+1798487333.906 app pid 1364 [mem 66 MB, free 3309 MB] models: ribbon=true cleanup=[]
+1798487343.943 app pid 1364 [mem 56 MB, free 3319 MB] models: ribbon=true cleanup=[]
+1798487353.909 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487363.909 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487373.909 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487383.909 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487393.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487403.909 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487413.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487423.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487433.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487443.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487453.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487463.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487473.907 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487483.908 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487493.907 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487503.907 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487513.907 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487523.907 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487533.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487543.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487553.907 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487563.907 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487573.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487583.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487593.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487603.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487613.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487623.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487633.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487643.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487653.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487663.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487673.906 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487683.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487693.905 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487703.905 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487713.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487723.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487733.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487743.902 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487753.902 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487763.902 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487773.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487783.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487793.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487803.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487813.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487823.904 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487833.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487843.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487853.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487863.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487873.903 app pid 1364 [mem 43 MB, free 3332 MB] models: ribbon=true cleanup=[]
+1798487884.748 app pid 1373 [mem 4 MB, free 3371 MB] app launch -spikeCompare mic=1970168948
+1798487885.286 app pid 1373 [mem 681 MB, free 2694 MB] cmp de01.wav ribbon 0.13 s: Ihr erstes war der Slalom, bei dem sie in ihrem ersten Lauf ein Did-Nat-Finish erhielt. Sechsunddreißig der hundertsechzehn Teilnehmer erzielten in diesem Rennen das gleiche Ergebnis.
+1798487885.368 app pid 1373 [mem 682 MB, free 2693 MB] cmp de02.wav ribbon 0.08 s: Laut Polizei wird der Fahrer des Fahrzeugs, das den Fotografen angefahren hat, wahrscheinlich nicht angeklagt werden.
+1798487885.443 app pid 1373 [mem 682 MB, free 2693 MB] cmp de03.wav ribbon 0.07 s: Der Amazonas ist auch der breiteste Fluss der Erde, teilweise bis zu sechs Meilen breit.
+1798487885.540 app pid 1373 [mem 682 MB, free 2693 MB] cmp de04.wav ribbon 0.10 s: Die Wissenschaft weist nun darauf hin, dass diese massive Kohlenstoffwirtschaft die Biosphäre aus einem ihrer stabilen Zustände, der die menschliche Evolution in den letzten zwei Millionen Jahren getragen hat, herausgebracht hat.
+1798487885.693 app pid 1373 [mem 684 MB, free 2691 MB] cmp de05.wav ribbon 0.15 s: Ein Kurs deckt alle hier diskutierten Probleme in der Regel viel detaillierter ab, normalerweise in Kombination mit praktischer Erfahrung.
+1798487885.763 app pid 1373 [mem 684 MB, free 2691 MB] cmp de06.wav ribbon 0.07 s: Handgefertigte Produkte können als antik bezeichnet werden, obwohl sie jünger als ähnliche Erzeugnisse aus Massenproduktion sind.
+1798487885.817 app pid 1373 [mem 684 MB, free 2691 MB] cmp de07.wav ribbon 0.05 s: Das erschien mir nicht sinnvoll. Es war ganz gewiss nicht fair.
+1798487885.902 app pid 1373 [mem 684 MB, free 2691 MB] cmp de08.wav ribbon 0.08 s: Die lokalen Behörden ermahnen die Einwohner in der Nähe der Anlage dazu, sich innerhalb von Gebäuden aufzuhalten, Klimaanlagen auszuschalten und kein Leitungswasser zu trinken.
+1798487885.974 app pid 1373 [mem 684 MB, free 2691 MB] cmp de09.wav ribbon 0.07 s: Auf vereisten und verschneiten Straßen ist die Haftung gering und man kann nicht fahren, als befindet man sich auf nacktem Asphalt.
+1798487886.034 app pid 1373 [mem 684 MB, free 2691 MB] cmp de10.wav ribbon 0.06 s: Drei weitere Bomben detonierten binnen zwei Stunden unweit von Regierungsgebäuden.
+1798487886.094 app pid 1373 [mem 684 MB, free 2691 MB] cmp en01.wav ribbon 0.06 s: When you call someone who is thousands of miles away, you are using a satellite.
+1798487886.306 app pid 1373 [mem 684 MB, free 2691 MB] cmp en02.wav ribbon 0.21 s: Now widely available throughout the archipelago, Japanese cuisines features an array of simply seasoned dishes, the predominant flavorings, the Japanese favor being peanuts, chilies, sugar, especially Japanese coconut sugar, and various aromatic spices.
+1798487886.372 app pid 1373 [mem 684 MB, free 2691 MB] cmp en03.wav ribbon 0.07 s: The UN also hopes to finalize a fund to help countries affected by global warming to cope with the impacts.
+1798487886.428 app pid 1373 [mem 684 MB, free 2691 MB] cmp en04.wav ribbon 0.05 s: Then Laka Singh took the lead in singing the Phashans.
+1798487886.481 app pid 1373 [mem 684 MB, free 2691 MB] cmp en05.wav ribbon 0.05 s: The major religion in Moldova is Orthodox Christian.
+1798487886.543 app pid 1373 [mem 684 MB, free 2691 MB] cmp en06.wav ribbon 0.06 s: The East African Islands are in the Indian Ocean, off the eastern coast of Africa.
+1798487886.600 app pid 1373 [mem 684 MB, free 2691 MB] cmp en07.wav ribbon 0.06 s: Some festivals have special camping areas for families with young children.
+1798487886.676 app pid 1373 [mem 684 MB, free 2691 MB] cmp en08.wav ribbon 0.08 s: The Tibetan Buddhism is based on the teachings of Buddha but were extended by the Mayana path of love and by a lot of techniques from Indian yoga.
+1798487886.740 app pid 1373 [mem 684 MB, free 2691 MB] cmp en09.wav ribbon 0.06 s: Pronunciation is relatively easy in Italian since most words are pronounced exactly how they are written.
+1798487886.806 app pid 1373 [mem 684 MB, free 2691 MB] cmp en10.wav ribbon 0.06 s: In this dynamic transport shuttle, everyone is connected with and supporting a transport system based on private cars.
+1798487886.901 app pid 1373 [mem 73 MB, free 3302 MB] speech download en-US: nothing to install
+1798487886.906 app pid 1373 [mem 73 MB, free 3302 MB] speech download de-DE: nothing to install
+1798487886.907 app pid 1373 [mem 73 MB, free 3302 MB] cmp de01.wav apple next
+1798487887.331 app pid 1373 [mem 43 MB, free 3332 MB] speech de01.wav (13.0 s audio) in 0.42 s: Ihr erstes war der Slalom, bei dem sie in ihrem ersten Lauf ein Did Not Finish erhielt. 36 der 116 Teilnehmer erzielten in diesem Rennen das gleiche Ergebnis.nis.
+1798487887.332 app pid 1373 [mem 43 MB, free 3332 MB] cmp de02.wav apple next
+1798487887.537 app pid 1373 [mem 43 MB, free 3332 MB] speech de02.wav (11.3 s audio) in 0.20 s: Laut Polizei wird der Fahrer des Fahrzeugs, das den Fotografen angefahren hat, wahrscheinlich nicht angeklagt werden.
+1798487887.537 app pid 1373 [mem 43 MB, free 3332 MB] cmp de03.wav apple next
+1798487887.710 app pid 1373 [mem 43 MB, free 3332 MB] speech de03.wav (9.0 s audio) in 0.17 s: Der Amazonas ist auch der breiteste Fluss der Erde, teilweise bis zu 6 Meilen breit.
+1798487887.711 app pid 1373 [mem 43 MB, free 3332 MB] cmp de04.wav apple next
+1798487887.945 app pid 1373 [mem 43 MB, free 3332 MB] speech de04.wav (12.4 s audio) in 0.23 s: Die Wissenschaft weist nun darauf hin, dass diese massive Kohlenstoffwirtschaft die Biosphäre aus einem ihrer stabilen Zustände, der die menschliche Evolution in den letzten 2 Millionen Jahren getragen hat, herausgebracht hat.
+1798487887.946 app pid 1373 [mem 43 MB, free 3332 MB] cmp de05.wav apple next
+1798487888.207 app pid 1373 [mem 43 MB, free 3332 MB] speech de05.wav (15.5 s audio) in 0.26 s: Ein Kurs deckt alle hier diskutierten Probleme in der Regel viel detaillierter ab normalerweise in Kombination mit. praktischer Erfahrung.
+1798487888.207 app pid 1373 [mem 43 MB, free 3332 MB] cmp de06.wav apple next
+1798487888.358 app pid 1373 [mem 43 MB, free 3332 MB] speech de06.wav (6.7 s audio) in 0.15 s: Handgefertigte Produkte können als antik bezeichnet werden, obwohl sie jünger als ähnliche Erzeugnisse aus Massenproduktion sind.
+1798487888.359 app pid 1373 [mem 43 MB, free 3332 MB] cmp de07.wav apple next
+1798487888.489 app pid 1373 [mem 43 MB, free 3332 MB] speech de07.wav (5.4 s audio) in 0.13 s: Das erschien mir nicht sinnvoll. Es war ganz gewiss nicht fair.
+1798487888.490 app pid 1373 [mem 43 MB, free 3332 MB] cmp de08.wav apple next
+1798487888.681 app pid 1373 [mem 43 MB, free 3332 MB] speech de08.wav (9.4 s audio) in 0.19 s: Die lokalen Behörden ermahnen die Einwohner in der Nähe der Anlage dazu, sich innerhalb von Gebäuden aufzuhalten, Klimaanlagen auszuschalten und kein Leitungswasser zu trinken.
+1798487888.681 app pid 1373 [mem 43 MB, free 3332 MB] cmp de09.wav apple next
+1798487888.917 app pid 1373 [mem 43 MB, free 3332 MB] speech de09.wav (14.0 s audio) in 0.24 s: Auf vereisten und verschneiten Straßen ist die Haftung gering, und man kann nicht fahren, als befinde man sich auf nacktem Asphalt.
+1798487888.918 app pid 1373 [mem 43 MB, free 3332 MB] cmp de10.wav apple next
+1798487889.051 app pid 1373 [mem 43 MB, free 3332 MB] speech de10.wav (5.4 s audio) in 0.13 s: Drei weitere Bomben detonierten binnen 2 Stunden unweit von Regierungsgebäuden.
+1798487889.051 app pid 1373 [mem 43 MB, free 3332 MB] cmp en01.wav apple next
+1798487889.334 app pid 1373 [mem 35 MB, free 3340 MB] speech en01.wav (6.5 s audio) in 0.28 s: When you call someone who is 1000s of miles away, you're using a satellite.
+1798487889.334 app pid 1373 [mem 35 MB, free 3340 MB] cmp en02.wav apple next
+1798487889.781 app pid 1373 [mem 35 MB, free 3340 MB] speech en02.wav (16.4 s audio) in 0.45 s: Now widely available throughout the archipelago, Japanese cuisines features an array of simply seasoned dishes, the predominant flavorings, the Japanese favor being peanut, chilies, sugar, especially Japanese coconut sugar, and various aromatic spices.
+1798487889.782 app pid 1373 [mem 35 MB, free 3340 MB] cmp en03.wav apple next
+1798487889.959 app pid 1373 [mem 36 MB, free 3339 MB] speech en03.wav (7.9 s audio) in 0.18 s: The UN also hopes to finalize a fund to help countries affected by global warming to cope with impacts.
+1798487889.959 app pid 1373 [mem 36 MB, free 3339 MB] cmp en04.wav apple next
+1798487890.069 app pid 1373 [mem 36 MB, free 3339 MB] speech en04.wav (4.1 s audio) in 0.11 s: Then Laka Singh took the lead in singing the Basham.
+1798487890.069 app pid 1373 [mem 36 MB, free 3339 MB] cmp en05.wav apple next
+1798487890.184 app pid 1373 [mem 36 MB, free 3339 MB] speech en05.wav (4.9 s audio) in 0.11 s: The major religion in Moldova is Orthodox Christian.
+1798487890.185 app pid 1373 [mem 36 MB, free 3339 MB] cmp en06.wav apple next
+1798487890.312 app pid 1373 [mem 36 MB, free 3339 MB] speech en06.wav (4.4 s audio) in 0.13 s: The East African Islands are in the Indian Ocean, off the eastern coast of Africa.
+1798487890.312 app pid 1373 [mem 36 MB, free 3339 MB] cmp en07.wav apple next
+1798487890.454 app pid 1373 [mem 36 MB, free 3339 MB] speech en07.wav (6.8 s audio) in 0.14 s: Some festivals have special camping areas for families with young children.
+1798487890.454 app pid 1373 [mem 36 MB, free 3339 MB] cmp en08.wav apple next
+1798487890.701 app pid 1373 [mem 36 MB, free 3339 MB] speech en08.wav (10.0 s audio) in 0.25 s: The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the Mayana path of love and by a lot of techniques from Indian yoga.
+1798487890.701 app pid 1373 [mem 36 MB, free 3339 MB] cmp en09.wav apple next
+1798487890.873 app pid 1373 [mem 36 MB, free 3339 MB] speech en09.wav (9.3 s audio) in 0.17 s: Pronunciation is relatively easy in Italian, since most wars are pronounced exactly how they are written.
+1798487890.873 app pid 1373 [mem 36 MB, free 3339 MB] cmp en10.wav apple next
+1798487891.055 app pid 1373 [mem 35 MB, free 3340 MB] speech en10.wav (9.5 s audio) in 0.18 s: In this dynamic transport shuttle, everyone is show connected with and supporting a transport system based on private cars.
+1798487891.055 app pid 1373 [mem 35 MB, free 3340 MB] cmp done

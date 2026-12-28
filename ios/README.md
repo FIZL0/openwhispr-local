@@ -474,7 +474,8 @@ Meeting mode records a long meeting in the background and transcribes it as it g
 - `MeetingRecordingWriter.swift`: writes the 16 kHz mono WAV file and keeps its header up to date.
 - `WavHeader.swift`: the 44-byte WAV header.
 - `MeetingAudio.swift`: reads the file while it is still written, and `MeetingChunker`, which cuts it into chunks.
-- `MeetingTranscriber.swift`: transcribes the chunks in order, with the server first when set, else Ribbon 1.
+- `MeetingTranscriber.swift`: transcribes the chunks in order, with the server first when set, else Ribbon 1. Each
+  chunk has a limit (below).
 - `MeetingStore.swift`: the meetings on the phone, their index and their files.
 - `Meeting.swift`: one meeting, its title, length and status.
 - `MeetingRecovery.swift`: puts right the meetings that the last run of the app left unfinished.
@@ -493,6 +494,13 @@ The flow of one meeting:
 4. Each chunk adds one line to `transcript.jsonl`, so the transcript shows how far it got.
 5. End meeting, in the app or on the Live Activity, stops the microphone. The rest is transcribed in background
    time, and the meeting is done when the last chunk is.
+
+Ribbon 1 and the voice detector get the same limits for a chunk as for a dictation (`SpeechLimits.swift`), counted only
+while the app runs: a chunk that iOS suspended with the app has not failed. One that does not return is let go of. The
+chunk has then failed, and the next one loads a fresh Ribbon 1; without the voice detector the speech gate goes by
+loudness. What hangs can keep its memory. So after 2 hangs of the voice detector the run goes on without it, and 3 hangs of
+Ribbon 1 with nothing heard in between end the run, also the retry. After two runs that hung during a recording, the
+next one waits for its end.
 
 The files are in the app's container, under `Application Support/Meetings/`: `index.json` lists the meetings, and each
 meeting has a folder `<id>/` with `audio.wav` and `transcript.jsonl`. The audio is left out of backups.
