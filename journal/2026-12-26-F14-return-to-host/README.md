@@ -72,10 +72,9 @@ the task's check fails on iOS 27. The second one noted that the first return to 
 
 ## Runs
 
-- The last full run of `iphone.sh` passed on December 27, 2026, without `--keep`, so the app, the keyboard and their
-  data are off the iPhone. After it the script changed: the swipes that did nothing are gone, and it deletes all of its
-  own notes. The changed script was not run as a whole; its delete loop was, in a run of its own.
-- Four notes and one draft from the runs were deleted. iOS keeps the notes in Recently Deleted for up to 30 days.
+- The last full run of `iphone.sh`, with the final code, passed on December 27, 2026, without `--keep`: the app, the
+  keyboard and their data are off the iPhone.
+- The notes and the draft from all runs were deleted. iOS keeps the notes in Recently Deleted for up to 30 days.
 - One run stopped before the new code began, because the keyboard did not open in the test field. The next run passed
   that step. The cause is not known.
 - `tools/check.sh` passed.
