@@ -68,6 +68,8 @@ final class Microphone: Capture {
     return DictationAudio(samples: samples)
   }
 
+  func sound(from start: Int) -> [Float] { sound.samples(from: start) }
+
   /// The audio session is left alone: iOS has switched it off, and says when it can go on only while the app has not
   /// switched it off too.
   func pause() {
@@ -221,6 +223,10 @@ private final class SoundKeeper: @unchecked Sendable {
 
   /// How many buffers have come.
   var count: Int { lock.withLock { taken } }
+
+  func samples(from start: Int) -> [Float] {
+    lock.withLock { start < samples.count ? Array(samples[start...]) : [] }
+  }
 
   func stop() -> [Float] {
     lock.withLock {

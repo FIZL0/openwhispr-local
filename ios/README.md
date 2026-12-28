@@ -141,7 +141,8 @@ The settings and the model downloads are in `Sources/App/Settings`.
 - `SettingsRow`: the row on the first screen that opens Settings. It starts `ModelDownloads.shared` at launch, which
   picks up downloads iOS kept going.
 - `SettingsView`: the first screen of Settings. It has the first things a person sets: the Dictation keyboard setup,
-  the models, the language, Raw or Polished mode, the cleanup prompt and the Word list. Then the servers and About.
+  the models, the language, Raw or Polished mode, Clean up while I talk, the cleanup prompt and the Word list. Then
+  the servers and About.
 - `ModelsView`: each model with its status and its Download, Pause, Resume, Use and Delete buttons. Each
   cleanup model also has a note on how it compares (`journal/2026-12-27-F28-which-cleanup-model`).
 - `ServerView` and `ServerTest`: a server's address, key and model name, and a Test button. `ServerTest` sends a small
@@ -197,6 +198,8 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 
 - `SessionController.swift`: the session. It answers the start and stop messages, runs each recording through the
   speech gate and the pipeline, and ends the session when it is idle. It holds no iOS calls, so the Linux tests run it.
+- `LiveChunks.swift`: "Clean up while I talk" (below): the stretches of speech worked on during the recording, and what
+  is left after Stop.
 - `DictationSession.swift`: the app's one session, with the real microphone and models. It is made at launch, and it
   runs the heartbeat timer while a session is on.
 - `ReturnToHost.swift`: sends the person back to the app they were dictating in (below).
@@ -252,6 +255,16 @@ The flow of one dictation:
    confirms it inserted the text.
 7. The session ends after the idle timeout (`AppSettings.idleTimeout`, 5 minutes by default), or with End session on
    the Debug screen.
+
+With "Clean up while I talk" on (Settings > Dictation, `AppSettings.cleansWhileTalking`, off by default), each stretch
+of speech that ends in a pause goes through the speech gate and the pipeline during the recording. A stretch is at least
+8 s long, and it is cut in the middle of a pause: 0.5 s of quiet, or 0.3 s from 12 s on, found by loudness.
+With no clear pause it is never cut. After Stop only the last stretch is left. The texts are joined in order and
+delivered once. The whole recording is kept. When no pause was found, a stretch fails or gives no words, or the rest
+is late (5 to 15 s after Stop, by how fast the earlier stretches were), the whole recording is run as when the setting
+is off. Discard stops the work; a memory warning while recording stops it, and the whole is run after Stop. It applies
+only when the dictation uses none of the person's own servers. The timings line in the log ends with how it went
+("clean up while talking: ..."), see `DictationTimings.swift`.
 
 An interruption (a call, Siri, a ringing timer, a restart of iOS's audio service) ends the recording and delivers its
 text, then the session goes off. When iOS says the interruption is over, the app is opened, or the audio service

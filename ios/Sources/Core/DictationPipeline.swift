@@ -130,6 +130,8 @@ actor DictationPipeline {
       raw = try await transcriber.transcribe(audio, language: options.language)
     }
 
+    // Only a stretch worked on during the recording is ever cancelled (`LiveChunks`), and nobody waits for it then.
+    try Task.checkCancellation()
     let pass = TextPass(language: options.language, words: options.words)
     let text = pass.apply(raw)
     guard options.mode == .polished, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -165,7 +167,7 @@ actor DictationPipeline {
     } catch {
       notes.append(error is DeadlineExceeded ? .cleanupTimedOut : .cleanupFailed)
     }
-    if let step = untoldStep {
+    if let step = untoldStep, !Task.isCancelled {
       notes.insert(.smallerCleanupModel(step), at: 0)
       untoldStep = nil
     }
@@ -205,6 +207,9 @@ actor DictationPipeline {
     return model
   }
 
+  /// Text that came with the note about a smaller model was dropped: the next text brings the note again.
+  func tellStepAgain() { untoldStep = largest }
+
   /// Nobody has dictated for a while: frees the model. The next dictation loads the same one again.
   func unloadIdleModel() async {
     guard current != nil else { return }
@@ -238,7 +243,8 @@ actor DictationPipeline {
         await stepDown(from: model)
         throw error
       } catch let error as CancellationError {
-        current = nil
+        // When only this caller was cancelled, `prepare` or another dictation may have loaded it all the same.
+        if !Task.isCancelled { current = nil }
         throw error
       } catch {
         current = nil

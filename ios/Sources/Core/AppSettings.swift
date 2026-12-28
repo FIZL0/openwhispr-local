@@ -20,6 +20,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   private enum Key: String {
     case summaryModel, remoteTranscriptionModel
     case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupIdleTimeout, cleanupModel, returnsToHost
+    case cleansWhileTalking
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
     var name: String { "owl.settings." + rawValue }
@@ -74,6 +75,12 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   var cleanupIdleTimeout: TimeInterval {
     get { let t = defaults.double(forKey: Key.cleanupIdleTimeout.name); return t > 0 ? t : Self.defaultCleanupIdleTimeout }
     set { set(newValue, .cleanupIdleTimeout) }
+  }
+
+  /// Whether each stretch of speech is worked on during the recording ("Clean up while I talk").
+  var cleansWhileTalking: Bool {
+    get { defaults.bool(forKey: Key.cleansWhileTalking.name) }
+    set { set(newValue, .cleansWhileTalking) }
   }
 
   /// Whether the app sends the person back to the app they were in, once the keyboard has opened it.

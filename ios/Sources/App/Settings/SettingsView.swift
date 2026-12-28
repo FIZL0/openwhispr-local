@@ -51,12 +51,14 @@ struct SettingsView: View {
         Picker(selection: form.binding(\.idleTimeout)) {
           ForEach(timeouts, id: \.self) { Text(Self.name(ofTimeout: $0)).tag($0) }
         } label: { Label("Stop listening after", systemImage: "timer") }
+        Toggle(isOn: form.binding(\.cleansWhileTalking)) { Label("Clean up while I talk", systemImage: "text.badge.checkmark") }
+          .accessibilityIdentifier("cleansWhileTalking")
         Toggle(isOn: form.binding(\.returnsToHost)) { Label("Go back by itself", systemImage: "arrow.uturn.backward") }
           .accessibilityIdentifier("returnsToHost")
       } header: {
         Text("Dictation")
       } footer: {
-        Text("Raw inserts the words as they were heard. Polished cleans them up first. The keyboard can change the language and the mode too.\n\nAfter a dictation the app stays ready for the next one, with the microphone on, until none has come for this long.\n\nThe first dictation opens this app to turn the microphone on. Go back by itself then returns you to the app you were in, when that app is one it knows.")
+        Text("Raw inserts the words as they were heard. Polished cleans them up first. The keyboard can change the language and the mode too.\n\nWith Clean up while I talk the text comes sooner, but sentences may join a little less well. It does not work with your own servers.\n\nAfter a dictation the app stays ready for the next one, with the microphone on, until none has come for this long.\n\nThe first dictation opens this app to turn the microphone on. Go back by itself then returns you to the app you were in, when that app is one it knows.")
       }
       Section {
         Picker(selection: form.binding(\.cleanupIdleTimeout)) {
