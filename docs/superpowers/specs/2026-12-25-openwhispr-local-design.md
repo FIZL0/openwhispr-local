@@ -122,7 +122,8 @@ start/stop over the App Group + Darwin notifications. Upstream code to reuse: `m
 **Cleanup.** In the main app. Raw mode returns the transcript. Polished: remote cleanup server if set and reachable;
 else the local Text Edit model. Keep it loaded and the system-prompt prefix prefilled for the session (upstream
 `prewarmLocalCleanup.ts`). If cleanup fails, return the raw transcript and tell the keyboard, which shows a short
-hint — never lose the dictation.
+hint — never lose the dictation. With no text at all (a step ran out of time, or transcription failed), the recording
+is kept in Recent to try again, and never inserted by itself.
 
 **Insertion.** `textDocumentProxy.insertText`, with a leading space when the text before the cursor needs one.
 

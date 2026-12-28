@@ -55,6 +55,13 @@ enum TestInput {
     }
   }
 
+  /// `-testSpeechHangs` (test builds only): the first transcription after the launch never returns.
+  @MainActor private static var hangsNext = isTestBuild && ProcessInfo.processInfo.arguments.contains("-testSpeechHangs")
+  static func hangIfAsked() async {
+    let hangs = await MainActor.run { defer { hangsNext = false }; return hangsNext }
+    if hangs { await withUnsafeContinuation { (_: UnsafeContinuation<Void, Never>) in } }
+  }
+
   /// The Darwin notification that stands for a memory warning in a test build: iOS sends none on request.
   static let memoryWarning = "com.ryha.openwhisprlocal.test.memory-warning"
   @MainActor private static var notifier: DarwinNotifier?
