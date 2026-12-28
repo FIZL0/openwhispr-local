@@ -228,7 +228,8 @@ Other apps signed with the same profile can have the same group, so these rules 
 - iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. Before it
   installs, the script runs `wda dismiss`, which closes any question of iOS left on the screen (it answers Don't Allow
   or Cancel). Then it uninstalls the app, because the answer counts for the next install until the app is removed.
-  Downloaded models should stay, as they are in the App Group (not yet seen).
+  Downloaded models stay, as they are in the App Group (seen with Ribbon 1 and `--keep`). If the app could not be
+  removed, the run stops.
 - A WebDriverAgent left from a cut-off run can still run but no longer answer, and `ui up` does not start it again.
   When `ui up` fails, the script closes it (`ios kill com.ryha.wda.xctrunner`) and tries once more.
 - WebDriverAgent drops a connection now and then. `tools/wda.py` asks once more, after 3 seconds, for what only looks

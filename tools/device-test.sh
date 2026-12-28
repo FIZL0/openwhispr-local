@@ -173,6 +173,8 @@ asked=$(wda dismiss)
 if [ -n "$asked" ]; then
   say "closed a question left on the screen: $asked"
   ios15 uninstall $app >/dev/null 2>&1 || true  # it may not be installed
+  apps=$(ios15 apps --list 2>/dev/null) || fail "could not see whether the app was removed"
+  case $apps in *"$app "*) fail "the app could not be removed, so its answer to the question would stay" ;; esac
 fi
 say "installing"
 installed=1
