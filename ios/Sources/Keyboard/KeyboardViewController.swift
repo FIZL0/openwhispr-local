@@ -27,8 +27,6 @@ final class KeyboardViewController: UIInputViewController {
   private let panel = UIStackView()
   private var panelBottom: NSLayoutConstraint?
 
-  /// The width the waveform was last drawn for.
-  private var waveformWidth: CGFloat = 0
   /// Around the strip's buttons.
   private static let stripMargin = (KeyboardShape.stripHeight - KeyboardShape.stripButton) / 2
 
@@ -111,14 +109,6 @@ final class KeyboardViewController: UIInputViewController {
   override func viewWillLayoutSubviews() {
     super.viewWillLayoutSubviews()
     globe.isHidden = !needsInputModeSwitchKey
-  }
-
-  override func viewDidLayoutSubviews() {
-    super.viewDidLayoutSubviews()
-    if waveform.bounds.width != waveformWidth {
-      waveformWidth = waveform.bounds.width
-      waveform.setNeedsDisplay()
-    }
   }
 
   // MARK: - Dictating
@@ -298,7 +288,6 @@ final class KeyboardViewController: UIInputViewController {
     dictateWidth.constant = mainWidth
     sideWidth.constant = newSideWidth
     waveformStart.constant = start
-    waveform.setNeedsDisplay()
     Fade.run(animated: animated) { self.strip.layoutIfNeeded() }
   }
 
@@ -447,9 +436,7 @@ final class KeyboardViewController: UIInputViewController {
     spacer.setContentHuggingPriority(.init(1), for: .horizontal)
     let top = row([icon, languageButton, spacer, modeBox])
 
-    // While its width glides the bars are not stretched, but come out from the left.
-    waveform.contentMode = .right
-    waveform.clipsToBounds = true
+    waveform.clipsToBounds = true  // its dots have their new places at once, while its width still glides
     message.isUserInteractionEnabled = false
     dictateButton.addAction(UIAction { [weak self] _ in self?.tapMain() }, for: .touchUpInside)
     sideButton.addAction(UIAction { [weak self] _ in self?.tapSide() }, for: .touchUpInside)
@@ -503,7 +490,7 @@ final class KeyboardViewController: UIInputViewController {
       waveformStart,
       waveform.trailingAnchor.constraint(equalTo: dictateButton.leadingAnchor, constant: -10),
       waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-      waveform.heightAnchor.constraint(equalToConstant: 32),
+      waveform.heightAnchor.constraint(equalToConstant: 37),
       message.leadingAnchor.constraint(equalTo: waveform.leadingAnchor),
       message.trailingAnchor.constraint(equalTo: waveform.trailingAnchor),
       message.topAnchor.constraint(equalTo: strip.topAnchor, constant: 2),

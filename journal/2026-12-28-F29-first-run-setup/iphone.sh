@@ -5,10 +5,15 @@
 next() { wda tap "name == 'setupNext'" "${1:-10}"; }
 titled() { wda wait "label == '$1' AND type == 'XCUIElementTypeStaticText'" "${2:-10}"; }
 start() { wda launch "$app" -testInput "$input" "$@"; sleep 3; }
-settings() { wda stop com.apple.Preferences; ui open "$1"; sleep 2; }
-wifi() {
-  settings App-prefs:WIFI
-  wda "$1" "type == 'XCUIElementTypeSwitch' AND (name == 'Wi-Fi' OR label == 'Wi-Fi')"; sleep 3
+wifi() {  # on iOS 27 no link opens this page
+  wda launch com.apple.Preferences && wda tap "name == 'com.apple.settings.wifi'" &&
+    wda "$1" "type == 'XCUIElementTypeSwitch' AND name == 'Wi-Fi'" && sleep 3 &&
+    wda wait "type == 'XCUIElementTypeSwitch' AND name == 'Wi-Fi' AND value == '$([ "$1" = on ] && echo 1 || echo 0)'" 5
+}
+offline() {  # joined with &&: bash ignores `set -e` in what is tested
+  start && wda wait "name == 'setupProblem'" 5 && shot c-offline &&
+    next && titled 'Allow the microphone' && sleep 2 && shot d-microphone-offline &&
+    wda wait "name == 'setupDownload' AND label CONTAINS 'No internet'" 5
 }
 
 say "a fresh install"
@@ -19,12 +24,8 @@ start; titled 'Speak instead of typing'; shot a-welcome
 start -testFreeSpace 1000000000; next; wda wait "name == 'setupProblem'" 5; shot b-no-space
 
 say "no network"
-wifi off
-( set -e
-  start; wda wait "name == 'setupProblem'" 5; shot c-offline
-  next; titled 'Allow the microphone'; sleep 2; shot d-microphone-offline
-  wda wait "name == 'setupDownload' AND label CONTAINS 'No internet'" 5 ) && ok=1 || ok=0
-wifi on
+if wifi off && offline; then ok=1; else ok=0; shot offline-failed; fi
+wifi on || wifi on || fail "Wi-Fi is still off on the iPhone"
 [ $ok = 1 ] || fail "the steps without a network"
 
 say "the microphone, not allowed at first"
@@ -35,25 +36,37 @@ wda dismiss; titled 'The microphone is off'; shot g-microphone-denied
 start; titled 'The microphone is off'  # a restart comes back to it
 next; sleep 3; shot h-settings-microphone
 wda on "type == 'XCUIElementTypeSwitch' AND (name == 'Microphone' OR label == 'Microphone')"; sleep 2
+# iOS may remember the keyboard's switch from before the reinstall: note it, and begin with it off.
+wda tap "name == 'KEYBOARDS'" 5
+say "the keyboard's switch after the reinstall: $(wda text "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'")"
+shot h2-keyboard-after-reinstall
+wda off "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'"; sleep 1
 
 say "the keyboard"
 start; titled 'Add the keyboard'; shot i-keyboard
 next; sleep 3; shot j-settings-page
 wda tap "name == 'KEYBOARDS'" 5
-wda on "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'"
+# The keyboard alone first, and back: the step has to tick itself.
+wda on "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'"; sleep 1
+ui launch $app; titled 'The keyboard is on'; shot k-keyboard-on
+wda tap "name == 'setupOther'"; sleep 3; shot k2-settings-again
+wda tap "name == 'KEYBOARDS'" 5 2>/dev/null || true  # Settings may still be on that page
 wda on "type == 'XCUIElementTypeSwitch' AND label CONTAINS 'Full Access'"
 wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 4 2>/dev/null || true
-sleep 1; ui launch $app; titled 'The keyboard is on'; shot k-keyboard-on
-next; sleep 2; shot l-waiting
+sleep 1; ui launch $app; sleep 3; shot l-after-full-access
+# iOS closes the app when Full Access changes: it then opens at the last step. If not, it is still at this one.
+if wda wait "label == 'The keyboard is on'" 2 2>/dev/null; then say "the app stayed open"; next; else say "iOS closed the app"; fi
 
 say "the try-it field"
 start; wda wait "name == 'setupTryField'" 1500; sleep 2; shot m-try-it
-wda wait "type == 'XCUIElementTypeKeyboard'" 5  # up without a tap
+wda wait "name == 'Next keyboard'" 5  # a keyboard is up without a tap (ours is no XCUIElementTypeKeyboard)
 use_keyboard; sleep 1; shot n-try-it-keyboard
 wda key Dictate; sleep 8; shot o-speaking
 sleep 11; wda key Stop
-titled "You're all set" 60; sleep 1; shot p-landed
-say "in the field: $(wda text "name == 'setupTryField'")"
+titled "You\\'re all set" 60; sleep 1; shot p-landed
+landed=$(wda text "name == 'setupTryField'")
+say "in the field: $landed"
+case $landed in *'net new code'*) ;; *) fail "the try-it field does not have the dictation" ;; esac
 wait_log 'dictation polished' 10
 next; wda wait "name == 'openSettings'" 5; shot q-home
 if wda wait "name == 'continueSetup'" 2 2>/dev/null; then fail "asks to go on with a setup that is done"; fi
@@ -67,4 +80,3 @@ wda tap "name == 'setupLater'"; sleep 1; shot s-left-early
 wda wait "name == 'continueSetup'" 5; wda wait "name == 'promptModel'" 5
 start; wda wait "name == 'continueSetup'" 5  # it stays left
 wda tap "name == 'continueSetup'"; titled 'Speak instead of typing'
-app_log; grep -F 'dictation polished' "$out/app-log.txt"

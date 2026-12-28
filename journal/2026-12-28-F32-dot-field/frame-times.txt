@@ -1,0 +1,25 @@
+Four dictations, nothing else running (frames.sh):
+10:07:48.486 bars move
+10:07:59.403 bars still, 655 frames, 0 late, longest gap 16.7 ms, work 0.36 ms on average and 0.67 ms at most
+10:08:04.852 bars move
+10:08:15.753 bars still, 654 frames, 0 late, longest gap 16.7 ms, work 0.37 ms on average and 1.87 ms at most
+10:08:21.293 bars move
+10:08:32.214 bars still, 655 frames, 0 late, longest gap 16.7 ms, work 0.38 ms on average and 1.58 ms at most
+10:08:37.528 bars move
+10:08:48.478 bars still, 657 frames, 0 late, longest gap 16.7 ms, work 0.35 ms on average and 0.75 ms at most
+
+While the screen was recorded or pictured (dots.sh, light.sh):
+09:50:06.038 bars move
+09:50:20.537 bars still, 870 frames, 0 late, longest gap 16.7 ms, work 0.21 ms on average and 3.27 ms at most
+09:50:26.906 bars move
+09:50:31.760 bars still, 292 frames, 1 late, longest gap 20.6 ms, work 0.31 ms on average and 0.72 ms at most
+09:50:35.544 bars move
+09:50:36.587 bars still, 63 frames, 0 late, longest gap 16.7 ms, work 0.22 ms on average and 0.53 ms at most
+09:51:25.090 bars move
+09:51:32.489 bars still, 444 frames, 0 late, longest gap 16.7 ms, work 0.36 ms on average and 0.67 ms at most
+09:52:20.261 bars move
+09:52:33.876 bars still, 817 frames, 1 late, longest gap 28.7 ms, work 0.37 ms on average and 0.61 ms at most
+09:52:58.125 bars move
+09:53:04.016 bars still, 354 frames, 0 late, longest gap 16.7 ms, work 0.37 ms on average and 0.85 ms at most
+10:00:00.440 bars move
+10:00:11.937 bars still, 688 frames, 1 late, longest gap 50.0 ms, work 0.31 ms on average and 0.69 ms at most

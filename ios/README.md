@@ -89,9 +89,10 @@ Layout:
   - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
     when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
     capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
-  - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dim dots when nothing is
-    recorded. It draws the bars, and runs a display link only while something moves.
-  - `WaveformMotion.swift`: how tall and how bright each bar is at any moment. It holds no UIKit, so
+  - `WaveformView.swift`: the recording as two soft curves in a grid of small dots, one dim row when nothing is
+    recorded, and a low slow wave while processing. It draws one pixel per dot, and runs a display link only while
+    something moves.
+  - `WaveformMotion.swift`: how bright each dot is at any moment. It holds no UIKit, so
     `tests/WaveformMotionTests.swift` runs it on Linux.
   - `KeyboardKey.swift`: the keyboard's greys and the shape of its keys (10 pt corners), and one key of the bottom
     row. A key can repeat while it is held down.
@@ -156,11 +157,16 @@ The settings and the model downloads are in `Sources/App/Settings`.
   21 files from FluidInference/speaker-diarization-coreml, in `Models/speaker-diarization/`). Each file has its URL,
   size and sha256 pinned. Ribbon 1 brings the Silero voice detector on the same tap.
 - `PartStore`: the unfinished download on disk, in `Models/.partial/<id>/`. Files come in 16 MB parts, joined in
-  order as they land. The disk is the whole state.
+  order as they land. The disk is the whole state. A pause or a failure leaves a file `stopped` in that folder.
+  Without it, an unfinished download goes on by itself at the next launch. iOS cancels all the app's downloads when
+  it closes the app because one of its switches changed in Settings (the microphone, Full Access). It probably does
+  the same when the person closes the app in the app switcher, which is not tested here.
 - `ModelDownloads`: a background URLSession. While the app is open it runs 4 parts at a time. When the app goes to
   the background, all its parts are handed to iOS, because a suspended app cannot start the next one. On a pause iOS
   holds the parts under way (`suspend`), also over a restart. If it drops one, Resume fetches that part again. Each
-  file is checked against its sha256 before it goes in place.
+  file is checked against its sha256 before it goes in place. At launch iOS lists the parts that came in while the
+  app was closed as `.completed`, and hands them over just after. They count as under way until then. Otherwise
+  they would be fetched twice.
 
 ## Recent
 
@@ -318,16 +324,15 @@ The strip shows one state at a time. The message and the buttons follow from it.
 and its buttons are 44 pt high. The large button is as wide as what it says, and the waveform or the message has the
 rest of the strip; the spinner's circle is 44 pt. The side button is at the left end (Discard as a round X, or Undo)
 and takes no room when there is none. Changes are fades of 0.2 s, and a tap in the middle of one goes on from there.
-The widths glide at the same time, and the side button also grows from 70 %. While the waveform's width glides, its bars
-are not stretched; they come out from the left. With Reduce Motion nothing glides: the strip as it was fades into the
-strip as it will be.
+The widths glide at the same time, and the side button also grows from 70 %. With Reduce Motion nothing
+glides: the strip as it was fades into the strip as it will be.
 
 | State | When | Large button | Beside it |
 |---|---|---|---|
 | Ready | Nothing else applies. | Dictate | none |
-| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Grey, like Dictate. | none; then Discard |
+| Starting… | From the tap until the first levels arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Grey, like Dictate. | none; then Discard |
 | Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Done, a little brighter grey once sound comes in | Discard |
-| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" show below the bars. | A spinner, which VoiceOver calls Processing… | none |
+| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" show below the dots. | A spinner, which VoiceOver calls Processing… | none |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
 | Microphone not allowed | The app's message. | Open Settings | none |
 | Microphone busy | Another app has the microphone, or it gave no sound. | Retry | none |
@@ -337,17 +342,24 @@ strip as it will be.
 Starting…, Listening… and Processing… are not on screen. VoiceOver says them: Starting… and Listening… are the large
 button's accessibility value, and Processing… is its name while the spinner shows.
 
-The waveform is dim dots until sound comes in. Then the dots take the text's colour and grow into bars from the
-right. The bars keep their place, and the loudness runs through them at 20 levels a second, about 0.1 s behind the
-messages. A change between states takes 0.35 s and goes on from what is on screen. While processing the bars are paler,
-because the microphone is off: a low swell runs from right to left. "Taking longer than usual…" shows in one line below
-it. Other messages take the waveform's place, up to three lines.
+The waveform is a grid of small round dots, about 3.5 pt apart (a whole number of pixels), that never move. At rest one
+dim row lies in the middle of a barely visible grid. Once sound comes in, two curves drift through the grid, part and
+cross, and light the dots near them, with a glow, fading out at both ends. Loudness only swells the curves: they rise
+quickly and fall slowly, and no raw level shows. While processing the dots are paler, and a low slow wave runs through
+them, since the microphone is off. The colour is the text colour, in light and dark, never green. A change between
+states takes 0.5 s and goes on from what is on screen. "Taking longer than usual…" shows in one line below it. Other
+messages take the waveform's place, up to three lines. The display link runs through listening and processing and
+stops at rest.
 
-With Reduce Motion nothing travels. Bars of one fixed shape fade in and out over the dots with the loudness, and while
-processing they slowly fade.
+The view draws one pixel per dot, enlarged by the system and seen through a fixed mask of round holes, so a frame needs
+no drawing.
 
-A test app logs "bars move" and "bars still" when the display link starts and stops (subsystem OpenWhisprLocal,
-category waveform). The finished app logs nothing.
+With Reduce Motion nothing travels. Still pictures fade into each other: the loudness makes the listening one brighter,
+and the processing one slowly breathes. The display link then also stops in silence while listening.
+
+A test app logs "bars move" and "bars still, N frames, N late, longest gap … ms, work … ms" when the display link starts
+and stops (subsystem OpenWhisprLocal, category waveform), and each late frame as "late by … ms" with the state. The
+finished app logs nothing.
 
 During a dictation the language and mode pickers look the same but take no taps. VoiceOver says they are dimmed.
 

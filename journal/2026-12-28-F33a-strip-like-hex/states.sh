@@ -39,7 +39,7 @@ wda look dark
 for look in dark light; do
   say "$look"
   wda look $look; sleep 1
-  session; field; wda key Polished; sleep 1  # opened again: an open keyboard does not follow the change (B5)
+  session; field; wda key Polished; sleep 1  # opened again: an open keyboard does not follow the change (B4)
   shot $look-rest
   press $look-question
   wda key Delete; sleep 1
