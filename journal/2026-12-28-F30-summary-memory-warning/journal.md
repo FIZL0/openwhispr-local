@@ -5,7 +5,8 @@ last warning, then it is written. Works on the Test iPhone.
 
 ## Choices
 
-- A class of its own, `SummaryResidency.swift`, around `ModelResidency`, so the summary writer does not change.
+- A class of its own, `SummaryResidency.swift`, around `ModelResidency`, shared by the finisher and the
+  writer, so Linux can test the wait.
 - It blocks loading after any warning, even one that came before the summary began, since a summary can wait.
 - The try is taken back only for the wait, which starts 3 s after the warning, once the model is freed. An app that iOS
   ends right at the warning still counts, so a crash loop still ends after 3 tries.
