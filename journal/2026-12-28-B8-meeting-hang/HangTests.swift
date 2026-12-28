@@ -1,5 +1,5 @@
 // B8's before and after: a meeting of about 20 s where the voice detector and Ribbon 1 never return the first time
-// they are asked. It uses only what main had before the fix, and the app's own limits. See README.md here.
+// they are asked. It uses only what main had before the fix, and the app's own limits. See journal.md here.
 import Foundation
 
 private final class Calls: @unchecked Sendable {

@@ -495,8 +495,9 @@ The flow of one meeting:
 Ribbon 1 and the voice detector get the same limits for a chunk as for a dictation (`SpeechLimits.swift`), counted only
 while the app runs: a chunk that iOS suspended with the app has not failed. One that does not return is let go of. The
 chunk has then failed, and the next one loads a fresh Ribbon 1; without the voice detector the speech gate goes by
-loudness. A hang can keep its memory, so there are not many: after 2 of the voice detector the run goes on without it,
-and 3 of Ribbon 1 in a row end the run. After two runs that hung, the next one waits for the end of the recording.
+loudness. What hangs can keep its memory. So after 2 hangs of the voice detector the run goes on without it, and 3 hangs of
+Ribbon 1 with nothing heard in between end the run, also the retry. After two runs that hung during a recording, the
+next one waits for its end.
 
 The files are in the app's container, under `Application Support/Meetings/`: `index.json` lists the meetings, and each
 meeting has a folder `<id>/` with `audio.wav` and `transcript.jsonl`. The audio is left out of backups.
