@@ -24,7 +24,7 @@ struct WaveformMotion {
   private static let breathSeconds = 2.4
 
   // Brightness, 0 to 1.
-  private static let gridInk = 0.05
+  private static let gridInk = 0.04
   private static let restingInk = 0.42
   private static let listeningInk = 1.0
   /// Paler than while listening: the microphone is off by then.

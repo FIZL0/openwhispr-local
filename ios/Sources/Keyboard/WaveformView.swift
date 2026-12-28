@@ -75,7 +75,7 @@ final class WaveformView: UIView {
   private func move() {
     guard link == nil, window != nil, motion.isMoving else { return }
     let link = CADisplayLink(target: Frames { [weak self] in self?.frame(at: $0) }, selector: #selector(Frames.next))
-    link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+    link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
     link.add(to: .main, forMode: .common)
     self.link = link
     Self.log?.notice("bars move")
@@ -191,7 +191,7 @@ private struct FrameTimes {
     mostWork = max(mostWork, work)
     guard let gap else { return }
     longest = max(longest, gap)
-    if gap > 1.5 / 60 { late += 1 }
+    if gap > 1.1 / 60 { late += 1 }
   }
 
   var summary: String {

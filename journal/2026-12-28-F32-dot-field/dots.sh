@@ -15,7 +15,8 @@ open_app -testInput "$input"; sleep 1; wda tap "label == 'Debug'"; wda tap "labe
 field; use_keyboard; sleep 2
 ui tap "$x" "$y"; sleep 12
 ui tap "$x" "$y"; sleep 8
-wda look light; sleep 2
+wda look light; sleep 1  # before the keyboard opens: one that is open keeps its colours
+field; use_keyboard; sleep 2
 shot light-rest
 ui tap "$x" "$y"; sleep 4
 shot light-listening
