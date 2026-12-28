@@ -54,6 +54,8 @@ struct SpikeApp: App {
       }
     } catch { SpikeLog.write("cmp ribbon FAILED: \(error)") }
     if #available(iOS 26.0, *) {
+      await SpikeModels.speechDownload("en-US")
+      await SpikeModels.speechDownload("de-DE")
       for url in clips {
         SpikeLog.write("cmp \(url.lastPathComponent) apple next")
         await SpikeModels.speech(url, url.lastPathComponent.hasPrefix("de") ? "de-DE" : "en-US")
@@ -75,7 +77,7 @@ struct SpikeApp: App {
     if args.contains("-spikeMic") { AVAudioApplication.requestRecordPermission { SpikeLog.write("mic granted=\($0)") } }
     if args.contains("-spikeModels") {
       ModelDownloads.shared.start(.ribbon)
-      for model in [CleanupModel.textEdit08B, .textEdit2B] {
+      for model in args.contains("-spikeRibbonOnly") ? [] : [CleanupModel.textEdit08B, .textEdit2B] {
         let target = ModelFiles.cleanup(model)
         if FileManager.default.fileExists(atPath: target.path) { SpikeLog.write("\(model.title) already there"); continue }
         URLSession.shared.downloadTask(with: model.url) { file, _, error in

@@ -1,8 +1,9 @@
 """pick.py: take 10 FLEURS dev clips per language (distinct sentences, 4-20 s) into spike/ios/clips, with refs.tsv."""
-import io, tarfile, wave
+import sys, tarfile
 from pathlib import Path
 
-here = Path("/home/ryha/.cache/claude-tmp/claude-1000/s/328454396618/scratchpad")
+# The scratch folder holding clips-dl/ and spike/.
+here = Path(sys.argv[1])
 out = here / "spike/ios/clips"
 out.mkdir(parents=True, exist_ok=True)
 refs = []
