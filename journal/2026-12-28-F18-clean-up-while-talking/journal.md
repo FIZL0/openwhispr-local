@@ -3,6 +3,8 @@
 A setting, "Clean up while I talk" (Settings > Dictation, off by default). Built and tested on Linux. It has not run on an
 iPhone yet: the timing there is F18a. How it works: `ios/README.md`, "The dictation session".
 
+The iPhone timing was done later, in F18a, with its own folder: `journal/2026-12-28-F18a-clean-up-while-talking-on-iphone/`.
+
 ## Choices
 
 - A recording is only cut in a clear pause, never by the clock. ThumbFree cuts at 14.5 s at the latest, which can split a

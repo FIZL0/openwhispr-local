@@ -264,7 +264,8 @@ delivered once. The whole recording is kept. When no pause was found, a stretch 
 is late (5 to 15 s after Stop, by how fast the earlier stretches were), the whole recording is run as when the setting
 is off. Discard stops the work; a memory warning while recording stops it, and the whole is run after Stop. It applies
 only when the dictation uses none of the person's own servers. The timings line in the log ends with how it went
-("clean up while talking: ..."), see `DictationTimings.swift`.
+("clean up while talking: ..."), see `DictationTimings.swift`. On an iPhone 15 Pro the text came about 1 s after Stop
+with it on, at any length; with it off it took 2, 6.5 and 26 s for 15, 60 and 160 s of speech.
 
 An interruption (a call, Siri, a ringing timer, a restart of iOS's audio service) ends the recording and delivers its
 text, then the session goes off. When iOS says the interruption is over, the app is opened, or the audio service
