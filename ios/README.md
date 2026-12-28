@@ -277,7 +277,7 @@ button also grows from 70 %; with Reduce Motion it only fades.
 | Ready | Nothing else applies. | Dictate | none |
 | Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Stop, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Dictate's green. | none; then Discard |
 | Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop, in a brighter green once sound comes in | Discard |
-| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" take the bars' place. | A spinner, which VoiceOver calls Processing… | none |
+| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" show below the bars. | A spinner, which VoiceOver calls Processing… | none |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
 | Microphone not allowed | The app's message. | Open Settings | none |
 | Microphone busy | Another app has the microphone, or it gave no sound. | Retry | none |
@@ -290,8 +290,8 @@ button's accessibility value, and Processing… is its name while the spinner sh
 The waveform is dim dots until sound comes in. Then the dots turn green and grow into bars from the right. The bars keep
 their place, and the loudness runs through them at 20 levels a second, about 0.1 s behind the messages. A change between
 states takes 0.35 s and goes on from what is on screen. While processing the bars are grey, not green, because the
-microphone is off: a low grey swell runs from right to left. Other messages take the waveform's place, up to three
-lines; "Taking longer than usual…" is one of them.
+microphone is off: a low grey swell runs from right to left. "Taking longer than usual…" shows in
+one line below it. Other messages take the waveform's place, up to three lines.
 
 With Reduce Motion nothing travels. Bars of one fixed shape fade in and out over the dots with the loudness, and while
 processing they slowly fade.
