@@ -48,11 +48,16 @@ final class Editor: LocalCleaner, @unchecked Sendable {
   private var count = 0
   var unloads: Int { lock.withLock { count } }
   var fails: (@Sendable (String) -> Bool)?
+  /// Runs before the reply to a text.
+  var before: (@Sendable (String) async throws -> Void)?
+  /// Runs while a model is loaded.
+  var loading: (@Sendable () async throws -> Void)?
   func downloaded() async -> Set<CleanupModel> { [.textEdit08B] }
-  func load(_ model: CleanupModel) async throws {}
+  func load(_ model: CleanupModel) async throws { try await loading?() }
   func unload() async { lock.withLock { count += 1 } }
   func complete(_ prompt: String, maxTokens: Int) async throws -> String {
     let text = prompt.components(separatedBy: "<transcript>\n")[1].components(separatedBy: "\n</transcript>")[0]
+    try await before?(text)
     if fails?(text) == true { throw CocoaError(.fileNoSuchFile) }
     return text.prefix(1).uppercased() + text.dropFirst() + "."
   }
@@ -96,6 +101,7 @@ final class Desk {
   let defaults: UserDefaults, settings: AppSettings, channel: IPCChannel, results: PendingResultStore
   let session: SessionController
   var texts: [DictationResult] = [], errors: [DictationError] = [], timings: [DictationTimings] = []
+  var phases: [SessionState.Phase] = []
 
   init(isOn: Bool = true) async {
     defaults = UserDefaults(suiteName: suite)!
@@ -109,6 +115,7 @@ final class Desk {
       voiceScores: { _ in nil }, voiceFrame: 4096, stayAwake: { {} }))
     session.onTimings = { [weak self] in self?.timings.append($0) }
     channel.observe(DictationResult.self) { [weak self] m in MainActor.assumeIsolated { self?.texts.append(m.message) } }
+    channel.observe(SessionState.self) { [weak self] m in MainActor.assumeIsolated { self?.phases.append(m.message.phase) } }
     channel.observe(DictationError.self) { [weak self] m in MainActor.assumeIsolated { self?.errors.append(m.message) } }
     await session.open()
   }
@@ -295,6 +302,37 @@ struct LiveChunksTests {
       expect(joined == nil)
       expect(Date().timeIntervalSince(began) < 5, "it does not wait for it")
       expectEqual(live.note, "clean up while talking: late, ran the whole")
+    }
+
+    await Harness.test("a last stretch whose cleanup hangs: the whole is run, and its text comes once") {
+      let desk = await Desk()
+      desk.editor.before = { if $0 == stretches[2] { try await Task.sleep(nanoseconds: 60_000_000_000) } }
+      let id = desk.start()
+      desk.tape.play()
+      await desk.wait { desk.ears.heard.count == 2 }
+      try! desk.channel.send(StopDictation(dictation: id))
+      for _ in 0..<4000 where desk.session.phase != .ready { try await Task.sleep(nanoseconds: 5_000_000) }
+      expectEqual(desk.ears.heard, stretches + [whole])
+      expectEqual(desk.texts.map(\.text), [cleanedWhole])
+      expectEqual(desk.timings.first?.live, "clean up while talking: late, ran the whole")
+      expectEqual(desk.phases, [.ready, .recording, .transcribing, .cleaning, .transcribing, .cleaning, .ready])
+    }
+
+    await Harness.test("a stretch stopped while the cleanup model loads: a memory warning still finds the model") {
+      let editor = Editor()
+      let pipeline = DictationPipeline(transcriber: Ears(), cleaner: editor)
+      await pipeline.prepare(DictationOptions())
+      let isLoading = Saved()
+      editor.loading = {
+        isLoading.texts.append("")
+        try await Task.sleep(nanoseconds: 60_000_000_000)
+      }
+      let stretch = Task { try await pipeline.run(DictationAudio(samples: recording), options: DictationOptions()) }
+      for _ in 0..<1000 where isLoading.texts.isEmpty { try await Task.sleep(nanoseconds: 5_000_000) }
+      stretch.cancel()
+      _ = try? await stretch.value
+      expectEqual(await pipeline.memoryWarning(), .textEdit08B)
+      expectEqual(editor.unloads, 1)
     }
 
     await Harness.test("a lone filler in the last stretch is left out, as in a whole recording") {

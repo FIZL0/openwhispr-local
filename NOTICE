@@ -74,6 +74,10 @@ Copied and patched code (in this repo, under ios/):
   DeviceCapabilities.swift and DeviceCapabilities+Parakeet.swift (commit caae337). MIT License, Copyright (c) 2026
   PIVI Solutions; the terms are those of the notice above. RibbonTranscriber.swift's one-chunk-at-a-time setting
   follows its DictusApp/Audio/ParakeetEngine.swift.
+- ios/Sources/App/Session/LiveChunks.swift: the idea and the first numbers follow ThumbFree
+  (https://github.com/kabrapratik28/ThumbFree), ios/App/Session/LiveFeed.swift and
+  ios/ThumbFreeKit/Sources/TFCore/Audio/ChunkPlanner.swift (commit ae0468c), rewritten. Apache License 2.0
+  (docs/licenses/Apache-2.0.txt), ThumbFree, Copyright 2026 Pratik Kabara.
 - ios/Sources/App/Session/ReturnTarget.swift and HostAppObserver.swift: copied, with changes, from OpenWhispr,
   openwhispr-mobile/modules/app-group-storage/ios/ReturnTargetResolver.swift and HostAppObserver.swift (commit 41454d8);
   ReturnToHost.swift beside them follows AppGroupStorageModule.swift there, and ios/tests/ReturnTargetTests.swift takes

@@ -402,9 +402,17 @@ final class SessionController {
     let id = take.start.dictation, results = parts.results
     let joined = await live.finish(audio, clock: clock) { [weak self] raw in
       try? results.saveRaw(raw, dictation: id)
-      Task { @MainActor in self?.startedCleaning(id) }
+      Task { @MainActor in if !live.isCancelled { self?.startedCleaning(id) } }
     }
-    guard let joined else { return false }
+    guard let joined else {
+      if live.count > 0 { await parts.pipeline.tellStepAgain() }
+      // The last stretch may have got as far as its cleanup.
+      if phase == .cleaning {
+        phase = .transcribing
+        tell(.transcribing)
+      }
+      return false
+    }
     do {
       try deliver(
         joined.outcome, of: take, audio: audio, speechSeconds: joined.speechSeconds,

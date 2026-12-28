@@ -45,7 +45,7 @@ final class LiveChunks {
   /// One for each stretch, in order. Each waits for the one before and gives all pieces up to its own, so one that
   /// fails fails all that follow, at once.
   private var work: [Task<[Piece], Error>] = []
-  private var isCancelled = false
+  private(set) var isCancelled = false
   private var doneSeconds = (work: 0.0, sound: 0.0)
 
   /// How it went, for the log; nil when there was no stretch to work on during the recording.
