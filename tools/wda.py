@@ -14,7 +14,11 @@ lock is held and `ui-15.sh ME up` has run by then). QUERY is a WebDriverAgent pr
   wda.py text QUERY [SECS]   print its value, or its label when it has none
   wda.py launch BUNDLE ARG…  start the app afresh with these launch arguments
   wda.py stop BUNDLE         close the app
+  wda.py dismiss             close every question of iOS on the screen (Don't Allow, Cancel) and print what each said
+
+WebDriverAgent drops a connection now and then: what only looks is asked once more, a touch is not.
 """
+import http.client
 import json
 import sys
 import time
@@ -28,12 +32,19 @@ BASE = "http://127.0.0.1:8100"
 def call(method, path, body=None):
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(BASE + path, data, {"Content-Type": "application/json"}, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=90) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        value = json.load(e).get("value") or {}
-        raise LookupError(f"{value.get('error')}: {value.get('message', '')[:300]}") from None
+    tries = 2 if method == "GET" or path.endswith("/element") else 1
+    while True:
+        tries -= 1
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            value = json.load(e).get("value") or {}
+            raise LookupError(f"{value.get('error')}: {value.get('message', '')[:300]}") from None
+        except (OSError, http.client.HTTPException):  # no connection, or one cut off before the answer
+            if not tries:
+                raise
+            time.sleep(3)
 
 
 def session():
@@ -108,7 +119,21 @@ def swipe_left(el):
                      {"type": "pointerMove", "duration": 250, "x": right - 140, "y": y}, {"type": "pointerUp"}]}]})
 
 
-def main(cmd, what, *rest):
+def dismiss():
+    for _ in range(5):
+        try:
+            said = call("GET", S + "/alert/text")["value"]
+        except LookupError as e:
+            if "no such alert" not in str(e):
+                raise
+            return
+        call("POST", S + "/alert/dismiss", {})
+        print(" ".join(said.split()))
+        time.sleep(1)  # the next one slides in
+    sys.exit("questions keep coming on the iPhone's screen")
+
+
+def main(cmd, what="", *rest):
     secs = float(rest[0]) if rest and cmd in ("tap", "hold", "wait", "text", "seen") else 10
     if cmd in ("tap", "hold"):
         press(*middle(find(what, secs)), 80 if cmd == "tap" else 1200)
@@ -148,12 +173,14 @@ def main(cmd, what, *rest):
     elif cmd == "launch":
         call("POST", S + "/wda/apps/terminate", {"bundleId": what})
         call("POST", S + "/wda/apps/launch", {"bundleId": what, "arguments": list(rest)})
+    elif cmd == "dismiss":
+        dismiss()
     elif cmd == "stop":
         call("POST", S + "/wda/apps/terminate", {"bundleId": what})
     else:
         sys.exit(__doc__)
 
 
-if len(sys.argv) < 3:
+if len(sys.argv) < 3 and sys.argv[1:] != ["dismiss"]:
     sys.exit(__doc__)
 main(*sys.argv[1:])

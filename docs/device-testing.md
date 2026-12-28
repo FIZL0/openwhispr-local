@@ -31,7 +31,9 @@ stayed busy for `OWL_DEVICE_WAIT` seconds (default 2400); 130 the run was interr
 
 The build runs first, so the phone is locked only while it is used. The script takes the phone's lock through
 iFizBox's `ui-15.sh` (`ui-sim.sh` in the simulator). If another run has it, the script waits, up to
-`OWL_DEVICE_WAIT` seconds, and says "waiting" once. The lock is given back however the run ends.
+`OWL_DEVICE_WAIT` seconds, and says "waiting" once. Each run has its own lock name, so a second run from the same
+worktree waits too. A run that finds another run has the lock stops, touches nothing more and cleans nothing up (exit 1).
+The lock is given back however the run ends, unless another run has taken it.
 
 Output: each run writes to its own folder. The script stops when the folder is not empty, so an old picture cannot
 pass for this run. In the folder:
@@ -55,6 +57,7 @@ Functions:
   commands are in `tools/wda.py`. `wda key NAME` takes the key's VoiceOver name, such as `Comma`.
   `wda swipe QUERY` swipes a row to the left, to show its Delete button.
   `wda set QUERY VALUE` gives a picker wheel a value, as the wheel shows it, such as `'8 sec'`.
+  `wda dismiss` closes every question of iOS on the screen and prints what each said.
 - `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
 - `open_app ARGS`: start the app afresh with these launch arguments, such as `-testInput`.
 - `app_log`: copy the app's `Documents/*.txt` into `$out`.
@@ -203,11 +206,15 @@ Other apps signed with the same profile can have the same group, so these rules 
   tap Keyboards.
 - Settings' own search field moves and is unreliable as a test field. The test app has "Try the keyboard" instead.
 - Removing the app removes its dictation keyboard from the list.
-- A silent stretch of over 30 minutes with no `ui` command makes the lock stale.
-- The lock is taken without `AGENT_SLOT`, and as `owl-<ID>`, where ID is the branch name after `task/`. iFizBox's
-  `ui-release.sh` frees locks by slot number and by task ID. Without `AGENT_SLOT` a slot number cannot match, and the
-  `owl-` prefix keeps the task ID from matching iFizBox's own tasks. This is the likely cause of the T1 lock vanishing
-  twice (not confirmed).
+- A silent stretch of over 30 minutes with no `ui`, `wda` or `ios15` command makes the lock stale.
+- The lock is taken without `AGENT_SLOT`, and as `owl-<ID>-<process ID>`, where ID is the branch name after `task/`.
+  iFizBox's `ui-release.sh` frees locks by slot number and by task ID. Without `AGENT_SLOT` a slot number cannot match,
+  and the `owl-` prefix keeps the task ID from matching iFizBox's own tasks: the likely cause of the T1 lock vanishing
+  twice (not confirmed). The process ID is there because `ui-15.sh` lets the same name in twice, and the first run to
+  end freed it under the other.
+- A run killed outright (`kill -9`) leaves its lock until it is stale (30 minutes), and the next run waits for that. To
+  free it sooner, only when that process is gone:
+  `sh ~/repos/iFizBox/tools/ui-15.sh unlock owl-<ID>-<process ID>` (the "waiting" line shows the name).
 - Never put files in the App Group with `ios file push`: the folders it makes belong to root, and the app cannot
   delete them or write in them. Let the app make its own files. (`ios fsync --app=...` into the app's Documents is
   fine.)
@@ -218,5 +225,11 @@ Other apps signed with the same profile can have the same group, so these rules 
 - A haptic can be checked without a hand, from the phone's system log. Use the real microphone, not the test
   input. Look for `muteHaptics: [doMute: 1`, since iOS logs `played feedback` for a muted haptic too. The example
   script is `journal/2026-12-28-T8-haptic-on-iphone/haptic-test.sh`.
-- iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. The script
-  taps Allow before it reads the app's first screen.
+- iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. Before it
+  installs, the script runs `wda dismiss`, which closes any question of iOS left on the screen (it answers Don't Allow
+  or Cancel). Then it uninstalls the app, because the answer counts for the next install until the app is removed.
+  Downloaded models should stay, as they are in the App Group (not yet seen).
+- A WebDriverAgent left from a cut-off run can still run but no longer answer, and `ui up` does not start it again.
+  When `ui up` fails, the script closes it (`ios kill com.ryha.wda.xctrunner`) and tries once more.
+- WebDriverAgent drops a connection now and then. `tools/wda.py` asks once more, after 3 seconds, for what only looks
+  (wait, text, seen and the like). It never repeats a touch, since the first may have landed.
