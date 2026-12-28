@@ -1,7 +1,7 @@
 import UIKit
 
 /// The colours of iOS's own keyboard, light and dark, and the app's green. The keyboard paints no background of its
-/// own, so the keys lie on the system's. From iOS 26 on they are measured on iOS 27; before, keys had other colours.
+/// own, so the keys lie on the system's. From iOS 26 on they are measured on iOS 27, before that on iOS 18.
 enum KeyboardColor {
   /// Before iOS 26 solid in the dark too: the key's shadow would show through.
   static let key = pair(
@@ -48,7 +48,7 @@ enum KeyboardShape {
   static let side: CGFloat = isGlass ? 20 / 3 : 3
   static let markFont = UIFont.systemFont(ofSize: 22)
   static let wordFont = UIFont.systemFont(ofSize: isGlass ? 18 : 16)
-  static let symbol = UIImage.SymbolConfiguration(pointSize: isGlass ? 19.5 : 18)
+  static let symbol = UIImage.SymbolConfiguration(pointSize: isGlass ? 19.5 : 20.5)
 
   /// The sharp line below a key, before iOS 26.
   static func addShadow(to layer: CALayer) {
@@ -198,12 +198,12 @@ private final class KeyBalloon: UIView {
       shape.path = Self.outline(width: width, key: key.offsetBy(dx: -x, dy: -top))
       shape.fillColor = KeyboardColor.balloon.resolvedColor(with: host.traitCollection).cgColor
     }
-    layer.shadowOpacity = 0.15
-    layer.shadowRadius = 8
-    layer.shadowOffset = CGSize(width: 0, height: 2)
-    let label = UILabel(frame: KeyboardShape.isGlass ? bounds : CGRect(x: 0, y: 0, width: width, height: Self.head))
+    layer.shadowOpacity = KeyboardShape.isGlass ? 0.15 : 0.3
+    layer.shadowRadius = KeyboardShape.isGlass ? 8 : 0.7
+    layer.shadowOffset = CGSize(width: 0, height: KeyboardShape.isGlass ? 2 : 0)
+    let label = UILabel(frame: KeyboardShape.isGlass ? bounds : CGRect(x: 0, y: 3, width: width, height: Self.head))
     label.text = mark
-    label.font = .systemFont(ofSize: 36, weight: .medium)
+    label.font = KeyboardShape.isGlass ? .systemFont(ofSize: 36, weight: .medium) : .systemFont(ofSize: 38, weight: .light)
     label.textColor = KeyboardColor.text
     label.textAlignment = .center
     addSubview(label)
