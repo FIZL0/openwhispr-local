@@ -2,8 +2,8 @@ import Foundation
 
 /// Runs a summary model on the phone's CPU, as `LlamaCleaner` does the cleanup models: iOS refuses GPU work from an app
 /// in the background.
-final class SummaryWriter: @unchecked Sendable {
-  enum Failure: Error { case missing, memory, backend, interrupted }
+final class SummaryWriter: SummaryWriting, @unchecked Sendable {
+  typealias Failure = SummaryFailure
 
   private let queue = DispatchQueue(label: "openwhispr-local.summary", qos: .userInitiated)
   /// Only used on `queue`.

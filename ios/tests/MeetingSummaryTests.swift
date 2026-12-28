@@ -3,7 +3,7 @@
 // sources: Sources/App/Meetings/Speakers/MeetingDetails.swift
 // sources: Sources/App/Meetings/Summary/MeetingSummary.swift Sources/App/Meetings/Summary/SummaryPrompt.swift
 // sources: Sources/App/Meetings/Summary/MeetingSummarizer.swift Sources/App/Meetings/Summary/MeetingExport.swift
-// sources: Sources/App/Meetings/Summary/SummaryResidency.swift Sources/App/Session/ModelResidency.swift
+// sources: Sources/App/Meetings/Summary/SummaryResidency.swift Sources/App/Meetings/Summary/MeetingFinishWork.swift Sources/App/Session/ModelResidency.swift
 import Foundation
 
 #if canImport(FoundationNetworking)
@@ -64,6 +64,72 @@ private final class Clock: @unchecked Sendable {
   func sleep() { lock.withLock { seconds += 1 } }
 }
 
+/// The first this many calls never return, whatever is done to them, as when Core ML or llama.cpp hangs.
+private final class Hanging: @unchecked Sendable {
+  private let lock = NSLock()
+  private var left: Int
+  private var count = 0
+  init(_ calls: Int) { left = calls }
+  var calls: Int { lock.withLock { count } }
+  func pass() async {
+    let hangs = lock.withLock { count += 1; left -= 1; return left >= 0 }
+    if hangs { await withUnsafeContinuation { (_: UnsafeContinuation<Void, Never>) in } }
+  }
+}
+
+private struct Writer: SummaryWriting {
+  let hanging: Hanging
+  func ask(_ prompt: CleanupPrompt) async throws -> String {
+    await hanging.pass()
+    return notes("Fine.")
+  }
+  func interrupt() {}
+}
+
+/// Meetings that are transcribed, and the work that comes after, with a speaker finder and a Summary model that hang.
+@MainActor
+private final class FinishRig {
+  let directory = FileManager.default.temporaryDirectory.appendingPathComponent("owl-" + UUID().uuidString)
+  let store: MeetingStore
+  let finder: Hanging, writer: Hanging
+  var problems: [UUID: String] = [:]
+  var steps: [UUID: MeetingFinishWork.Step] = [:]
+  private(set) var work: MeetingFinishWork!
+
+  init(finderHangs: Int = 0, writerHangs: Int = 0) {
+    store = MeetingStore(directory: directory)
+    (finder, writer) = (Hanging(finderHangs), Hanging(writerHangs))
+    let store = store, finder = finder, writer = writer
+    work = MeetingFinishWork(.init(
+      store: store,
+      findSpeakers: { _ in
+        await finder.pass()
+        return MeetingSpeakers(turns: [SpeakerTurn(start: 0, end: 5, speaker: 1)])
+      },
+      server: { nil }, writer: { _ in ("Phone", Writer(hanging: writer)) },
+      needsSpeakers: { store.speakers($0) == nil }, needsSummary: { store.summary($0) == nil },
+      language: { _ in nil }, untilFree: {}, memoryMB: { 0 },
+      onStep: { [unowned self] in steps[$0] = $1 }, onProblem: { [unowned self] in problems[$0] = $1 },
+      onSaved: {}, log: { _, _ in }))
+  }
+
+  deinit { try? FileManager.default.removeItem(at: directory) }
+
+  func meeting() throws -> UUID {
+    let meeting = Meeting(startedAt: Date())
+    try store.add(meeting)
+    try store.append(MeetingChunk(start: 0, end: 5, text: "We start on Monday."), to: meeting.id)
+    return meeting.id
+  }
+
+  /// One after the other, as `MeetingFinisher` does. False when that is still not done after 5 s.
+  func finish(_ ids: UUID...) async -> Bool {
+    let work = work!
+    let all = Task { for id in ids { await work.finish(id) } }
+    return (try? await withDeadline(5) { await all.value }) != nil
+  }
+}
+
 @main
 struct MeetingSummaryTests {
   static func main() async {
@@ -74,7 +140,41 @@ struct MeetingSummaryTests {
     await exporting()
     await files()
     await memoryWarnings()
+    await hanging()
     Harness.finish("MeetingSummaryTests")
+  }
+
+  @MainActor
+  static func hanging() async {
+    await Harness.test("a speaker finder that never returns: the summary still follows, and the next meeting") {
+      let rig = FinishRig(finderHangs: 1)
+      let first = try rig.meeting(), second = try rig.meeting()
+      expect(await rig.finish(first, second), "an end; it is still at \(rig.steps)")
+      expect(rig.store.speakers(first) == nil)
+      expectEqual(rig.store.summary(first)?.keyPoints, ["Fine."])
+      expectEqual(rig.store.tries(first), MeetingTries(speakers: 1, summary: 0))
+      expect(rig.store.speakers(second) != nil && rig.store.summary(second) != nil, "the next meeting to be finished")
+    }
+    await Harness.test("a Summary model that never returns: the meeting says so, the next goes on, and it can be tried again") {
+      let rig = FinishRig(writerHangs: 1)
+      let first = try rig.meeting(), second = try rig.meeting()
+      expect(await rig.finish(first, second), "an end; it is still at \(rig.steps)")
+      expect(rig.store.speakers(first) != nil && rig.store.summary(first) == nil)
+      expectEqual(rig.problems, [first: "The summary could not be written."])
+      expectEqual(rig.store.tries(first), MeetingTries(speakers: 0, summary: 1))
+      expectEqual(rig.store.summary(second)?.keyPoints, ["Fine."])
+      expect(await rig.finish(first), "an end of the second try")
+      expectEqual(rig.store.summary(first)?.keyPoints, ["Fine."])
+      expectEqual(rig.problems, [:])
+    }
+    await Harness.test("a meeting deleted while its speakers are looked for in vain ends it") {
+      let rig = FinishRig(finderHangs: 1), id = try rig.meeting(), work = rig.work!
+      let task = Task { await work.finish(id) }
+      while rig.finder.calls == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      task.cancel()
+      expect((try? await withDeadline(5) { await task.value }) != nil, "an end")
+      expectEqual(rig.writer.calls, 0)
+    }
   }
 
   static func memoryWarnings() async {
