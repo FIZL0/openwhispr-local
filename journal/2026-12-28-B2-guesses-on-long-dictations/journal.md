@@ -23,6 +23,9 @@ expected place, and a long one counts anywhere.
 12 was picked in a simulation. For the 160 s talk, 8 to 24 all gave 96 steps. After 200 dropped tokens, 24 was a bit
 better (36 steps against 45 at 12), and 4 was worse (74 steps).
 
+The price: after a long passage left out, the guesses start again later than with the old rule, about one written token
+for every 12 left out. The old rule needed two. Cleanup seldom drops that much at once.
+
 ## Simulation on Linux
 
 Before the fix, a simulation of the old rule ran on Linux, with the real Text Edit 2B tokenizer (llama-server on this
@@ -38,7 +41,7 @@ New tests in `ios/tests/CleanupEngineTests.swift` run on main's `Guesser.swift` 
   without a right guess.
 - "the guesses come back from a wrong place": 125 steps.
 
-After the fix all 8 tests pass (limits: 60 steps, 3 in a row; 50 steps).
+After the fix all 8 tests pass (limits: 60 steps, 3 in a row; 50 steps), and so does `tools/check.sh`.
 
 A third new test, "a long passage left out is found again", passes on the old code too. It guards the new rule. It is
 not proof of the bug.
