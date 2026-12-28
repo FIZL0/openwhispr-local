@@ -285,6 +285,10 @@ When a recording gives no text (a limit reached, or transcription failed), it is
 kept. Try again gives the recording another go; its text goes to Recent, dated when it was said, so it is never inserted
 by itself. The recording is deleted once its text is saved.
 
+A transcription that takes over 4 s (`SessionController.saveAfter`) already has its recording written to `Recordings/`,
+before it has text. So the recording survives the app being closed while it waits. When "Clean up while I talk" already
+had the whole transcript, and the run of the whole recording then fails, that transcript is inserted.
+
 With "Clean up while I talk" on (Settings > Dictation, `AppSettings.cleansWhileTalking`, off by default), each stretch
 of speech that ends in a pause goes through the speech gate and the pipeline during the recording. A stretch is at least
 8 s long, and it is cut in the middle of a pause: 0.5 s of quiet, or 0.3 s from 12 s on, found by loudness.
