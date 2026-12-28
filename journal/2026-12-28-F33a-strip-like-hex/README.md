@@ -9,11 +9,13 @@ measured greys and contrast.
 Ours is on the left and Hex's on the right, unless it says otherwise.
 
 - [beside-hex.png](beside-hex.png): at rest, then listening.
-- [states.png](states.png): dark on the left, light on the right: rest, listening, processing, inserted with Undo. Then, dark,
-  a message and an error; a pressed mark, dark and light; no Full Access; a dark keyboard over a light app. The dark
-  picture with Undo is from an earlier run, where "space" and the symbols on the keys were larger.
-- [changes.png](changes.png): recorded frames. Top row: Dictate to Done, Done to processing, processing to a message.
-  Bottom row, the same with Reduce Motion: start, then discard.
+- [states.png](states.png), by row: rest, listening, processing and inserted with Undo, dark then light; two times the
+  message after a failed cleanup; the error without a speech model, and no Full Access; a pressed mark, and a dark
+  keyboard over a light app.
+- [changes.png](changes.png): recorded frames, one column for each change (`strips.py`): Dictate to Done, Done to
+  processing, processing to a message; then with Reduce Motion: start, and discard.
+- [slow.png](slow.png): "Taking longer than usual…", dark and light. It can be read in full, but its line lies over the
+  lowest, faintest dots of the grid. Seen in a throwaway build that shows it after 0.3 s instead of 3 s (`slow.sh`).
 - [contrast.txt](contrast.txt): the output of `contrast.py`. The lowest text contrast is 4.5:1, on the
   picked half of iOS's own mode picker in a dark keyboard over a light app; everything else is 5.3:1 or more. Nothing below the top
   row is further from grey than 7 of 255, which is the light background's own tint.
@@ -53,30 +55,31 @@ f. The spinner is a 44 pt circle.
 
 ## Tried and changed after watching recordings
 
-- The waveform's bars were stretched during a glide, then spilled over the X. They are now clipped and anchored right.
+- The waveform's bars were stretched during a glide, then spilled over the X: it is now clipped. F32's dots came in with
+  a merge of main. They are not stretched, and the waveform is now 37 pt high, for 11 rows of dots as Hex has (was 9).
 - With Reduce Motion, "Dictate" was cut off for 0.2 s because the width jumped. Now the whole strip cross-fades.
 - With Reduce Motion, new symbols flashed the system's blue. Views are now made outside the animation.
 
 ## Runs
 
 - Several runs on the Test iPhone. One stopped because WebDriverAgent did not answer. One failed because a rebuild had
-  left out the test wav (OWL_TEST_WAV). The rest passed. The final run is with the final code.
+  left out the test wav (OWL_TEST_WAV). The rest passed. The last full run is with the final code, after that merge.
 - Before iOS 26: looked at in the iOS 18.5 simulator (light, dark, dark over light, language list), with an earlier
   state of this branch. Symbols and "space" were larger there. A dark keyboard over a light app there has a background
   of 101. By calculation, Dictate is about 4.2:1, and grey words (space, messages) about 3.1 to 3.4:1. Apple's own keys
   there are 3:1.
-- Seen: with the test speech repeated four times, cleanup with Text Edit 0.8B gave "Cleanup failed. Inserted the raw
-  text." The raw text was inserted, as designed. Not looked into: the test speech is one passage repeated, which is
-  unusual.
+- Seen: every dictation of the repeated test speech with cleanup (Text Edit 0.8B) gave "Cleanup failed. Inserted the raw
+  text." The raw text was inserted, as designed. The cause was not looked into: the test speech is one passage repeated.
 
 ## Found, filed
 
-- B5: an open keyboard keeps its dark colours when the iPhone turns light. Older than this task.
+- An open keyboard keeps its dark colours when the iPhone turns light. Older than this task, and already filed: a note
+  is on B4 (B5 was dropped as a duplicate).
 
 ## How to repeat
 
 - The command at the top of `states.sh` runs the states.
-- `long.wav` is `filler.wav` from journal/2026-12-26-F15a-keyboard-on-iphone, four times over, each followed by 0.6 s
+- `LONG.wav` is `filler.wav` from journal/2026-12-26-F15a-keyboard-on-iphone, 13 times over, each followed by 0.6 s
   of silence.
 - `contrast.py RUN` makes `contrast.txt`.
 
@@ -89,8 +92,9 @@ runtime and downloads are deleted, and so is the folder on the other machine.
 
 - VoiceOver by ear. The names are in the accessibility tree: Discard, Done, Dictate, Undo.
 - A 375 pt wide iPhone. The widths are by calculation: a message has at least about 144 pt beside Undo and Dictate.
-- "Taking longer than usual…" below the bars in the lower strip. Processing took under 3 s.
-- With Reduce Motion, a second change within 0.2 s of the first: by its code that cross-fade may start from the new state.
+- "Taking longer than usual…" in the finished app: processing took under 3 s even for 109 s of speech.
+- The dots in the capsule before iOS 26: the simulator was looked at before the merge.
+- With Reduce Motion, a second change within 0.2 s of the first: that cross-fade may start from the new state.
 - The person's iPhone 18 Pro.
 - iOS 17.
 - The globe key in our row. iOS did not ask for it.

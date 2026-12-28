@@ -2,7 +2,7 @@
 # iPhone: an error (no speech model yet), rest, a pressed mark, listening, processing (Polished, so with the clean-up
 # model), inserted; a dark keyboard over a light app; the changes recorded, also with Reduce Motion; and no Full Access.
 # It downloads two models, and leaves the iPhone dark, as it was.
-#   tools/device-test.sh --wav LONG.wav --then THIS     (LONG.wav: filler.wav of F15a four times, each with 0.6 s quiet)
+#   tools/device-test.sh --wav LONG.wav --then THIS     (LONG.wav: filler.wav of F15a 13 times, each with 0.6 s quiet)
 f26a=$root/journal/2026-12-28-F26a-steady-layout
 field() { wda tap "name == 'tryField'"; use_keyboard; sleep 1; }
 session() {
@@ -51,6 +51,13 @@ for look in dark light; do
 done
 session; field; wda key Raw; sleep 1
 wda key Dictate; sleep 4; wda key Done; sleep 2; shot light-after-5
+wda look dark; sleep 1
+session; field; wda key Raw; sleep 1
+wda key Dictate; sleep 4; wda key Done; sleep 2; shot dark-after-5
+wda key Polished; sleep 1; wda key Dictate; sleep 105  # long enough for "Taking longer than usual…"
+at Done; ui tap $X $Y; sleep 2.5
+for n in 1 2 3 4 5 6; do shot dark-slow-$n; done
+wda look light; sleep 1
 open_app -testDarkKeyboard; wda tap "name == 'darkField'"; use_keyboard; sleep 1; shot dark-in-light-rest; press dark-in-light-question
 wda look dark
 say "with Reduce Motion"
