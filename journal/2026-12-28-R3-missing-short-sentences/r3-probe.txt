@@ -1,0 +1,228 @@
+CHUNK 0.00-12.40 s
+raw 12.40 s, lang auto: 37 words in text, 37 timed: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company. Sure, can we start with the launch date?
+tokens Good[0.16-0.56] morning,[0.56-0.96] thanks[0.96-1.28] for[1.28-1.44] making[1.44-1.76] time.[1.76-2.08] I[2.08-2.24] want[2.24-2.40] to[2.40-2.56] get[2.56-2.72] through[2.72-2.96] three[2.96-3.20] things[3.20-3.52] today:[3.52-4.08] the[4.08-4.24] launch[4.24-4.56] date,[4.56-4.96] the[4.96-5.12] budget[5.12-5.44] for[5.44-5.60] the[5.60-5.76] photographer,[5.76-6.48] and[6.48-6.72] who[6.72-6.88] talks[6.88-7.28] to[7.28-7.36] the[7.36-7.52] hosting[7.52-8.08] company.[8.08-8.96] Sure,[8.96-9.92] can[9.92-10.24] we[10.24-10.56] start[10.56-10.88] with[10.88-11.04] the[11.04-11.20] launch[11.20-11.68] date?[11.68-12.24]
+pieces 0.50-8.40 9.10-9.64 10.16-12.04
+  again 0.00-12.40: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company. Sure, can we start with the launch date?
+  auto-language 0.00-12.40: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company. Sure, can we start with the launch date?
+  1s-silence-first 0.00-12.40: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company. Sure, can we start with the launch date?
+  alone 0.40-8.50: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company.
+  up-to-here 0.00-8.50: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company.
+  alone 9.00-9.74: Sure.
+  from-here 9.00-12.40: Sure, can we start with the launch date?
+  up-to-here 0.00-9.74: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company. Sure.
+  alone 10.06-12.14: Can we start with the launch date?
+  from-here 10.06-12.40: Can we start with the launch date?
+kept 37 words, 37 timed: Good morning, thanks for making time. I want to get through three things today: the launch date, the budget for the photographer, and who talks to the hosting company. Sure, can we start with the launch date?
+CHUNK 12.40-25.84 s
+raw 13.44 s, lang auto: 33 words in text, 33 timed: I have been worried about it since last week. What is the problem? The new checkout page is not ready. The design is finished, but the payment tests still fail on older phones.
+tokens I[0.00-0.32] have[0.24-0.48] been[0.48-0.72] worried[0.72-1.20] about[1.20-1.52] it[1.52-1.76] since[1.76-2.08] last[2.08-2.40] week.[2.40-3.12] What[4.08-4.24] is[4.24-4.40] the[4.40-4.72] problem?[4.72-5.12] The[5.36-5.68] new[5.68-6.00] checkout[6.00-6.64] page[6.64-6.96] is[6.96-7.20] not[7.20-7.44] ready.[7.44-8.24] The[8.24-8.48] design[8.48-9.04] is[9.04-9.28] finished,[9.28-9.76] but[9.76-9.92] the[9.92-10.16] payment[10.16-10.64] tests[10.64-11.12] still[11.12-11.44] fail[11.44-11.84] on[11.84-12.08] older[12.08-12.56] phones.[12.56-13.20]
+pieces 0.20-2.76 3.56-4.94 5.70-7.80 8.40-13.16
+  again 0.00-13.44: I have been worried about it since last week. What is the problem? The new checkout page is not ready. The design is finished, but the payment tests still fail on older phones.
+  auto-language 0.00-13.44: I have been worried about it since last week. What is the problem? The new checkout page is not ready. The design is finished, but the payment tests still fail on older phones.
+  1s-silence-first 0.00-13.44: I have been worried about it since last week. Go ahead, what is the problem? The new checkout page is not ready. The design is finished, but the payment tests still fail on older phones.
+  alone 0.10-2.86: I have been worried about it since last week.
+  up-to-here 0.00-2.86: I have been worried about it since last week.
+  alone 3.46-5.04: Go ahead. What is the problem?
+  from-here 3.46-13.44: Though a hat, what is the problem? The new checkout page is not ready. The design is finished, but the payment tests still fail on older phones.
+  up-to-here 0.00-5.04: I have been worried about it since last week. What is the problem?
+  alone 5.60-7.90: The new checkout page is not ready.
+  from-here 5.60-13.44: The new checkout page is not ready. The design is finished but the payment tests still fail on older phones.
+  up-to-here 0.00-7.90: I have been worried about it since last week. What is the problem? The new checkout page is not ready.
+  alone 8.30-13.26: The design is finished, but the payment tests still fail on older phones.
+  from-here 8.30-13.44: The design is finished, but the payment tests still fail on older phones.
+kept 33 words, 33 timed: I have been worried about it since last week. What is the problem? The new checkout page is not ready. The design is finished, but the payment tests still fail on older phones.
+CHUNK 25.84-37.26 s
+raw 11.42 s, lang auto: 30 words in text, 30 timed: I need about one more week. So the 12th of March is not realistic? No, I would rather move it to the 19th of March and launch something that works.
+tokens I[0.00-0.32] need[0.48-0.80] about[0.80-1.12] one[1.12-1.44] more[1.44-1.76] week.[1.76-2.64] So[2.64-2.96] the[2.96-3.20] 12th[3.28-3.76] of[3.76-3.84] March[3.84-4.16] is[4.16-4.40] not[4.40-4.64] realistic?[4.64-5.68] No,[5.68-6.56] I[6.56-6.88] would[6.88-7.12] rather[7.12-7.52] move[7.52-7.76] it[7.76-7.92] to[7.92-8.08] the[8.08-8.24] 19th[8.32-8.88] of[8.88-8.96] March[8.96-9.36] and[9.36-9.52] launch[9.52-10.00] something[10.00-10.40] that[10.40-10.64] works.[10.64-11.28]
+pieces 0.26-2.12 2.92-5.06 5.86-6.30 6.76-11.12
+  again 0.00-11.42: I need about one more week. So the 12th of March is not realistic? No, I would rather move it to the 19th of March and launch something that works.
+  auto-language 0.00-11.42: I need about one more week. So the 12th of March is not realistic? No, I would rather move it to the 19th of March and launch something that works.
+  1s-silence-first 0.00-11.42: I need about one more week. So the 12th of March is not realistic? No, I would rather move it to the 19th of March and launch something that works.
+  alone 0.16-2.22: I need about one more week.
+  up-to-here 0.00-2.22: I need about one more week.
+  alone 2.82-5.16: So the 12th of March is not realistic.
+  from-here 2.82-11.42: So the 12th of March is not realistic? No, I would rather move it to the 19th of March and launch something that works.
+  up-to-here 0.00-5.16: I need about one more week. So the 12th of March is not realistic.
+  alone 5.76-6.40: No.
+  from-here 5.76-11.42: No, I would rather move it to the 19th of March and launch something that works.
+  up-to-here 0.00-6.40: I need about one more week. So the 12th of March is not realistic? No.
+  alone 6.66-11.22: I would rather move it to the 19th of March and launch something that works.
+  from-here 6.66-11.42: I would rather move it to the 19th of March and launch something that works.
+kept 30 words, 30 timed: I need about one more week. So the 12th of March is not realistic? No, I would rather move it to the 19th of March and launch something that works.
+CHUNK 37.26-45.02 s
+raw 7.76 s, lang auto: 26 words in text, 26 timed: I agree, let's move the launch to the 19th of March. I will tell the marketing team this afternoon, because they have already booked the newsletter.
+tokens I[0.24-0.48] agree,[0.48-1.04] let's[1.04-1.28] move[1.28-1.52] the[1.52-1.60] launch[1.60-1.92] to[1.92-2.08] the[2.08-2.16] 19th[2.32-2.72] of[2.72-2.80] March.[2.80-3.20] I[3.20-3.36] will[3.36-3.52] tell[3.52-3.68] the[3.68-3.84] marketing[3.84-4.24] team[4.24-4.56] this[4.56-4.80] afternoon,[4.80-5.60] because[5.60-5.84] they[5.84-6.08] have[6.08-6.16] already[6.16-6.48] booked[6.48-6.88] the[6.88-6.96] newsletter.[6.96-7.60]
+pieces 0.50-5.40 5.66-7.60
+  again 0.00-7.76: I agree, let's move the launch to the 19th of March. I will tell the marketing team this afternoon, because they have already booked the newsletter.
+  auto-language 0.00-7.76: I agree, let's move the launch to the 19th of March. I will tell the marketing team this afternoon, because they have already booked the newsletter.
+  1s-silence-first 0.00-7.76: I agree, let's move the launch to the 19th of March. I will tell the marketing team this afternoon, because they have already booked the newsletter.
+  alone 0.40-5.50: I agree, let's move the launch to the 19th of March. I will tell the marketing team this afternoon.
+  up-to-here 0.00-5.50: I agree, let's move the launch to the 19th of March. I will tell the marketing team this afternoon.
+  alone 5.56-7.70: Because they have already booked the newsletter.
+  from-here 5.56-7.76: Because they have already booked the newsletter.
+kept 26 words, 26 timed: I agree, let's move the launch to the 19th of March. I will tell the marketing team this afternoon, because they have already booked the newsletter.
+CHUNK 45.02-58.18 s
+raw 13.16 s, lang auto: 36 words in text, 36 timed: Great, please ask them whether the newsletter can go out on the same day. I will. Next one, the photographer. She sent an offer for 1800 euros for one day. That is more than we planned.
+tokens Great,[0.24-1.28] please[1.28-1.76] ask[1.76-2.16] them[2.16-2.32] whether[2.32-2.64] the[2.64-2.88] newsletter[2.88-3.52] can[3.52-3.76] go[3.76-4.08] out[4.08-4.24] on[4.24-4.40] the[4.40-4.64] same[4.64-5.12] day.[5.12-5.92] I[5.92-6.24] will.[6.24-6.72] Next[6.72-7.04] one,[7.04-7.36] the[7.52-7.68] photographer.[7.68-8.48] She[8.48-8.72] sent[8.72-8.88] an[8.88-9.04] offer[9.04-9.36] for[9.36-9.52] 1800[9.60-10.32] euros[10.32-10.64] for[10.64-10.88] one[10.88-11.04] day.[11.04-11.36] That[11.36-11.52] is[11.52-11.68] more[11.68-11.92] than[11.92-12.08] we[12.08-12.32] planned.[12.32-12.96]
+pieces 0.54-0.96 1.44-5.42 6.22-7.42 7.70-12.64
+  again 0.00-13.16: Great, please ask them whether the newsletter can go out on the same day. I will. Next one, the photographer. She sent an offer for 1800 euros for one day. That is more than we planned.
+  auto-language 0.00-13.16: Great, please ask them whether the newsletter can go out on the same day. I will. Next one, the photographer. She sent an offer for 1800 euros for one day. That is more than we planned.
+  1s-silence-first 0.00-13.16: Great, please ask them whether the newsletter can go out on the same day. I will. Next one, the photographer. She sent an offer for 1800 Euros for one day. That is more than we planned.
+  alone 0.44-1.06: Great.
+  up-to-here 0.00-1.06: Great.
+  alone 1.34-5.52: Please ask them whether the newsletter can go out on the same day.
+  from-here 1.34-13.16: Please ask them whether the newsletter can go out on the same day. I will. Next one, the photographer. She sent an offer for 1800 Euros for one day. That is more than we planned.
+  up-to-here 0.00-5.52: Great, please ask them whether the newsletter can go out on the same day.
+  alone 6.12-7.52: I will, next one.
+  from-here 6.12-13.16: I will. Next one, the photographer. She sent an offer for 1800 Euros for one day. That is more than we planned.
+  up-to-here 0.00-7.52: Great, please ask them whether the newsletter can go out on the same day. I will, next one.
+  alone 7.60-12.74: The photographer, she sent an offer for 1800 euros for one day. That is more than we planned.
+  from-here 7.60-13.16: The photographer, she sent an offer for 1800 euros for one day. That is more than we planned.
+kept 36 words, 36 timed: Great, please ask them whether the newsletter can go out on the same day. I will. Next one, the photographer. She sent an offer for 1800 euros for one day. That is more than we planned.
+CHUNK 58.18-65.82 s
+raw 7.64 s, lang auto: 23 words in text, 23 timed: How much did we plan? Twelve hundred. I looked at the pictures from last year, and honestly most of them are still fine.
+tokens How[0.00-0.40] much[0.40-0.72] did[0.72-1.04] we[1.04-1.36] plan?[1.36-2.24] Twelve[2.24-2.80] hundred.[2.80-3.28] I[3.28-3.44] looked[3.44-3.68] at[3.68-3.84] the[3.84-3.92] pictures[3.92-4.40] from[4.40-4.64] last[4.64-4.80] year,[4.80-5.28] and[5.28-5.44] honestly[5.44-5.92] most[6.08-6.24] of[6.24-6.40] them[6.40-6.56] are[6.56-6.72] still[6.72-7.04] fine.[7.04-7.52]
+pieces 0.20-1.68 2.48-7.40
+  again 0.00-7.64: How much did we plan? Twelve hundred. I looked at the pictures from last year, and honestly most of them are still fine.
+  auto-language 0.00-7.64: How much did we plan? Twelve hundred. I looked at the pictures from last year, and honestly most of them are still fine.
+  1s-silence-first 0.00-7.64: How much did we plan? 1200. I looked at the pictures from last year, and honestly most of them are still fine.
+  alone 0.10-1.78: How much did we plan?
+  up-to-here 0.00-1.78: How much did we plan?
+  alone 2.38-7.50: 1200, I looked at the pictures from last year, and honestly most of them are still fine.
+  from-here 2.38-7.64: 1200, I looked at the pictures from last year, and honestly most of them are still fine.
+kept 23 words, 23 timed: How much did we plan? Twelve hundred. I looked at the pictures from last year, and honestly most of them are still fine.
+CHUNK 65.82-72.66 s
+raw 6.84 s, lang auto: 18 words in text, 18 timed: Then let's not do a full day, we only need new pictures of the team and the office.
+tokens Then[0.24-0.64] let's[0.64-1.20] not[1.12-1.36] do[1.36-1.52] a[1.52-1.76] full[1.76-2.16] day,[2.16-2.96] we[2.96-3.28] only[3.28-3.60] need[3.60-3.92] new[3.92-4.24] pictures[4.24-4.72] of[4.72-4.88] the[4.88-5.12] team[5.12-5.44] and[5.44-5.68] the[5.68-5.92] office.[5.92-6.64]
+pieces 0.46-2.52 3.14-6.48
+  again 0.00-6.84: Then let's not do a full day, we only need new pictures of the team and the office.
+  auto-language 0.00-6.84: Then let's not do a full day, we only need new pictures of the team and the office.
+  1s-silence-first 0.00-6.84: Then let's not do a full day, we only need new pictures of the team and the office.
+  alone 0.36-2.62: Then let's not do a full day.
+  up-to-here 0.00-2.62: Then let's not do a full day.
+  alone 3.04-6.58: We only need new pictures of the team and the office.
+  from-here 3.04-6.84: We only need new pictures of the team and the office.
+kept 18 words, 18 timed: Then let's not do a full day, we only need new pictures of the team and the office.
+CHUNK 72.66-86.78 s
+raw 14.12 s, lang auto: 37 words in text, 37 timed: Half a day should be enough. Okay, so we book her for half a day and we stay under 1200 Euros. Agreed, I can write to her. I will ask her for a new offer by Friday.
+tokens Half[0.08-0.48] a[0.48-0.72] day[0.72-1.04] should[1.04-1.36] be[1.36-1.60] enough.[1.60-2.56] Okay,[2.56-3.28] so[3.28-3.52] we[3.52-3.68] book[3.68-4.00] her[4.00-4.16] for[4.16-4.32] half[4.32-4.64] a[4.64-4.80] day[4.80-5.04] and[5.12-5.36] we[5.36-5.60] stay[5.60-5.92] under[5.92-6.16] 1200[6.24-6.96] Euros.[6.96-7.84] Agreed,[7.84-9.04] I[9.04-9.36] can[9.36-9.60] write[9.60-10.00] to[10.00-10.24] her.[10.24-10.80] I[10.80-11.12] will[11.12-11.36] ask[11.36-11.68] her[11.68-11.84] for[11.84-12.00] a[12.00-12.16] new[12.16-12.48] offer[12.48-12.80] by[12.80-13.04] Friday.[13.04-13.92]
+pieces 0.22-1.84 2.82-7.30 8.00-8.66 9.20-10.38 10.92-13.60
+  again 0.00-14.12: Half a day should be enough. Okay, so we book her for half a day and we stay under 1200 Euros. Agreed, I can write to her. I will ask her for a new offer by Friday.
+  auto-language 0.00-14.12: Half a day should be enough. Okay, so we book her for half a day and we stay under 1200 Euros. Agreed, I can write to her. I will ask her for a new offer by Friday.
+  1s-silence-first 0.00-14.12: Half a day should be enough. Okay, so we book her for half a day and we stay under 1200 Euros. Agreed, I can write to her. I will ask her for a new offer by Friday.
+  alone 0.12-1.94: Half a day should be enough.
+  up-to-here 0.00-1.94: Half a day should be enough.
+  alone 2.72-7.40: Okay, so we book her for half a day, and we stay under 1200 Euros.
+  from-here 2.72-14.12: Okay, so we book her for half a day and we stay under 1200 Euros. Agreed, I can write to her. I will ask her for a new offer by Friday.
+  up-to-here 0.00-7.40: Half a day should be enough. Okay, so we book her for half a day, and we stay under 1200 Euros.
+  alone 7.90-8.76: Agreed.
+  from-here 7.90-14.12: Agreed. I can write to her. I will ask her for a new offer by Friday.
+  up-to-here 0.00-8.76: Half a day should be enough. Okay, so we book her for half a day and we stay under 1200 Euros. Agreed.
+  alone 9.10-10.48: I can write to her.
+  from-here 9.10-14.12: I can write to her. I will ask her for a new offer by Friday.
+  up-to-here 0.00-10.48: Half a day should be enough. Okay, so we book her for half a day and we stay under 1200 Euros. Agreed, I can write to her.
+  alone 10.82-13.70: I will ask her for a new offer by Friday.
+  from-here 10.82-14.12: I will ask her for a new offer by Friday.
+kept 37 words, 37 timed: Half a day should be enough. Okay, so we book her for half a day and we stay under 1200 Euros. Agreed, I can write to her. I will ask her for a new offer by Friday.
+CHUNK 86.78-99.90 s
+raw 13.12 s, lang auto: 34 words in text, 34 timed: Perfect, the last point is the hosting company. The website was down twice in February, for about 40 minutes each time. Yes, and nobody answered the phone. That was really annoying for our customers.
+tokens Perfect,[0.00-0.64] the[0.64-0.88] last[0.88-1.12] point[1.12-1.28] is[1.28-1.44] the[1.44-1.68] hosting[1.68-2.08] company.[2.08-2.56] The[2.56-2.72] website[2.72-3.12] was[3.12-3.28] down[3.28-3.52] twice[3.52-3.84] in[3.84-4.00] February,[4.00-4.72] for[4.72-4.88] about[4.88-5.12] 40[5.28-5.52] minutes[5.52-5.92] each[5.92-6.40] time.[6.40-6.96] Yes,[6.96-7.52] and[7.52-7.84] nobody[7.84-8.32] answered[8.32-8.88] the[8.88-9.12] phone.[9.12-9.84] That[9.84-10.16] was[10.16-10.48] really[10.48-10.72] annoying[10.72-11.44] for[11.44-11.60] our[11.60-11.84] customers.[11.84-12.88]
+pieces 0.32-4.58 4.88-6.48 7.20-9.46 10.06-12.58
+  again 0.00-13.12: Perfect, the last point is the hosting company. The website was down twice in February, for about 40 minutes each time. Yes, and nobody answered the phone. That was really annoying for our customers.
+  auto-language 0.00-13.12: Perfect, the last point is the hosting company. The website was down twice in February, for about 40 minutes each time. Yes, and nobody answered the phone. That was really annoying for our customers.
+  1s-silence-first 0.00-13.12: Perfect, the last point is the hosting company. The website was down twice in February, for about 40 minutes each time. Yes, and nobody answered the phone. That was really annoying for our customers.
+  alone 0.22-4.68: Perfect, the last point is the hosting company. The website was down twice in February.
+  up-to-here 0.00-4.68: Perfect, the last point is the hosting company. The website was down twice in February.
+  alone 4.78-6.58: For about 40 minutes each time.
+  from-here 4.78-13.12: For about 40 minutes each time. Yes, and nobody answered the phone. That was really annoying for our customers.
+  up-to-here 0.00-6.58: Perfect, the last point is the hosting company. The website was down twice in February, for about 40 minutes each time.
+  alone 7.10-9.56: Yes, and nobody answered the phone.
+  from-here 7.10-13.12: Yes, and nobody answered the phone. That was really annoying for our customers.
+  up-to-here 0.00-9.56: Perfect, the last point is the hosting company. The website was down twice in February, for about 40 minutes each time. Yes, and nobody answered the phone.
+  alone 9.96-12.68: That was really annoying for our customers.
+  from-here 9.96-13.12: That was really annoying for our customers.
+kept 34 words, 34 timed: Perfect, the last point is the hosting company. The website was down twice in February, for about 40 minutes each time. Yes, and nobody answered the phone. That was really annoying for our customers.
+CHUNK 99.90-114.26 s
+raw 14.36 s, lang auto: 44 words in text, 44 timed: Do you think we should change to another company? Not before the launch. That is too risky, but we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+tokens Do[0.00-0.32] you[0.24-0.40] think[0.40-0.56] we[0.56-0.72] should[0.72-0.96] change[0.96-1.28] to[1.28-1.44] another[1.44-1.84] company?[1.84-2.72] Not[2.72-3.12] before[3.12-3.60] the[3.60-3.76] launch.[3.76-4.64] That[4.64-4.96] is[4.96-5.28] too[5.28-5.68] risky,[5.68-6.56] but[6.56-6.88] we[6.88-7.04] should[7.04-7.28] look[7.28-7.52] at[7.52-7.76] other[7.76-8.00] offers[8.00-8.56] in[8.56-8.80] April.[8.80-9.68] That[9.68-10.00] makes[10.00-10.32] sense.[10.32-10.72] We[10.72-10.96] stay[10.96-11.28] with[11.28-11.36] them[11.36-11.52] for[11.52-11.68] now.[11.68-12.08] Can[12.08-12.24] you[12.24-12.40] call[12.40-12.56] them[12.56-12.72] and[12.72-12.88] ask[12.88-13.12] why[13.12-13.36] it[13.36-13.52] happened?[13.52-14.16]
+pieces 0.22-2.20 2.90-4.28 4.88-6.18 6.80-9.22 10.00-13.90
+  again 0.00-14.36: Do you think we should change to another company? Not before the launch. That is too risky, but we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+  auto-language 0.00-14.36: Do you think we should change to another company? Not before the launch. That is too risky, but we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+  1s-silence-first 0.00-14.36: Do you think we should change to another company? Not before the launch. That is too risky. But we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+  alone 0.12-2.30: Do you think we should change to another company?
+  up-to-here 0.00-2.30: Do you think we should change to another company?
+  alone 2.80-4.38: Not before the launch.
+  from-here 2.80-14.36: Not before the launch. That is too risky. But we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+  up-to-here 0.00-4.38: Do you think we should change to another company? Not before the launch.
+  alone 4.78-6.28: That is too risky.
+  from-here 4.78-14.36: That is too risky, but we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+  up-to-here 0.00-6.28: Do you think we should change to another company? Not before the launch. That is too risky.
+  alone 6.70-9.32: But we should look at other offers in April.
+  from-here 6.70-14.36: But we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+  up-to-here 0.00-9.32: Do you think we should change to another company? Not before the launch. That is too risky. But we should look at other offers in April.
+  alone 9.90-14.00: That makes sense. We stay with them for now. Can you call them and ask why it happened?
+  from-here 9.90-14.36: That makes sense. We stay with them for now. Can you call them and ask why it happened?
+kept 44 words, 44 timed: Do you think we should change to another company? Not before the launch. That is too risky, but we should look at other offers in April. That makes sense. We stay with them for now. Can you call them and ask why it happened?
+CHUNK 114.26-121.20 s
+raw 6.94 s, lang auto: 21 words in text, 21 timed: I would prefer that you do it. You have the contract, and they only talk to the person who signed it.
+tokens I[0.00-0.32] would[0.40-0.64] prefer[0.64-1.12] that[1.12-1.36] you[1.36-1.60] do[1.60-1.84] it.[1.84-2.40] You[2.40-2.72] have[2.72-2.88] the[2.88-3.12] contract,[3.12-3.84] and[3.84-4.08] they[4.08-4.40] only[4.40-4.64] talk[4.64-5.04] to[5.04-5.12] the[5.12-5.36] person[5.36-5.60] who[5.60-5.84] signed[5.84-6.32] it.[6.32-6.72]
+pieces 0.24-1.98 2.60-3.68 4.02-6.38
+  again 0.00-6.94: I would prefer that you do it. You have the contract, and they only talk to the person who signed it.
+  auto-language 0.00-6.94: I would prefer that you do it. You have the contract, and they only talk to the person who signed it.
+  1s-silence-first 0.00-6.94: I would prefer that you do it, you have the contract, and they only talk to the person who signed it.
+  alone 0.14-2.08: I would prefer that you do it.
+  up-to-here 0.00-2.08: I would prefer that you do it.
+  alone 2.50-3.78: You have the contract.
+  from-here 2.50-6.94: You have the contract, and they only talk to the person who signed it.
+  up-to-here 0.00-3.78: I would prefer that you do it. You have the contract.
+  alone 3.92-6.48: And they only talk to the person who signed it.
+  from-here 3.92-6.94: And they only talk to the person who signed it.
+kept 21 words, 21 timed: I would prefer that you do it. You have the contract, and they only talk to the person who signed it.
+CHUNK 121.20-133.36 s
+raw 12.16 s, lang auto: 35 words in text, 35 timed: Fair enough, I will call them tomorrow morning and ask for a written explanation. Thank you, and I will collect three other offers so that we can compare them in April. Is there anything else?
+tokens Fair[0.00-0.40] enough,[0.40-0.80] I[0.80-0.96] will[0.96-1.12] call[1.12-1.28] them[1.28-1.44] tomorrow[1.44-1.92] morning[1.92-2.24] and[2.24-2.40] ask[2.40-2.64] for[2.64-2.80] a[2.80-2.96] written[2.96-3.36] explanation.[3.36-4.40] Thank[4.40-4.96] you,[4.96-5.44] and[5.44-5.76] I[5.76-6.00] will[6.00-6.16] collect[6.16-6.56] three[6.56-6.96] other[6.96-7.20] offers[7.20-7.68] so[7.84-8.08] that[8.08-8.24] we[8.24-8.40] can[8.40-8.64] compare[8.64-9.12] them[9.12-9.36] in[9.36-9.60] April.[9.60-10.48] Is[10.96-11.12] there[11.12-11.28] anything[11.28-11.60] else?[11.60-11.92]
+pieces 0.30-3.92 4.64-5.22 5.72-10.06 10.82-11.92
+  again 0.00-12.16: Fair enough, I will call them tomorrow morning and ask for a written explanation. Thank you, and I will collect three other offers so that we can compare them in April. Is there anything else?
+  auto-language 0.00-12.16: Fair enough, I will call them tomorrow morning and ask for a written explanation. Thank you, and I will collect three other offers so that we can compare them in April. Is there anything else?
+  1s-silence-first 0.00-12.16: Fair enough, I will call them tomorrow morning and ask for a written explanation. Thank you, and I will collect three other offers so that we can compare them in April. Is there anything else?
+  alone 0.20-4.02: Fair enough, I will call them tomorrow morning and ask for a written explanation.
+  up-to-here 0.00-4.02: Fair enough, I will call them tomorrow morning and ask for a written explanation.
+  alone 4.54-5.32: Thank you.
+  from-here 4.54-12.16: Thank you, and I will collect three other offers so that we can compare them in April. Is there anything else?
+  up-to-here 0.00-5.32: Fair enough, I will call them tomorrow morning and ask for a written explanation. Thank you.
+  alone 5.62-10.16: And I will collect three other offers so that we can compare them in April.
+  from-here 5.62-12.16: And I will collect three other offers so that we can compare them in April. Is there anything else?
+  up-to-here 0.00-10.16: Fair enough, I will call them tomorrow morning and ask for a written explanation. Thank you, and I will collect three other offers so that we can compare them in April.
+  alone 10.72-12.02: Is there anything else?
+  from-here 10.72-12.16: Is there anything else?
+kept 35 words, 35 timed: Fair enough, I will call them tomorrow morning and ask for a written explanation. Thank you, and I will collect three other offers so that we can compare them in April. Is there anything else?
+CHUNK 133.36-147.10 s
+raw 13.74 s, lang auto: 37 words in text, 37 timed: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick. Thank you. Talk to you soon.
+tokens Just[0.24-0.80] one[0.80-1.12] thing.[1.12-1.92] I[1.92-2.16] am[2.16-2.48] on[2.48-2.72] holiday[2.72-3.28] in[3.28-3.44] the[3.44-3.68] first[3.68-3.84] week[3.84-4.08] of[4.08-4.32] April,[4.32-5.04] so[5.04-5.28] let's[5.28-5.60] meet[5.60-5.84] again[5.84-6.24] on[6.24-6.32] the[6.32-6.56] 10th.[6.72-7.52] The[7.52-7.76] 10th[7.92-8.24] of[8.24-8.32] April[8.32-8.72] works[8.72-8.96] for[8.96-9.04] me.[9.04-9.28] Thanks,[9.28-9.76] that[9.76-9.92] was[9.92-10.16] quick.[10.16-10.88] Thank[10.88-11.44] you.[11.44-12.00] Talk[12.00-12.40] to[12.40-12.64] you[12.64-12.88] soon.[12.88-13.52]
+pieces 0.44-1.60 2.20-6.94 7.88-10.34 11.12-11.68 12.18-13.28
+  again 0.00-13.74: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick. Thank you. Talk to you soon.
+  auto-language 0.00-13.74: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick. Thank you. Talk to you soon.
+  1s-silence-first 0.00-13.74: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick. Thank you. Talk to you soon.
+  alone 0.34-1.70: Just one thing.
+  up-to-here 0.00-1.70: Just one thing.
+  alone 2.10-7.04: I am on holiday in the first week of April, so let's meet again on the 10th.
+  from-here 2.10-13.74: I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick. Thank you. Talk to you soon.
+  up-to-here 0.00-7.04: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th.
+  alone 7.78-10.44: The 10th of April works for me, thanks, that was quick.
+  from-here 7.78-13.74: The 10th of April works for me, thanks, that was quick. Thank you. Talk to you soon.
+  up-to-here 0.00-10.44: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick.
+  alone 11.02-11.78: Thank you.
+  from-here 11.02-13.74: Thank you, talk to you soon.
+  up-to-here 0.00-11.78: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick. Thank you.
+  alone 12.08-13.38: Talk to you soon.
+  from-here 12.08-13.74: Talk to you soon.
+kept 37 words, 37 timed: Just one thing. I am on holiday in the first week of April, so let's meet again on the 10th. The 10th of April works for me. Thanks, that was quick. Thank you. Talk to you soon.
+CHUNK 147.10-150.65 s
+raw 3.55 s, lang auto: 12 words in text, 12 timed: Good morning, thanks for making time. I want to get through three
+tokens Good[0.40-0.80] morning,[0.80-1.28] thanks[1.28-1.52] for[1.52-1.68] making[1.68-2.00] time.[2.00-2.32] I[2.32-2.40] want[2.40-2.56] to[2.56-2.64] get[2.64-2.72] through[2.72-2.96] three[2.96-3.20]
+pieces 0.78-3.52
+  again 0.00-3.55: Good morning, thanks for making time. I want to get through three
+  auto-language 0.00-3.55: Good morning, thanks for making time. I want to get through three
+  1s-silence-first 0.00-3.55: Good morning, thanks for making time. I want to get through three
+  alone 0.68-3.55: Good morning, thanks for making time. I want to get through three
+kept 12 words, 12 timed: Good morning, thanks for making time. I want to get through three
