@@ -19,6 +19,11 @@ actor RibbonTranscriber: LocalTranscriber {
   /// Whether Ribbon 1 is loaded, for the memory budget; read from other threads.
   nonisolated let isLoaded = Flag()
 
+  static let firstLoad = RibbonFirstLoad(
+    note: URL.cachesDirectory.appendingPathComponent("ribbon-1-loaded"), unpackedMark: ModelFiles.ribbonMark,
+    system: ProcessInfo.processInfo.operatingSystemVersionString + ", "
+      + (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))
+
   /// Not now: iOS has just warned about memory, or there is too little of it.
   struct NoRoom: Error {}
 
@@ -28,6 +33,25 @@ actor RibbonTranscriber: LocalTranscriber {
       guard !residency.isCoolingDown(now: Date()), MemoryBudget.allowsRibbonNow else { throw NoRoom() }
     }
     _ = try await manager()
+  }
+
+  /// The slow first load after a download, then lets go of Ribbon 1 unless someone else needs it by then. Whoever asks
+  /// for it meanwhile gets this same load. Throws `NoRoom` when it has to wait.
+  func getReady() async throws {
+    let owner = "getting ready"
+    hold(owner)
+    residency.useBegan()  // a memory warning waits for the end: a load can't be stopped, and a second one would add to it
+    let result: Result<Void, Error>
+    do { result = .success(try await load()) } catch { result = .failure(error) }
+    if residency.useEnded() { await unloadSpeech() }
+    await release(owner)
+    try result.get()
+  }
+
+  /// Loads the voice detector ahead of its use, for a session that is on. False when it is not there.
+  func loadVoiceDetector() async -> Bool {
+    guard !holders.isEmpty else { return false }
+    return await voiceDetector() != nil
   }
 
   /// Loads Ribbon 1 again when a memory warning has dropped it and someone still needs it.
@@ -108,6 +132,10 @@ actor RibbonTranscriber: LocalTranscriber {
     do {
       let manager = try await task.value
       if loading == task { isLoaded.value = true }
+      if !Self.firstLoad.isDone {
+        Self.firstLoad.done()
+        Task { @MainActor in RibbonReadiness.shared.didLoad() }
+      }
       return manager
     } catch {
       if loading == task { loading = nil }  // the next dictation tries again
