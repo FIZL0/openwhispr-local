@@ -92,6 +92,13 @@ and use `open_app -testInput test-input.wav` in the `--then` file.
 The lit Lock Screen goes dark after a few seconds, and a tap there only wakes it. So press `ui lock-button`, then tap
 by position at once with `ui tap X Y`.
 
+## An older iOS in the simulator
+
+iOS 18.5 runs in the simulator on the desktop. iOS 17.5 does not start there: the simulator's own tool ends in
+launchd_sim with signal 11. Nothing of either is kept installed; the devices, runtimes and downloads are deleted after
+the check. The steps and scripts are in `journal/2026-12-28-T14-older-ios-look/` (section "How to repeat" in its
+README.md).
+
 ## 3. Signing
 
 There are two routes.
