@@ -9,12 +9,15 @@ struct HomeView: View {
   var body: some View {
     NavigationStack {
       List {
-        if TestPage.isShown { TestPage() }
-        HomePrompts(keyboard: keyboard)
-        HomeSession()
+        if TestPage.isShown {
+          TestPage()  // in their place, so that the rows below stay on the screen for the tests to tap
+        } else {
+          HomePrompts(keyboard: keyboard)
+          HomeSession()
+        }
         Section {
           SettingsRow()
-          NavigationLink { MeetingsView() } label: { Label("Meetings", systemImage: "person.2.wave.2") }
+          NavigationLink { MeetingsView() } label: { Label("Meetings", systemImage: "person.2") }
             .accessibilityIdentifier("openMeetings")
           RecentRow()
           NavigationLink { DebugView() } label: { Label("Debug", systemImage: "ladybug") }

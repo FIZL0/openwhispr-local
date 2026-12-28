@@ -58,7 +58,7 @@ shot() {  # shot NAME: a screenshot in the output folder
   if [ $device = iphone ]; then ios15 screenshot --output="$out/$1.png" >/dev/null 2>&1; else ui shot "$out/$1.png" >/dev/null; fi
   say "screenshot $out/$1.png"
 }
-# open_app ARGS: afresh, with the test page (tryField) on top of the home screen; `open_app -testInput "$input"` for the
+# open_app ARGS: afresh, with the test page (tryField) in place of the home screen's upper part; `open_app -testInput "$input"` for the
 # test input. `wda launch "$app"` opens the home screen as the person sees it.
 open_app() { wda launch "$app" -testPage "$@"; }
 app_log() {  # app_log: the app's Documents/*.txt into the output folder

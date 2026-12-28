@@ -180,7 +180,7 @@ Other apps signed with the same profile can have the same group, so these rules 
 - `-testInput NAME` (a launch argument) plays a wav from the app bundle in place of the microphone. It works only in a
   `--device` build, which has `OWLTestBuild`. A build for people ignores it. `TestInput.buffers(of:)` gives the
   wav as float buffers in real time, as the microphone would.
-- `-testPage` (a launch argument, test builds only) shows the test page on top of the home screen: the field `tryField`,
+- `-testPage` (a launch argument, test builds only) shows the test page in place of the home screen's upper part: the field `tryField`,
   the App Group the app found, and when the keyboard last opened. `open_app` always passes it.
 - `-testDarkKeyboard` (a launch argument, test builds only, and `-testPage` too) adds a field `darkField` that asks for
   a dark keyboard, whatever the iPhone's own look.

@@ -182,8 +182,8 @@ only its name is old. From the top:
 
 `HomePrompt.swift` says which prompts are missing. It makes no iOS calls, so `tests/HomeTests.swift` runs it on Linux.
 
-`TestPage.swift` is the test page for `tools/device-test.sh`. It shows on top of the home screen only in a test build
-started with `-testPage`: the field `tryField`, the App Group the app found, and when the keyboard last opened.
+`TestPage.swift` is the test page for `tools/device-test.sh`. It takes the place of the first two parts only in a
+test build started with `-testPage`: the field `tryField`, the App Group the app found, and when the keyboard last opened.
 Without `-testPage` a test build shows the home screen as the person sees it.
 
 The app has one log: `Documents/app-log.txt` (`AppLog`). The Debug screen shows it, and the Files app can read the file.
