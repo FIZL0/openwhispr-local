@@ -11,10 +11,10 @@ simulator checks layout only. The person's own phone never runs these scripts.
 On the test iPhone the script builds and signs the app and its dictation keyboard, installs them, and then:
 
 - turns the dictation keyboard on in Settings, with Full Access;
-- opens the test app with the test input, taps its "Try the keyboard" field and types with the keyboard: the keys
-  Comma, Period, Question mark, Exclamation mark, Delete, Space and Apostrophe;
+- opens the app with the test page and the test input, taps the test field (`tryField`) and types with the keyboard:
+  the keys Comma, Period, Question mark, Exclamation mark, Delete, Space and Apostrophe;
 - waits for the test input to show in the app's log;
-- checks that the app shows when the keyboard last opened, at a time in this run (so the App Group is shared);
+- checks that the test page shows when the keyboard last opened, at a time in this run (so the App Group is shared);
 - takes screenshots, copies the app's log, and cleans up (section 5).
 
 Options:
@@ -41,7 +41,7 @@ pass for this run. In the folder:
 - `build.log` and `lock.log`;
 - `1-keyboard-settings.png`, `2-keyboard-typed.png`, `3-app-saw-keyboard.png` (`sim-app.png` in the simulator);
 - `failed.png` and `failed.xml` (the screen's accessibility tree), after a failure only;
-- the app's `.txt` files from Documents, such as `spike-log.txt`.
+- the app's `.txt` files from Documents, such as `app-log.txt`.
 
 The folder belongs to one run. Copy the pictures you want to keep into the journal.
 
@@ -61,7 +61,8 @@ Functions:
   `wda keyat NAME` and `wda where QUERY` print the middle of a key or an element, in points.
   `wda dismiss` closes every question of iOS on the screen and prints what each said.
 - `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
-- `open_app ARGS`: start the app afresh with these launch arguments, such as `-testInput`.
+- `open_app ARGS`: start the app afresh with the test page (`-testPage`, always given) and these launch arguments, such
+  as `-testInput`. `wda launch "$app"` starts it with none, so the home screen shows as the person sees it.
 - `app_log`: copy the app's `Documents/*.txt` into `$out`.
 - `wait_log TEXT SECS`: wait until a line of the app's log has TEXT, or fail.
 - `use_keyboard [TEXT]`: with a text field focused, switch to the dictation keyboard. It checks that TEXT (default
@@ -179,8 +180,10 @@ Other apps signed with the same profile can have the same group, so these rules 
 - `-testInput NAME` (a launch argument) plays a wav from the app bundle in place of the microphone. It works only in a
   `--device` build, which has `OWLTestBuild`. A build for people ignores it. `TestInput.buffers(of:)` gives the
   wav as float buffers in real time, as the microphone would.
-- `-testDarkKeyboard` (a launch argument, test builds only) adds a field `darkField` that asks for a dark keyboard,
-  whatever the iPhone's own look.
+- `-testPage` (a launch argument, test builds only) shows the test page on top of the home screen: the field `tryField`,
+  the App Group the app found, and when the keyboard last opened. `open_app` always passes it.
+- `-testDarkKeyboard` (a launch argument, test builds only, and `-testPage` too) adds a field `darkField` that asks for
+  a dark keyboard, whatever the iPhone's own look.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
@@ -208,7 +211,7 @@ Other apps signed with the same profile can have the same group, so these rules 
   app yet. The script retries.
 - Links into General > Keyboard (`App-prefs:` with that path) don't work on iOS 27. Go through the app's own page and
   tap Keyboards.
-- Settings' own search field moves and is unreliable as a test field. The test app has "Try the keyboard" instead.
+- Settings' own search field moves and is unreliable as a test field. The test page has the field `tryField` instead.
 - Removing the app removes its dictation keyboard from the list.
 - A silent stretch of over 30 minutes with no `ui`, `wda` or `ios15` command makes the lock stale.
 - The lock is taken without `AGENT_SLOT`, and as `owl-<ID>-<process ID>`, where ID is the branch name after `task/`.
