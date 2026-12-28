@@ -67,7 +67,10 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
   Info.plists and entitlements in `ios/Bundle` against the spec: the keyboard-service extension point,
   `RequestsOpenAccess` true, the keyboard id as the app id plus `.keyboard`, and the App Group in both. Then it
   builds each `tests/*Tests.swift` on Linux with `Sources/Core` and `tests/Harness.swift`, each into its own
-  program, and runs it. A test of a file outside Core names it in a line of its own:
+  program, and runs it. The tests run with HOME, XDG_CONFIG_HOME and TMPDIR in a folder under `/dev/shm` (memory)
+  when there is one, else in the usual temporary folder, and it is removed afterwards, since the settings they write
+  (UserDefaults) stalled on a busy disk. A test over its 300 s limit is stopped and named. A test of a file outside
+  Core names it in a line of its own:
   `// sources: Sources/Keyboard/Some.swift` (paths from `ios/`, split by spaces). Without swiftc these are skipped
   with a note. Then it runs `build.sh --compile`. When `build.sh --probe` finds the toolchain missing, the compile
   is skipped with a note.
