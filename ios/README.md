@@ -88,9 +88,10 @@ Layout:
   - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
     when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
     capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
-  - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dim dots when nothing is
-    recorded. It draws the bars, and runs a display link only while something moves.
-  - `WaveformMotion.swift`: how tall and how bright each bar is at any moment. It holds no UIKit, so
+  - `WaveformView.swift`: the recording as two soft curves in a grid of small dots, one dim row when nothing is
+    recorded, and a low slow wave while processing. It draws one pixel per dot, and runs a display link only while
+    something moves.
+  - `WaveformMotion.swift`: how bright each dot is at any moment. It holds no UIKit, so
     `tests/WaveformMotionTests.swift` runs it on Linux.
   - `KeyboardKey.swift`: the keyboard's colours, and one key of the bottom row. A key can repeat while it is held down.
   - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
@@ -320,9 +321,9 @@ button also grows from 70 %; with Reduce Motion it only fades.
 | State | When | Large button | Beside it |
 |---|---|---|---|
 | Ready | Nothing else applies. | Dictate | none |
-| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Stop, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Dictate's green. | none; then Discard |
+| Starting… | From the tap until the first levels arrive from the app. Not merely when the app says it records. | Stop, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Dictate's green. | none; then Discard |
 | Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop, in a brighter green once sound comes in | Discard |
-| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" show below the bars. | A spinner, which VoiceOver calls Processing… | none |
+| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" show below the dots. | A spinner, which VoiceOver calls Processing… | none |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
 | Microphone not allowed | The app's message. | Open Settings | none |
 | Microphone busy | Another app has the microphone, or it gave no sound. | Retry | none |
@@ -332,17 +333,23 @@ button also grows from 70 %; with Reduce Motion it only fades.
 Starting…, Listening… and Processing… are not on screen. VoiceOver says them: Starting… and Listening… are the large
 button's accessibility value, and Processing… is its name while the spinner shows.
 
-The waveform is dim dots until sound comes in. Then the dots turn green and grow into bars from the right. The bars keep
-their place, and the loudness runs through them at 20 levels a second, about 0.1 s behind the messages. A change between
-states takes 0.35 s and goes on from what is on screen. While processing the bars are grey, not green, because the
-microphone is off: a low grey swell runs from right to left. "Taking longer than usual…" shows in
-one line below it. Other messages take the waveform's place, up to three lines.
+The waveform is a grid of small round dots, about 3.5 pt apart (a whole number of pixels), that never move. At rest one
+dim row lies in the middle of a barely visible grid. Once sound comes in, two curves drift through the grid, part and
+cross, and light the dots near them, with a glow, fading out at both ends. Loudness only swells the curves: they rise
+quickly and fall slowly, and no raw level shows. While processing the dots are paler, and a low slow wave runs through
+them, since the microphone is off. The colour is the text colour, in light and dark, never green. A change between
+states takes 0.5 s and goes on from what is on screen. "Taking longer than usual…" shows in one line below it. Other
+messages take the waveform's place, up to three lines. The display link runs through listening and processing and
+stops at rest.
 
-With Reduce Motion nothing travels. Bars of one fixed shape fade in and out over the dots with the loudness, and while
-processing they slowly fade.
+The view draws one pixel per dot, enlarged by the system and seen through a fixed mask of round holes, so a frame needs
+no drawing.
 
-A test app logs "bars move" and "bars still" when the display link starts and stops (subsystem OpenWhisprLocal,
-category waveform). The finished app logs nothing.
+With Reduce Motion nothing travels. Still pictures fade into each other: the loudness makes the listening one brighter,
+and the processing one slowly breathes. The display link then also stops in silence while listening.
+
+A test app logs "bars move" and "bars still, N frames, N late, longest gap … ms, work … ms" when the display link starts
+and stops (subsystem OpenWhisprLocal, category waveform). The finished app logs nothing.
 
 During a dictation the language and mode pickers look the same but take no taps. VoiceOver says they are dimmed.
 
