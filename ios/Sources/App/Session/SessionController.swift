@@ -9,6 +9,8 @@ protocol Capture: AnyObject {
   func begin()
   /// The sound since `begin`, up to this moment: it waits for the piece the microphone is still filling.
   func finish() async -> DictationAudio
+  /// The sound since `begin` from this sample on, as far as it is there. The recording goes on.
+  func sound(from start: Int) -> [Float]
   func close()
   /// Lets go of the microphone iOS took, and still listens for `onBack`.
   func pause()
@@ -63,6 +65,8 @@ final class SessionController {
     let options: DictationOptions
     let began: Date
     var levels: [Float] = []
+    /// With "Clean up while I talk" on.
+    var live: LiveChunks?
   }
 
   private let parts: Parts
@@ -250,6 +254,8 @@ final class SessionController {
 
   /// The cleanup model goes now, or once the text of the running dictation is delivered.
   func memoryWarning() {
+    // The whole recording is run after the stop instead.
+    if phase == .recording { take?.live?.cancel() }
     guard parts.residency.memoryWarning(now: now()) else { return }
     Task { await dropCleanupModel() }
   }
@@ -311,6 +317,10 @@ final class SessionController {
     options.language = start.language
     options.mode = start.mode
     take = Take(start: start, options: options, began: now())
+    if parts.settings.cleansWhileTalking, LiveChunks.applies(to: options) {
+      take?.live = LiveChunks(
+        pipeline: parts.pipeline, options: options, voiceScores: parts.voiceScores, voiceFrame: parts.voiceFrame)
+    }
     parts.capture.begin()
     phase = .recording
     tell(.recording)
@@ -331,6 +341,7 @@ final class SessionController {
     guard phase == .recording, var take else { return }
     take.levels = Array((take.levels + levels).suffix(Self.maxLevels))
     self.take = take
+    if let live = take.live { live.hear(parts.capture.sound(from: live.heard)) }
     try? parts.channel.send(AudioLevels(dictation: take.start.dictation, levels: take.levels), at: now())
   }
 
@@ -339,7 +350,8 @@ final class SessionController {
   private func finishTake(isDiscarded: Bool = false) {
     guard phase == .recording, let take else { return }
     let length = now().timeIntervalSince(take.began)
-    let clock = StepClock()
+    let clock = StepClock(), liveClock = StepClock()
+    if isDiscarded { take.live?.cancel() }
     phase = .transcribing
     tell(.transcribing)
     let release = parts.stayAwake()
@@ -347,13 +359,14 @@ final class SessionController {
     Task {
       let audio = await parts.capture.finish()
       if isStalled(audio, length: length) {
+        take.live?.cancel()
         // The next session starts the microphone afresh.
         closesWhenDone = true
         if !isDiscarded {
           report(.microphoneBusy, for: take.start.dictation, "The microphone gave no sound. Try again.")
         }
       } else if !isDiscarded {
-        await process(audio, take, clock)
+        if await !processLive(audio, take, liveClock) { await process(audio, take, clock) }
       }
       if parts.residency.useEnded() { await dropCleanupModel() }
       self.take = nil
@@ -383,6 +396,31 @@ final class SessionController {
     return false
   }
 
+  /// Delivers what was worked on during the recording. False when the whole recording has to be run.
+  private func processLive(_ audio: DictationAudio, _ take: Take, _ clock: StepClock) async -> Bool {
+    guard let live = take.live else { return false }
+    let id = take.start.dictation, results = parts.results
+    let joined = await live.finish(audio, clock: clock) { [weak self] raw in
+      try? results.saveRaw(raw, dictation: id)
+      Task { @MainActor in if !live.isCancelled { self?.startedCleaning(id) } }
+    }
+    guard let joined else {
+      if live.count > 0 { await parts.pipeline.tellStepAgain() }
+      // The last stretch may have got as far as its cleanup.
+      if phase == .cleaning {
+        phase = .transcribing
+        tell(.transcribing)
+      }
+      return false
+    }
+    do {
+      try deliver(
+        joined.outcome, of: take, audio: audio, speechSeconds: joined.speechSeconds,
+        usedVoiceModel: joined.usedVoiceModel, clock)
+      return true
+    } catch { return false }
+  }
+
   private func process(_ audio: DictationAudio, _ take: Take, _ clock: StepClock) async {
     let id = take.start.dictation
     let scores = audio.duration >= SpeechGate.shortestTake ? await parts.voiceScores(audio) : nil
@@ -408,21 +446,30 @@ final class SessionController {
       guard !outcome.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         return report(.noSpeech, for: id, "No speech was heard.")
       }
-      // The person discarded it just after the recording had stopped by itself.
-      if let stop = parts.channel.latest(StopDictation.self)?.message, stop.dictation == id, stop.isDiscarded {
-        return try results.confirm(id)
-      }
-      _ = try results.deliver(DictationResult(dictation: id, outcome: outcome), over: parts.channel, now: now())
-      onTimings?(DictationTimings(
-        date: now(), mode: take.options.mode, audioSeconds: audio.duration, speechSeconds: speech.duration,
-        words: outcome.text.split(whereSeparator: \.isWhitespace).count, usedVoiceModel: scores != nil,
-        gateSeconds: clock.seconds(.gate), transcribeSeconds: clock.seconds(.transcribed),
-        cleanSeconds: clock.seconds(.cleaned), notes: outcome.notes.map(\.message)))
+      try deliver(
+        outcome, of: take, audio: audio, speechSeconds: speech.duration, usedVoiceModel: scores != nil, clock)
     } catch is NoSpeechModel {
       report(.noSpeechModel, for: id, Self.noModelMessage)
     } catch {
       report(.transcriptionFailed, for: id, "Transcription failed: \(error.localizedDescription)")
     }
+  }
+
+  private func deliver(
+    _ outcome: DictationOutcome, of take: Take, audio: DictationAudio, speechSeconds: Double, usedVoiceModel: Bool,
+    _ clock: StepClock
+  ) throws {
+    let id = take.start.dictation, results = parts.results
+    // The person discarded it just after the recording had stopped by itself.
+    if let stop = parts.channel.latest(StopDictation.self)?.message, stop.dictation == id, stop.isDiscarded {
+      return try results.confirm(id)
+    }
+    _ = try results.deliver(DictationResult(dictation: id, outcome: outcome), over: parts.channel, now: now())
+    onTimings?(DictationTimings(
+      date: now(), mode: take.options.mode, audioSeconds: audio.duration, speechSeconds: speechSeconds,
+      words: outcome.text.split(whereSeparator: \.isWhitespace).count, usedVoiceModel: usedVoiceModel,
+      gateSeconds: clock.seconds(.gate), transcribeSeconds: clock.seconds(.transcribed),
+      cleanSeconds: clock.seconds(.cleaned), notes: outcome.notes.map(\.message), live: take.live?.note))
   }
 
   private func startedCleaning(_ id: UUID) {

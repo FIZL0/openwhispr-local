@@ -1,0 +1,19 @@
+2026-12-28 03:12:28.093 Ribbon 1 is ready, after 10.85 s
+2026-12-28 03:12:52.065 session ready
+2026-12-28 03:12:52.219 Ribbon 1 loaded in 0.15 s, memory 688 MB, 2688 MB free
+2026-12-28 03:12:52.310 voice detector loaded in 0.24 s
+2026-12-28 03:13:34.441 session recording
+2026-12-28 03:14:00.316 session transcribing
+2026-12-28 03:14:00.326 recorded 16.9 s, peak 0.418
+2026-12-28 03:14:00.727 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.05 s, transcribe 0.36 s, clean up 0.00 s | text 0.41 s after stop | voice model | memory 720 MB, 2656 MB free
+2026-12-28 03:14:00.727 session ready
+2026-12-28 03:14:38.345 session recording
+2026-12-28 03:15:01.553 session transcribing
+2026-12-28 03:15:01.564 recorded 16.9 s, peak 0.418
+2026-12-28 03:15:01.938 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.04 s, transcribe 0.34 s, clean up 0.00 s | text 0.38 s after stop | voice model | memory 713 MB, 2663 MB free
+2026-12-28 03:15:01.938 session ready
+2026-12-28 03:15:51.488 session ready
+2026-12-28 03:15:54.082 voice detector loaded in 2.59 s
+2026-12-28 03:15:54.271 Ribbon 1 loaded in 2.78 s, memory 718 MB, 2658 MB free
+2026-12-28 03:15:54.276 Ribbon 1 is ready, after 10.99 s
+2026-12-28 03:16:59.093 Ribbon 1 is ready, after 10.92 s

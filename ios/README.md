@@ -141,7 +141,8 @@ The settings and the model downloads are in `Sources/App/Settings`.
 - `SettingsRow`: the row on the first screen that opens Settings. It starts `ModelDownloads.shared` at launch, which
   picks up downloads iOS kept going.
 - `SettingsView`: the first screen of Settings. It has the first things a person sets: the Dictation keyboard setup,
-  the models, the language, Raw or Polished mode, the cleanup prompt and the Word list. Then the servers and About.
+  the models, the language, Raw or Polished mode, Clean up while I talk, the cleanup prompt and the Word list. Then
+  the servers and About.
 - `ModelsView`: each model with its status and its Download, Pause, Resume, Use and Delete buttons. Each
   cleanup model also has a note on how it compares (`journal/2026-12-27-F28-which-cleanup-model`).
 - `ServerView` and `ServerTest`: a server's address, key and model name, and a Test button. `ServerTest` sends a small
@@ -197,6 +198,8 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 
 - `SessionController.swift`: the session. It answers the start and stop messages, runs each recording through the
   speech gate and the pipeline, and ends the session when it is idle. It holds no iOS calls, so the Linux tests run it.
+- `LiveChunks.swift`: "Clean up while I talk" (below): the stretches of speech worked on during the recording, and what
+  is left after Stop.
 - `DictationSession.swift`: the app's one session, with the real microphone and models. It is made at launch, and it
   runs the heartbeat timer while a session is on.
 - `ReturnToHost.swift`: sends the person back to the app they were dictating in (below).
@@ -208,8 +211,15 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 - `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again
   by itself.
 - `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load only
-  from files on the phone. Ribbon 1 loads when a session opens, and again after a memory warning has dropped it. A long
-  recording is transcribed one stretch at a time.
+  from files on the phone. Ribbon 1 loads when a session opens, and the voice detector beside it, also when
+  a transcription server is set, since the speech gate needs it. Ribbon 1 loads again after a memory warning has
+  dropped it. A long recording is transcribed one stretch at a time.
+- `RibbonReadiness.swift`: gets Ribbon 1 ready. It loads Ribbon 1 once as soon as its download is checked, or at
+  the next opening of the app when that did not get done, then lets it go. A dictation started meanwhile waits for
+  the same load. Settings > Models shows "Getting ready…". `isReady` and `isGettingReady` are published, for the
+  onboarding to use.
+- `RibbonFirstLoad.swift`: the note, in the app's Caches, that Ribbon 1's slow first load has been done. It
+  counts for one download, one iOS version and one build of the app. Tested on Linux.
 - `RibbonFiles.swift`: checks Ribbon 1's files before it loads (`RibbonFiles.missing`). A missing file removes the
   `.unpacked` mark, so Settings > Models offers the download again.
 - `ModelResidency.swift`: when the cleanup model and Ribbon 1 leave memory, and when they may load again (below).
@@ -224,6 +234,11 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 - `DebugView.swift`: the Debug screen. It shows the session's state, with Start and End session buttons, the last
   dictations' times, and the log.
 - `DictationTimings.swift`: how long each step of a dictation took.
+
+Core ML fits Ribbon 1 to the phone's chip at its first load, which takes about 11 s on the iPhone 15 Pro; later
+loads take under 0.5 s. The early load stays within `MemoryBudget`: with too little memory, or within 60 s of a
+memory warning, it is not loaded then, and the next opening of the app tries again. A warning during that load lets
+the load end, then drops the model.
 
 The flow of one dictation:
 
@@ -240,6 +255,17 @@ The flow of one dictation:
    confirms it inserted the text.
 7. The session ends after the idle timeout (`AppSettings.idleTimeout`, 5 minutes by default), or with End session on
    the Debug screen.
+
+With "Clean up while I talk" on (Settings > Dictation, `AppSettings.cleansWhileTalking`, off by default), each stretch
+of speech that ends in a pause goes through the speech gate and the pipeline during the recording. A stretch is at least
+8 s long, and it is cut in the middle of a pause: 0.5 s of quiet, or 0.3 s from 12 s on, found by loudness.
+With no clear pause it is never cut. After Stop only the last stretch is left. The texts are joined in order and
+delivered once. The whole recording is kept. When no pause was found, a stretch fails or gives no words, or the rest
+is late (5 to 15 s after Stop, by how fast the earlier stretches were), the whole recording is run as when the setting
+is off. Discard stops the work; a memory warning while recording stops it, and the whole is run after Stop. It applies
+only when the dictation uses none of the person's own servers. The timings line in the log ends with how it went
+("clean up while talking: ..."), see `DictationTimings.swift`. On an iPhone 15 Pro the text came about 1 s after Stop
+with it on, at any length; with it off it took 2, 6.5 and 26 s for 15, 60 and 160 s of speech.
 
 An interruption (a call, Siri, a ringing timer, a restart of iOS's audio service) ends the recording and delivers its
 text, then the session goes off. When iOS says the interruption is over, the app is opened, or the audio service

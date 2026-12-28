@@ -18,6 +18,7 @@ final class DictationSession: ObservableObject {
   private var heartbeat: Timer?
 
   private init() {
+    RibbonReadiness.shared.start()
     _ = ReturnToHost.shared  // watches from launch on for the app the keyboard is in
     let settings = AppSettings.shared
     let ribbon = RibbonTranscriber.shared
@@ -38,6 +39,12 @@ final class DictationSession: ObservableObject {
       canTranscribe: { ModelFiles.hasRibbon || settings.remoteTranscription != nil },
       warmUp: {
         await ribbon.hold("dictation")
+        // Beside Ribbon 1, and with a server too: the speech gate needs it either way.
+        Task {
+          let start = Date()
+          guard await ribbon.loadVoiceDetector() else { return }
+          log(String(format: "voice detector loaded in %.2f s", -start.timeIntervalSinceNow))
+        }
         // With a transcription server Ribbon 1 is only the fallback, and loads when it is needed.
         guard settings.remoteTranscription == nil else { return }
         let start = Date()

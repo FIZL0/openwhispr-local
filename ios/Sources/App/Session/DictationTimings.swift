@@ -13,6 +13,8 @@ struct DictationTimings: Equatable, Sendable {
   let transcribeSeconds: Double
   let cleanSeconds: Double
   let notes: [String]
+  /// How "Clean up while I talk" went; nil when it was off or had nothing to do.
+  var live: String?
 
   /// From the stop to the text on its way to the keyboard.
   var totalSeconds: Double { gateSeconds + transcribeSeconds + cleanSeconds }
@@ -27,6 +29,7 @@ struct DictationTimings: Equatable, Sendable {
       usedVoiceModel ? "voice model" : "no voice model",
     ]
     parts += notes
+    if let live { parts.append(live) }
     return parts.joined(separator: " | ")
   }
 }

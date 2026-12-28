@@ -155,3 +155,17 @@ _Said_: unload the model
 _On screen_: Free memory after
 _In code_: AppSettings.cleanupIdleTimeout, ModelResidency
 _Avoid_: keep-alive, eviction
+
+**Getting ready**:
+What Ribbon 1 does once after its download, for some seconds, so that the first dictation does not have to wait for it.
+_Said_: the first load
+_On screen_: Getting ready…
+_In code_: RibbonReadiness, RibbonFirstLoad
+_Avoid_: warm-up, compiling, preparing
+
+**Clean up while I talk**:
+A setting, off by default: each stretch of speech that ends in a pause is turned into text, and in Polished cleaned up, during the recording, so the text comes sooner after Stop.
+_Said_: clean up while I talk
+_On screen_: Clean up while I talk
+_In code_: LiveChunks, AppSettings.cleansWhileTalking
+_Avoid_: streaming, live transcription, partial text

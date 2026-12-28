@@ -1,4 +1,4 @@
-// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift Sources/App/Session/ModelResidency.swift
+// sources: Sources/App/Session/SessionController.swift Sources/App/Session/LiveChunks.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift Sources/App/Session/ModelResidency.swift
 import Foundation
 
 @MainActor
@@ -22,6 +22,7 @@ final class FakeCapture: Capture {
   }
   func begin() { begun += 1 }
   func finish() async -> DictationAudio { sound }
+  func sound(from start: Int) -> [Float] { Array(sound.samples.dropFirst(start)) }
   func close() { isOpen = false; closes += 1 }
   func pause() { isOpen = false; pauses += 1 }
 }
