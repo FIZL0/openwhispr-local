@@ -55,6 +55,8 @@ Functions:
   commands are in `tools/wda.py`. `wda key NAME` takes the key's VoiceOver name, such as `Comma`.
   `wda swipe QUERY` swipes a row to the left, to show its Delete button.
   `wda set QUERY VALUE` gives a picker wheel a value, as the wheel shows it, such as `'8 sec'`.
+  `wda look light|dark` sets the iPhone's appearance, and `wda look '?'` prints it. Put it back to what it was.
+  `wda keyat NAME` and `wda where QUERY` print the middle of a key or an element, in points.
 - `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
 - `open_app ARGS`: start the app afresh with these launch arguments, such as `-testInput`.
 - `app_log`: copy the app's `Documents/*.txt` into `$out`.
@@ -174,6 +176,8 @@ Other apps signed with the same profile can have the same group, so these rules 
 - `-testInput NAME` (a launch argument) plays a wav from the app bundle in place of the microphone. It works only in a
   `--device` build, which has `OWLTestBuild`. A build for people ignores it. `TestInput.buffers(of:)` gives the
   wav as float buffers in real time, as the microphone would.
+- `-testDarkKeyboard` (a launch argument, test builds only) adds a field `darkField` that asks for a dark keyboard,
+  whatever the iPhone's own look.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
@@ -220,3 +224,4 @@ Other apps signed with the same profile can have the same group, so these rules 
   script is `journal/2026-12-28-T8-haptic-on-iphone/haptic-test.sh`.
 - iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. The script
   taps Allow before it reads the app's first screen.
+- Two scripts at once under the same lock name break each other: the first to end releases the phone for both.

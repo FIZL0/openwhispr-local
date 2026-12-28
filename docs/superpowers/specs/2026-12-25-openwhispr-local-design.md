@@ -15,7 +15,9 @@ source.
 
 ## Goals
 
-- A dictation keyboard modelled on Hex (screenshot from the user: compact dark panel, no letter keys):
+- A dictation keyboard modelled on Hex's layout (compact, no letter keys), but looking like iOS's own keyboard: the
+  system's background, light and dark after the text field and the system, keys like the system keyboard's on the iOS
+  version it runs on, the app's green for Dictate only:
   - top row: app icon (opens the app), **language** picker, **mode** picker (Raw / Polished);
   - a waveform strip with a **Dictate** button (tap to start, tap to stop);
   - a key row: `,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`;

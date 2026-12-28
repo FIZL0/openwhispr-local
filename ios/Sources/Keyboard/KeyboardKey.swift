@@ -6,9 +6,10 @@ enum KeyboardColor {
   /// Before iOS 26 solid in the dark too: the key's shadow would show through.
   static let key = pair(
     light: .white, dark: KeyboardShape.isGlass ? UIColor(white: 1, alpha: 0.165) : UIColor(white: 0.42, alpha: 1))
-  /// Space while it is pressed, and from iOS 26 on Delete and Return too.
+  /// Space while it is pressed, and from iOS 26 on Delete and Return too. In the dark iOS's own is a little lighter
+  /// (0.45), too light for white words.
   static let keyPressed = KeyboardShape.isGlass
-    ? pair(light: UIColor(red: 0.769, green: 0.765, blue: 0.784, alpha: 1), dark: UIColor(white: 1, alpha: 0.45))
+    ? pair(light: UIColor(red: 0.769, green: 0.765, blue: 0.784, alpha: 1), dark: UIColor(white: 1, alpha: 0.38))
     : functionKey
   /// A mark's key while its balloon is above it.
   static let markPressed = KeyboardShape.isGlass
@@ -48,6 +49,14 @@ enum KeyboardShape {
   static let markFont = UIFont.systemFont(ofSize: 22)
   static let wordFont = UIFont.systemFont(ofSize: isGlass ? 18 : 16)
   static let symbol = UIImage.SymbolConfiguration(pointSize: isGlass ? 19.5 : 18)
+
+  /// The sharp line below a key, before iOS 26.
+  static func addShadow(to layer: CALayer) {
+    guard !isGlass else { return }
+    layer.shadowOpacity = 0.3
+    layer.shadowRadius = 0
+    layer.shadowOffset = CGSize(width: 0, height: 1)
+  }
 }
 
 /// One key of the bottom row. A key that repeats does so while it is held down.
@@ -81,11 +90,7 @@ final class KeyboardKey: UIButton {
     }
     tintColor = KeyboardColor.text
     showPressed()
-    if !KeyboardShape.isGlass {
-      layer.shadowOpacity = 0.3
-      layer.shadowRadius = 0
-      layer.shadowOffset = CGSize(width: 0, height: 1)
-    }
+    KeyboardShape.addShadow(to: layer)
     layer.cornerRadius = KeyboardShape.radius
     layer.cornerCurve = .continuous
     accessibilityLabel = name
@@ -165,25 +170,38 @@ final class KeyboardKey: UIButton {
   }
 }
 
-/// The pressed mark, large, above its key: the finger hides the key itself.
+/// The pressed mark, large, above its key: the finger hides the key itself. Before iOS 26 it is joined to the key.
 private final class KeyBalloon: UIView {
   private static let height: CGFloat = 67
   private static let widerThanKey: CGFloat = 24
   private static let above: CGFloat = 3
+  /// Before iOS 26: how high the wide part is, and the part that narrows to the key.
+  private static let head: CGFloat = 50
+  private static let neck: CGFloat = 14
+
+  override class var layerClass: AnyClass { CAShapeLayer.self }
 
   init(_ mark: String, above key: CGRect, in host: UIView) {
     let width = key.width + Self.widerThanKey
     let x = min(max(key.midX - width / 2, 2), host.bounds.width - width - 2)
-    super.init(frame: CGRect(x: x, y: max(0, key.minY - Self.above - Self.height), width: width, height: Self.height))
+    let glass = CGRect(x: x, y: max(0, key.minY - Self.above - Self.height), width: width, height: Self.height)
+    let top = key.minY - Self.neck - Self.head
+    let joined = CGRect(x: x, y: top, width: width, height: key.maxY - top)
+    super.init(frame: KeyboardShape.isGlass ? glass : joined)
     isUserInteractionEnabled = false
     accessibilityElementsHidden = true
-    backgroundColor = KeyboardColor.balloon
-    layer.cornerRadius = 14
-    layer.cornerCurve = .continuous
+    if KeyboardShape.isGlass {
+      backgroundColor = KeyboardColor.balloon
+      layer.cornerRadius = 14
+      layer.cornerCurve = .continuous
+    } else if let shape = layer as? CAShapeLayer {
+      shape.path = Self.outline(width: width, key: key.offsetBy(dx: -x, dy: -top))
+      shape.fillColor = KeyboardColor.balloon.resolvedColor(with: host.traitCollection).cgColor
+    }
     layer.shadowOpacity = 0.15
     layer.shadowRadius = 8
     layer.shadowOffset = CGSize(width: 0, height: 2)
-    let label = UILabel(frame: bounds)
+    let label = UILabel(frame: KeyboardShape.isGlass ? bounds : CGRect(x: 0, y: 0, width: width, height: Self.head))
     label.text = mark
     label.font = .systemFont(ofSize: 36, weight: .medium)
     label.textColor = KeyboardColor.text
@@ -194,6 +212,25 @@ private final class KeyBalloon: UIView {
 
   @available(*, unavailable)
   required init?(coder: NSCoder) { fatalError("not made from a storyboard") }
+
+  private static func outline(width: CGFloat, key: CGRect) -> CGPath {
+    let r: CGFloat = 10, k = KeyboardShape.radius
+    let bend = (head + key.minY) / 2
+    let path = UIBezierPath()
+    path.move(to: CGPoint(x: 0, y: r))
+    path.addArc(withCenter: CGPoint(x: r, y: r), radius: r, startAngle: .pi, endAngle: 1.5 * .pi, clockwise: true)
+    path.addArc(withCenter: CGPoint(x: width - r, y: r), radius: r, startAngle: 1.5 * .pi, endAngle: 0, clockwise: true)
+    path.addLine(to: CGPoint(x: width, y: head - r))
+    path.addCurve(to: CGPoint(x: key.maxX, y: key.minY + k), controlPoint1: CGPoint(x: width, y: bend),
+                  controlPoint2: CGPoint(x: key.maxX, y: bend))
+    path.addArc(withCenter: CGPoint(x: key.maxX - k, y: key.maxY - k), radius: k, startAngle: 0, endAngle: .pi / 2, clockwise: true)
+    path.addArc(withCenter: CGPoint(x: key.minX + k, y: key.maxY - k), radius: k, startAngle: .pi / 2, endAngle: .pi, clockwise: true)
+    path.addLine(to: CGPoint(x: key.minX, y: key.minY + k))
+    path.addCurve(to: CGPoint(x: 0, y: head - r), controlPoint1: CGPoint(x: key.minX, y: bend),
+                  controlPoint2: CGPoint(x: 0, y: bend))
+    path.close()
+    return path.cgPath
+  }
 
   /// Not at once, so that a quick tap shows it too.
   func fadeAway() {

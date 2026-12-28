@@ -389,6 +389,7 @@ final class KeyboardViewController: UIInputViewController {
     icon.accessibilityLabel = "Open OpenWhispr Local"
 
     languageButton.addAction(UIAction { [weak self] _ in self?.openLanguages() }, for: .touchUpInside)
+    KeyboardShape.addShadow(to: languageButton.layer)
     languageButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
     for (i, mode) in DictationMode.allCases.enumerated() {
