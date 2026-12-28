@@ -49,7 +49,7 @@ words, case and punctuation ignored.
 
 | Language | Reference words (audio) | Ribbon 1 WER | Apple WER | Ribbon 1 time | Apple time |
 |---|---|---|---|---|---|
-| English | 176 (80 s) | 6.2% (11 errors) | 9.7% (17) | 0.8 s | 2.0 s |
+| English | 175 (80 s) | 5.1% (9 errors) | 8.6% (15) | 0.8 s | 2.0 s |
 | German | 191 (102 s) | 3.1% (6) | 3.1% (6) | 0.9 s | 2.1 s |
 
 Times are the totals for the 10 clips of each language. Second count, where the same word written another way is not an
@@ -57,12 +57,13 @@ error (digits vs number words, "you're" vs "you are", chillies/chilies):
 
 | Language | Ribbon 1 | Apple |
 |---|---|---|
-| English | 5.7% (10/176) | 7.4% (13/176) |
+| English | 4.6% (8/175) | 6.3% (11/175) |
 | German | 2.6% (5/191) | 1.6% (3/191) |
 
 Apple writes numbers as digits ("2 Stunden", "1000s of miles"). On one German clip Apple's final results, joined, ended
 "Ergebnis.nis.", and on another it put a stray full stop mid-sentence. Ribbon wrote "Did-Nat-Finish" for "Did not
-Finish". Both heard "Javanese" as "Japanese", and both wrote "können" for "könnten".
+Finish". Both heard "Javanese" as "Japanese", and both wrote "können" for "könnten". One German reference has a typo
+("aufzuhaltem"), which counts as one error against each engine.
 
 **Reading:** Ribbon 1 is better in English and about even in German. The sample is small (one word is about half a
 point), so it does not overturn "Use Ribbon 1". Data: `journal/2026-12-28-R4-keyboard-recording/log-9-fleurs-compare.txt`

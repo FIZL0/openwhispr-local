@@ -12,6 +12,7 @@ from pathlib import Path
 def words(text):
     text = unicodedata.normalize("NFKC", text).casefold()
     text = re.sub(r"['’]", "", text)
+    text = re.sub(r"\b(?:[^\W\d]\.){2,}", lambda m: m[0].replace(".", ""), text)  # U.N. is UN
     text = re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", text)  # 26,000 and 26.000 are 26000
     text = re.sub(r"(?<!\d)[.,:]|[.,:](?!\d)", " ", text)
     text = re.sub(r"[^\w\s.,:]", " ", text)
