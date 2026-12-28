@@ -15,10 +15,11 @@ difference? the old code…").
 
 ## Rules
 
-- No space after an opening bracket or quotation mark, `@`, `#` or `/`.
+- No space after an opening bracket or quotation mark, `@`, `#` or `/`, a hyphen at the end of a word ("well-"), or a
+  currency sign with a number next.
 - No space before a closing mark.
 - One space behind a word, or a mark that opens one, when one follows.
-- Nothing inside a word.
+- No space inside a word.
 - A straight quotation mark opens when nothing, a space or an opening mark is before it.
 - A capital at a sentence start, which includes the start after a closing quotation mark or bracket. The other options
   are a capital at each word, at all words, or none.
@@ -39,6 +40,8 @@ OpenWhispr, ThumbFree (rewritten), and VivaDicta. They are listed in `NOTICE`.
 
 The review found the `NOTICE` and README lines missing, no space before a straight quotation mark that opens, and a space
 between two dictations in an address. All three were fixed.
+A second one found lower-case text inside a word in a field that wants all capitals, and a space after "well-" and "$".
+Both were fixed.
 
 ## Not verified
 

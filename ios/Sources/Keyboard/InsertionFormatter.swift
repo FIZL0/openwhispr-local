@@ -67,10 +67,10 @@ enum InsertionFormatter {
     var result = ""
     for text in texts where !text.isEmpty {
       let before = result.isEmpty ? field.before : result
-      // Inside a word nothing is added.
+      // Inside a word no space is added.
       let isInWord = result.isEmpty && isWordPart(field.before?.last) && isWordPart(field.after?.first)
       let space = !isInWord && needsSpace(between: before, and: text) ? " " : ""
-      result += space + (isInWord ? text : capitalized(text, after: (before ?? "") + space, field.capitalization))
+      result += space + capitalized(text, after: (before ?? "") + space, field.capitalization)
     }
     if let last = result.last, !last.isWhitespace, !isOpening(last, after: result.dropLast().last),
        !(isWordPart(field.before?.last) && isWordPart(field.after?.first)), startsWord(field.after) {
@@ -81,8 +81,15 @@ enum InsertionFormatter {
 
   private static func needsSpace(between before: String?, and text: String) -> Bool {
     guard let before, let last = before.last, let first = text.first else { return false }
-    return !(last.isWhitespace || first.isWhitespace || closingMarks.contains(first) || joiningMarks.contains(last)
-      || isOpening(last, after: before.dropLast().last))
+    return !(last.isWhitespace || first.isWhitespace || closingMarks.contains(first)
+      || joins(last, after: before.dropLast().last, to: first) || isOpening(last, after: before.dropLast().last))
+  }
+
+  /// Whether `mark` belongs to what comes after it: "@name", "well-known", "$5".
+  private static func joins(_ mark: Character, after previous: Character?, to next: Character) -> Bool {
+    if mark == "-" { return isWordPart(previous) }
+    if mark.isCurrencySymbol { return next.isNumber && !isWordPart(previous) }
+    return joiningMarks.contains(mark)
   }
 
   /// A straight quotation mark opens when nothing, a space or another opening mark is in front of it.

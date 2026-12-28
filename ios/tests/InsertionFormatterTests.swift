@@ -48,6 +48,10 @@ struct InsertionFormatterTests {
         ("the dogs'", "bowl", " bowl"),
         ("Hola ¿", "qué", "qué"),
         ("Hi @", "sam", "sam"),
+        ("a well-", "known", "known"),
+        ("yes -", "no", " no"),
+        ("It costs $", "5", "5"),
+        ("It costs 5€", "now", " now"),
       ] as [(String?, String, String)] {
         expectEqual(
           InsertionFormatter.format([text], in: .init(capitalization: .none, before: before, after: nil)), want)
@@ -121,6 +125,7 @@ struct InsertionFormatterTests {
       expectEqual(insert("mary ann o'neil", at: "|", .words), "Mary Ann O'neil")
       expectEqual(insert("john (jack) McCoy", at: "Dr|", .words), " John (Jack) McCoy")
       expectEqual(insert("ab 12 c", at: "|", .allCharacters), "AB 12 C")
+      expectEqual(insert("lo wor", at: "HEL|LD", .allCharacters), "LO WOR")
       expectEqual(insert("hello", at: "|", .none), "hello")
     }
   }

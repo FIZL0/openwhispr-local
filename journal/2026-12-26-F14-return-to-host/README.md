@@ -46,7 +46,9 @@ Picture: [Messages and Notes](messages-and-notes.jpg). Script: [iphone.sh](iphon
 ## Review
 
 The first spec review found nothing missing. It noted that the Dictus way was not in the task. It was kept, because without it
-the task's check fails on iOS 27.
+the task's check fails on iOS 27. The second one noted that the first return to an app can still show the Swipe screen
+(see above), and that the keyboard looks up and remembers the app also with the setting off. That was kept: the
+"Back to …" button on the Swipe screen needs it, and the names stay in the App Group on the iPhone.
 
 ## Decisions
 
@@ -62,7 +64,8 @@ the task's check fails on iOS 27.
   tasks were using the phone.
 - iOS 17 to 26.
 - The person's iPhone 18 Pro.
-- Every app in the catalog other than Messages and Notes. They are not on the test iPhone.
+- Every app in the catalog other than Messages and Notes. Mail comes with iOS but was not tried; the others need an
+  install and mostly an account.
 - An iPhone with a Home button. There the bottom-edge swipe does not exist.
 - VoiceOver, checked by ear.
 - Light mode and large text on the Swipe screen. F24 looks at every screen.
