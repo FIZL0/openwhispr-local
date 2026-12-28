@@ -60,6 +60,7 @@ ios15 fsync --app=$app tree --path=/Documents | grep -o '[^|/-][^|/]*launch\.[mt
 while read -r file; do
   ios15 fsync --app=$app pull --srcPath="/Documents/$file" --dstPath="$out" </dev/null
   [ -s "$out/$file" ] || fail "could not read back $file"
+  python3 "$root/journal/2026-12-26-F6-meeting-summary/check-turns.py" "$out/$file" || fail "the turns in $file"
 done <"$out/exported"
 [ "$(wc -l <"$out/exported")" = 2 ] || fail "not two exported files"
 

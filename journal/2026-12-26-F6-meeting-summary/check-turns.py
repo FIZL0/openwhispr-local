@@ -3,7 +3,7 @@
   python3 check-turns.py EXPORTED_FILE
 
 Prints how many words went to the right person, and the ones that did not. A speaker is the person most of whose words
-they have.
+they have. Exit 1: not two speakers, more than 1 word in 50 with the wrong one, or under 9 in 10 words found.
 """
 import collections
 import difflib
@@ -36,4 +36,4 @@ print("speakers:", speakers)
 print(f"right person: {len(pairs) - len(wrong)} of {len(pairs)}")
 for at, word, person, who in wrong:
     print(f"  word {at} '{word}': said by {person}, given to {who}")
-sys.exit(len(set(speakers.values())) != 2)
+sys.exit(len(speakers) != 2 or len(set(speakers.values())) != 2 or len(wrong) * 50 > len(pairs) or len(pairs) < len(script) * 0.9)

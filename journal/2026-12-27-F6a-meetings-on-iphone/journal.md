@@ -18,13 +18,15 @@ From `app-log.txt` in this folder:
 
 `check-turns.py` (in the F6 folder) compares the exported transcript with `two-speakers.txt`. The script has 416 words.
 404 of them are found in the export, and all 404 have the right **Speaker**. The same holds for the Markdown and the
-plain text file.
+plain text file. The log's 38 turns are stretches of voice. The export has 27 paragraphs, as it joins the stretches of one
+**Speaker**: the script's 26 lines and the repeated start (below). `iphone.sh` now runs this check too. That line was
+added after the last run, and tried on the files of that run only.
 
 ## Checked on the phone
 
 - The title was edited.
 - **Speaker** 1 was named Ryan. The name shows in the summary, the speakers list and the export.
-- Both files were saved to Files and pulled back. `exported.md` here is the Markdown one.
+- Both files were saved to Files and pulled back. `exported.md` and `exported.txt` here are those files.
 - Delete: the app's log says the meeting folder is gone, and the list says "None yet."
 
 ## Not perfect
@@ -33,7 +35,8 @@ plain text file.
   of the same speaker. The speech model probably leaves them out, but this is not proven. They are far from the
   **Chunk** edges (51 s and 114 s). A follow-up is filed.
 - "checkout page" was heard as "checkup page".
-- Summary quality: the last run left out that Speaker 2 writes to the photographer. The two earlier runs gave "ask the
+- Summary quality: the last run left out that Speaker 2 writes to the photographer. It also says "the launch in April"
+  (it is 19 March, as it says elsewhere) and that the budget "is reduced to 1200 euros" (1200 was the plan). The two earlier runs gave "ask the
   marketing team" to Speaker 2 (it was Speaker 1), and said "send a new offer to the photographer" (the real ask is to
   get one from her). The screen already says the summary can be wrong.
 - The transcript ends with the first sentences again. The meeting ran a few seconds past the 147.8 s wav, and the
@@ -58,12 +61,13 @@ plain text file.
   first run freed it. For a few seconds the second only read the screen and copied logs, while comeover's T47 held the
   phone.
 - Another run lost the app midway. It was uninstalled under it, probably by a run of F13 (same app, not proven).
-  Both are filed as follow-ups.
+  The lock is filed as T10; the uninstalling is only noted here.
 
 ## Pictures
 
 - `meeting.png`: the models, writing the summary, the meeting from the top down to the transcript.
 - `name-export-delete.png`: the title, naming, named, the two share sheets, delete, the empty list.
+- `named-speakers.png`: the new name in the speakers list, from an earlier run with the same build.
 
 ## Not verified
 
