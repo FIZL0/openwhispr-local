@@ -40,9 +40,14 @@ sleep 1; shot notes-back
 stop_dictation; shot notes-inserted
 wda text "type == 'XCUIElementTypeTextView'" | tee "$out/notes.txt"
 grep -q '[a-z]' "$out/notes.txt" || fail "nothing was inserted in Notes"
+say "a second dictation: a space goes between the two"
+wda key Dictate; stop_dictation; shot notes-second
+wda text "type == 'XCUIElementTypeTextView'" | tee "$out/notes-second.txt"
+grep -q 'difference? Diff' "$out/notes-second.txt" || fail "the two texts are not one space apart"
 
 say "Notes again, with the app not running, and the real microphone"
-wda stop $app; sleep 1
+wda stop $app; sleep 2
+use_keyboard  # iOS puts its own keyboard back when the app is closed
 wda key Dictate; tap_if Open; tap_if Allow 3
 back_in com.apple.mobilenotes 15
 sleep 1; shot cold-back

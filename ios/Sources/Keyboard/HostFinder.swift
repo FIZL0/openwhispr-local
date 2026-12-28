@@ -1,8 +1,7 @@
 import UIKit
 
-// Copied, with changes, from Dictus (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and
-// DictusCore/Sources/DictusCore/HostPidTable.swift, commit caae337. MIT License, Copyright (c) 2026 PIVI Solutions
-// (see NOTICE).
+// Copied, with changes, from Dictus (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift,
+// commit caae337. MIT License, Copyright (c) 2026 PIVI Solutions (see NOTICE).
 
 /// Finds out which app the keyboard is in, so that the app can send the person back there (`ReturnToHost`).
 ///
@@ -13,12 +12,11 @@ import UIKit
 /// This is private API (`HostArbiter.c` turns it on). Every name is looked up at run time and checked: when one is
 /// missing there is no answer, and the person gets the swipe screen.
 final class HostFinder {
-  /// What the arbiter said since the keyboard appeared. Never kept longer: iOS gives a process ID to another app later.
-  private var bundles: [Int: String] = [:]
+  /// What the arbiter said, now or to an earlier keyboard.
+  private let memory = HostMemory(defaults: AppGroup.defaults ?? .standard, startedAt: HostFinder.startOfPhone)
 
   /// The keyboard may be in another app now.
   func keyboardAppears() {
-    bundles = [:]
     // iOS drops a keyboard that leaves the screen from the arbiter's list, and puts it back too late.
     let start = NSSelectorFromString("startConnection")
     if let client, read("connection", of: client) == nil, client.responds(to: start) { _ = client.perform(start) }
@@ -31,14 +29,20 @@ final class HostFinder {
           let bundle = read("sourceBundleIdentifier", of: state) as? String, !bundle.isEmpty,
           let process = read("processIdentifier", of: state) as? NSNumber, process.intValue > 0
     else { return }
-    bundles[process.intValue] = bundle
+    memory.note(bundle, process: process.intValue)
   }
 
   /// The bundle ID of the app this keyboard is in.
   func host(of controller: UIInputViewController) -> String? {
     look()
     guard let process = read("_hostProcessIdentifier", of: controller) as? NSNumber else { return nil }
-    return bundles[process.intValue]
+    return memory.bundle(of: process.intValue)
+  }
+
+  private static var startOfPhone: Date? {
+    var time = timeval(), size = MemoryLayout<timeval>.size
+    guard sysctlbyname("kern.boottime", &time, &size, nil, 0) == 0, time.tv_sec > 0 else { return nil }
+    return Date(timeIntervalSince1970: TimeInterval(time.tv_sec))
   }
 
   private var client: NSObject? {

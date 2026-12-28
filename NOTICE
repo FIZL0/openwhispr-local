@@ -72,8 +72,8 @@ Copied and patched code (in this repo, under ios/):
   KnownAppSchemes.swift (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions. The terms are those of the
   notice above.
 - ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
-  (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m and
-  DictusCore/Sources/DictusCore/HostPidTable.swift (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.
+  (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m
+  (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.
   The terms are those of the notice above.
 - ios/Sources/App/Session/Microphone.swift: the audio session's set-up follows OpenWhispr,
   openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT License, Copyright

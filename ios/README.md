@@ -91,6 +91,7 @@ Layout:
     keyboard, so a menu had room for one or two rows.
   - `AppIcon.swift`: the app's icon, drawn in code for the top row.
   - `HostFinder.swift`: finds out which app the keyboard is in, for the way back.
+  - `HostMemory.swift`: the apps the keyboards have been in, by process ID.
   - `HostArbiter.c`: switches UIKit's keyboard arbiter on while the keyboard is loaded.
     `build.sh` compiles it with clang.
 - `Sources/LiveActivity`: the Live Activity of a meeting. Its top files are compiled into the app and the extension,
@@ -298,7 +299,9 @@ it (`docs/device-testing.md`, section 1).
   - (a) `_UIKeyboardArbiterClient` in the keyboard. It is off in a third-party keyboard, so `HostArbiter.c` makes its
     `+enabled` say yes, at load time. It names an app by process ID, and it can still name the app from before. So a
     name counts only when its process ID equals the controller's `_hostProcessIdentifier`. A late answer means the
-    Swipe screen, never the wrong app.
+    Swipe screen, never the wrong app. When the person comes straight from this app to one whose text field is still
+    open, it names none at all. So `HostMemory` keeps each name with its process ID in the App Group, for a day at most
+    and only until the iPhone starts again, and that name counts then.
   - (b) `_UIRemoteKeyboards.currentState` in the app, watched by KVO (upstream's way). On the test iPhone (iOS 27) it
     never named the app. It is asked only when the keyboard could not tell.
   - Every step of both is looked up by name and checked. When iOS changes, the Swipe screen shows.
