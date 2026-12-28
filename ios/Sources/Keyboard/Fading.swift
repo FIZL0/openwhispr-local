@@ -38,16 +38,19 @@ final class FadingStack: UIView {
     shown = name
     guard let name else { return }
     if layers[name] == nil {
-      let view = make()
-      view.alpha = 0
-      view.translatesAutoresizingMaskIntoConstraints = false
-      addSubview(view)
-      NSLayoutConstraint.activate([
-        view.leadingAnchor.constraint(equalTo: leadingAnchor), view.trailingAnchor.constraint(equalTo: trailingAnchor),
-        view.topAnchor.constraint(equalTo: topAnchor), view.bottomAnchor.constraint(equalTo: bottomAnchor),
-      ])
-      UIView.performWithoutAnimation { layoutIfNeeded() }  // so that it does not fly in from a corner
-      layers[name] = Layer(view)
+      // So that it does not fly in from a corner, nor its symbol fade in from the system's blue.
+      UIView.performWithoutAnimation {
+        let view = make()
+        view.alpha = 0
+        view.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(view)
+        NSLayoutConstraint.activate([
+          view.leadingAnchor.constraint(equalTo: leadingAnchor), view.trailingAnchor.constraint(equalTo: trailingAnchor),
+          view.topAnchor.constraint(equalTo: topAnchor), view.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        layoutIfNeeded()
+        layers[name] = Layer(view)
+      }
     }
     fade(name, to: 1, animated: animated)
   }

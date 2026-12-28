@@ -44,8 +44,8 @@ enum KeyboardShape {
   static let stripHeight: CGFloat = 52
   static let stripButton: CGFloat = 44
   static let markFont = UIFont.systemFont(ofSize: 22)
-  static let wordFont = UIFont.systemFont(ofSize: isGlass ? 18 : 16)
-  static let symbol = UIImage.SymbolConfiguration(pointSize: isGlass ? 19.5 : 20.5)
+  static let wordFont = UIFont.systemFont(ofSize: 16)
+  static let symbol = UIImage.SymbolConfiguration(pointSize: 16, weight: .medium)
 }
 
 /// One key of the bottom row. A key that repeats does so while it is held down.

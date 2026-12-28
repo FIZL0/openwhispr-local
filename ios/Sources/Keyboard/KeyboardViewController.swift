@@ -27,6 +27,8 @@ final class KeyboardViewController: UIInputViewController {
   private let panel = UIStackView()
   private var panelBottom: NSLayoutConstraint?
 
+  /// The width the waveform was last drawn for.
+  private var waveformWidth: CGFloat = 0
   /// Around the strip's buttons.
   private static let stripMargin = (KeyboardShape.stripHeight - KeyboardShape.stripButton) / 2
 
@@ -109,6 +111,14 @@ final class KeyboardViewController: UIInputViewController {
   override func viewWillLayoutSubviews() {
     super.viewWillLayoutSubviews()
     globe.isHidden = !needsInputModeSwitchKey
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    if waveform.bounds.width != waveformWidth {
+      waveformWidth = waveform.bounds.width
+      waveform.setNeedsDisplay()
+    }
   }
 
   // MARK: - Dictating
@@ -213,6 +223,25 @@ final class KeyboardViewController: UIInputViewController {
     machine.hasFullAccess = hasFullAccess
     letPick(machine.canPick)
 
+    if animated, UIAccessibility.isReduceMotionEnabled {
+      // Nothing glides: the strip as it was fades into the strip as it will be.
+      UIView.transition(
+        with: strip, duration: Fade.duration, options: [.transitionCrossDissolve, .allowUserInteraction],
+        animations: { self.showStrip(animated: false) })
+    } else {
+      showStrip(animated: animated)
+    }
+    sayAloud(machine.spoken)
+
+    if !machine.needsTime {
+      ticker?.invalidate()
+      ticker = nil
+    } else if ticker == nil {
+      ticker = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
+    }
+  }
+
+  private func showStrip(animated: Bool) {
     let main = mainFace(machine.mainButton, isLive: machine.state == .listening)
     dictateButton.show(main, animated: animated)
     dictateButton.isEnabled = machine.mainButton != nil
@@ -226,14 +255,6 @@ final class KeyboardViewController: UIInputViewController {
     let bars = machine.bars
     message.show(text, animated: animated) { bars == nil ? messageLabel(text) : captionView(text) }
     waveform.show(bars, animated: animated)
-    sayAloud(machine.spoken)
-
-    if !machine.needsTime {
-      ticker?.invalidate()
-      ticker = nil
-    } else if ticker == nil {
-      ticker = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
-    }
   }
 
   private func tick() {
@@ -262,8 +283,7 @@ final class KeyboardViewController: UIInputViewController {
     }
   }
 
-  /// The strip's buttons are as wide as what they say, and the waveform has the rest. With Reduce Motion the widths
-  /// change at once.
+  /// The strip's buttons are as wide as what they say, and the waveform has the rest.
   private func setWidths(main: FadingButton.Face, side: FadingButton.Face?, animated: Bool) {
     let mainWidth = FadingButton.width(of: main)
     // A side button that fades away keeps its width meanwhile.
@@ -278,7 +298,8 @@ final class KeyboardViewController: UIInputViewController {
     dictateWidth.constant = mainWidth
     sideWidth.constant = newSideWidth
     waveformStart.constant = start
-    Fade.run(animated: animated && !UIAccessibility.isReduceMotionEnabled) { self.strip.layoutIfNeeded() }
+    waveform.setNeedsDisplay()
+    Fade.run(animated: animated) { self.strip.layoutIfNeeded() }
   }
 
   /// One line below the bars, which are low while a dictation is processed.
@@ -426,6 +447,9 @@ final class KeyboardViewController: UIInputViewController {
     spacer.setContentHuggingPriority(.init(1), for: .horizontal)
     let top = row([icon, languageButton, spacer, modeBox])
 
+    // While its width glides the bars are not stretched, but come out from the left.
+    waveform.contentMode = .right
+    waveform.clipsToBounds = true
     message.isUserInteractionEnabled = false
     dictateButton.addAction(UIAction { [weak self] _ in self?.tapMain() }, for: .touchUpInside)
     sideButton.addAction(UIAction { [weak self] _ in self?.tapSide() }, for: .touchUpInside)
