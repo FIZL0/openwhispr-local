@@ -1,3 +1,5 @@
+// From Hex (https://github.com/anomalyco/hex), ios/HEXKeyboard/KeyboardWebCapture.swift, commit
+// 0b1583898fa540ce56d1028b6f500183b397801b. MIT License, Copyright (c) 2026 Christopher Langton.
 import Foundation
 import UIKit
 import WebKit
