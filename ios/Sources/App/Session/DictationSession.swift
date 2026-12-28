@@ -69,7 +69,9 @@ final class DictationSession: ObservableObject {
         AppLog.shared.add("memory warning, " + memory())
         Task {  // also without a session: a meeting uses Ribbon 1 too
           await RibbonTranscriber.shared.memoryWarning()
-          AppLog.shared.add("Ribbon 1 \(RibbonTranscriber.shared.isLoaded.value ? "still in use" : "not loaded"), " + memory())
+          let isLoading = await RibbonTranscriber.shared.isLoading
+          let ribbon = isLoading ? "still loading" : RibbonTranscriber.shared.isLoaded.value ? "still in use" : "not loaded"
+          AppLog.shared.add("Ribbon 1 \(ribbon), " + memory())
         }
         guard let self, self.phase != .off else { return }
         self.controller.memoryWarning()
@@ -119,7 +121,8 @@ final class DictationSession: ObservableObject {
   }
 }
 
-private func memory() -> String {
+/// For the log.
+func memory() -> String {
   String(
     format: "memory %.0f MB, %.0f MB free", Double(MemoryProbe.footprintBytes()) / 1_048_576,
     Double(MemoryProbe.availableBytes()) / 1_048_576)

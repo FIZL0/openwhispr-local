@@ -11,6 +11,7 @@ struct SpikeApp: App {
 
   init() {
     TestInput.resetIfAsked()
+    TestMemory.fillIfAsked()  // before Ribbon 1 gets ready
     _ = DictationSession.shared  // answers the keyboard from here on
     _ = MeetingRecorder.shared  // picks up a meeting that was cut off
     MeetingFinisher.shared.start()  // and speakers and summaries that are still to come

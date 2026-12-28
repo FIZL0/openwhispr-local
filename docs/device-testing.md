@@ -206,7 +206,10 @@ Other apps signed with the same profile can have the same group, so these rules 
   The script runs `-testReset` before the test and again in clean-up.
 - A memory warning: `pymobiledevice3 notification post --udid UDID com.ryha.openwhisprlocal.test.memory-warning`. A test
   build then does what it does when iOS warns it. iOS 27 refuses to send a real one from Linux (CoreDevice's
-  `sendmemorywarningtoprocess` fails with error 2).
+  `sendmemorywarningtoprocess` fails with error 2). For a real warning, use `-testFreeMemory` below.
+- `-testFreeMemory MB` (a launch argument, test builds only) fills the app's memory at launch with random data, until iOS
+  allows only MB more. It stays full until the app is closed. It logs `test: filled …` and the lowest free memory
+  (`test: N MB free at the least`). Near the limit iOS sends real memory warnings, which is the way to get a real one.
 - Clean-up (unless `--keep`) resets, uninstalls the app (which takes its dictation keyboard with it), and checks that
   no `OpenWhisprLocal` folder is left in the App Group. Other apps' data in the group is not touched.
 - A real microphone recording must be kept in `AppGroup.folder` or the app's own container, so that clean-up
