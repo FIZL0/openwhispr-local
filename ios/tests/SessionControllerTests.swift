@@ -1,4 +1,4 @@
-// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift
+// sources: Sources/App/Session/SessionController.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift Sources/App/Session/ModelResidency.swift
 import Foundation
 
 @MainActor
@@ -390,6 +390,57 @@ struct SessionControllerTests {
       expectEqual(rig.states.last, .off)
       for _ in 0..<100 where rig.cleaner.unloads == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
       expectEqual(rig.cleaner.unloads, 1)
+    }
+
+    await Harness.test("the cleanup model leaves memory when idle, and the session goes on") {
+      let rig = Rig()
+      rig.settings.idleTimeout = 600
+      rig.settings.cleanupIdleTimeout = 120
+      await rig.session.open()
+      for round in 1...2 {
+        rig.stop(rig.start())
+        await rig.wait(for: .ready)
+        rig.clock += 119
+        rig.session.tick()
+        try await Task.sleep(nanoseconds: 20_000_000)
+        expectEqual(rig.cleaner.unloads, round - 1)
+        rig.clock += 1
+        rig.session.tick()
+        rig.session.tick()
+        for _ in 0..<100 where rig.cleaner.unloads < round { try await Task.sleep(nanoseconds: 5_000_000) }
+        expectEqual(rig.cleaner.unloads, round)
+        expectEqual(rig.session.phase, .ready)
+        expectEqual(rig.texts.count, round)
+      }
+    }
+
+    await Harness.test("a memory warning during cleanup drops the model only once the text is there") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.cleaner.before = { [weak rig] in
+        await rig?.session.memoryWarning()
+        try? await Task.sleep(nanoseconds: 30_000_000)
+        let unloads = await rig?.cleaner.unloads
+        expectEqual(unloads, 0)
+      }
+      rig.stop(rig.start())
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.text), ["Hello there, my friend."])
+      expectEqual(rig.cleaner.unloads, 1)
+    }
+
+    await Harness.test("a memory warning while recording drops the model at once") {
+      let rig = Rig()
+      await rig.session.open()
+      let id = rig.start()
+      for _ in 0..<100 where rig.cleaner.prefilled.isEmpty { try await Task.sleep(nanoseconds: 5_000_000) }
+      rig.session.memoryWarning()
+      for _ in 0..<100 where rig.cleaner.unloads == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      expectEqual(rig.cleaner.unloads, 1)
+      expectEqual(rig.session.phase, .recording)
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.count, 1)
     }
 
     await Harness.test("a call in the middle: what was said is delivered, and the session is back after the call") {

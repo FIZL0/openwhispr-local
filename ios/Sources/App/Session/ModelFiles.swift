@@ -30,6 +30,23 @@ enum ModelFiles {
   static var ribbonMark: URL { ribbon.appendingPathComponent(".unpacked") }
   static var hasRibbon: Bool { FileManager.default.fileExists(atPath: ribbonMark.path) }
 
+  /// Whether Ribbon 1's files are all there. When not, it counts as not downloaded from here on, so that Settings offers
+  /// the download again: nothing is fetched before the person taps it.
+  static func checkRibbon() -> Bool {
+    let missing = RibbonFiles.missing(
+      in: ribbon,
+      models: [
+        ModelNames.ASR.preprocessorFile, ModelNames.ASR.encoderFile, ModelNames.ASR.decoderFile, ModelNames.ASR.jointV3File,
+      ], vocabulary: ModelNames.ASR.vocabularyFile)
+    guard !missing.isEmpty else { return true }
+    try? FileManager.default.removeItem(at: ribbonMark)
+    Task { @MainActor in
+      AppLog.shared.add("Ribbon 1 is damaged and has to be downloaded again: \(missing.joined(separator: ", "))")
+      ModelDownloads.shared.lookAgain(at: .ribbon)
+    }
+    return false
+  }
+
   /// FluidAudio's models that tell the voices in a meeting apart. Optional.
   static var speakers: URL { folder.appendingPathComponent(ModelItem.speakersFolder, isDirectory: true) }
 

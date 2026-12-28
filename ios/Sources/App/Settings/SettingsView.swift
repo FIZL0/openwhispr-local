@@ -58,13 +58,21 @@ struct SettingsView: View {
       } footer: {
         Text("Raw inserts the words as they were heard. Polished cleans them up first. The keyboard can change the language and the mode too.\n\nAfter a dictation the app stays ready for the next one, with the microphone on, until none has come for this long.\n\nThe first dictation opens this app to turn the microphone on. Go back by itself then returns you to the app you were in, when that app is one it knows.")
       }
-      Section("Cleanup") {
+      Section {
+        Picker(selection: form.binding(\.cleanupIdleTimeout)) {
+          ForEach([2, 5, 15], id: \.self) { Text("\($0) minutes").tag(TimeInterval($0 * 60)) }
+        } label: { Label("Free memory after", systemImage: "memorychip") }
+          .accessibilityIdentifier("cleanupIdleTimeout")
         NavigationLink { PromptView() } label: {
           row("Cleanup prompt", "text.quote", form.settings.customCleanupPrompt == nil ? "Default" : "Your own")
         }
         NavigationLink { WordListView() } label: {
           row("Word list", "character.book.closed", form.settings.wordList.isEmpty ? "Empty" : "\(form.settings.wordList.count)")
         }
+      } header: {
+        Text("Cleanup")
+      } footer: {
+        Text("The cleanup model leaves memory when no dictation has come for this long, or when the app stops listening. It loads again while you speak.")
       }
       Section {
         NavigationLink { ServerView(kind: .cleanup) } label: {

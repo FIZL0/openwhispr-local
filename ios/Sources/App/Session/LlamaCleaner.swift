@@ -77,6 +77,7 @@ final class LlamaCleaner: LocalCleaner, @unchecked Sendable {
     lock.unlock()
     await withCheckedContinuation { done in
       queue.async {
+        if let loaded = self.loaded { self.log("\(loaded.title) dropped") }
         self.engine = nil
         self.loaded = nil
         done.resume()

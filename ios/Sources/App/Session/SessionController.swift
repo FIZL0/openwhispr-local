@@ -49,6 +49,8 @@ final class SessionController {
     let voiceFrame: Int
     /// Keeps the app running until the returned closure is called, when the microphone no longer does.
     let stayAwake: @MainActor () -> () -> Void
+    /// When the cleanup model is dropped and may load again.
+    var residency = CleanupResidency()
   }
 
   /// A longer recording is stopped, and still transcribed: a forgotten one must not run on for ever.
@@ -234,14 +236,26 @@ final class SessionController {
       look(for: StopDictation.self, retry: false)
       if let take, phase == .recording, now().timeIntervalSince(take.began) >= Self.longestTake { finishTake() }
     case .ready:
-      if now().timeIntervalSince(lastUse) >= parts.settings.idleTimeout { close() }
+      if now().timeIntervalSince(lastUse) >= parts.settings.idleTimeout {
+        close()
+      } else if parts.residency.isIdleUnloadDue(
+        lastUse: lastUse, now: now(), limit: parts.settings.cleanupIdleTimeout)
+      {
+        let pipeline = parts.pipeline
+        Task { await pipeline.unloadIdleModel() }
+      }
     default: break
     }
   }
 
+  /// The cleanup model goes now, or once the text of the running dictation is delivered.
   func memoryWarning() {
-    let pipeline = parts.pipeline
-    Task { await pipeline.memoryWarning() }
+    guard parts.residency.memoryWarning(now: now()) else { return }
+    Task { await dropCleanupModel() }
+  }
+
+  private func dropCleanupModel() async {
+    if let model = await parts.pipeline.memoryWarning() { parts.residency.didDrop(model) }
   }
 
   // MARK: - The keyboard's messages
@@ -329,6 +343,7 @@ final class SessionController {
     phase = .transcribing
     tell(.transcribing)
     let release = parts.stayAwake()
+    parts.residency.useBegan()
     Task {
       let audio = await parts.capture.finish()
       if isStalled(audio, length: length) {
@@ -340,6 +355,7 @@ final class SessionController {
       } else if !isDiscarded {
         await process(audio, take, clock)
       }
+      if parts.residency.useEnded() { await dropCleanupModel() }
       self.take = nil
       lastUse = now()
       if closesWhenDone {

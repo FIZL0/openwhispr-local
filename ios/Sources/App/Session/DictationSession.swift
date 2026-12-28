@@ -22,14 +22,9 @@ final class DictationSession: ObservableObject {
     let settings = AppSettings.shared
     let ribbon = RibbonTranscriber.shared
     let log: @Sendable (String) -> Void = { line in Task { @MainActor in AppLog.shared.add(line) } }
+    let residency = CleanupResidency()
     let cleaner = LlamaCleaner(
-      fits: { model in
-        var countsNeuralEngine = false
-        if #available(iOS 27.0, *) { countsNeuralEngine = true }
-        return MemoryBudget.allows(
-          model, available: MemoryProbe.availableBytes(), ribbonLoaded: ribbon.isLoaded.value,
-          countsNeuralEngine: countsNeuralEngine)
-      }, log: log)
+      fits: { residency.mayLoad($0, now: Date()) && MemoryBudget.allowsNow($0) }, log: log)
     controller = SessionController(.init(
       capture: Microphone(), pipeline: DictationPipeline(transcriber: ribbon, cleaner: cleaner),
       channel: IPCChannel(defaults: AppGroup.defaults ?? .standard, notifier: DarwinNotifier()),
@@ -47,7 +42,7 @@ final class DictationSession: ObservableObject {
       },
       coolDown: { await ribbon.release("dictation") },
       voiceScores: { await ribbon.voiceScores($0) }, voiceFrame: VadManager.chunkSize,
-      stayAwake: { stayAwake("dictation") }))
+      stayAwake: { stayAwake("dictation") }, residency: residency))
     controller.onChange = { [weak self] in self?.changed() }
     controller.onTimings = { [weak self] timings in
       self?.timings.insert(timings, at: 0)
@@ -58,8 +53,12 @@ final class DictationSession: ObservableObject {
       forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
     ) { [weak self] _ in
       MainActor.assumeIsolated {
-        guard let self, self.phase != .off else { return }
         AppLog.shared.add("memory warning, " + memory())
+        Task {  // also without a session: a meeting uses Ribbon 1 too
+          await RibbonTranscriber.shared.memoryWarning()
+          AppLog.shared.add("Ribbon 1 \(RibbonTranscriber.shared.isLoaded.value ? "still in use" : "not loaded"), " + memory())
+        }
+        guard let self, self.phase != .off else { return }
         self.controller.memoryWarning()
       }
     }
@@ -89,6 +88,10 @@ final class DictationSession: ObservableObject {
     phase = controller.phase
     AppLog.shared.add("session \(phase.rawValue)")
     if phase == .ready || phase == .recording { ReturnToHost.shared.sessionIsOn() }
+    if phase == .recording, AppSettings.shared.remoteTranscription == nil {
+      // A memory warning may have dropped it since the session opened. While the person speaks there is time.
+      Task { try? await RibbonTranscriber.shared.reload() }
+    }
     if phase == .off {
       heartbeat?.invalidate()
       heartbeat = nil
