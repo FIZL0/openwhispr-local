@@ -131,7 +131,8 @@ The settings and the model downloads are in `Sources/App/Settings`.
   picks up downloads iOS kept going.
 - `SettingsView`: the first screen of Settings. It has the first things a person sets: the Dictation keyboard setup,
   the models, the language, Raw or Polished mode, the cleanup prompt and the Word list. Then the servers and About.
-- `ModelsView`: each model with its status and its Download, Pause, Resume, Use and Delete buttons.
+- `ModelsView`: each model with its status and its Download, Pause, Resume, Use and Delete buttons. Each
+  cleanup model also has a note on how it compares (`journal/2026-12-27-F28-which-cleanup-model`).
 - `ServerView` and `ServerTest`: a server's address, key and model name, and a Test button. `ServerTest` sends a small
   real request, so a wrong key shows here and not in the middle of a dictation.
 - `KeyboardSetupView`: how far the person is with adding the Dictation keyboard.

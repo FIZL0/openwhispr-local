@@ -9,6 +9,18 @@ extension ModelDownloads {
   }
 }
 
+extension CleanupModel {
+  /// How it compares with the other cleanup models, from 18 messy transcripts run through all three
+  /// (journal/2026-12-27-F28-which-cleanup-model).
+  fileprivate var comparison: String {
+    switch self {
+    case .textEdit08B: return "Fastest, but makes more mistakes"
+    case .textEdit2B: return "Best balance of speed and accuracy"
+    case .textEdit4B: return "Slowest, about as accurate as 2B"
+    }
+  }
+}
+
 /// The models: what each is for, which one suits this iPhone, and downloading and deleting them.
 struct ModelsView: View {
   @ObservedObject private var downloads = ModelDownloads.shared
@@ -24,7 +36,7 @@ struct ModelsView: View {
         ForEach(CleanupModel.allCases.filter { $0 != .textEdit4B || $0.fits(memoryBytes: memory) || isHere(ModelItem($0)) }, id: \.self) { model in
           ModelRow(
             item: ModelItem(model),
-            notes: notes(recommended: model == .recommended(memoryBytes: memory), fits: model.fits(memoryBytes: memory)),
+            notes: notes(recommended: model == .recommended(memoryBytes: memory), fits: model.fits(memoryBytes: memory)) + [model.comparison],
             isUsed: model == cleanupInUse, use: { form.binding(\.cleanupModel).wrappedValue = model })
         }
       } header: { Text("Cleanup") } footer: {
