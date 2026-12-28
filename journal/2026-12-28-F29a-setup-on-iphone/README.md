@@ -46,6 +46,7 @@ Both are in `ios/Sources/App/Settings`, outside the files the task named, becaus
 
 ## Not verified
 
-- Closing the app in the app switcher during a download.
+- Closing the app in the app switcher during a download. A slow swipe up from the bottom edge through WebDriverAgent
+  did not open the switcher, so the app stayed open.
 - Large text sizes and small iPhones.
 - A real voice into the real microphone. The test input was used.
