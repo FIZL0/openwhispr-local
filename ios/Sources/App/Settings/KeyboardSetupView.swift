@@ -15,6 +15,11 @@ enum KeyboardSetup {
     return opened ? .working : .added
   }
 
+  /// The app's own page in Settings, which has Keyboards and the microphone switch.
+  @MainActor static func openSettings() {
+    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+  }
+
   var summary: String {
     switch self {
     case .notAdded: return "Not added yet"
@@ -34,9 +39,7 @@ struct KeyboardSetupView: View {
         step(1, "Open Settings with the button below, and tap Keyboards.")
         step(2, "Turn on OpenWhispr Local.")
         step(3, "Turn on Allow Full Access, and tap Allow.")
-        Button("Open Settings") {
-          if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-        }
+        Button("Open Settings", action: KeyboardSetup.openSettings)
       } header: {
         Text("Add the keyboard")
       } footer: {

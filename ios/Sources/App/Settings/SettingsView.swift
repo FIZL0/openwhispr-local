@@ -39,6 +39,8 @@ struct SettingsView: View {
       Section {
         NavigationLink { KeyboardSetupView() } label: { row("Keyboard", "keyboard", keyboard.summary) }
         NavigationLink { ModelsView() } label: { row("Models", "arrow.down.circle", modelsSummary) }
+        Button { Setup.shared.open() } label: { Label("Go through setup again", systemImage: "checklist") }
+          .accessibilityIdentifier("openSetup")
       }
       Section {
         NavigationLink { LanguageView() } label: {
