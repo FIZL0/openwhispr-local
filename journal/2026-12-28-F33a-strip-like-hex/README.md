@@ -76,6 +76,9 @@ f. The spinner is a 44 pt circle.
 - An open keyboard keeps its dark colours when the iPhone turns light. Older than this task, and already filed: a note
   is on B4 (B5 was dropped as a duplicate).
 
+- `LiveChunksTests` ran over its 300 s limit in `tools/check.sh` once while the disk was very busy, and passed when it was
+  calmer. This task does not touch it. Filed as a task of its own.
+
 ## How to repeat
 
 - The command at the top of `states.sh` runs the states.
@@ -85,7 +88,7 @@ f. The spinner is a 44 pt circle.
 
 ## Clean-up
 
-`tools/check.sh` passed on the final code. The Test app is removed. The iPhone is dark again and Reduce Motion is off, as before. The iOS 18.5 simulator, its
+`tools/check.sh` passed on the final code, merged with main. The Test app is removed. The iPhone is dark again and Reduce Motion is off, as before. The iOS 18.5 simulator, its
 runtime and downloads are deleted, and so is the folder on the other machine.
 
 ## Not verified
