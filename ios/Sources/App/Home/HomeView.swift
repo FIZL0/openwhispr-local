@@ -5,6 +5,7 @@ import UIKit
 /// other screens.
 struct HomeView: View {
   @ViewState private var keyboard = KeyboardSetup.current
+  @ViewState private var isMicrophoneAllowed = Setup.isMicrophoneAllowed
 
   var body: some View {
     NavigationStack {
@@ -12,7 +13,7 @@ struct HomeView: View {
         if TestPage.isShown {
           TestPage()  // in their place, so that the rows below stay on the screen for the tests to tap
         } else {
-          HomePrompts(keyboard: keyboard)
+          HomePrompts(keyboard: keyboard, isMicrophoneAllowed: isMicrophoneAllowed, refresh: refresh)
           HomeSession()
         }
         Section {
@@ -33,6 +34,7 @@ struct HomeView: View {
   /// Neither iOS nor the keyboard tells the app what changed there.
   private func refresh() {
     keyboard = .current
+    isMicrophoneAllowed = Setup.isMicrophoneAllowed
     SettingsForm.shared.refresh()
   }
 }
@@ -42,11 +44,20 @@ private struct HomePrompts: View {
   @ObservedObject private var downloads = ModelDownloads.shared
   @ObservedObject private var form = SettingsForm.shared
   let keyboard: KeyboardSetup
+  let isMicrophoneAllowed: Bool
+  let refresh: () -> Void
 
   var body: some View {
     let prompts = missing
-    if !prompts.isEmpty {
-      Section("Finish setting up") { ForEach(prompts, id: \.self) { row($0) } }
+    if !prompts.isEmpty || !Setup.shared.isDone {
+      Section("Finish setting up") {
+        if !Setup.shared.isDone {
+          Button { Setup.shared.open() } label: {
+            label("Continue setup", "checklist", "Step by step, up to your first dictation.")
+          }.accessibilityIdentifier("continueSetup")
+        }
+        ForEach(prompts, id: \.self) { row($0) }
+      }
     }
   }
 
@@ -54,7 +65,7 @@ private struct HomePrompts: View {
     // Just after launch nothing is known about the models yet. Don't ask for one that is there.
     let isKnown = downloads.states[ModelItem.ribbon.id] != nil
     return HomePrompt.missing(
-      keyboardAdded: keyboard != .notAdded, keyboardOpened: keyboard == .working,
+      keyboardAdded: keyboard != .notAdded, keyboardOpened: keyboard == .working, microphoneAllowed: isMicrophoneAllowed,
       hasSpeech: !isKnown || downloads.isInstalled(.ribbon) || form.settings.remoteTranscription != nil,
       isPolished: form.settings.mode == .polished,
       hasCleanup: !isKnown || form.settings.remoteCleanup != nil
@@ -72,6 +83,10 @@ private struct HomePrompts: View {
       NavigationLink { KeyboardSetupView() } label: {
         label("Finish the keyboard", "keyboard", "Allow Full Access, then open it once.")
       }.accessibilityIdentifier("promptKeyboard")
+    case .allowMicrophone:
+      Button { Task { await Setup.allowMicrophone(); refresh() } } label: {
+        label("Allow the microphone", "mic", "Without it the app can't hear you.")
+      }.accessibilityIdentifier("promptMicrophone")
     case .downloadSpeech:
       NavigationLink { ModelsView() } label: {
         label("Download Ribbon 1", "arrow.down.circle", progress(of: [.ribbon]) ?? "Turns speech into text on this iPhone. \(ModelDownloads.size(ModelItem.ribbon.bytes)).")

@@ -3,16 +3,16 @@ import Foundation
 
 @main
 struct HomeTests {
-  static func missing(added: Bool = true, opened: Bool = true, speech: Bool = true, polished: Bool = true, cleanup: Bool = true)
+  static func missing(added: Bool = true, opened: Bool = true, microphone: Bool = true, speech: Bool = true, polished: Bool = true, cleanup: Bool = true)
     -> [HomePrompt]
   {
-    HomePrompt.missing(keyboardAdded: added, keyboardOpened: opened, hasSpeech: speech, isPolished: polished, hasCleanup: cleanup)
+    HomePrompt.missing(keyboardAdded: added, keyboardOpened: opened, microphoneAllowed: microphone, hasSpeech: speech, isPolished: polished, hasCleanup: cleanup)
   }
 
   static func main() async {
     await Harness.test("nothing is asked for once all is set up") { expectEqual(missing(), []) }
-    await Harness.test("with nothing set up: the keyboard, then speech to text") {
-      expectEqual(missing(added: false, opened: false, speech: false, cleanup: false), [.addKeyboard, .downloadSpeech])
+    await Harness.test("with nothing set up: the keyboard, the microphone, then speech to text") {
+      expectEqual(missing(added: false, opened: false, microphone: false, speech: false, cleanup: false), [.addKeyboard, .allowMicrophone, .downloadSpeech])
     }
     await Harness.test("a keyboard that was removed has to be added again") {
       expectEqual(missing(added: false, opened: true), [.addKeyboard])
