@@ -161,15 +161,24 @@ if [ $device = sim ]; then
 fi
 
 # --- the test iPhone ----------------------------------------------------------------------------------------------
-ui up
+ui up || {  # it does not start a WebDriverAgent again that still runs but no longer answers
+  say "WebDriverAgent does not answer: closing it and starting it again"
+  ios15 kill com.ryha.wda.xctrunner >/dev/null 2>&1 || true
+  ui up
+}
 ui wake
+# A question an earlier run left on the screen covers the app, also over a new install. The answer counts for the next
+# install too, unless the app is removed first.
+asked=$(wda dismiss)
+if [ -n "$asked" ]; then
+  say "closed a question left on the screen: $asked"
+  ios15 uninstall $app >/dev/null 2>&1 || true  # it may not be installed
+fi
 say "installing"
 installed=1
 ui install "$ipa" --as-is
 since=$(date +%s)
 if [ $keep = 1 ]; then open_app -testReset -testKeepModels; else open_app -testReset; fi
-# A run that stopped at iOS's question about the microphone leaves it on the screen, also over a new install.
-wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 2 2>/dev/null || true
 has=$(wda text "label BEGINSWITH 'App Group:'" 20)
 group=${has#App Group: }
 case $group in group.*) ;; *) fail "the app says '$has'" ;; esac

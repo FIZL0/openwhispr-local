@@ -57,6 +57,7 @@ Functions:
   commands are in `tools/wda.py`. `wda key NAME` takes the key's VoiceOver name, such as `Comma`.
   `wda swipe QUERY` swipes a row to the left, to show its Delete button.
   `wda set QUERY VALUE` gives a picker wheel a value, as the wheel shows it, such as `'8 sec'`.
+  `wda dismiss` closes every question of iOS on the screen and prints what each said.
 - `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
 - `open_app ARGS`: start the app afresh with these launch arguments, such as `-testInput`.
 - `app_log`: copy the app's `Documents/*.txt` into `$out`.
@@ -224,5 +225,11 @@ Other apps signed with the same profile can have the same group, so these rules 
 - A haptic can be checked without a hand, from the phone's system log. Use the real microphone, not the test
   input. Look for `muteHaptics: [doMute: 1`, since iOS logs `played feedback` for a muted haptic too. The example
   script is `journal/2026-12-28-T8-haptic-on-iphone/haptic-test.sh`.
-- iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. The script
-  taps Allow before it reads the app's first screen.
+- iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. Before it
+  installs, the script runs `wda dismiss`, which closes any question of iOS left on the screen (it answers Don't Allow
+  or Cancel). Then it uninstalls the app, because the answer counts for the next install until the app is removed.
+  Downloaded models should stay, as they are in the App Group (not yet seen).
+- A WebDriverAgent left from a cut-off run can still run but no longer answer, and `ui up` does not start it again.
+  When `ui up` fails, the script closes it (`ios kill com.ryha.wda.xctrunner`) and tries once more.
+- WebDriverAgent drops a connection now and then. `tools/wda.py` asks once more, after 3 seconds, for what only looks
+  (wait, text, seen and the like). It never repeats a touch, since the first may have landed.
