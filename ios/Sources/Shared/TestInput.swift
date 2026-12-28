@@ -7,7 +7,7 @@ import AVFoundation
 enum TestInput {
   static let option = "-testInput"
 
-  private static let isTestBuild = Bundle.main.object(forInfoDictionaryKey: "OWLTestBuild") as? Bool == true
+  static let isTestBuild = Bundle.main.object(forInfoDictionaryKey: "OWLTestBuild") as? Bool == true
 
   static let wav: URL? = {
     guard isTestBuild else { return nil }

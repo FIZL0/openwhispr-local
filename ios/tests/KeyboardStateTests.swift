@@ -1,5 +1,5 @@
 import Foundation
-// sources: Sources/Keyboard/DictationRemote.swift Sources/Keyboard/DictationStateMachine.swift
+// sources: Sources/Keyboard/DictationRemote.swift Sources/Keyboard/DictationStateMachine.swift Sources/Keyboard/WaveformMotion.swift
 
 @main
 struct KeyboardStateTests {
@@ -39,8 +39,8 @@ struct KeyboardStateTests {
       expectEqual(machine.mainButton, .stop)
       expectEqual(machine.sideButton, .discard)
       machine.follow(.transcribing(id), now: at(5))
-      expectEqual(machine.message, "Processing…")
-      expectEqual(machine.spoken, nil)
+      expectEqual(machine.message, nil)
+      expectEqual(machine.spoken, "Processing…")
       expectEqual(machine.mainButton, nil)
       expectEqual(machine.sideButton, nil)
       machine.follow(.resting, now: at(6))
@@ -62,6 +62,24 @@ struct KeyboardStateTests {
       expect(machine.hear())
       look()
       expectEqual(seen, [.dictate, .stop])
+    }
+    await Harness.test("the bars stay dim dots until sound comes in, and move on while it is processed") {
+      var machine = Machine()
+      let id = UUID()
+      expectEqual(machine.bars, .resting)
+      machine.follow(.starting(id), now: at(0))
+      expectEqual(machine.bars, .resting)
+      machine.follow(.recording(id), now: at(1))
+      expectEqual(machine.bars, .resting)
+      expect(machine.hear())
+      expectEqual(machine.bars, .listening)
+      for phase in [.transcribing(id), .cleaning(id)] as [DictationRemote.Phase] {
+        machine.follow(phase, now: at(2))
+        expectEqual(machine.bars, .processing)
+        expectEqual(machine.message, nil)
+      }
+      machine.follow(.resting, now: at(3))
+      expectEqual(machine.bars, .resting)
     }
     await Harness.test("the language and the mode can be picked only between dictations") {
       var machine = Machine()
