@@ -349,7 +349,8 @@ With Reduce Motion nothing travels. Still pictures fade into each other: the lou
 and the processing one slowly breathes. The display link then also stops in silence while listening.
 
 A test app logs "bars move" and "bars still, N frames, N late, longest gap … ms, work … ms" when the display link starts
-and stops (subsystem OpenWhisprLocal, category waveform). The finished app logs nothing.
+and stops (subsystem OpenWhisprLocal, category waveform), and each late frame as "late by … ms" with the state. The
+finished app logs nothing.
 
 During a dictation the language and mode pickers look the same but take no taps. VoiceOver says they are dimmed.
 
