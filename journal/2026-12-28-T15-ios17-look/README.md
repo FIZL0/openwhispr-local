@@ -4,7 +4,7 @@ T14 could not run iOS 17. This check does. iOS 17.5 (21F79) now starts in the Si
 model). The Dictation keyboard matches Apple's keyboard there, in light and dark, at rest and with "?", space and Delete
 pressed. No app code changed.
 
-The one visible difference is the balloon of a pressed mark in a light app. It is 107 of 255 on ours and 148 on Apple's.
+The clearest difference is the balloon of a pressed mark when a light app asks for a dark keyboard. It is 107 of 255 on ours and 148 on Apple's.
 This is B3, filed from T14. T14 had not captured Apple's balloon there. This check did, and the note is on B3.
 
 ## Pictures
@@ -19,7 +19,7 @@ Ours is on the left and Apple's on the right.
 
 ## What I found
 
-iOS 17.5 and iOS 18.5 give the same values in measure.py. Colours are within 3 of 255. Positions and sizes are identical:
+iOS 17.5 and iOS 18.5 give the same values in measure.py. Colours are within 4 of 255. Positions and sizes are identical:
 key height, corners, gaps, symbol and word sizes.
 
 Dark keyboard in a light app (colour values are out of 255):
@@ -65,7 +65,8 @@ X86SIM_CACHE folders, so the shared Simulator install was not touched.
 3. `x86sim device create --model "iPhone 15 Pro" owl-ios17`. Start it with the AppImage as in T14's step 10.
 4. Install the test app (ios/build.sh --device). Run `keyboard hardware disconnect`.
 5. In Settings, add the keyboard and turn on Full Access, by taps.
-6. Run `X86SIM=... PHONE=owl-ios17 looks.sh OUT light dark dark-in-light`, then T14's measure.py.
+6. Run `X86SIM=... PHONE=owl-ios17 looks.sh OUT light dark dark-in-light`, then T14's measure.py and
+   measure-dark-in-light.py here.
 
 Hold iFizBox's simulator lock while you do this, as T14 did. Keep the path of X86SIM_CACHE short: a socket path is limited
 to 107 bytes.
@@ -87,11 +88,14 @@ The device, runtime, engine copy and downloads are deleted here and on rycs. The
 x86sim is as it was.
 
 Machines looked at: the Test iPhone is on iOS 27.0.1. The iPhone 7 and iPhone 4S are offline and cannot run iOS 17 at
-all. The MacBook is off limits (ACCESS.md). So the Simulator was the way.
+all. The MacBook is off limits (ACCESS.md). The NAS and the Windows VM
+cannot run iOS. So the Simulator was the way.
 
 ## Not verified
 
-- A real iPhone on iOS 17. This was the Simulator.
+- A real iPhone on iOS 17. This was the Simulator. No person is asked to look: the Simulator runs Apple's own iOS 17.5
+  and keyboard, and nobody here has such an iPhone.
+- Pressed Return on iOS 17: looks.sh does not take it. T14 has Apple's on iOS 18.5; ours was not taken there either.
 - iOS versions between 17.5 and 18.5, and before 17.5. The app's minimum is 17.0; only 17.5 was run.
 - A dictation on iOS 17: the listening waveform and the text after it. There are no models or speech in the Simulator.
 - The fixes were not offered to x86sim upstream.

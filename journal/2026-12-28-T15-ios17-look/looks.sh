@@ -11,7 +11,7 @@ s() { timeout 60 "${sim[@]}" "$@" >/dev/null 2>&1; }
 shot() { timeout 60 "${sim[@]}" screenshot "$out/$1.png" >/dev/null && echo "$out/$1.png"; }
 press() { # NAME X Y: a picture while the finger is down
   s long-press "$2" "$3" --ms 2500 --after none & local p=$!
-  sleep "${HOLD:-0.6}"; shot "$1"; wait $p; sleep 1
+  sleep "${HOLD:-0.35}"; shot "$1"; wait $p; sleep 1
 }
 pick() { # NAME: hold the globe, then its row
   s long-press 42 812 --ms 900 --after none; sleep 2
