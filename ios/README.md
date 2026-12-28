@@ -81,6 +81,9 @@ Layout:
     app says, and hands over the text to insert.
   - `DictationStateMachine.swift`: what the keyboard shows: the state, its words and its buttons. It holds no UIKit,
     so `tests/KeyboardStateTests.swift` runs it on Linux.
+  - `Fading.swift`: how the dictation keyboard changes between states. `Fade` is one short fade (0.2 s) that goes on from
+    what is on screen. `FadingStack` shows one thing at a time and cross-fades to the next. `FadingButton` is a pill of
+    one size whose words, symbol and colour cross-fade.
   - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
     when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
     capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
@@ -248,8 +251,8 @@ The dictation keyboard is a remote control for the app. It does not record. It s
 app, and it inserts the text the app sends back. From the top:
 
 - the top row: the app's icon (tap it to open the app), the language picker, and the Raw or Polished picker;
-- the strip: the waveform, a line for messages, the large button (see the states below), and beside it Discard or Undo
-  when one applies;
+- the strip: the waveform, or a message in its place (up to three lines), the large button (see the states below), and
+  beside it Discard or Undo when one applies;
 - the bottom row: the globe key, when iOS asks for one, then Comma, Period, Question mark, Exclamation mark,
   Apostrophe, Quotation mark, Space, Delete and Return.
 
@@ -262,19 +265,28 @@ iOS makes a new keyboard after each trip to the app. So the keyboard reads which
 Every text is inserted once. The keyboard keeps the IDs of the texts it has inserted in the shared list
 `owl.keyboard.inserted`. Only the keyboard on screen inserts, and it inserts nothing older than 30 s.
 
-The strip shows one state at a time. The message and the buttons follow from it:
+The strip shows one state at a time. The message and the buttons follow from it. Every element keeps its place and
+size in every state: the large button is 124 pt wide, enough for Open Settings, and the side button's 52 pt stay
+empty when there is none. Changes are fades of 0.2 s, and a tap in the middle of one goes on from there. The side
+button also grows from 70 %; with Reduce Motion it only fades.
 
 | State | When | Large button | Beside it |
 |---|---|---|---|
 | Ready | Nothing else applies. | Dictate | none |
-| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Cancel; Stop once the app says it records | none; then Discard |
-| Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop | Discard |
+| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Stop, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Dictate's green. | none; then Discard |
+| Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop, in a brighter green once sound comes in | Discard |
 | Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s it says "Taking longer than usual…". | none (a spinner) | none |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
 | Microphone not allowed | The app's message. | Open Settings | none |
 | Microphone busy | Another app has the microphone, or it gave no sound. | Retry | none |
 | No Full Access | The keyboard cannot dictate without it. | Open Settings | none |
 | Other errors | A hint for 4 s, then the state goes back. | Dictate | none |
+
+Starting… and Listening… are not on screen. VoiceOver says them, and they are the large button's accessibility value.
+The waveform shows then, as dim dots until sound comes in. Other messages, Processing… too, take the waveform's place,
+up to three lines.
+
+During a dictation the language and mode pickers look the same but take no taps. VoiceOver says they are dimmed.
 
 Discard ends the recording and throws it away. It is not transcribed, and nothing of it is kept, not in Recent either.
 Its ID goes in `owl.keyboard.inserted`, so a text that comes all the same is dropped.

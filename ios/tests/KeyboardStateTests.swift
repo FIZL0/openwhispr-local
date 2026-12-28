@@ -23,8 +23,9 @@ struct KeyboardStateTests {
       expectEqual(machine.message, nil)
       expect(!machine.needsTime)
       machine.follow(.starting(id), now: at(0))
-      expectEqual(machine.message, "Starting…")
-      expectEqual(machine.mainButton, .cancel)
+      expectEqual(machine.spoken, "Starting…")
+      expectEqual(machine.message, nil)
+      expectEqual(machine.mainButton, .stop)
       expectEqual(machine.sideButton, nil)
       machine.follow(.recording(id), now: at(1))
       // The app says it records, but no sound has come yet. It can be stopped and discarded all the same.
@@ -33,16 +34,45 @@ struct KeyboardStateTests {
       expectEqual(machine.sideButton, .discard)
       expect(machine.hear(), "the first sound")
       expect(!machine.hear(), "said once")
-      expectEqual(machine.message, "Listening…")
+      expectEqual(machine.spoken, "Listening…")
+      expectEqual(machine.message, nil)
       expectEqual(machine.mainButton, .stop)
       expectEqual(machine.sideButton, .discard)
       machine.follow(.transcribing(id), now: at(5))
       expectEqual(machine.message, "Processing…")
+      expectEqual(machine.spoken, nil)
       expectEqual(machine.mainButton, nil)
       expectEqual(machine.sideButton, nil)
       machine.follow(.resting, now: at(6))
       expectEqual(machine.state, .ready)
       expect(!machine.needsTime)
+    }
+    await Harness.test("Dictate turns into Stop once, at the tap, and the words never take the waveform's place") {
+      var machine = Machine()
+      let id = UUID()
+      var seen: [Machine.Button?] = [machine.mainButton]
+      func look() {
+        if machine.mainButton != seen.last { seen.append(machine.mainButton) }
+        expectEqual(machine.message, nil)
+      }
+      machine.follow(.starting(id), now: at(0))
+      look()
+      machine.follow(.recording(id), now: at(1))
+      look()
+      expect(machine.hear())
+      look()
+      expectEqual(seen, [.dictate, .stop])
+    }
+    await Harness.test("the language and the mode can be picked only between dictations") {
+      var machine = Machine()
+      let id = UUID()
+      expect(machine.canPick)
+      for phase in [.starting(id), .recording(id), .transcribing(id), .cleaning(id)] as [DictationRemote.Phase] {
+        machine.follow(phase, now: at(0))
+        expect(!machine.canPick, "\(phase)")
+      }
+      machine.follow(.resting, now: at(1))
+      expect(machine.canPick)
     }
     await Harness.test("sound counts only while recording, and anew for each dictation") {
       var machine = Machine()
