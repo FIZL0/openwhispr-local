@@ -64,10 +64,11 @@ wda tap "label == 'Back to Notes'"
 back_in com.apple.mobilenotes 8
 wda seen Discard 3 2>/dev/null || use_keyboard Discard
 wda key Discard
-say "the swipe along the bottom edge that the screen asks for"
+say "back with the link in the status bar"
+# WebDriverAgent's swipes along the bottom edge do not reach iOS's own gesture, so the swipe is not tried here.
 afresh; ui launch com.apple.mobilenotes; sleep 2; use_keyboard
 wda key Dictate; tap_if Open; sleep 4
-ui swipe 200 2545 1000 2545 0.3
+ui tap 130 85
 back_in com.apple.mobilenotes 8
 wda seen Discard 3 2>/dev/null || use_keyboard Discard
 wda key Discard
@@ -87,6 +88,10 @@ app_log; cat "$out/app-log.txt"
 
 say "putting Notes and Messages back"
 ui launch com.apple.mobilenotes; sleep 2; shot notes-before-delete
-wda tap "label == 'More'"; sleep 1; wda tap "label == 'Delete'"; sleep 2; shot notes-after-delete
+for try in 1 2 3 4 5 6; do  # also the notes of runs that stopped halfway; never one with other words
+  case $(wda text "type == 'XCUIElementTypeTextView'" 3 2>/dev/null) in "Diff means comparing"*) ;; *) break ;; esac
+  wda tap "label == 'More'"; sleep 1; wda tap "label == 'Delete'"; sleep 3
+done
+shot notes-after-delete
 ui launch com.apple.MobileSMS; sleep 2; shot messages-before-close
 tap_if Close; tap_if Cancel; sleep 1; tap_if 'Delete Draft'; sleep 1; shot messages-after-close
