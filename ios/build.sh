@@ -185,6 +185,8 @@ mkdir -p "$app/Frameworks" "$appex" "$activity"
 plist() { sed -e "s/@VERSION@/$version/" -e "s/@BUILD@/$build/" -e "s/@MIN@/$min/" "$1" > "$2"; }
 ents() { sed -e "s/@APP_GROUP@/$app_group/" "$1" > "$2"; }
 cp "$out/$kb_name" "$appex/$kb_name"
+# The dots' shader, as source: there is no Metal compiler for Linux, so the phone compiles it (DotScope.swift).
+cp Sources/Keyboard/DotScopeShader.metal "$appex/"
 plist Bundle/Keyboard-Info.plist "$appex/Info.plist"
 ents Bundle/Keyboard.entitlements "$out/$kb_name.entitlements"
 cp "$out/$la_name" "$activity/$la_name"

@@ -1,5 +1,5 @@
 import Foundation
-// sources: Sources/Keyboard/DictationRemote.swift Sources/Keyboard/DictationStateMachine.swift Sources/Keyboard/WaveformMotion.swift
+// sources: Sources/Keyboard/DictationRemote.swift Sources/Keyboard/DictationStateMachine.swift
 
 @main
 struct KeyboardStateTests {
@@ -63,25 +63,25 @@ struct KeyboardStateTests {
       look()
       expectEqual(seen, [.dictate, .stop])
     }
-    await Harness.test("the bars stay dim dots until sound comes in, and move on while it is processed") {
+    await Harness.test("the dots only start to listen once sound comes in, and move on while it is processed") {
       var machine = Machine()
       let id = UUID()
-      expectEqual(machine.bars, .resting)
+      expectEqual(machine.dots, .resting)
       machine.follow(.starting(id), now: at(0))
-      expectEqual(machine.bars, .resting)
+      expectEqual(machine.dots, .starting)
       machine.follow(.recording(id), now: at(1))
-      expectEqual(machine.bars, .resting)
+      expectEqual(machine.dots, .starting)
       expect(machine.hear())
-      expectEqual(machine.bars, .listening)
+      expectEqual(machine.dots, .listening)
       for phase in [.transcribing(id), .cleaning(id)] as [DictationRemote.Phase] {
         machine.follow(phase, now: at(2))
-        expectEqual(machine.bars, .processing)
+        expectEqual(machine.dots, .processing)
         expectEqual(machine.message, nil)
       }
       machine.follow(.resting, now: at(3))
-      expectEqual(machine.bars, .resting)
+      expectEqual(machine.dots, .resting)
       machine.show(hint: "Low memory.", now: at(3))
-      expectEqual(machine.bars, nil)  // the words take their place
+      expectEqual(machine.dots, nil)  // the words take their place
     }
     await Harness.test("the language and the mode can be picked only between dictations") {
       var machine = Machine()
@@ -114,7 +114,7 @@ struct KeyboardStateTests {
       expectEqual(machine.state, .processing(isSlow: false))
       machine.advance(to: at(3))
       expectEqual(machine.message, "Taking longer than usual…")
-      expectEqual(machine.bars, .processing)  // they move on above the words
+      expectEqual(machine.dots, .processing)  // they move on above the words
       machine.follow(.resting, now: at(4))
       machine.follow(.transcribing(UUID()), now: at(5))
       expectEqual(machine.state, .processing(isSlow: false))

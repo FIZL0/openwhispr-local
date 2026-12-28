@@ -15,7 +15,7 @@ enum KeyboardColor {
     pair(light: .white, dark: UIColor(white: KeyboardShape.isGlass ? 0.345 : isLight ? 0.58 : 0.42, alpha: 1))
   }
 
-  /// The capsule with the waveform and its buttons, a little lighter than the background.
+  /// The capsule with the dots and its buttons, a little lighter than the background.
   static let strip = pair(light: UIColor(white: 1, alpha: 0.5), dark: UIColor(white: 1, alpha: 0.05))
   /// A button in the strip.
   static let button = pair(light: UIColor(white: 0, alpha: 0.09), dark: UIColor(white: 1, alpha: 0.1))

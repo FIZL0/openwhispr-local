@@ -1,7 +1,7 @@
 import UIKit
 
 /// The dictation keyboard: greys on the system's background, and no letter keys. From the top: the app's icon and the
-/// language and mode pickers, a capsule with the waveform and its buttons, and a row of keys. `DictationRemote` does the dictating, and
+/// language and mode pickers, a capsule with the dots and its buttons, and a row of keys. `DictationRemote` does the dictating, and
 /// `DictationStateMachine` says what to show of it.
 @objc(KeyboardViewController)
 final class KeyboardViewController: UIInputViewController {
@@ -13,14 +13,14 @@ final class KeyboardViewController: UIInputViewController {
   private let languageButton = UIButton(type: .system)
   private let modePicker = UISegmentedControl()
   private lazy var modeBox = row([modePicker])
-  private let waveform = WaveformView()
+  private let dots = DictationDots()
   private let message = FadingStack()
   private let sideButton = FadingButton(fixed: .leading)
   private let dictateButton = FadingButton(fixed: .trailing)
   private let strip = UIView()
   private lazy var sideWidth = sideButton.widthAnchor.constraint(equalToConstant: KeyboardShape.stripButton)
   private lazy var dictateWidth = dictateButton.widthAnchor.constraint(equalToConstant: KeyboardShape.stripButton)
-  private lazy var waveformStart = waveform.leadingAnchor.constraint(equalTo: strip.leadingAnchor)
+  private lazy var messageStart = message.leadingAnchor.constraint(equalTo: strip.leadingAnchor)
   private let globe = KeyboardKey(symbol: "globe", name: "Next keyboard")
 
   private var languageList: LanguageList?
@@ -100,7 +100,7 @@ final class KeyboardViewController: UIInputViewController {
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
     remote.disappear()
-    waveform.stop()
+    dots.stop()
     closeLanguages()
     ticker?.invalidate()
     ticker = nil
@@ -139,7 +139,7 @@ final class KeyboardViewController: UIInputViewController {
       buzz.impactOccurred()
       refresh()
     }
-    waveform.hear(remote.levels)
+    dots.hear(remote.levels)
   }
 
   // MARK: - The text
@@ -242,9 +242,9 @@ final class KeyboardViewController: UIInputViewController {
     setWidths(main: main, side: side, animated: animated)
 
     let text = machine.message
-    let bars = machine.bars
-    message.show(text, animated: animated) { bars == nil ? messageLabel(text) : captionView(text) }
-    waveform.show(bars, animated: animated)
+    let shown = machine.dots
+    message.show(text, animated: animated) { shown == nil ? messageLabel(text) : captionView(text) }
+    dots.show(shown, animated: animated)
   }
 
   private func tick() {
@@ -273,25 +273,26 @@ final class KeyboardViewController: UIInputViewController {
     }
   }
 
-  /// The strip's buttons are as wide as what they say, and the waveform has the rest.
+  /// The strip's buttons are as wide as what they say, and the dots or the message have the rest.
   private func setWidths(main: FadingButton.Face, side: FadingButton.Face?, animated: Bool) {
     let mainWidth = FadingButton.width(of: main)
+    dots.keepClear(leading: side.map(FadingButton.width(of:)) ?? 0, trailing: mainWidth)
     // A side button that fades away keeps its width meanwhile.
     let newSideWidth = side.map(FadingButton.width(of:)) ?? sideWidth.constant
     let start = side == nil ? 20 : Self.stripMargin + newSideWidth + 10
-    guard (dictateWidth.constant, sideWidth.constant, waveformStart.constant) != (mainWidth, newSideWidth, start) else { return }
+    guard (dictateWidth.constant, sideWidth.constant, messageStart.constant) != (mainWidth, newSideWidth, start) else { return }
     // One that comes in has its width at once.
-    if sideWidth.constant != newSideWidth, waveformStart.constant == 20 {
+    if sideWidth.constant != newSideWidth, messageStart.constant == 20 {
       sideWidth.constant = newSideWidth
       UIView.performWithoutAnimation { strip.layoutIfNeeded() }
     }
     dictateWidth.constant = mainWidth
     sideWidth.constant = newSideWidth
-    waveformStart.constant = start
+    messageStart.constant = start
     Fade.run(animated: animated) { self.strip.layoutIfNeeded() }
   }
 
-  /// One line below the bars, which are low while a dictation is processed.
+  /// One line below the dots, which are low while a dictation is processed.
   private func captionView(_ text: String?) -> UIView {
     let label = messageLabel(text)
     label.font = .systemFont(ofSize: 12)
@@ -436,14 +437,13 @@ final class KeyboardViewController: UIInputViewController {
     spacer.setContentHuggingPriority(.init(1), for: .horizontal)
     let top = row([icon, languageButton, spacer, modeBox])
 
-    waveform.clipsToBounds = true  // its dots have their new places at once, while its width still glides
     message.isUserInteractionEnabled = false
     dictateButton.addAction(UIAction { [weak self] _ in self?.tapMain() }, for: .touchUpInside)
     sideButton.addAction(UIAction { [weak self] _ in self?.tapSide() }, for: .touchUpInside)
     strip.backgroundColor = KeyboardColor.strip
     strip.layer.cornerRadius = KeyboardShape.stripHeight / 2
     strip.layer.cornerCurve = .continuous
-    for part in [waveform, message, sideButton, dictateButton] {
+    for part in [dots, message, sideButton, dictateButton] {
       part.translatesAutoresizingMaskIntoConstraints = false
       strip.addSubview(part)
     }
@@ -487,12 +487,13 @@ final class KeyboardViewController: UIInputViewController {
       modePicker.widthAnchor.constraint(equalToConstant: 156),
 
       strip.heightAnchor.constraint(equalToConstant: KeyboardShape.stripHeight),
-      waveformStart,
-      waveform.trailingAnchor.constraint(equalTo: dictateButton.leadingAnchor, constant: -10),
-      waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-      waveform.heightAnchor.constraint(equalToConstant: 37),
-      message.leadingAnchor.constraint(equalTo: waveform.leadingAnchor),
-      message.trailingAnchor.constraint(equalTo: waveform.trailingAnchor),
+      // From end to end, under the buttons: the dots fade out before them. As high as Hex's, for 11 rows.
+      dots.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: Self.stripMargin),
+      dots.trailingAnchor.constraint(equalTo: strip.trailingAnchor, constant: -Self.stripMargin),
+      dots.topAnchor.constraint(equalTo: strip.topAnchor, constant: Self.stripMargin),
+      dots.bottomAnchor.constraint(equalTo: strip.bottomAnchor, constant: -Self.stripMargin),
+      messageStart,
+      message.trailingAnchor.constraint(equalTo: dictateButton.leadingAnchor, constant: -10),
       message.topAnchor.constraint(equalTo: strip.topAnchor, constant: 2),
       message.bottomAnchor.constraint(equalTo: strip.bottomAnchor, constant: -2),
       sideButton.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: Self.stripMargin),

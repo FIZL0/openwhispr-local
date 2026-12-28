@@ -74,7 +74,7 @@ struct DictationStateMachine {
     advance(to: now)
   }
 
-  /// Loudness bars came in. True the first time in a dictation: the microphone is on now.
+  /// Loudness came in. True the first time in a dictation: the microphone is on now.
   mutating func hear() -> Bool {
     guard case .recording(let id) = phase, heard != id else { return false }
     heard = id
@@ -140,7 +140,7 @@ struct DictationStateMachine {
     }
   }
 
-  /// The words in place of the waveform, or below it when `bars` says that it shows too.
+  /// The words in place of the dots, or below them when `dots` says that they show too.
   var message: String? {
     switch state {
     case .ready, .starting, .listening, .processing(isSlow: false): return nil
@@ -151,7 +151,7 @@ struct DictationStateMachine {
     }
   }
 
-  /// What only VoiceOver says: on screen the Done button and the waveform show it.
+  /// What only VoiceOver says: on screen the Done button and the dots show it.
   var spoken: String? {
     switch state {
     case .starting: return "Starting…"
@@ -161,11 +161,14 @@ struct DictationStateMachine {
     }
   }
 
-  /// How the waveform moves; nil while a message takes its place. It stays dim until sound comes in, so that the
+  enum Dots { case resting, starting, listening, processing }
+
+  /// What the dots show; nil while a message takes their place. They stay dim until sound comes in, so that the
   /// microphone never looks on too early.
-  var bars: WaveformMotion.Mode? {
+  var dots: Dots? {
     switch state {
-    case .ready, .starting: return .resting
+    case .ready: return .resting
+    case .starting: return .starting
     case .listening: return .listening
     case .processing: return .processing
     case .canUndo, .hint, .needsFullAccess, .microphoneDenied, .microphoneBusy: return nil

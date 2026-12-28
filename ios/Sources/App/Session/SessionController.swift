@@ -14,7 +14,7 @@ protocol Capture: AnyObject {
   func close()
   /// Lets go of the microphone iOS took, and still listens for `onBack`.
   func pause()
-  /// New loudness bars (0 to 1) of the running dictation, oldest first.
+  /// New levels (`AudioLevels`) of the running dictation, oldest first.
   var onLevels: (([Float]) -> Void)? { get set }
   /// iOS took the microphone away: a call, Siri, a restart of its audio service. What was recorded is still there.
   var onLost: (() -> Void)? { get set }

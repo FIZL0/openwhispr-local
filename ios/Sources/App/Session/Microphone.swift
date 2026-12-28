@@ -192,9 +192,9 @@ final class Microphone: Capture {
   }
 }
 
-/// Turns the microphone's buffers into 16 kHz mono samples and loudness bars. Buffers come on the audio thread.
+/// Turns the microphone's buffers into 16 kHz mono samples and levels. Buffers come on the audio thread.
 private final class SoundKeeper: @unchecked Sendable {
-  /// One bar of the waveform.
+  /// The samples of one level.
   private static let bar = DictationAudio.sampleRate / 20
   /// How many bars go out at once: ten messages a second.
   private static let barsPerMessage = 2
@@ -269,9 +269,9 @@ private final class SoundKeeper: @unchecked Sendable {
     samples.append(contentsOf: UnsafeBufferPointer(start: data, count: Int(out.frameLength)))
   }
 
-  /// 0 for -50 dB and quieter, 1 for -10 dB and louder.
+  /// The average power in decibels, 0 at the loudest and -100 for silence.
   private static func level(_ samples: ArraySlice<Float>) -> Float {
     let power = samples.reduce(Float(0)) { $0 + $1 * $1 } / Float(max(1, samples.count))
-    return max(0, min(1, (10 * log10(max(power, 1e-10)) + 50) / 40))
+    return 10 * log10(max(power, 1e-10))
   }
 }
