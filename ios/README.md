@@ -79,8 +79,8 @@ Layout:
 
 - `Sources/App`: the app.
 - `Sources/Keyboard`: the dictation keyboard.
-  - `KeyboardViewController.swift`: the keyboard's screen. It has no letter keys: a top row, the waveform with the
-    Dictate button, and a row of keys.
+  - `KeyboardViewController.swift`: the keyboard's screen. It has no letter keys: a top row, the strip with the dots and
+    the Dictate button, and a row of keys.
   - `DictationRemote.swift`: the keyboard's side of a dictation. It asks the app to start and stop, follows what the
     app says, and hands over the text to insert.
   - `DictationStateMachine.swift`: what the keyboard shows: the state, its words and its buttons. It holds no UIKit,
@@ -92,11 +92,15 @@ Layout:
   - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
     when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
     capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
-  - `WaveformView.swift`: the recording as two soft curves in a grid of small dots, one dim row when nothing is
-    recorded, and a low slow wave while processing. It draws one pixel per dot, and runs a display link only while
-    something moves.
-  - `WaveformMotion.swift`: how bright each dot is at any moment. It holds no UIKit, so
-    `tests/WaveformMotionTests.swift` runs it on Linux.
+  - `DotScope.swift` and `DotScopeShader.metal`: Hex's dots, copied from Hex (MIT, commit 00ff25e) and kept nearly
+    unchanged, so newer versions can be taken over. It is a simulation at 240 steps a second, drawn with Metal. There
+    is no Metal compiler on Linux: `build.sh` puts the shader in the keyboard as source, and the phone compiles it with
+    `makeLibrary(source:)`. A mistake in the shader shows only on the phone: the test app's log says "shader FAILED"
+    and no dots show.
+  - `DictationDots.swift`: the dots in the strip. It maps our states to Hex's phases, tells how much the buttons
+    cover, and logs in test builds.
+  - `HeardLoudness.swift`: the loudness at any moment, from the app's messages. It holds no UIKit, so
+    `tests/HeardLoudnessTests.swift` runs it on Linux.
   - `KeyboardKey.swift`: the keyboard's greys and the shape of its keys (10 pt corners), and one key of the bottom
     row. A key can repeat while it is held down.
   - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
@@ -334,7 +338,7 @@ The dictation keyboard is a remote control for the app. It does not record. It s
 app, and it inserts the text the app sends back. From the top:
 
 - the top row: the app's icon (tap it to open the app), the language picker, and the Raw or Polished picker;
-- the strip: the waveform, or a message in its place (up to three lines), the large button (see the states below), and
+- the strip: the dots, or a message in their place (up to three lines), the large button (see the states below), and
   beside it Discard or Undo when one applies;
 - the bottom row: the globe key, when iOS asks for one, then Comma, Period, Question mark, Exclamation mark,
   Apostrophe, Quotation mark, Space, Delete and Return.
@@ -349,7 +353,7 @@ Every text is inserted once. The keyboard keeps the IDs of the texts it has inse
 `owl.keyboard.inserted`. Only the keyboard on screen inserts, and it inserts nothing older than 30 s.
 
 The strip shows one state at a time. The message and the buttons follow from it. The strip is one capsule, 52 pt high,
-and its buttons are 44 pt high. The large button is as wide as what it says, and the waveform or the message has the
+and its buttons are 44 pt high. The large button is as wide as what it says, and the dots or the message have the
 rest of the strip; the spinner's circle is 44 pt. The side button is at the left end (Discard as a round X, or Undo)
 and takes no room when there is none. Changes are fades of 0.2 s, and a tap in the middle of one goes on from there.
 The widths glide at the same time, and the side button also grows from 70 %. With Reduce Motion nothing
@@ -370,24 +374,23 @@ glides: the strip as it was fades into the strip as it will be.
 Starting…, Listening… and Processing… are not on screen. VoiceOver says them: Starting… and Listening… are the large
 button's accessibility value, and Processing… is its name while the spinner shows.
 
-The waveform is a grid of small round dots, about 3.5 pt apart (a whole number of pixels), that never move. At rest one
-dim row lies in the middle of a barely visible grid. Once sound comes in, two curves drift through the grid, part and
-cross, and light the dots near them, with a glow, fading out at both ends. Loudness only swells the curves: they rise
-quickly and fall slowly, and no raw level shows. While processing the dots are paler, and a low slow wave runs through
-them, since the microphone is off. The colour is the text colour, in light and dark, never green. A change between
-states takes 0.5 s and goes on from what is on screen. "Taking longer than usual…" shows in one line below it. Other
-messages take the waveform's place, up to three lines. The display link runs through listening and processing and
-stops at rest.
+The dots are Hex's, drawn with Metal. They lie across the whole strip, 44 pt high, in 11 rows, under the buttons, and
+they fade out before they reach the buttons. When a button changes width, the dots glide to the new edge by themselves.
+At rest they show Hex's idle state, and the display link stops. Starting… keeps them dim until sound comes in, so the
+microphone never looks on too early. Listening… has two traces that follow the voice. Processing… has a cooler light
+running through the dots. A message in their place fades them away. The colours are Hex's own: warm white on dark,
+brown-grey on light, cooler while processing.
 
-The view draws one pixel per dot, enlarged by the system and seen through a fixed mask of round holes, so a frame needs
-no drawing.
+The app sends `AudioLevels` ten times a second, two new levels each: the average power over 0.05 s, in decibels, with 0
+the loudest. The keyboard gives them out one after the other, so the dots see every syllable, as Hex feeds its dots.
+Silence is -62. After 0.4 s without a message the keyboard counts it as quiet. The dots level themselves to the room
+and to the voice, so the traces swell and fall with the loudness.
 
-With Reduce Motion nothing travels. Still pictures fade into each other: the loudness makes the listening one brighter,
-and the processing one slowly breathes. The display link then also stops in silence while listening.
+With Reduce Motion the traces do not travel along, and a change only fades. The loudness still moves them.
 
-A test app logs "bars move" and "bars still, N frames, N late, longest gap … ms, work … ms" when the display link starts
-and stops (subsystem OpenWhisprLocal, category waveform), and each late frame as "late by … ms" with the state. The
-finished app logs nothing.
+A test app logs in subsystem OpenWhisprLocal, category dots: "made in … ms, shader ready, memory …" when the dots are
+made (or "shader FAILED"), "heard … dB, … ms after it was sent" for each batch of levels, and per state "N frames,
+N a second, …, memory … MB". The finished app logs nothing.
 
 During a dictation the language and mode pickers look the same but take no taps. VoiceOver says they are dimmed.
 
