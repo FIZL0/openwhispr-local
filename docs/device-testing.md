@@ -212,3 +212,6 @@ Other apps signed with the same profile can have the same group, so these rules 
   at 1033 175, with `ui tap`. Look at the screenshot first: Clock offers the last length used, and with a timer running
   Start is elsewhere. Siri is off on the test iPhone, so it cannot be used for this. The example script is
   `journal/2026-12-26-F8-warm-mic/interruption-test.sh`.
+- A haptic can be checked without a hand, from the phone's system log. Use the real microphone, not the test
+  input. Look for `muteHaptics: [doMute: 1`, since iOS logs `played feedback` for a muted haptic too. The example
+  script is `journal/2026-12-28-T8-haptic-on-iphone/haptic-test.sh`.
