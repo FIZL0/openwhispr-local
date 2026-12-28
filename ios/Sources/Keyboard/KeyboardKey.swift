@@ -9,7 +9,11 @@ enum KeyboardColor {
     light: UIColor(red: 0.769, green: 0.765, blue: 0.784, alpha: 1), dark: UIColor(white: 1, alpha: 0.25))
   /// A mark's key while its balloon is above it.
   static let markPressed = pair(light: UIColor(white: 0.89, alpha: 1), dark: UIColor(white: 1, alpha: 0.2))
-  static let balloon = pair(light: .white, dark: UIColor(white: KeyboardShape.isGlass ? 0.345 : 0.42, alpha: 1))
+  /// Not see-through, as the strip lies below it. Before iOS 26 a dark one is lighter on a light iPhone, where the
+  /// background of a dark keyboard is too: as light as Apple's in both.
+  static func balloon(onLightIPhone isLight: Bool) -> UIColor {
+    pair(light: .white, dark: UIColor(white: KeyboardShape.isGlass ? 0.345 : isLight ? 0.58 : 0.42, alpha: 1))
+  }
 
   /// The capsule with the waveform and its buttons, a little lighter than the background.
   static let strip = pair(light: UIColor(white: 1, alpha: 0.5), dark: UIColor(white: 1, alpha: 0.05))
@@ -171,13 +175,15 @@ private final class KeyBalloon: UIView {
     super.init(frame: KeyboardShape.isGlass ? glass : joined)
     isUserInteractionEnabled = false
     accessibilityElementsHidden = true
+    // The screen has the iPhone's look; the window has what the field asks for.
+    let color = KeyboardColor.balloon(onLightIPhone: UIScreen.main.traitCollection.userInterfaceStyle != .dark)
     if KeyboardShape.isGlass {
-      backgroundColor = KeyboardColor.balloon
+      backgroundColor = color
       layer.cornerRadius = 14
       layer.cornerCurve = .continuous
     } else if let shape = layer as? CAShapeLayer {
       shape.path = Self.outline(width: width, key: key.offsetBy(dx: -x, dy: -top))
-      shape.fillColor = KeyboardColor.balloon.resolvedColor(with: host.traitCollection).cgColor
+      shape.fillColor = color.resolvedColor(with: host.traitCollection).cgColor
     }
     layer.shadowOpacity = KeyboardShape.isGlass ? 0.15 : 0.3
     layer.shadowRadius = KeyboardShape.isGlass ? 8 : 0.7
