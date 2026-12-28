@@ -39,6 +39,13 @@ struct ServerTestTests {
       expect(outcome.works)
       expect(outcome.message.contains("“Hello there.”"), outcome.message)
     }
+    await Harness.test("a test with silence does not claim what the server heard") {
+      let client = RemoteClient(transport: Server(body: #"{"text":"you"}"#))
+      let outcome = await ServerTest.transcription(open, wav: Data(), silent: true, client: client)
+      expect(outcome.works)
+      expect(outcome.message.contains("a second of silence"), outcome.message)
+      expect(!outcome.message.contains("you"), outcome.message)
+    }
     await Harness.test("a server that is there but refuses the request does not pass") {
       let client = RemoteClient(transport: Server(status: 401, body: "bad key"))
       let refused = await ServerTest.cleanup(keyed, client: client)

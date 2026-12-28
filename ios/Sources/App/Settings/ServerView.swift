@@ -93,7 +93,9 @@ struct ServerView: View {
       let result: ServerTest.Outcome
       switch kind {
       case .cleanup: result = await ServerTest.cleanup(server)
-      case .transcription: result = await ServerTest.transcription(server, wav: Self.recording)
+      case .transcription:
+        let speech = Self.speech
+        result = await ServerTest.transcription(server, wav: speech ?? Self.silence, silent: speech == nil)
       }
       guard !Task.isCancelled else { return }
       outcome = result
@@ -101,9 +103,13 @@ struct ServerView: View {
     }
   }
 
-  /// The bundled sample of speech, or a second of silence without it.
-  private static var recording: Data {
+  /// The sample of speech that only the test builds carry (build.sh --device).
+  private static var speech: Data? {
     Bundle.main.url(forResource: "ribbon-sample", withExtension: "wav").flatMap { try? Data(contentsOf: $0) }
-      ?? DictationAudio(samples: [Float](repeating: 0, count: DictationAudio.sampleRate)).wav()
+  }
+
+  /// What the build for people sends: a second of silence.
+  private static var silence: Data {
+    DictationAudio(samples: [Float](repeating: 0, count: DictationAudio.sampleRate)).wav()
   }
 }

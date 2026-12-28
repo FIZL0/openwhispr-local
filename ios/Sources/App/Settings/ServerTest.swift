@@ -21,9 +21,13 @@ enum ServerTest {
     }
   }
 
-  static func transcription(_ server: RemoteServer, wav: Data, client: RemoteClient = RemoteClient()) async -> Outcome {
+  /// `silent`: the recording holds no speech, so whatever the server says it heard means nothing.
+  static func transcription(
+    _ server: RemoteServer, wav: Data, silent: Bool = false, client: RemoteClient = RemoteClient()
+  ) async -> Outcome {
     await outcome(server) {
       let text = try await client.transcribe(wav: wav, language: "en", on: server, timeout: timeout)
+      if silent { return "It took a second of silence as a test recording." }
       return text.isEmpty ? "It took a test recording, and heard no words in it." : "It heard: “\(text)”"
     }
   }

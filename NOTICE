@@ -130,9 +130,10 @@ Copied and patched code (in this repo, under ios/):
 Third-party code that the build downloads and bundles (not in this repo):
 
 - FluidAudio (https://github.com/FluidInference/FluidAudio), 0.18.5, Apache License 2.0. Downloaded at its pinned
-  revision, patched and compiled into the app. The app also bundles ribbon-sample.wav, FluidAudio's test recording
+  revision, patched and compiled into the app. Only the test builds (ios/build.sh --device) also bundle
+  ribbon-sample.wav, FluidAudio's test recording
   Tests/FluidAudioTests/ASR/Parakeet/SlidingWindow/Fixtures/03-diff-explanation-16.9s.wav (Apache-2.0; FluidAudio's
-  tests say the speaker cleared it for public release).
+  tests say the speaker cleared it for public release). The build for people does not carry it.
 - llama.cpp (https://github.com/ggml-org/llama.cpp), release b13714, MIT License, Copyright (c) 2023-2026 The ggml
   authors. Its source is compiled by ios/llama.sh and bundled as llama.framework and the ggml_cpu_* frameworks.
 
