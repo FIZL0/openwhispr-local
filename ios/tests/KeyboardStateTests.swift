@@ -80,6 +80,8 @@ struct KeyboardStateTests {
       }
       machine.follow(.resting, now: at(3))
       expectEqual(machine.bars, .resting)
+      machine.show(hint: "Low memory.", now: at(3))
+      expectEqual(machine.bars, nil)  // the words take their place
     }
     await Harness.test("the language and the mode can be picked only between dictations") {
       var machine = Machine()
@@ -112,6 +114,7 @@ struct KeyboardStateTests {
       expectEqual(machine.state, .processing(isSlow: false))
       machine.advance(to: at(3))
       expectEqual(machine.message, "Taking longer than usual…")
+      expectEqual(machine.bars, .processing)  // they move on above the words
       machine.follow(.resting, now: at(4))
       machine.follow(.transcribing(UUID()), now: at(5))
       expectEqual(machine.state, .processing(isSlow: false))

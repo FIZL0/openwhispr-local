@@ -199,8 +199,9 @@ final class KeyboardViewController: UIInputViewController {
     showSide(machine.sideButton, animated: animated)
 
     let text = machine.message
-    message.show(text, animated: animated) { messageLabel(text) }
-    waveform.show(text == nil ? machine.bars : nil, animated: animated)
+    let bars = machine.bars
+    message.show(text, animated: animated) { bars == nil ? messageLabel(text) : captionView(text) }
+    waveform.show(bars, animated: animated)
     sayAloud(machine.spoken)
 
     if !machine.needsTime {
@@ -241,6 +242,22 @@ final class KeyboardViewController: UIInputViewController {
       sideButton.show(.init(symbol: "xmark", color: KeyboardColor.key, name: "Discard"), animated: animated)
     default: sideButton.show(nil, animated: animated)
     }
+  }
+
+  /// One line below the bars, which are low while a dictation is processed.
+  private func captionView(_ text: String?) -> UIView {
+    let label = messageLabel(text)
+    label.font = .systemFont(ofSize: 12)
+    label.numberOfLines = 1
+    label.translatesAutoresizingMaskIntoConstraints = false
+    let whole = UIView()
+    whole.addSubview(label)
+    NSLayoutConstraint.activate([
+      label.leadingAnchor.constraint(equalTo: whole.leadingAnchor),
+      label.trailingAnchor.constraint(equalTo: whole.trailingAnchor),
+      label.bottomAnchor.constraint(equalTo: whole.bottomAnchor, constant: 1),
+    ])
+    return whole
   }
 
   private func messageLabel(_ text: String?) -> UILabel {

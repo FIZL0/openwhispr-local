@@ -140,7 +140,7 @@ struct DictationStateMachine {
     }
   }
 
-  /// The words in place of the waveform; nil while the waveform shows.
+  /// The words in place of the waveform, or below it when `bars` says that it shows too.
   var message: String? {
     switch state {
     case .ready, .starting, .listening, .processing(isSlow: false): return nil
@@ -161,12 +161,14 @@ struct DictationStateMachine {
     }
   }
 
-  /// How the waveform moves. It stays dim until sound comes in, so that the microphone never looks on too early.
-  var bars: WaveformMotion.Mode {
+  /// How the waveform moves; nil while a message takes its place. It stays dim until sound comes in, so that the
+  /// microphone never looks on too early.
+  var bars: WaveformMotion.Mode? {
     switch state {
+    case .ready, .starting: return .resting
     case .listening: return .listening
     case .processing: return .processing
-    default: return .resting
+    case .canUndo, .hint, .needsFullAccess, .microphoneDenied, .microphoneBusy: return nil
     }
   }
 

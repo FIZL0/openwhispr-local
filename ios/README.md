@@ -87,8 +87,10 @@ Layout:
   - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
     when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
     capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
-  - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dots when nothing is
-    recorded.
+  - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dim dots when nothing is
+    recorded. It draws the bars, and runs a display link only while something moves.
+  - `WaveformMotion.swift`: how tall and how bright each bar is at any moment. It holds no UIKit, so
+    `tests/WaveformMotionTests.swift` runs it on Linux.
   - `KeyboardKey.swift`: the keyboard's colours, and one key of the bottom row. A key can repeat while it is held down.
   - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
     keyboard, so a menu had room for one or two rows.
@@ -275,16 +277,27 @@ button also grows from 70 %; with Reduce Motion it only fades.
 | Ready | Nothing else applies. | Dictate | none |
 | Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Stop, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Dictate's green. | none; then Discard |
 | Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop, in a brighter green once sound comes in | Discard |
-| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s it says "Taking longer than usual…". | none (a spinner) | none |
+| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" take the bars' place. | A spinner, which VoiceOver calls Processing… | none |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
 | Microphone not allowed | The app's message. | Open Settings | none |
 | Microphone busy | Another app has the microphone, or it gave no sound. | Retry | none |
 | No Full Access | The keyboard cannot dictate without it. | Open Settings | none |
 | Other errors | A hint for 4 s, then the state goes back. | Dictate | none |
 
-Starting… and Listening… are not on screen. VoiceOver says them, and they are the large button's accessibility value.
-The waveform shows then, as dim dots until sound comes in. Other messages, Processing… too, take the waveform's place,
-up to three lines.
+Starting…, Listening… and Processing… are not on screen. VoiceOver says them: Starting… and Listening… are the large
+button's accessibility value, and Processing… is its name while the spinner shows.
+
+The waveform is dim dots until sound comes in. Then the dots turn green and grow into bars from the right. The bars keep
+their place, and the loudness runs through them at 20 levels a second, about 0.1 s behind the messages. A change between
+states takes 0.35 s and goes on from what is on screen. While processing the bars are grey, not green, because the
+microphone is off: a low grey swell runs from right to left. Other messages take the waveform's place, up to three
+lines; "Taking longer than usual…" is one of them.
+
+With Reduce Motion nothing travels. Bars of one fixed shape fade in and out over the dots with the loudness, and while
+processing they slowly fade.
+
+A test app logs "bars move" and "bars still" when the display link starts and stops (subsystem OpenWhisprLocal,
+category waveform). The finished app logs nothing.
 
 During a dictation the language and mode pickers look the same but take no taps. VoiceOver says they are dimmed.
 
