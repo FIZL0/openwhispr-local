@@ -59,11 +59,11 @@ if wda wait "label == 'The keyboard is on'" 2 2>/dev/null; then say "the app sta
 
 say "the try-it field"
 start; wda wait "name == 'setupTryField'" 1500; sleep 2; shot m-try-it
-wda wait "type == 'XCUIElementTypeKeyboard'" 5  # up without a tap
+wda wait "name == 'Next keyboard'" 5  # a keyboard is up without a tap (ours is no XCUIElementTypeKeyboard)
 use_keyboard; sleep 1; shot n-try-it-keyboard
 wda key Dictate; sleep 8; shot o-speaking
 sleep 11; wda key Stop
-titled "You're all set" 60; sleep 1; shot p-landed
+titled "You\\'re all set" 60; sleep 1; shot p-landed
 say "in the field: $(wda text "name == 'setupTryField'")"
 wait_log 'dictation polished' 10
 next; wda wait "name == 'openSettings'" 5; shot q-home
@@ -78,4 +78,3 @@ wda tap "name == 'setupLater'"; sleep 1; shot s-left-early
 wda wait "name == 'continueSetup'" 5; wda wait "name == 'promptModel'" 5
 start; wda wait "name == 'continueSetup'" 5  # it stays left
 wda tap "name == 'continueSetup'"; titled 'Speak instead of typing'
-app_log; grep -F 'dictation polished' "$out/app-log.txt"
