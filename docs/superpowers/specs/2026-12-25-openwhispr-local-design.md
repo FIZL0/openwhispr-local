@@ -15,12 +15,15 @@ source.
 
 ## Goals
 
-- A dictation keyboard modelled on Hex's layout (compact, no letter keys), but looking like iOS's own keyboard: the
-  system's background, light and dark after the text field and the system, keys like the system keyboard's on the iOS
-  version it runs on, the app's green for Dictate only:
+- A dictation keyboard modelled on Hex's layout and look (compact, no letter keys), on the system's background, light
+  and dark after the text field and the system, the same on every iOS version. Only greys and the text's colour, no
+  green anywhere:
   - top row: app icon (opens the app), **language** picker, **mode** picker (Raw / Polished);
-  - a waveform strip with a **Dictate** button (tap to start, tap to stop);
-  - a key row: `,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`;
+  - a strip: one full-width capsule, a little lighter than the background, with everything in it. At rest, the
+    waveform and a grey capsule **Dictate** (microphone) at the right; tap Dictate to start. While listening, a round
+    X (**Discard**) at the left, the waveform, and a grey capsule **Done** at the right; tap Done to stop. **Undo**
+    shows in the strip after inserting;
+  - a key row, round corners (10 pt), all keys the same colour: `,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`;
   - the system globe key (next keyboard) when iOS asks for it (`needsInputModeSwitchKey`).
 - Speech to text on the phone with **Ribbon 1** (the desktop's model), through **FluidAudio** (Core ML / Neural
   Engine) and the Core ML build OpenWhispr publishes:

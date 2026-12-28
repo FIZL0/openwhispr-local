@@ -83,8 +83,9 @@ Layout:
   - `DictationStateMachine.swift`: what the keyboard shows: the state, its words and its buttons. It holds no UIKit,
     so `tests/KeyboardStateTests.swift` runs it on Linux.
   - `Fading.swift`: how the dictation keyboard changes between states. `Fade` is one short fade (0.2 s) that goes on from
-    what is on screen. `FadingStack` shows one thing at a time and cross-fades to the next. `FadingButton` is a pill of
-    one size whose words, symbol and colour cross-fade.
+    what is on screen. `FadingStack` shows one thing at a time and cross-fades to the next. `FadingButton` is a capsule as
+    wide as what it says, and its words, symbol and colour cross-fade. Its owner sets the width, and the widths
+    glide.
   - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
     when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
     capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
@@ -92,10 +93,11 @@ Layout:
     recorded. It draws the bars, and runs a display link only while something moves.
   - `WaveformMotion.swift`: how tall and how bright each bar is at any moment. It holds no UIKit, so
     `tests/WaveformMotionTests.swift` runs it on Linux.
-  - `KeyboardKey.swift`: the keyboard's colours, and one key of the bottom row. A key can repeat while it is held down.
+  - `KeyboardKey.swift`: the keyboard's greys and the shape of its keys (10 pt corners), and one key of the bottom
+    row. A key can repeat while it is held down.
   - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
     keyboard, so a menu had room for one or two rows.
-  - `AppIcon.swift`: the app's icon, drawn in code for the top row.
+  - `AppIcon.swift`: the app's icon, drawn in code for the top row, with no green.
   - `HostFinder.swift`: finds out which app the keyboard is in, for the way back.
   - `HostMemory.swift`: the apps the keyboards have been in, by process ID.
   - `HostArbiter.c`: switches UIKit's keyboard arbiter on while the keyboard is loaded.
@@ -201,7 +203,7 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 - `SessionController.swift`: the session. It answers the start and stop messages, runs each recording through the
   speech gate and the pipeline, and ends the session when it is idle. It holds no iOS calls, so the Linux tests run it.
 - `LiveChunks.swift`: "Clean up while I talk" (below): the stretches of speech worked on during the recording, and what
-  is left after Stop.
+  is left after Done.
 - `DictationSession.swift`: the app's one session, with the real microphone and models. It is made at launch, and it
   runs the heartbeat timer while a session is on.
 - `ReturnToHost.swift`: sends the person back to the app they were dictating in (below).
@@ -261,12 +263,12 @@ The flow of one dictation:
 With "Clean up while I talk" on (Settings > Dictation, `AppSettings.cleansWhileTalking`, off by default), each stretch
 of speech that ends in a pause goes through the speech gate and the pipeline during the recording. A stretch is at least
 8 s long, and it is cut in the middle of a pause: 0.5 s of quiet, or 0.3 s from 12 s on, found by loudness.
-With no clear pause it is never cut. After Stop only the last stretch is left. The texts are joined in order and
+With no clear pause it is never cut. After Done only the last stretch is left. The texts are joined in order and
 delivered once. The whole recording is kept. When no pause was found, a stretch fails or gives no words, or the rest
-is late (5 to 15 s after Stop, by how fast the earlier stretches were), the whole recording is run as when the setting
-is off. Discard stops the work; a memory warning while recording stops it, and the whole is run after Stop. It applies
+is late (5 to 15 s after Done, by how fast the earlier stretches were), the whole recording is run as when the setting
+is off. Discard stops the work; a memory warning while recording stops it, and the whole is run after Done. It applies
 only when the dictation uses none of the person's own servers. The timings line in the log ends with how it went
-("clean up while talking: ..."), see `DictationTimings.swift`. On an iPhone 15 Pro the text came about 1 s after Stop
+("clean up while talking: ..."), see `DictationTimings.swift`. On an iPhone 15 Pro the text came about 1 s after Done
 with it on, at any length; with it off it took 2, 6.5 and 26 s for 15, 60 and 160 s of speech.
 
 An interruption (a call, Siri, a ringing timer, a restart of iOS's audio service) ends the recording and delivers its
@@ -312,16 +314,18 @@ iOS makes a new keyboard after each trip to the app. So the keyboard reads which
 Every text is inserted once. The keyboard keeps the IDs of the texts it has inserted in the shared list
 `owl.keyboard.inserted`. Only the keyboard on screen inserts, and it inserts nothing older than 30 s.
 
-The strip shows one state at a time. The message and the buttons follow from it. Every element keeps its place and
-size in every state: the large button is 124 pt wide, enough for Open Settings, and the side button's 52 pt stay
-empty when there is none. Changes are fades of 0.2 s, and a tap in the middle of one goes on from there. The side
-button also grows from 70 %; with Reduce Motion it only fades.
+The strip shows one state at a time. The message and the buttons follow from it. The strip is one capsule, 52 pt high,
+and its buttons are 44 pt high. The large button is as wide as what it says, and the waveform or the message has the
+rest of the strip; the spinner's circle is 44 pt. The side button is at the left end (Discard as a round X, or Undo)
+and takes no room when there is none. Changes are fades of 0.2 s, and a tap in the middle of one goes on from there.
+The widths glide at the same time, and the side button also grows from 70 %. With Reduce Motion the widths change at once,
+and things only fade.
 
 | State | When | Large button | Beside it |
 |---|---|---|---|
 | Ready | Nothing else applies. | Dictate | none |
-| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Stop, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Dictate's green. | none; then Discard |
-| Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Stop, in a brighter green once sound comes in | Discard |
+| Starting… | From the tap until the first sound bars arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Grey, like Dictate. | none; then Discard |
+| Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Done, a little brighter grey once sound comes in | Discard |
 | Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" show below the bars. | A spinner, which VoiceOver calls Processing… | none |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
 | Microphone not allowed | The app's message. | Open Settings | none |
@@ -332,11 +336,11 @@ button also grows from 70 %; with Reduce Motion it only fades.
 Starting…, Listening… and Processing… are not on screen. VoiceOver says them: Starting… and Listening… are the large
 button's accessibility value, and Processing… is its name while the spinner shows.
 
-The waveform is dim dots until sound comes in. Then the dots turn green and grow into bars from the right. The bars keep
-their place, and the loudness runs through them at 20 levels a second, about 0.1 s behind the messages. A change between
-states takes 0.35 s and goes on from what is on screen. While processing the bars are grey, not green, because the
-microphone is off: a low grey swell runs from right to left. "Taking longer than usual…" shows in
-one line below it. Other messages take the waveform's place, up to three lines.
+The waveform is dim dots until sound comes in. Then the dots take the text's colour and grow into bars from the
+right. The bars keep their place, and the loudness runs through them at 20 levels a second, about 0.1 s behind the
+messages. A change between states takes 0.35 s and goes on from what is on screen. While processing the bars are paler,
+because the microphone is off: a low swell runs from right to left. "Taking longer than usual…" shows in one line below
+it. Other messages take the waveform's place, up to three lines.
 
 With Reduce Motion nothing travels. Bars of one fixed shape fade in and out over the dots with the loudness, and while
 processing they slowly fade.

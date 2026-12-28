@@ -151,7 +151,7 @@ struct DictationStateMachine {
     }
   }
 
-  /// What only VoiceOver says: on screen the Stop button and the waveform show it.
+  /// What only VoiceOver says: on screen the Done button and the waveform show it.
   var spoken: String? {
     switch state {
     case .starting: return "Starting…"
@@ -179,7 +179,7 @@ struct DictationStateMachine {
   var mainButton: Button? {
     if phase == .resting, !hasFullAccess { return .openSettings }
     switch state {
-    // Stop from the tap on, so that the button changes once. Before the app records, it takes the request back. After
+    // Done from the tap on, so that the button changes once. Before the app records, it takes the request back. After
     // that, also before sound comes in, what was said is still inserted.
     case .starting, .listening: return .stop
     case .processing: return nil
