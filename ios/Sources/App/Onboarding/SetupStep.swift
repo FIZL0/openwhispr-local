@@ -42,4 +42,10 @@ enum TryItStage: Int, Equatable {
   static func isDictation(from old: String, to new: String, hasSentDictation: Bool) -> Bool {
     hasSentDictation && new.count - old.count > 1
   }
+
+  /// Whether a dictation was meant to be polished and came as it was heard. The setup is not done then.
+  static func cameUnpolished(mode: DictationMode, notes: [String]) -> Bool {
+    let failures: [DictationNote] = [.noCleanupModel, .cleanupTimedOut, .cleanupFailed]
+    return mode == .polished && failures.contains { notes.contains($0.message) }
+  }
 }

@@ -12,7 +12,9 @@ struct TryItStep: View {
     } else {
       SetupPage(
         icon: "arrow.down.circle", title: "Almost there",
-        text: "You can try it as soon as the download is done. It goes on while you use other apps."
+        text: setup.download.isInstalled
+          ? "Ribbon 1 is getting ready. This takes some seconds, and only once."
+          : "You can try it as soon as the download is done. It goes on while you use other apps."
       ) {}
     }
   }
@@ -24,6 +26,8 @@ private struct TryItField: View {
   @ViewState private var began = Date()
   @ViewState private var keyboardOpened = false
   @ViewState private var hasLanded = false
+  @ViewState private var cameUnpolished = false
+  @ViewState private var keyboard = KeyboardSetup.current
   @FocusState private var isFocused: Bool
 
   private var stage: TryItStage {
@@ -43,6 +47,14 @@ private struct TryItField: View {
           line(.pickKeyboard) { Text("Hold the \(Image(systemName: "globe")) key below and pick OpenWhispr Local") }
           line(.tapDictate) { Text("Tap Dictate and say a sentence") }
           line(.speak) { Text("Tap Stop when you are done") }
+          if cameUnpolished {
+            Text("Your words are in, but they were not cleaned up this time. Try once more.").foregroundStyle(.red)
+              .accessibilityIdentifier("setupUnpolished")
+          } else if keyboard == .added {
+            // Added, but it has never opened with Full Access: it can't tell the app that it is open either.
+            Text("Does the keyboard ask for Full Access? Tap Open Settings on it, then turn on Allow Full Access under Keyboards.")
+              .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("setupFullAccess")
+          }
         }
         TextField("Your words land here", text: $text, axis: .vertical)
           .lineLimit(2...6)
@@ -68,16 +80,19 @@ private struct TryItField: View {
       }
     }
     .onChange(of: text) { old, new in
-      let hasSent = session.timings.first.map { $0.date >= began } ?? false
-      if !hasLanded, TryItStage.isDictation(from: old, to: new, hasSentDictation: hasSent) {
-        hasLanded = true
-        Setup.shared.dictated()
-      }
+      guard !hasLanded, let last = session.timings.first,
+        TryItStage.isDictation(from: old, to: new, hasSentDictation: last.date >= began)
+      else { return }
+      cameUnpolished = TryItStage.cameUnpolished(mode: last.mode, notes: last.notes)
+      guard !cameUnpolished else { return }
+      hasLanded = true
+      Setup.shared.dictated()
     }
     .task {
       isFocused = true
       // The keyboard tells the app nothing when it opens, but it notes the time.
       while !Task.isCancelled {
+        keyboard = .current
         keyboardOpened = AppGroup.defaults?.double(forKey: AppGroup.keyboardSeenKey) ?? 0 >= began.timeIntervalSince1970
         try? await Task.sleep(for: .seconds(0.5))
       }

@@ -110,6 +110,12 @@ struct OnboardingTests {
       expectEqual(TryItStage.isDictation(from: "", to: ",", hasSentDictation: true), false)
       expectEqual(TryItStage.isDictation(from: "Hello there.", to: "Hello", hasSentDictation: true), false)
     }
+    await Harness.test("words that were to be polished and were not do not end the setup") {
+      expectEqual(TryItStage.cameUnpolished(mode: .polished, notes: []), false)
+      expectEqual(TryItStage.cameUnpolished(mode: .polished, notes: [DictationNote.cleanupFailed.message]), true)
+      expectEqual(TryItStage.cameUnpolished(mode: .polished, notes: [DictationNote.remoteCleanupFailed.message]), false)
+      expectEqual(TryItStage.cameUnpolished(mode: .raw, notes: [DictationNote.cleanupFailed.message]), false)
+    }
     Harness.finish("OnboardingTests")
   }
 }
