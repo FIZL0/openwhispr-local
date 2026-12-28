@@ -3,9 +3,8 @@ import UIKit
 /// The colours of iOS's own keyboard, light and dark, and the app's green. The keyboard paints no background of its
 /// own, so the keys lie on the system's. From iOS 26 on they are measured on iOS 27, before that on iOS 18.
 enum KeyboardColor {
-  /// Before iOS 26 solid in the dark too: the key's shadow would show through.
-  static let key = pair(
-    light: .white, dark: KeyboardShape.isGlass ? UIColor(white: 1, alpha: 0.165) : UIColor(white: 0.42, alpha: 1))
+  /// See-through in the dark: over a light app the background of a dark keyboard is much lighter.
+  static let key = pair(light: .white, dark: UIColor(white: 1, alpha: KeyboardShape.isGlass ? 0.165 : 0.3))
   /// Space while it is pressed, and from iOS 26 on Delete and Return too. In the dark iOS's own is a little lighter
   /// (0.45), too light for white words.
   static let keyPressed = KeyboardShape.isGlass
@@ -17,7 +16,7 @@ enum KeyboardColor {
   static let balloon = pair(light: .white, dark: UIColor(white: KeyboardShape.isGlass ? 0.345 : 0.42, alpha: 1))
   /// Delete, Return and the globe. From iOS 26 on they look like the other keys.
   static let functionKey = KeyboardShape.isGlass
-    ? key : pair(light: UIColor(red: 0.67, green: 0.69, blue: 0.73, alpha: 1), dark: UIColor(white: 0.275, alpha: 1))
+    ? key : pair(light: UIColor(red: 0.67, green: 0.69, blue: 0.73, alpha: 1), dark: UIColor(white: 1, alpha: 0.11))
   static let functionKeyPressed = KeyboardShape.isGlass ? keyPressed : key
   static let text = pair(light: .black, dark: .white)
   static let secondaryText = pair(light: UIColor(white: 0, alpha: 0.65), dark: UIColor(white: 1, alpha: 0.7))
@@ -51,11 +50,32 @@ enum KeyboardShape {
   static let symbol = UIImage.SymbolConfiguration(pointSize: isGlass ? 19.5 : 20.5)
 
   /// The sharp line below a key, before iOS 26.
-  static func addShadow(to layer: CALayer) {
+  static func addEdge(to key: UIView) {
     guard !isGlass else { return }
-    layer.shadowOpacity = 0.3
-    layer.shadowRadius = 0
-    layer.shadowOffset = CGSize(width: 0, height: 1)
+    let edge = KeyEdge(frame: key.bounds)
+    edge.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    key.insertSubview(edge, at: 0)
+  }
+}
+
+/// The line below a key before iOS 26. Not the layer's own shadow: that would show through a dark key.
+private final class KeyEdge: UIView {
+  override class var layerClass: AnyClass { CAShapeLayer.self }
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    isUserInteractionEnabled = false
+    (layer as? CAShapeLayer)?.fillColor = UIColor(white: 0, alpha: 0.35).cgColor
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) { fatalError("not made from a storyboard") }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    let key = UIBezierPath(roundedRect: bounds, cornerRadius: KeyboardShape.radius).cgPath
+    var down = CGAffineTransform(translationX: 0, y: 1)
+    (layer as? CAShapeLayer)?.path = key.copy(using: &down)?.subtracting(key)
   }
 }
 
@@ -90,7 +110,7 @@ final class KeyboardKey: UIButton {
     }
     tintColor = KeyboardColor.text
     showPressed()
-    KeyboardShape.addShadow(to: layer)
+    KeyboardShape.addEdge(to: self)
     layer.cornerRadius = KeyboardShape.radius
     layer.cornerCurve = .continuous
     accessibilityLabel = name
