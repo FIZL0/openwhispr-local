@@ -1,0 +1,12 @@
+2026-12-28 02:59:36.004 session ready
+2026-12-28 02:59:46.839 Ribbon 1 loaded in 10.83 s, memory 702 MB, 2674 MB free
+2026-12-28 03:00:22.740 session recording
+2026-12-28 03:00:48.578 session transcribing
+2026-12-28 03:00:48.589 recorded 16.9 s, peak 0.418
+2026-12-28 03:00:49.190 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.29 s, transcribe 0.32 s, clean up 0.00 s | text 0.61 s after stop | voice model | memory 726 MB, 2650 MB free
+2026-12-28 03:00:49.191 session ready
+2026-12-28 03:01:26.266 session recording
+2026-12-28 03:01:49.322 session transcribing
+2026-12-28 03:01:49.332 recorded 16.9 s, peak 0.418
+2026-12-28 03:01:49.708 dictation raw | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.04 s, transcribe 0.34 s, clean up 0.00 s | text 0.38 s after stop | voice model | memory 718 MB, 2658 MB free
+2026-12-28 03:01:49.708 session ready
