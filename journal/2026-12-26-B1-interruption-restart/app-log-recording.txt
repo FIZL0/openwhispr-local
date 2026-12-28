@@ -1,0 +1,16 @@
+2026-12-27 21:06:03.578 session ready
+2026-12-27 21:06:14.630 Ribbon 1 loaded in 11.04 s, memory 695 MB, 2681 MB free
+2026-12-27 21:06:47.121 session recording
+2026-12-27 21:07:12.220 interruption began
+2026-12-27 21:07:12.221 session transcribing
+2026-12-27 21:07:12.323 recorded 25.1 s, peak 0.027
+2026-12-27 21:07:12.671 error noSpeech
+2026-12-27 21:07:12.672 session off
+2026-12-27 21:07:41.257 interruption ended, should resume: true
+2026-12-27 21:07:41.424 session ready
+2026-12-27 21:07:41.551 Ribbon 1 loaded in 0.13 s, memory 687 MB, 2689 MB free
+2026-12-27 21:08:43.597 session recording
+2026-12-27 21:09:01.786 session transcribing
+2026-12-27 21:09:01.908 recorded 18.4 s, peak 0.026
+2026-12-27 21:09:01.983 error noSpeech
+2026-12-27 21:09:01.984 session ready
