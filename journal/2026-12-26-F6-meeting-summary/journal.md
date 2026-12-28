@@ -1,5 +1,7 @@
 # F6: speakers, summary, Meetings list and export
 
+It has since run on the Test iPhone, see ../2026-12-27-F6a-meetings-on-iphone/journal.md.
+
 Speakers, the summary, the Meetings list and export are built and compile. The logic is tested on Linux, and the summary
 was checked with real models on the desktop. NOTHING of it has run on the Test iPhone yet. Another task (F15a) held the
 phone, and this session had to end. That check is the follow-up task F6a.
