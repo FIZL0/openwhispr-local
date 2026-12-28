@@ -1,0 +1,12 @@
+2026-12-27 23:25:07.597 meeting BC95: recording
+2026-12-27 23:25:07.619 Live Activity started
+2026-12-27 23:26:07.604 meeting BC95: 60 s recorded, transcribed up to 51 s, memory 713 MB
+2026-12-27 23:27:07.602 meeting BC95: 120 s recorded, transcribed up to 114 s, memory 712 MB
+2026-12-27 23:27:42.425 meeting BC95: ended, 154.7 s recorded
+2026-12-27 23:27:43.359 meeting BC95: transcribed
+2026-12-27 23:27:45.348 meeting BC95: 2 speakers in 38 turns, found in 2.0 s, memory 128 MB
+2026-12-27 23:28:04.014 summary: 906 prompt tokens in 3.6 s, 403 reply tokens in 13.8 s, memory 308 MB, 3068 MB free
+2026-12-27 23:28:04.019 meeting BC95: summary by Qwen 3.5 2B in 18.7 s: 9 key points, 4 decisions, 4 action items
+2026-12-27 23:29:21.441 meeting BC95: exported as markdown
+2026-12-27 23:29:49.490 meeting BC95: exported as plainText
+2026-12-27 23:30:20.434 meeting BC95: deleted with its recording
