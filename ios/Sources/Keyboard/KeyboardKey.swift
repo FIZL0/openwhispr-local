@@ -1,82 +1,47 @@
 import UIKit
 
-/// The colours of iOS's own keyboard, light and dark, and the app's green. The keyboard paints no background of its
-/// own, so the keys lie on the system's. From iOS 26 on they are measured on iOS 27, before that on iOS 18.
+/// The colours of the dictation keyboard, light and dark: greys and the text's colour, no other. The keyboard paints no
+/// background of its own, so everything lies on the system's. The greys are see-through: over a light app the background
+/// of a dark keyboard is much lighter.
 enum KeyboardColor {
-  /// See-through in the dark: over a light app the background of a dark keyboard is much lighter.
-  static let key = pair(light: .white, dark: UIColor(white: 1, alpha: KeyboardShape.isGlass ? 0.165 : 0.3))
-  /// Space while it is pressed, and from iOS 26 on Delete and Return too. In the dark iOS's own is a little lighter
-  /// (0.45), too light for white words.
-  static let keyPressed = KeyboardShape.isGlass
-    ? pair(light: UIColor(red: 0.769, green: 0.765, blue: 0.784, alpha: 1), dark: UIColor(white: 1, alpha: 0.38))
-    : functionKey
+  static let key = pair(light: .white, dark: UIColor(white: 1, alpha: 0.11))
+  static let keyPressed = pair(
+    light: UIColor(red: 0.769, green: 0.765, blue: 0.784, alpha: 1), dark: UIColor(white: 1, alpha: 0.25))
   /// A mark's key while its balloon is above it.
-  static let markPressed = KeyboardShape.isGlass
-    ? pair(light: UIColor(white: 0.89, alpha: 1), dark: UIColor(white: 1, alpha: 0.33)) : key
+  static let markPressed = pair(light: UIColor(white: 0.89, alpha: 1), dark: UIColor(white: 1, alpha: 0.2))
   static let balloon = pair(light: .white, dark: UIColor(white: KeyboardShape.isGlass ? 0.345 : 0.42, alpha: 1))
-  /// Delete, Return and the globe. From iOS 26 on they look like the other keys.
-  static let functionKey = KeyboardShape.isGlass
-    ? key : pair(light: UIColor(red: 0.67, green: 0.69, blue: 0.73, alpha: 1), dark: UIColor(white: 1, alpha: 0.11))
-  static let functionKeyPressed = KeyboardShape.isGlass ? keyPressed : key
+
+  /// The capsule with the waveform and its buttons, a little lighter than the background.
+  static let strip = pair(light: UIColor(white: 1, alpha: 0.5), dark: UIColor(white: 1, alpha: 0.05))
+  /// A button in the strip.
+  static let button = pair(light: UIColor(white: 0, alpha: 0.09), dark: UIColor(white: 1, alpha: 0.1))
+  /// The Done button while the microphone records: it stands out clearly more than `button`.
+  static let live = pair(light: UIColor(white: 0, alpha: 0.2), dark: UIColor(white: 1, alpha: 0.18))
+
   static let text = pair(light: .black, dark: .white)
   static let secondaryText = pair(light: UIColor(white: 0, alpha: 0.65), dark: UIColor(white: 1, alpha: 0.7))
-
-  /// The app's green, the app icon's cursor. Only the Dictate button has it.
-  static let accent = UIColor(red: 0.298, green: 0.761, blue: 0.627, alpha: 1)
-  /// The Dictate button while the microphone records: it stands out clearly more than `accent`.
-  static let live = pair(
-    light: UIColor(red: 0, green: 0.66, blue: 0.47, alpha: 1), dark: UIColor(red: 0.49, green: 1, blue: 0.86, alpha: 1))
-  /// Words on the green, in light and dark: the app icon's background.
-  static let onAccent = UIColor(red: 0.082, green: 0.094, blue: 0.114, alpha: 1)
 
   private static func pair(light: UIColor, dark: UIColor) -> UIColor {
     UIColor { $0.userInterfaceStyle == .dark ? dark : light }
   }
 }
 
-/// The measures of iOS's own keyboard on this iOS version.
+/// The measures of the dictation keyboard.
 enum KeyboardShape {
-  /// iOS 26 gave the keyboard its glass background, and keys that are rounder and have no shadow.
+  /// iOS 26 gave the keyboard its glass background, with round corners.
   static let isGlass: Bool = { if #available(iOS 26, *) { return true } else { return false } }()
-  static let radius: CGFloat = isGlass ? 8.5 : 5
-  static let keyHeight: CGFloat = isGlass ? 43 : 42
-  static let gap: CGFloat = 6
-  static let rowGap: CGFloat = 11
+  static let radius: CGFloat = 10
+  static let keyHeight: CGFloat = 42
+  static let gap: CGFloat = 5
+  static let rowGap: CGFloat = 8
   /// Clear of the background's round corners: iOS adds room above the keyboard only at times.
   static let top: CGFloat = isGlass ? 12 : 8
-  static let side: CGFloat = isGlass ? 20 / 3 : 3
+  static let side: CGFloat = 10
+  static let stripHeight: CGFloat = 52
+  static let stripButton: CGFloat = 44
   static let markFont = UIFont.systemFont(ofSize: 22)
   static let wordFont = UIFont.systemFont(ofSize: isGlass ? 18 : 16)
   static let symbol = UIImage.SymbolConfiguration(pointSize: isGlass ? 19.5 : 20.5)
-
-  /// The sharp line below a key, before iOS 26.
-  static func addEdge(to key: UIView) {
-    guard !isGlass else { return }
-    let edge = KeyEdge(frame: key.bounds)
-    edge.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    key.insertSubview(edge, at: 0)
-  }
-}
-
-/// The line below a key before iOS 26. Not the layer's own shadow: that would show through a dark key.
-private final class KeyEdge: UIView {
-  override class var layerClass: AnyClass { CAShapeLayer.self }
-
-  override init(frame: CGRect) {
-    super.init(frame: frame)
-    isUserInteractionEnabled = false
-    (layer as? CAShapeLayer)?.fillColor = UIColor(white: 0, alpha: 0.35).cgColor
-  }
-
-  @available(*, unavailable)
-  required init?(coder: NSCoder) { fatalError("not made from a storyboard") }
-
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    let key = UIBezierPath(roundedRect: bounds, cornerRadius: KeyboardShape.radius).cgPath
-    var down = CGAffineTransform(translationX: 0, y: 1)
-    (layer as? CAShapeLayer)?.path = key.copy(using: &down)?.subtracting(key)
-  }
 }
 
 /// One key of the bottom row. A key that repeats does so while it is held down.
@@ -85,7 +50,6 @@ final class KeyboardKey: UIButton {
   private static let repeatInterval: TimeInterval = 0.09
 
   private let action: (() -> Void)?
-  private let isFunction: Bool
   /// Where the balloon with the pressed mark shows. Only the keys of marks have one, as on iOS's keyboard.
   weak var balloonHost: UIView?
   private var balloon: KeyBalloon?
@@ -96,7 +60,6 @@ final class KeyboardKey: UIButton {
     title: String? = nil, symbol: String? = nil, name: String, repeats: Bool = false, action: (() -> Void)? = nil
   ) {
     self.action = action
-    isFunction = symbol != nil
     super.init(frame: .zero)
     setTitle(title, for: .normal)
     setTitleColor(KeyboardColor.text, for: .normal)
@@ -110,7 +73,6 @@ final class KeyboardKey: UIButton {
     }
     tintColor = KeyboardColor.text
     showPressed()
-    KeyboardShape.addEdge(to: self)
     layer.cornerRadius = KeyboardShape.radius
     layer.cornerCurve = .continuous
     accessibilityLabel = name
@@ -142,9 +104,8 @@ final class KeyboardKey: UIButton {
   }
 
   private func showPressed() {
-    backgroundColor = isFunction
-      ? (isHighlighted ? KeyboardColor.functionKeyPressed : KeyboardColor.functionKey)
-      : (isHighlighted ? (balloonHost == nil ? KeyboardColor.keyPressed : KeyboardColor.markPressed) : KeyboardColor.key)
+    backgroundColor = !isHighlighted ? KeyboardColor.key
+      : balloonHost == nil ? KeyboardColor.keyPressed : KeyboardColor.markPressed
   }
 
   /// Marks the key as the picked one, at its right end.

@@ -151,7 +151,7 @@ private struct HomeSession: View {
       VStack(alignment: .leading, spacing: 10) {
         step(1, "Tap a text field in any app.")
         step(2, "Hold the globe key and pick OpenWhispr Local.")
-        step(3, "Tap Dictate, speak, then tap Stop.")
+        step(3, "Tap Dictate, speak, then tap Done.")
       }
       .padding(.vertical, 4)
     } header: {
@@ -178,7 +178,7 @@ private struct HomeSession: View {
     switch session.phase {
     case .off: return session.failure?.message ?? "Your first dictation opens this app to turn it on."
     case .ready: return "The microphone is on. It turns off by itself after a while without a dictation."
-    case .recording: return "Tap Stop on the keyboard when you are done."
+    case .recording: return "Tap Done on the keyboard when you have finished."
     case .transcribing, .cleaning: return "The keyboard inserts it when it is done."
     }
   }

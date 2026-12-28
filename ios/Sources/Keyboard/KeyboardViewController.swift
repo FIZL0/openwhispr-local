@@ -1,7 +1,7 @@
 import UIKit
 
-/// The dictation keyboard: it looks like iOS's own, on the system's background, but has no letter keys. From the top: the app's icon and the language and
-/// mode pickers, the waveform with the Dictate button, and a row of keys. `DictationRemote` does the dictating, and
+/// The dictation keyboard: greys on the system's background, and no letter keys. From the top: the app's icon and the
+/// language and mode pickers, a capsule with the waveform and its buttons, and a row of keys. `DictationRemote` does the dictating, and
 /// `DictationStateMachine` says what to show of it.
 @objc(KeyboardViewController)
 final class KeyboardViewController: UIInputViewController {
@@ -15,13 +15,20 @@ final class KeyboardViewController: UIInputViewController {
   private lazy var modeBox = row([modePicker])
   private let waveform = WaveformView()
   private let message = FadingStack()
-  private let sideButton = FadingButton()
-  private let dictateButton = FadingButton()
+  private let sideButton = FadingButton(fixed: .leading)
+  private let dictateButton = FadingButton(fixed: .trailing)
+  private let strip = UIView()
+  private lazy var sideWidth = sideButton.widthAnchor.constraint(equalToConstant: KeyboardShape.stripButton)
+  private lazy var dictateWidth = dictateButton.widthAnchor.constraint(equalToConstant: KeyboardShape.stripButton)
+  private lazy var waveformStart = waveform.leadingAnchor.constraint(equalTo: strip.leadingAnchor)
   private let globe = KeyboardKey(symbol: "globe", name: "Next keyboard")
 
   private var languageList: LanguageList?
   private let panel = UIStackView()
   private var panelBottom: NSLayoutConstraint?
+
+  /// Around the strip's buttons.
+  private static let stripMargin = (KeyboardShape.stripHeight - KeyboardShape.stripButton) / 2
 
   private var machine = DictationStateMachine()
   private var said: String?
@@ -201,14 +208,19 @@ final class KeyboardViewController: UIInputViewController {
 
   // MARK: - What it shows
 
-  /// Everything keeps its place and size: only words, colours and what is visible change.
+  /// Everything keeps its place: words, colours and what is visible fade, and in the strip the widths glide.
   private func refresh(animated: Bool = true) {
     machine.hasFullAccess = hasFullAccess
     letPick(machine.canPick)
 
-    let isListening = machine.state == .listening
-    showMain(machine.mainButton, isLive: isListening, animated: animated)
-    showSide(machine.sideButton, animated: animated)
+    let main = mainFace(machine.mainButton, isLive: machine.state == .listening)
+    dictateButton.show(main, animated: animated)
+    dictateButton.isEnabled = machine.mainButton != nil
+    dictateButton.accessibilityValue = machine.mainButton == nil ? nil : machine.spoken
+    let side = sideFace(machine.sideButton)
+    sideButton.show(side, animated: animated)
+    // Before the message, so that its words are laid out once, at the width they get.
+    setWidths(main: main, side: side, animated: animated)
 
     let text = machine.message
     let bars = machine.bars
@@ -231,29 +243,42 @@ final class KeyboardViewController: UIInputViewController {
     if machine.state != before || !machine.needsTime { refresh() }
   }
 
-  private func showMain(_ button: DictationStateMachine.Button?, isLive: Bool, animated: Bool) {
-    var face: FadingButton.Face
+  private func mainFace(_ button: DictationStateMachine.Button?, isLive: Bool) -> FadingButton.Face {
     switch button {
-    case .dictate: face = .init(title: "Dictate", symbol: "mic.fill")
-    case .retry: face = .init(title: "Retry", symbol: "arrow.clockwise")
-    case .openSettings: face = .init(title: "Open Settings")
-    case .stop:
-      // Brighter only once the microphone is heard, so that it never looks on too early.
-      face = .init(title: "Stop", symbol: "stop.fill", color: isLive ? KeyboardColor.live : KeyboardColor.accent)
-    case .discard, .undo, nil: face = .init(color: KeyboardColor.key, name: machine.message ?? machine.spoken)
+    case .dictate: return .init(title: "Dictate", symbol: "mic.fill")
+    case .retry: return .init(title: "Retry", symbol: "arrow.clockwise")
+    case .openSettings: return .init(title: "Open Settings")
+    // Brighter only once the microphone is heard, so that it never looks on too early.
+    case .stop: return .init(title: "Done", color: isLive ? KeyboardColor.live : KeyboardColor.button)
+    case .discard, .undo, nil: return .init(name: machine.message ?? machine.spoken)
     }
-    dictateButton.show(face, animated: animated)
-    dictateButton.isEnabled = button != nil
-    dictateButton.accessibilityValue = button == nil ? nil : machine.spoken
   }
 
-  private func showSide(_ button: DictationStateMachine.Button?, animated: Bool) {
+  private func sideFace(_ button: DictationStateMachine.Button?) -> FadingButton.Face? {
     switch button {
-    case .undo: sideButton.show(.init(title: "Undo", color: KeyboardColor.key), animated: animated)
-    case .discard:
-      sideButton.show(.init(symbol: "xmark", color: KeyboardColor.key, name: "Discard"), animated: animated)
-    default: sideButton.show(nil, animated: animated)
+    case .undo: return .init(title: "Undo")
+    case .discard: return .init(symbol: "xmark", name: "Discard")
+    default: return nil
     }
+  }
+
+  /// The strip's buttons are as wide as what they say, and the waveform has the rest. With Reduce Motion the widths
+  /// change at once.
+  private func setWidths(main: FadingButton.Face, side: FadingButton.Face?, animated: Bool) {
+    let mainWidth = FadingButton.width(of: main)
+    // A side button that fades away keeps its width meanwhile.
+    let newSideWidth = side.map(FadingButton.width(of:)) ?? sideWidth.constant
+    let start = side == nil ? 20 : Self.stripMargin + newSideWidth + 10
+    guard (dictateWidth.constant, sideWidth.constant, waveformStart.constant) != (mainWidth, newSideWidth, start) else { return }
+    // One that comes in has its width at once.
+    if sideWidth.constant != newSideWidth, waveformStart.constant == 20 {
+      sideWidth.constant = newSideWidth
+      UIView.performWithoutAnimation { strip.layoutIfNeeded() }
+    }
+    dictateWidth.constant = mainWidth
+    sideWidth.constant = newSideWidth
+    waveformStart.constant = start
+    Fade.run(animated: animated && !UIAccessibility.isReduceMotionEnabled) { self.strip.layoutIfNeeded() }
   }
 
   /// One line below the bars, which are low while a dictation is processed.
@@ -280,6 +305,7 @@ final class KeyboardViewController: UIInputViewController {
     label.numberOfLines = 3
     label.adjustsFontSizeToFitWidth = true
     label.minimumScaleFactor = 0.8
+    label.contentMode = .left  // not stretched while its width glides
     return label
   }
 
@@ -389,7 +415,6 @@ final class KeyboardViewController: UIInputViewController {
     icon.accessibilityLabel = "Open OpenWhispr Local"
 
     languageButton.addAction(UIAction { [weak self] _ in self?.openLanguages() }, for: .touchUpInside)
-    KeyboardShape.addEdge(to: languageButton)
     languageButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
     for (i, mode) in DictationMode.allCases.enumerated() {
@@ -404,24 +429,25 @@ final class KeyboardViewController: UIInputViewController {
     message.isUserInteractionEnabled = false
     dictateButton.addAction(UIAction { [weak self] _ in self?.tapMain() }, for: .touchUpInside)
     sideButton.addAction(UIAction { [weak self] _ in self?.tapSide() }, for: .touchUpInside)
-    let buttons = row([sideButton, dictateButton])
-    let strip = UIView()
-    for part in [waveform, message, buttons] {
+    strip.backgroundColor = KeyboardColor.strip
+    strip.layer.cornerRadius = KeyboardShape.stripHeight / 2
+    strip.layer.cornerCurve = .continuous
+    for part in [waveform, message, sideButton, dictateButton] {
       part.translatesAutoresizingMaskIntoConstraints = false
       strip.addSubview(part)
     }
 
     globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
-    // As on iOS's keyboard, the keys show curly quote marks and type straight ones.
     let marks = [
-      (",", ",", "Comma"), (".", ".", "Period"), ("?", "?", "Question mark"), ("!", "!", "Exclamation mark"),
-      ("\u{2019}", "'", "Apostrophe"), ("\u{201D}", "\"", "Quotation mark"),
-    ].map { shown, mark, name in
-      let key = KeyboardKey(title: shown, name: name) { [weak self] in self?.type(mark) }
+      (",", "Comma"), (".", "Period"), ("?", "Question mark"), ("!", "Exclamation mark"),
+      ("'", "Apostrophe"), ("\"", "Quotation mark"),
+    ].map { mark, name in
+      let key = KeyboardKey(title: mark, name: name) { [weak self] in self?.type(mark) }
       key.balloonHost = view
       return key
     }
     let space = KeyboardKey(title: "space", name: "Space") { [weak self] in self?.type(" ") }
+    space.setTitleColor(KeyboardColor.secondaryText, for: .normal)
     let delete = KeyboardKey(symbol: "delete.left", name: "Delete", repeats: true) { [weak self] in
       self?.endUndo()
       self?.textDocumentProxy.deleteBackward()
@@ -433,8 +459,7 @@ final class KeyboardViewController: UIInputViewController {
     let stack = panel
     for part in [top, strip, keys] { stack.addArrangedSubview(part) }
     stack.axis = .vertical
-    // The strip is 8 higher than the button at its top and bottom, so the button is as far away as a row of keys.
-    stack.spacing = KeyboardShape.rowGap - 8
+    stack.spacing = KeyboardShape.rowGap
     stack.translatesAutoresizingMaskIntoConstraints = false
     view.addSubview(stack)
     let bottom = stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: KeyboardShape.isGlass ? 0 : -4)
@@ -450,29 +475,30 @@ final class KeyboardViewController: UIInputViewController {
       top.heightAnchor.constraint(equalToConstant: 34),
       modePicker.widthAnchor.constraint(equalToConstant: 156),
 
-      strip.heightAnchor.constraint(equalToConstant: 60),
-      waveform.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: 6),
-      waveform.trailingAnchor.constraint(equalTo: buttons.leadingAnchor, constant: -12),
+      strip.heightAnchor.constraint(equalToConstant: KeyboardShape.stripHeight),
+      waveformStart,
+      waveform.trailingAnchor.constraint(equalTo: dictateButton.leadingAnchor, constant: -10),
       waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
       waveform.heightAnchor.constraint(equalToConstant: 32),
       message.leadingAnchor.constraint(equalTo: waveform.leadingAnchor),
       message.trailingAnchor.constraint(equalTo: waveform.trailingAnchor),
-      message.topAnchor.constraint(equalTo: strip.topAnchor, constant: 4),
-      message.bottomAnchor.constraint(equalTo: strip.bottomAnchor, constant: -4),
-      buttons.trailingAnchor.constraint(equalTo: strip.trailingAnchor),
-      buttons.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-      buttons.heightAnchor.constraint(equalToConstant: 44),
-      // Wide enough for the longest words, Open Settings. The side button's room stays when there is none.
-      dictateButton.widthAnchor.constraint(equalToConstant: 124),
-      sideButton.widthAnchor.constraint(equalToConstant: 52),
+      message.topAnchor.constraint(equalTo: strip.topAnchor, constant: 2),
+      message.bottomAnchor.constraint(equalTo: strip.bottomAnchor, constant: -2),
+      sideButton.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: Self.stripMargin),
+      dictateButton.trailingAnchor.constraint(equalTo: strip.trailingAnchor, constant: -Self.stripMargin),
+      sideWidth, dictateWidth,
 
       keys.heightAnchor.constraint(equalToConstant: KeyboardShape.keyHeight),
-      delete.widthAnchor.constraint(equalToConstant: 42),
-      enter.widthAnchor.constraint(equalToConstant: 42),
+      delete.widthAnchor.constraint(equalToConstant: 44),
+      enter.widthAnchor.constraint(equalToConstant: 48),
       globe.widthAnchor.constraint(equalToConstant: 34),
     ])
+    for button in [sideButton, dictateButton] {
+      button.centerYAnchor.constraint(equalTo: strip.centerYAnchor).isActive = true
+      button.heightAnchor.constraint(equalToConstant: KeyboardShape.stripButton).isActive = true
+    }
     for key in marks.dropFirst() { key.widthAnchor.constraint(equalTo: marks[0].widthAnchor).isActive = true }
-    space.widthAnchor.constraint(equalTo: marks[0].widthAnchor, multiplier: 2.4).isActive = true
+    space.widthAnchor.constraint(equalTo: marks[0].widthAnchor, multiplier: 7 / 3).isActive = true
   }
 
   private func row(_ views: [UIView]) -> UIStackView {

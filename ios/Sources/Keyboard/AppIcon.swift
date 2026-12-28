@@ -1,6 +1,6 @@
 import UIKit
 
-/// The app's icon (ios/icon/icon.svg), drawn here: an image file would need its own step in the build.
+/// The app's icon (ios/icon/icon.svg) without its green, drawn here: an image file would need its own step in the build.
 enum AppIcon {
   static func image(side: CGFloat) -> UIImage {
     UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
@@ -18,7 +18,7 @@ enum AppIcon {
       }
       cursor.lineWidth = 56
       cursor.lineCapStyle = .round
-      KeyboardColor.accent.setStroke()
+      UIColor(red: 0.957, green: 0.965, blue: 0.973, alpha: 1).setStroke()
       cursor.stroke()
     }
   }

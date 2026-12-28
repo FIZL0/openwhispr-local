@@ -46,7 +46,7 @@ private struct TryItField: View {
         } else {
           line(.pickKeyboard) { Text("Hold the \(Image(systemName: "globe")) key below and pick OpenWhispr Local") }
           line(.tapDictate) { Text("Tap Dictate and say a sentence") }
-          line(.speak) { Text("Tap Stop when you are done") }
+          line(.speak) { Text("Tap Done when you have finished") }
           if cameUnpolished {
             Text("Your words are in, but they were not cleaned up this time. Try once more.").foregroundStyle(.red)
               .accessibilityIdentifier("setupUnpolished")

@@ -1,6 +1,7 @@
 import UIKit
 
-/// How the dictation keyboard changes from one state to the next: things fade in their place, and nothing moves.
+/// How the dictation keyboard changes from one state to the next: things fade in their place, and
+/// only the widths in the strip glide.
 enum Fade {
   static let duration: TimeInterval = 0.2
 
@@ -66,23 +67,31 @@ final class FadingStack: UIView {
   }
 }
 
-/// A pill of one size, whatever it says: its words, symbol and colour cross-fade in place.
+/// A capsule as wide as what it says: its words, symbol and colour cross-fade in place. Its owner sets the width, with
+/// `width(of:)`, so that what is beside it glides along.
 final class FadingButton: UIControl {
   struct Face {
     var title: String?
     var symbol: String?
-    var color = KeyboardColor.accent
+    var color = KeyboardColor.button
     /// What VoiceOver says; nil for the title.
     var name: String?
   }
 
   private static let hiddenScale: CGFloat = 0.7
+  /// Left and right of the words.
+  private static let margin: CGFloat = 16
+
+  /// The end that keeps its place while the width glides: the words stay the same way from it, so they do not move.
+  enum End { case leading, trailing }
+  private let end: End
 
   private let pill = UIView()
   private let faces = FadingStack()
   private var isShown = true
 
-  init() {
+  init(fixed end: End) {
+    self.end = end
     super.init(frame: .zero)
     pill.layer.cornerCurve = .continuous
     pill.clipsToBounds = true
@@ -121,7 +130,7 @@ final class FadingButton: UIControl {
     if let face {
       // One that was quite away comes in as it will be; one that still fades out changes on its way back.
       let isChanging = animated && (layer.presentation() ?? layer).opacity > 0.01
-      faces.show(face.title ?? face.symbol ?? "wait", animated: isChanging) { Self.view(of: face) }
+      faces.show(face.title ?? face.symbol ?? "wait", animated: isChanging) { view(of: face) }
       if pill.backgroundColor != face.color {
         Fade.run(animated: isChanging) { self.pill.backgroundColor = face.color }
       }
@@ -139,13 +148,18 @@ final class FadingButton: UIControl {
     }
   }
 
-  private static func view(of face: Face) -> UIView {
-    let ink = face.color == KeyboardColor.key ? KeyboardColor.text : KeyboardColor.onAccent
+  /// The width for a face: a circle when it has no words.
+  static func width(of face: Face) -> CGFloat {
+    guard face.title != nil else { return KeyboardShape.stripButton }
+    return ceil(row(of: face).systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width) + 2 * margin
+  }
+
+  private static func row(of face: Face) -> UIStackView {
     var parts: [UIView] = []
     if let symbol = face.symbol {
-      let size = UIImage.SymbolConfiguration(pointSize: face.title == nil ? 14 : 13, weight: .semibold)
+      let size = UIImage.SymbolConfiguration(pointSize: face.title == nil ? 17 : 15, weight: .medium)
       let image = UIImageView(image: UIImage(systemName: symbol, withConfiguration: size))
-      image.tintColor = ink
+      image.tintColor = KeyboardColor.secondaryText
       image.contentMode = .center
       image.setContentHuggingPriority(.required, for: .horizontal)
       parts.append(image)
@@ -153,28 +167,33 @@ final class FadingButton: UIControl {
     if let title = face.title {
       let label = UILabel()
       label.text = title
-      label.font = .systemFont(ofSize: 15, weight: .semibold)
-      label.textColor = ink
-      label.adjustsFontSizeToFitWidth = true
-      label.minimumScaleFactor = 0.7
+      label.font = .systemFont(ofSize: 16, weight: .semibold)
+      label.textColor = KeyboardColor.text
       parts.append(label)
     }
     if parts.isEmpty {
       let spinner = UIActivityIndicatorView(style: .medium)
-      spinner.color = ink
+      spinner.color = KeyboardColor.text
       spinner.startAnimating()
       parts.append(spinner)
     }
     let row = UIStackView(arrangedSubviews: parts)
-    row.spacing = 5
+    row.spacing = 7
     row.alignment = .center
     row.translatesAutoresizingMaskIntoConstraints = false
+    return row
+  }
+
+  private func view(of face: Face) -> UIView {
+    let row = Self.row(of: face)
     let whole = UIView()
     whole.addSubview(row)
+    let middle = Self.width(of: face) / 2
     NSLayoutConstraint.activate([
-      row.centerXAnchor.constraint(equalTo: whole.centerXAnchor),
+      end == .leading
+        ? row.centerXAnchor.constraint(equalTo: whole.leadingAnchor, constant: middle)
+        : row.centerXAnchor.constraint(equalTo: whole.trailingAnchor, constant: -middle),
       row.centerYAnchor.constraint(equalTo: whole.centerYAnchor),
-      row.leadingAnchor.constraint(greaterThanOrEqualTo: whole.leadingAnchor, constant: 8),
     ])
     return whole
   }
