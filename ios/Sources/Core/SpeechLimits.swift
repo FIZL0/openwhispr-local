@@ -15,10 +15,12 @@ struct SpeechLimits: Sendable {
   var teardown: TimeInterval = 5
   /// All steps together, servers and cleanup too. Only for a hang that none of the limits above ends.
   var whole: TimeInterval = 240
+  /// How much of the time that a longer recording adds counts. The tests set 0, to wait less.
+  var lengthShare: Double = 1
 
-  func voice(for audio: DictationAudio) -> TimeInterval { voice + audio.duration / 10 }
+  func voice(for audio: DictationAudio) -> TimeInterval { voice + audio.duration / 10 * lengthShare }
   func transcription(for audio: DictationAudio, isReady: Bool) -> TimeInterval {
-    transcription + audio.duration / 2 + (isReady ? 0 : load)
+    transcription + audio.duration / 2 * lengthShare + (isReady ? 0 : load)
   }
   func whole(for seconds: TimeInterval) -> TimeInterval { whole + seconds * 3 }
 }

@@ -1,0 +1,9 @@
+2026-12-28 14:36:08.727 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 14:37:09.819 Ribbon 1 is ready, after 11.19 s, memory 62 MB, 3314 MB free
+2026-12-28 14:37:15.790 meeting 0293: recording
+2026-12-28 14:37:15.824 Live Activity started
+2026-12-28 14:37:29.130 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 14:37:57.313 meeting 0293: ended, 41.4 s recorded
+2026-12-28 14:38:58.834 meeting: Ribbon 1 took too long
+2026-12-28 14:38:59.119 meeting 0293: could not transcribe 0.0 to 7.9 s
+2026-12-28 14:38:59.340 meeting 0293: transcribed
