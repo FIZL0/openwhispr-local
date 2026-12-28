@@ -30,7 +30,6 @@ final class WaveformView: UIView {
   override init(frame: CGRect) {
     super.init(frame: frame)
     isOpaque = false
-    isUserInteractionEnabled = false
     isAccessibilityElement = false
     dots.magnificationFilter = .nearest
     dots.mask = holes
@@ -95,7 +94,9 @@ final class WaveformView: UIView {
     let start = CACurrentMediaTime()
     if let lastFrame { motion.advance(by: time - lastFrame) }
     render()
-    if Self.log != nil { frames.add(gap: lastFrame.map { time - $0 }, work: CACurrentMediaTime() - start) }
+    if let log = Self.log, let late = frames.add(gap: lastFrame.map { time - $0 }, work: CACurrentMediaTime() - start) {
+      log.notice("late by \(late * 1000, format: .fixed(precision: 1)) ms, \(String(describing: self.motion.mode), privacy: .public)")
+    }
     lastFrame = time
     if !motion.isMoving { stop() }
   }
@@ -185,13 +186,16 @@ private struct FrameTimes {
   private var work = 0.0
   private var mostWork = 0.0
 
-  mutating func add(gap: CFTimeInterval?, work: CFTimeInterval) {
+  /// Gives how late this frame is, when it is.
+  mutating func add(gap: CFTimeInterval?, work: CFTimeInterval) -> Double? {
     count += 1
     self.work += work
     mostWork = max(mostWork, work)
-    guard let gap else { return }
+    guard let gap else { return nil }
     longest = max(longest, gap)
-    if gap > 1.1 / 60 { late += 1 }
+    guard gap > 1.1 / 60 else { return nil }
+    late += 1
+    return gap - 1.0 / 60
   }
 
   var summary: String {
