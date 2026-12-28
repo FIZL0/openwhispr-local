@@ -1,6 +1,6 @@
 import UIKit
 
-/// The dictation keyboard: a compact dark panel with no letter keys. From the top: the app's icon and the language and
+/// The dictation keyboard: it looks like iOS's own, on the system's background, but has no letter keys. From the top: the app's icon and the language and
 /// mode pickers, the waveform with the Dictate button, and a row of keys. `DictationRemote` does the dictating, and
 /// `DictationStateMachine` says what to show of it.
 @objc(KeyboardViewController)
@@ -20,6 +20,7 @@ final class KeyboardViewController: UIInputViewController {
   private let globe = KeyboardKey(symbol: "globe", name: "Next keyboard")
 
   private var languageList: LanguageList?
+  private let panel = UIStackView()
   private var panelBottom: NSLayoutConstraint?
 
   private var machine = DictationStateMachine()
@@ -33,8 +34,6 @@ final class KeyboardViewController: UIInputViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     AppGroup.defaults?.set(Date().timeIntervalSince1970, forKey: AppGroup.keyboardSeenKey)
-    overrideUserInterfaceStyle = .dark
-    view.backgroundColor = KeyboardColor.panel
     layOut()
 
     remote.onChange = { [weak self] in
@@ -60,6 +59,7 @@ final class KeyboardViewController: UIInputViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     hostFinder.keyboardAppears()
+    followField()
     // The app may have changed them meanwhile.
     refreshPickers()
     machine.appear()
@@ -76,6 +76,18 @@ final class KeyboardViewController: UIInputViewController {
   override func textDidChange(_ textInput: UITextInput?) {
     super.textDidChange(textInput)
     hostFinder.look()
+    followField()
+  }
+
+  /// A field can ask for a dark or a light keyboard; without that the system's look counts.
+  private func followField() {
+    let style: UIUserInterfaceStyle
+    switch textDocumentProxy.keyboardAppearance ?? .default {
+    case .dark: style = .dark
+    case .light: style = .light
+    default: style = .unspecified
+    }
+    if overrideUserInterfaceStyle != style { overrideUserInterfaceStyle = style }
   }
 
   override func viewWillDisappear(_ animated: Bool) {
@@ -311,8 +323,10 @@ final class KeyboardViewController: UIInputViewController {
     configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
     configuration.titleLineBreakMode = .byTruncatingTail
     configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
+    configuration.cornerStyle = .fixed
+    configuration.background.cornerRadius = KeyboardShape.radius
     configuration.baseBackgroundColor = KeyboardColor.key
-    configuration.baseForegroundColor = .white
+    configuration.baseForegroundColor = KeyboardColor.text
     configuration.titleTextAttributesTransformer = .init { var a = $0; a.font = .systemFont(ofSize: 14); return a }
     languageButton.configuration = configuration
     languageButton.accessibilityLabel = "Language"
@@ -347,6 +361,7 @@ final class KeyboardViewController: UIInputViewController {
       list.trailingAnchor.constraint(equalTo: view.trailingAnchor),
       height,
     ])
+    panel.isHidden = true  // the list has no background of its own
     panelBottom?.isActive = false  // the keyboard grows to the list's height
     languageList = list
     UIAccessibility.post(notification: .screenChanged, argument: list)
@@ -356,6 +371,7 @@ final class KeyboardViewController: UIInputViewController {
     guard let list = languageList else { return }
     list.removeFromSuperview()
     languageList = nil
+    panel.isHidden = false
     panelBottom?.isActive = true
     UIAccessibility.post(notification: .screenChanged, argument: languageButton)
   }
@@ -389,20 +405,20 @@ final class KeyboardViewController: UIInputViewController {
     sideButton.addAction(UIAction { [weak self] _ in self?.tapSide() }, for: .touchUpInside)
     let buttons = row([sideButton, dictateButton])
     let strip = UIView()
-    strip.backgroundColor = KeyboardColor.strip
-    strip.layer.cornerRadius = 14
-    strip.layer.cornerCurve = .continuous
     for part in [waveform, message, buttons] {
       part.translatesAutoresizingMaskIntoConstraints = false
       strip.addSubview(part)
     }
 
     globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+    // As on iOS's keyboard, the keys show curly quote marks and type straight ones.
     let marks = [
-      (",", "Comma"), (".", "Period"), ("?", "Question mark"), ("!", "Exclamation mark"), ("'", "Apostrophe"),
-      ("\"", "Quotation mark"),
-    ].map { mark, name in
-      KeyboardKey(title: mark, name: name) { [weak self] in self?.type(mark) }
+      (",", ",", "Comma"), (".", ".", "Period"), ("?", "?", "Question mark"), ("!", "!", "Exclamation mark"),
+      ("\u{2019}", "'", "Apostrophe"), ("\u{201D}", "\"", "Quotation mark"),
+    ].map { shown, mark, name in
+      let key = KeyboardKey(title: shown, name: name) { [weak self] in self?.type(mark) }
+      key.balloonHost = view
+      return key
     }
     let space = KeyboardKey(title: "space", name: "Space") { [weak self] in self?.type(" ") }
     let delete = KeyboardKey(symbol: "delete.left", name: "Delete", repeats: true) { [weak self] in
@@ -411,20 +427,22 @@ final class KeyboardViewController: UIInputViewController {
     }
     let enter = KeyboardKey(symbol: "return", name: "Return") { [weak self] in self?.type("\n") }
     let keys = row([globe] + marks + [space, delete, enter])
-    keys.spacing = 5
+    keys.spacing = KeyboardShape.gap
 
-    let stack = UIStackView(arrangedSubviews: [top, strip, keys])
+    let stack = panel
+    for part in [top, strip, keys] { stack.addArrangedSubview(part) }
     stack.axis = .vertical
-    stack.spacing = 8
+    // The strip is 8 higher than the button at its top and bottom, so the button is as far away as a row of keys.
+    stack.spacing = KeyboardShape.rowGap - 8
     stack.translatesAutoresizingMaskIntoConstraints = false
     view.addSubview(stack)
-    let bottom = stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6)
+    let bottom = stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: KeyboardShape.isGlass ? 0 : -4)
     panelBottom = bottom
     bottom.priority = .init(999)  // iOS lays the keyboard out at other heights while it slides in
     NSLayoutConstraint.activate([
-      stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-      stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-      stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
+      stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: KeyboardShape.side),
+      stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -KeyboardShape.side),
+      stack.topAnchor.constraint(equalTo: view.topAnchor, constant: KeyboardShape.top),
       bottom,
 
       icon.widthAnchor.constraint(equalToConstant: 34),
@@ -432,7 +450,7 @@ final class KeyboardViewController: UIInputViewController {
       modePicker.widthAnchor.constraint(equalToConstant: 156),
 
       strip.heightAnchor.constraint(equalToConstant: 60),
-      waveform.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: 14),
+      waveform.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: 6),
       waveform.trailingAnchor.constraint(equalTo: buttons.leadingAnchor, constant: -12),
       waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
       waveform.heightAnchor.constraint(equalToConstant: 32),
@@ -440,14 +458,14 @@ final class KeyboardViewController: UIInputViewController {
       message.trailingAnchor.constraint(equalTo: waveform.trailingAnchor),
       message.topAnchor.constraint(equalTo: strip.topAnchor, constant: 4),
       message.bottomAnchor.constraint(equalTo: strip.bottomAnchor, constant: -4),
-      buttons.trailingAnchor.constraint(equalTo: strip.trailingAnchor, constant: -8),
+      buttons.trailingAnchor.constraint(equalTo: strip.trailingAnchor),
       buttons.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
       buttons.heightAnchor.constraint(equalToConstant: 44),
       // Wide enough for the longest words, Open Settings. The side button's room stays when there is none.
       dictateButton.widthAnchor.constraint(equalToConstant: 124),
       sideButton.widthAnchor.constraint(equalToConstant: 52),
 
-      keys.heightAnchor.constraint(equalToConstant: 44),
+      keys.heightAnchor.constraint(equalToConstant: KeyboardShape.keyHeight),
       delete.widthAnchor.constraint(equalToConstant: 42),
       enter.widthAnchor.constraint(equalToConstant: 42),
       globe.widthAnchor.constraint(equalToConstant: 34),

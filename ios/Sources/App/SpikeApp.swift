@@ -11,6 +11,17 @@ struct SpikeApp: App {
 
   init() {
     TestInput.resetIfAsked()
+    // A test's text field that asks for a dark keyboard, whatever the iPhone's own look.
+    if TestInput.isTestBuild, ProcessInfo.processInfo.arguments.contains("-testDarkKeyboard") {
+      // SwiftUI sets its fields' keyboard itself, so it is changed once the field is in use.
+      NotificationCenter.default.addObserver(
+        forName: UITextField.textDidBeginEditingNotification, object: nil, queue: .main
+      ) { note in
+        guard let field = note.object as? UITextField else { return }
+        field.keyboardAppearance = .dark
+        field.reloadInputViews()
+      }
+    }
     _ = DictationSession.shared  // answers the keyboard from here on
     _ = MeetingRecorder.shared  // picks up a meeting that was cut off
     MeetingFinisher.shared.start()  // and speakers and summaries that are still to come

@@ -140,7 +140,7 @@ final class FadingButton: UIControl {
   }
 
   private static func view(of face: Face) -> UIView {
-    let ink = face.color == KeyboardColor.key ? .white : KeyboardColor.panel
+    let ink = face.color == KeyboardColor.key ? KeyboardColor.text : KeyboardColor.onAccent
     var parts: [UIView] = []
     if let symbol = face.symbol {
       let size = UIImage.SymbolConfiguration(pointSize: face.title == nil ? 14 : 13, weight: .semibold)

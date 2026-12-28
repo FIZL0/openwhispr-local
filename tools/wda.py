@@ -12,8 +12,11 @@ lock is held and `ui-15.sh ME up` has run by then). QUERY is a WebDriverAgent pr
   wda.py off QUERY           turn a switch off, unless it is
   wda.py wait QUERY [SECS]   wait for it; exit 1 when it never shows
   wda.py text QUERY [SECS]   print its value, or its label when it has none
+  wda.py keyat NAME          print the middle of a key of our keyboard, in points
+  wda.py where QUERY         print the middle of an element, in points
   wda.py launch BUNDLE ARG…  start the app afresh with these launch arguments
   wda.py stop BUNDLE         close the app
+  wda.py look light|dark|?   set the iPhone's appearance, or print which it has
 """
 import json
 import sys
@@ -119,7 +122,7 @@ def main(cmd, what, *rest):
             if time.time() > end:
                 sys.exit(f"not on the iPhone's screen: {what}")
             time.sleep(0.5)
-    elif cmd == "key":
+    elif cmd in ("key", "keyat"):
         end, last = time.time() + 20, None
         while True:
             at = key_middle(call("GET", S + "/source")["value"], what)
@@ -129,7 +132,10 @@ def main(cmd, what, *rest):
                 sys.exit(f"no key {what} on the keyboard")
             last = at
             time.sleep(0.3)
-        press(*at, 80)
+        if cmd == "key":
+            press(*at, 80)
+        else:
+            print(*at)
     elif cmd in ("on", "off"):
         el = find(what, 10)
         if call("GET", f"{S}/element/{el}/attribute/value")["value"] != ("1" if cmd == "on" else "0"):
@@ -145,9 +151,15 @@ def main(cmd, what, *rest):
         el = find(what, secs)
         a = [call("GET", f"{S}/element/{el}/attribute/{n}")["value"] for n in ("value", "label")]
         print(a[0] or a[1] or "")
+    elif cmd == "where":
+        print(*middle(find(what, 10)))
     elif cmd == "launch":
         call("POST", S + "/wda/apps/terminate", {"bundleId": what})
         call("POST", S + "/wda/apps/launch", {"bundleId": what, "arguments": list(rest)})
+    elif cmd == "look" and what == "?":
+        print(call("GET", S + "/wda/device/info")["value"].get("userInterfaceStyle", "unknown"))
+    elif cmd == "look":
+        call("POST", "/wda/device/appearance", {"name": what})
     elif cmd == "stop":
         call("POST", S + "/wda/apps/terminate", {"bundleId": what})
     else:
