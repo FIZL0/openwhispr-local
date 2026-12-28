@@ -11,4 +11,13 @@ enum SessionLink {
   static func matches(_ url: URL) -> Bool {
     url.scheme?.lowercased() == Self.url.scheme && url.host?.lowercased() == Self.url.host
   }
+
+  /// The link that also says which app (a bundle ID) the keyboard is in, for the way back.
+  static func url(from app: String?) -> URL {
+    app.map { url.appending(queryItems: [URLQueryItem(name: "from", value: $0)]) } ?? url
+  }
+
+  static func app(in url: URL) -> String? {
+    URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "from" }?.value
+  }
 }

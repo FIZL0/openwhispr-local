@@ -66,6 +66,14 @@ wait_log() {  # wait_log TEXT SECS: wait for a line with TEXT in the app's log
     sleep 2
   done
 }
+last_opened() {  # the app's line about the keyboard, which is below the end of its first screen
+  local try
+  for try in 1 2 3; do
+    if wda text "label BEGINSWITH 'Keyboard last opened'" 3 2>/dev/null; then return; fi
+    ui swipe 590 1900 590 1300 >/dev/null
+  done
+  wda text "label BEGINSWITH 'Keyboard last opened'" 3
+}
 pick_keyboard() { wda hold "name == 'Next keyboard'"; wda tap "type == 'XCUIElementTypeCell' AND name BEGINSWITH '$1'"; }
 use_keyboard() {  # use_keyboard [TEXT]: with a text field focused, switch to our keyboard; TEXT is something it shows
   local try
@@ -150,10 +158,12 @@ installed=1
 ui install "$ipa" --as-is
 since=$(date +%s)
 if [ $keep = 1 ]; then open_app -testReset -testKeepModels; else open_app -testReset; fi
+# A run that stopped at iOS's question about the microphone leaves it on the screen, also over a new install.
+wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 2 2>/dev/null || true
 has=$(wda text "label BEGINSWITH 'App Group:'" 20)
 group=${has#App Group: }
 case $group in group.*) ;; *) fail "the app says '$has'" ;; esac
-old=$(wda text "label BEGINSWITH 'Keyboard last opened'")
+old=$(last_opened)
 case $old in *"not yet"*) ;; *) fail "the reset left old data in the App Group: $old" ;; esac
 
 say "turning the keyboard on, with Full Access"
@@ -188,7 +198,7 @@ if cat "$out"/*.txt | grep -F "test input $input: 0.0 s" >/dev/null; then fail "
 open_app
 sleep 1
 shot 3-app-saw-keyboard
-seen=$(wda text "label BEGINSWITH 'Keyboard last opened'")
+seen=$(last_opened)
 python3 -Ic '
 import datetime, re, sys
 said = re.search(r"opened: (.*)", re.sub(r"\s", " ", sys.argv[1]))

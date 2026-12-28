@@ -18,7 +18,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
 
   private enum Key: String {
     case summaryModel, remoteTranscriptionModel
-    case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupModel
+    case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupModel, returnsToHost
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
     var name: String { "owl.settings." + rawValue }
@@ -67,6 +67,12 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   var idleTimeout: TimeInterval {
     get { let t = defaults.double(forKey: Key.idleTimeout.name); return t > 0 ? t : Self.defaultIdleTimeout }
     set { set(newValue, .idleTimeout) }
+  }
+
+  /// Whether the app sends the person back to the app they were in, once the keyboard has opened it.
+  var returnsToHost: Bool {
+    get { defaults.object(forKey: Key.returnsToHost.name) as? Bool ?? true }
+    set { set(newValue, .returnsToHost) }
   }
 
   /// The on-device cleanup model the person picked; nil uses the one recommended for the phone.

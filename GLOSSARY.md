@@ -134,3 +134,17 @@ _Said_: who said what
 _On screen_: Speaker labels
 _In code_: ModelItem.speakers
 _Avoid_: diarization model, diarizer
+
+**Go back by itself**:
+After the dictation keyboard has opened the app to turn the microphone on, the app opens the app the person was dictating in again.
+_Said_: return to the app I was in
+_On screen_: Go back by itself
+_In code_: ReturnToHost, HostFinder, AppSettings.returnsToHost
+_Avoid_: auto-return, handoff
+
+**Swipe screen**:
+What the app shows when it cannot go back by itself: that the microphone is on, and to swipe right along the bottom edge.
+_Said_: the swipe back screen
+_On screen_: The microphone is on
+_In code_: SwipeBackView
+_Avoid_: overlay, handoff screen

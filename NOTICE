@@ -28,9 +28,14 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/ZipArchiveExtractor.swift and ios/Sources/App/MemoryProbe.swift: copied from OpenWhispr,
   openwhispr-mobile/modules/parakeet-asr/ios/ (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc.
   (the notice above).
-- ios/Sources/Keyboard/TextInsertion.swift: its spacing rule is ported to Swift, with changes, from OpenWhispr,
-  openwhispr-mobile/plugins/keyboard-extension/ios/KeyboardViewController.swift (commit 41454d8). MIT License,
-  Copyright (c) 2026 Gizmo Labs Inc. (the notice above).
+- ios/Sources/Keyboard/InsertionFormatter.swift: copied, with changes, from OpenWhispr, openwhispr-mobile/plugins/
+  keyboard-extension/ios/KeyboardCapitalization.swift and KeyboardViewController.swift (commit 41454d8).
+  ios/tests/InsertionFormatterTests.swift takes cases from the test there. MIT License, Copyright (c) 2026 Gizmo Labs
+  Inc. (the notice above). Its other spacing rules follow ThumbFree (https://github.com/kabrapratik28/ThumbFree),
+  ios/ThumbFreeKit/Sources/TFCore/Text/CursorFormatter.swift (commit ae0468c), rewritten. Apache License 2.0
+  (docs/licenses/Apache-2.0.txt), ThumbFree, Copyright 2026 Pratik Kabara. The space before text that follows is from
+  VivaDicta (https://github.com/n0an/VivaDicta), VivaDictaKeyboard/TextInsertionFormatter.swift (commit e729685). MIT
+  License, Copyright (c) 2026 Anton Novoselov; the terms are those of the notice above.
 - ios/patches/fluidaudio-ribbon-blank-id.patch: the change made by upstream's
   openwhispr-mobile/scripts/ensure-patched-fluidaudio.js. MIT License (the notice above).
 - ios/Sources/Core/TextChunks.swift: ported to Swift from OpenWhispr,
@@ -59,6 +64,17 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/Session/RibbonTranscriber.swift: loading and transcribing follow OpenWhispr,
   openwhispr-mobile/modules/parakeet-asr/ios/ParakeetASRModule.swift (commit 41454d8). MIT License, Copyright (c) 2026
   Gizmo Labs Inc. (the notice above).
+- ios/Sources/App/Session/ReturnTarget.swift and HostAppObserver.swift: copied, with changes, from OpenWhispr,
+  openwhispr-mobile/modules/app-group-storage/ios/ReturnTargetResolver.swift and HostAppObserver.swift (commit 41454d8);
+  ReturnToHost.swift beside them follows AppGroupStorageModule.swift there, and ios/tests/ReturnTargetTests.swift takes
+  cases from the test there. MIT License, Copyright (c) 2026 Gizmo Labs Inc. (the notice above). Some links in
+  ReturnTarget.swift are from Dictus (https://github.com/getdictus/dictus-ios), DictusCore/Sources/DictusCore/
+  KnownAppSchemes.swift (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions. The terms are those of the
+  notice above.
+- ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
+  (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m
+  (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.
+  The terms are those of the notice above.
 - ios/Sources/App/Session/Microphone.swift: the audio session's set-up follows OpenWhispr,
   openwhispr-mobile/modules/app-group-storage/ios/AppGroupStorageModule.swift (commit 41454d8). MIT License, Copyright
   (c) 2026 Gizmo Labs Inc. (the notice above).

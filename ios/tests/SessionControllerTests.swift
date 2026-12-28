@@ -562,6 +562,11 @@ struct SessionControllerTests {
       expect(SessionLink.matches(SessionLink.url))
       expect(SessionLink.matches(URL(string: "OpenWhisprLocal://dictate?x=1")!))
       expect(!SessionLink.matches(URL(string: "openwhisprlocal://settings")!))
+      let link = SessionLink.url(from: "com.apple.mobilenotes")
+      expect(SessionLink.matches(link))
+      expectEqual(SessionLink.app(in: link), "com.apple.mobilenotes")
+      expectEqual(SessionLink.url(from: nil), SessionLink.url)
+      expectEqual(SessionLink.app(in: SessionLink.url), nil)
     }
 
     await Harness.test("the timings of each step add up") {

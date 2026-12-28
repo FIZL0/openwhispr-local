@@ -212,3 +212,5 @@ Other apps signed with the same profile can have the same group, so these rules 
   at 1033 175, with `ui tap`. Look at the screenshot first: Clock offers the last length used, and with a timer running
   Start is elsewhere. Siri is off on the test iPhone, so it cannot be used for this. The example script is
   `journal/2026-12-26-F8-warm-mic/interruption-test.sh`.
+- iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. The script
+  taps Allow before it reads the app's first screen.
