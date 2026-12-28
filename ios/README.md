@@ -227,7 +227,7 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
   the best llama.cpp CPU build for the phone's chip.
 - `LlamaEngine.swift`: one model loaded in llama.cpp, with its context. It keeps the start of the prompt, and guesses
   the next words of the reply from the transcript.
-- `Guesser.swift`: the guesses for `LlamaEngine`: the transcript's next words, checked in one step.
+- `Guesser.swift`: the guesses for `LlamaEngine`: the transcript's next words, checked in one step. A short match only counts near the expected place, so common pairs don't take it away in a long transcript.
 - `MemoryBudget.swift`: whether a cleanup model fits beside Ribbon 1, and whether Ribbon 1 may load early.
 - `ModelFiles.swift`: where the models are.
 - `AppLog.swift`: the log, on the Debug screen and in `Documents/app-log.txt`.

@@ -4,8 +4,12 @@ struct Guesser {
   let source: [Int32]
   let most: Int
   private var length: Int
-  /// Where in the source the reply is, so that a phrase said twice is found in the right place.
-  private var place = 0
+  /// How far the reply's place in the source is ahead of its own length: it stays the same while the reply repeats it.
+  private var ahead = 0
+
+  /// How many tokens away from the expected place each token of a match may take the reply. A pair like ". The" stands
+  /// all over a long transcript, so a short match only counts nearby; a long one counts anywhere.
+  private static let reach = 12
 
   init(source: [Int32], most: Int) {
     self.source = source
@@ -15,16 +19,19 @@ struct Guesser {
 
   mutating func guess(after reply: [Int32]) -> [Int32] {
     guard most > 0, let last = reply.last else { return [] }
-    // The nearest place from here on where the last two tokens stand, else the last one.
-    let before = reply.count > 1 ? reply[reply.count - 2] : nil
+    let expected = reply.count - 1 + ahead
     var found: Int?
-    for i in source.indices.dropFirst(max(0, place - 1)) where source[i] == last {
-      if i > 0, source[i - 1] == before { found = i; break }
-      if found == nil, i < place + 12 { found = i }
+    var best = -1
+    // Before the expected place too, so a wrong one is left again.
+    for i in source.indices where source[i] == last {
+      var matched = 1
+      while matched <= i, matched < reply.count, source[i - matched] == reply[reply.count - 1 - matched] { matched += 1 }
+      let score = matched * Self.reach - abs(i - expected)
+      if score > best { found = i; best = score }
     }
     guard let found else { return [] }
-    place = found + 1
-    return Array(source[place...].prefix(length))
+    ahead = found - (reply.count - 1)
+    return Array(source[(found + 1)...].prefix(length))
   }
 
   mutating func learn(guessed: Int, accepted: Int) {
