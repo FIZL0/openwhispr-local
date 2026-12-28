@@ -58,7 +58,9 @@ shot() {  # shot NAME: a screenshot in the output folder
   if [ $device = iphone ]; then ios15 screenshot --output="$out/$1.png" >/dev/null 2>&1; else ui shot "$out/$1.png" >/dev/null; fi
   say "screenshot $out/$1.png"
 }
-open_app() { wda launch "$app" "$@"; }                # afresh; `open_app -testInput "$input"` for the test input
+# open_app ARGS: afresh, with the test page (tryField) on top of the home screen; `open_app -testInput "$input"` for the
+# test input. `wda launch "$app"` opens the home screen as the person sees it.
+open_app() { wda launch "$app" -testPage "$@"; }
 app_log() {  # app_log: the app's Documents/*.txt into the output folder
   local f
   for f in $(ios15 fsync --app=$app tree --path=/Documents 2>/dev/null | grep -o '[^|/-][^|/]*\.txt$'); do
@@ -72,14 +74,7 @@ wait_log() {  # wait_log TEXT SECS: wait for a line with TEXT in the app's log
     sleep 2
   done
 }
-last_opened() {  # the app's line about the keyboard, which is below the end of its first screen
-  local try
-  for try in 1 2 3; do
-    if wda text "label BEGINSWITH 'Keyboard last opened'" 3 2>/dev/null; then return; fi
-    ui swipe 590 1900 590 1300 >/dev/null
-  done
-  wda text "label BEGINSWITH 'Keyboard last opened'" 3
-}
+last_opened() { wda text "label BEGINSWITH 'Keyboard last opened'" 5; }
 pick_keyboard() { wda hold "name == 'Next keyboard'"; wda tap "type == 'XCUIElementTypeCell' AND name BEGINSWITH '$1'"; }
 use_keyboard() {  # use_keyboard [TEXT]: with a text field focused, switch to our keyboard; TEXT is something it shows
   local try
