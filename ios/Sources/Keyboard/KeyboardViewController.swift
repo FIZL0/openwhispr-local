@@ -81,6 +81,7 @@ final class KeyboardViewController: UIInputViewController {
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
     remote.disappear()
+    waveform.stop()
     closeLanguages()
     ticker?.invalidate()
     ticker = nil
@@ -119,7 +120,7 @@ final class KeyboardViewController: UIInputViewController {
       buzz.impactOccurred()
       refresh()
     }
-    waveform.levels = remote.levels
+    waveform.hear(remote.levels)
   }
 
   // MARK: - The text
@@ -198,13 +199,9 @@ final class KeyboardViewController: UIInputViewController {
     showSide(machine.sideButton, animated: animated)
 
     let text = machine.message
-    message.show(text, animated: animated) { messageLabel(text) }
-    let alpha: CGFloat = text == nil ? 1 : 0
-    if waveform.alpha != alpha { Fade.run(animated: animated) { self.waveform.alpha = alpha } }
-    if text == nil {  // else it fades out as it was
-      waveform.color = isListening ? KeyboardColor.live : UIColor(white: 1, alpha: 0.3)
-      waveform.levels = isListening ? remote.levels : []
-    }
+    let bars = machine.bars
+    message.show(text, animated: animated) { bars == nil ? messageLabel(text) : captionView(text) }
+    waveform.show(bars, animated: animated)
     sayAloud(machine.spoken)
 
     if !machine.needsTime {
@@ -231,11 +228,11 @@ final class KeyboardViewController: UIInputViewController {
     case .stop:
       // Brighter only once the microphone is heard, so that it never looks on too early.
       face = .init(title: "Stop", symbol: "stop.fill", color: isLive ? KeyboardColor.live : KeyboardColor.accent)
-    case .discard, .undo, nil: face = .init(color: KeyboardColor.key, name: machine.message)
+    case .discard, .undo, nil: face = .init(color: KeyboardColor.key, name: machine.message ?? machine.spoken)
     }
     dictateButton.show(face, animated: animated)
     dictateButton.isEnabled = button != nil
-    dictateButton.accessibilityValue = machine.spoken
+    dictateButton.accessibilityValue = button == nil ? nil : machine.spoken
   }
 
   private func showSide(_ button: DictationStateMachine.Button?, animated: Bool) {
@@ -245,6 +242,22 @@ final class KeyboardViewController: UIInputViewController {
       sideButton.show(.init(symbol: "xmark", color: KeyboardColor.key, name: "Discard"), animated: animated)
     default: sideButton.show(nil, animated: animated)
     }
+  }
+
+  /// One line below the bars, which are low while a dictation is processed.
+  private func captionView(_ text: String?) -> UIView {
+    let label = messageLabel(text)
+    label.font = .systemFont(ofSize: 12)
+    label.numberOfLines = 1
+    label.translatesAutoresizingMaskIntoConstraints = false
+    let whole = UIView()
+    whole.addSubview(label)
+    NSLayoutConstraint.activate([
+      label.leadingAnchor.constraint(equalTo: whole.leadingAnchor),
+      label.trailingAnchor.constraint(equalTo: whole.trailingAnchor),
+      label.bottomAnchor.constraint(equalTo: whole.bottomAnchor, constant: 1),
+    ])
+    return whole
   }
 
   private func messageLabel(_ text: String?) -> UILabel {
