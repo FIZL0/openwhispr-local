@@ -285,7 +285,8 @@ is likewise kept until its running transcription ends, else dropped at once. For
 (`ModelResidency.coolDown`), the size that was dropped and the larger ones do not load; a smaller one may, and with
 none, Polished inserts the raw text. Ribbon 1 is not loaded ahead of use in that time. A dictation or meeting that
 needs Ribbon 1 always loads it, so no dictation is lost. Chips before the A14 (iPhone 11 and older) run Ribbon 1 on
-the CPU only (`RibbonUnits`).
+the CPU only (`RibbonUnits`). A memory warning also stops the Summary model during a
+meeting summary, see Meeting mode, below.
 
 The Debug screen and `Documents/app-log.txt` show times and steps, never the dictated text.
 
@@ -411,6 +412,7 @@ Meeting mode records a long meeting in the background and transcribes it as it g
 - `Summary/MeetingSummarizer.swift`: the server first, unless its model is a Text Edit one; else the Summary model on
   the phone.
 - `Summary/SummaryWriter.swift`: runs the Summary model with `LlamaEngine` on the CPU.
+- `Summary/SummaryResidency.swift`: when the Summary model may load again after a memory warning. Tested on Linux.
 - `Summary/MeetingFinisher.swift`: the queue: the speakers, then the summary, one meeting at a time.
 - `Summary/MeetingExport.swift`: a meeting as Markdown or plain text.
 - `MeetingCapture.swift`: the microphone. It writes the sound as it comes, and goes on in the same file after an
@@ -463,7 +465,10 @@ transcription, at launch, when the app comes to the front and when a model has b
 dictation or a recording, and stops the Summary model for them. If iOS suspends the app, it goes on when the app is
 opened. After 3 starts that never ended, speakers and summary only run on the person's tap ("Write the summary again"
 tries both). The old summary stays until the new one is there. A summary always says "Speaker 1". The names are put in when it is shown or exported, so
-a rename changes the summary too.
+a rename changes the summary too. A memory warning while the Summary model writes stops it and frees it. The request
+that was cut off is asked again 60 s after the last warning (`ModelResidency.coolDown`), and that wait is not a failed
+try in `tries.json`. After 3 warnings during one request the summary stops with "Not enough free memory for the
+summary. The app tries again when you open it.", also not counted. A summary from a cleanup server is not affected.
 
 ## Gotchas
 

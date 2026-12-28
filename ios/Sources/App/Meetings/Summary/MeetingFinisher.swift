@@ -29,6 +29,9 @@ final class MeetingFinisher: ObservableObject {
   private var worker: Task<Void, Never>?
   private var current: (id: UUID, task: Task<Void, Never>)?
   private var writer: SummaryWriter?
+  private let residency = SummaryResidency()
+  /// After this many memory warnings in one request, the summary waits until the app is opened again.
+  private static let mostWarnings = 3
   private var watching: Set<AnyCancellable> = []
 
   func start() {
@@ -47,6 +50,13 @@ final class MeetingFinisher: ObservableObject {
       }.store(in: &watching)
     MeetingRecorder.shared.$current.removeDuplicates()
       .sink { [weak self] id in MainActor.assumeIsolated { if id != nil { self?.writer?.interrupt() } } }.store(in: &watching)
+    NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
+      .sink { [weak self] _ in
+        MainActor.assumeIsolated {
+          self?.residency.memoryWarning(now: Date())
+          self?.writer?.interrupt()
+        }
+      }.store(in: &watching)
   }
 
   // MARK: - What there is to do
@@ -160,7 +170,7 @@ final class MeetingFinisher: ObservableObject {
 
   private func summarize(_ id: UUID) async {
     let paragraphs = store.paragraphs(id), settings = AppSettings.shared
-    let writer = model.map { SummaryWriter($0) { line in Task { @MainActor in AppLog.shared.add(line) } } }
+    let writer = model.map { SummaryWriter($0, residency: residency) { line in Task { @MainActor in AppLog.shared.add(line) } } }
     self.writer = writer
     defer {
       writer?.interrupt()
@@ -175,7 +185,7 @@ final class MeetingFinisher: ObservableObject {
       var summarizer = MeetingSummarizer(
         server: settings.remoteCleanup,
         onPhone: writer.flatMap { writer in
-          model.map { ($0.title, { prompt in try await self.ask(writer, prompt) }) }
+          model.map { ($0.title, { prompt in try await self.ask(writer, prompt, id) }) }
         })
       summarizer.language = Self.language(of: paragraphs)
       let summary = try await summarizer.summarize(paragraphs) { part, all in await self.show(.summary(part, all), id) }
@@ -196,16 +206,31 @@ final class MeetingFinisher: ObservableObject {
     }
   }
 
-  /// Asks the model on the phone, and asks again when something that goes first came in between.
-  private func ask(_ writer: SummaryWriter, _ prompt: CleanupPrompt) async throws -> String {
+  /// Asks the model on the phone, and asks again when something that goes first, or a memory warning, came in between.
+  private func ask(_ writer: SummaryWriter, _ prompt: CleanupPrompt, _ id: UUID) async throws -> String {
+    var warnings = 0
     while true {
+      try await untilCooledDown(id)
       try await untilFree()
       do { return try await writer.ask(prompt) } catch SummaryWriter.Failure.interrupted {
         try Task.checkCancellation()
         // A session that has just opened loads its own models first.
         try await Task.sleep(nanoseconds: 3_000_000_000)
+        if !residency.mayLoad(now: Date()) { warnings += 1 }
+        if warnings == Self.mostWarnings { throw SummaryWriter.Failure.memory }
       }
     }
+  }
+
+  /// Waits after a memory warning. The model is out of memory by now, so an app that iOS ends during the wait was not
+  /// ended by the summary: that is not a failed try.
+  private func untilCooledDown(_ id: UUID) async throws {
+    guard !residency.mayLoad(now: Date()) else { return }
+    log(id, "the summary waits after a memory warning")
+    count(id) { $0.summary = max(0, $0.summary - 1) }
+    try await residency.untilCooledDown()
+    count(id) { $0.summary += 1 }
+    log(id, "the summary goes on")
   }
 
   private func show(_ step: Step, _ id: UUID) { steps[id] = step }

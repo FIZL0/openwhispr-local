@@ -12,10 +12,12 @@ final class SummaryWriter: @unchecked Sendable {
   private var running: StopFlag?
 
   private let model: SummaryModel
+  private let residency: SummaryResidency
   private let log: @Sendable (String) -> Void
 
-  init(_ model: SummaryModel, log: @escaping @Sendable (String) -> Void) {
+  init(_ model: SummaryModel, residency: SummaryResidency, log: @escaping @Sendable (String) -> Void) {
     self.model = model
+    self.residency = residency
     self.log = log
   }
 
@@ -62,6 +64,8 @@ final class SummaryWriter: @unchecked Sendable {
   }
 
   private func load() throws -> LlamaEngine {
+    // A memory warning that came just before this `ask`.
+    guard residency.mayLoad(now: Date()) else { throw Failure.interrupted }
     let file = ModelFiles.folder.appendingPathComponent(model.fileName)
     guard FileManager.default.fileExists(atPath: file.path) else { throw Failure.missing }
     guard MemoryBudget.allowsNow(model.peer) else { throw Failure.memory }
