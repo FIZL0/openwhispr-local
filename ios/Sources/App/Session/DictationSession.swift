@@ -55,7 +55,11 @@ final class DictationSession: ObservableObject {
       },
       coolDown: { await ribbon.release("dictation") },
       voiceScores: { await ribbon.voiceScores($0) }, voiceFrame: VadManager.chunkSize,
-      stayAwake: { stayAwake("dictation") }, residency: residency))
+      stayAwake: { stayAwake("dictation") }, residency: residency, recordings: .shared,
+      giveUpVoiceDetector: {
+        await ribbon.giveUpVoiceDetector()
+        log("the voice detector took too long")
+      }))
     controller.onChange = { [weak self] in self?.changed() }
     controller.onTimings = { [weak self] timings in
       self?.timings.insert(timings, at: 0)
@@ -91,11 +95,21 @@ final class DictationSession: ObservableObject {
   func start() { Task { await controller.open() } }
   func end() { controller.end() }
 
+  /// Turns a kept recording into text; returns what went wrong, for the person.
+  func retry(_ recording: KeptRecording) async -> String? {
+    let owner = "retry " + recording.dictation.uuidString
+    await RibbonTranscriber.shared.hold(owner)
+    let problem = await controller.retry(recording)
+    await RibbonTranscriber.shared.release(owner)
+    AppLog.shared.add("tried a recording again: \(problem == nil ? "text" : "no text")")
+    return problem
+  }
+
   private func changed() {
     if failure != controller.failure {
       failure = controller.failure
       if let failure {
-        AppLog.shared.add("error \(failure.code.rawValue)")
+        AppLog.shared.add("error \(failure.code.rawValue): \(failure.message)")
         ReturnToHost.shared.sessionFailed(failure.message)
       }
     }

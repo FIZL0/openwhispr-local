@@ -38,6 +38,9 @@ struct ModelResidency: Sendable {
     return true
   }
 
+  /// The model was let go while it hung, so its uses never end. Nothing is left to drop.
+  mutating func forgetUses() { (uses, isReleasePending) = (0, false) }
+
   func isCoolingDown(now: Date) -> Bool {
     guard let lastWarning else { return false }
     // Less than zero when the phone's clock was set back.

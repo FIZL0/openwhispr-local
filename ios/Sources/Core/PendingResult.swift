@@ -53,6 +53,13 @@ struct PendingResultStore: Sendable {
     return isSafe
   }
 
+  /// A recording tried again gave its text. It goes to Recent, dated when it was said, and is never inserted by itself.
+  func keep(_ outcome: DictationOutcome, dictation: UUID, saidAt: Date, now: Date = Date()) throws {
+    try save(PendingResult(
+      dictation: dictation, text: outcome.text, raw: outcome.raw, notes: outcome.notes, isCleaning: false,
+      savedAt: min(saidAt, now.addingTimeInterval(-PendingResult.redeliveryWindow - 1))))
+  }
+
   /// The text is in the field, or the person deleted the entry from Recent. Fine to call twice.
   func confirm(_ dictation: UUID) throws {
     do { try FileManager.default.removeItem(at: file(dictation)) } catch CocoaError.fileNoSuchFile {}
