@@ -34,8 +34,12 @@ final class Speech: LocalTranscriber, @unchecked Sendable {
   var before: (@Sendable () async -> Void)?
   var isReady = false
   var givenUp = 0
+  var calls = 0
+  var failsFrom = Int.max
   func giveUp() async { givenUp += 1 }
   func transcribe(_ audio: DictationAudio, language: String) async throws -> String {
+    calls += 1
+    if calls >= failsFrom { throw CocoaError(.fileReadCorruptFile) }
     await before?()
     if let error { throw error }
     return text
@@ -569,8 +573,10 @@ struct SessionControllerTests {
       rig.start(.raw)
       rig.capture.onLost?()
       rig.capture.onBack?()
-      await rig.wait(for: .off)
+      // It is off only for a moment, too short to be sure to see it.
+      for _ in 0..<400 where rig.capture.opens < 3 { try await Task.sleep(nanoseconds: 5_000_000) }
       await rig.wait(for: .ready)
+      expect(rig.states.contains(.off), "it was off")
       expectEqual(rig.texts.count, 1)
       expectEqual(rig.capture.opens, 3)
     }
@@ -718,6 +724,51 @@ struct SessionControllerTests {
       try await Task.sleep(nanoseconds: 50_000_000)
       expectEqual(rig.texts, [])
       expectEqual(rig.session.phase, .ready)
+    }
+
+    await Harness.test("a recording that waits long is on disk until its text is there") {
+      let rig = Rig(), hang = Hang()
+      rig.speech.before = { await hang.wait() }
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(id)
+      for _ in 0..<200 where hang.count == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      rig.session.tick()
+      expectEqual(rig.recordings.list(), [])
+      rig.clock += SessionController.saveAfter
+      rig.session.tick()
+      let saved = rig.recordings.list()
+      expectEqual(saved.map(\.dictation), [id])
+      expect(await rig.session.retry(saved[0]) != nil, "it is still worked on")
+      hang.letGo()
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.dictation), [id])
+      expectEqual(rig.recordings.list(), [])
+    }
+
+    await Harness.test("a whole run that fails after \"Clean up while I talk\" heard it all inserts what was heard") {
+      let rig = Rig(limits: short)
+      rig.settings.cleansWhileTalking = true
+      // Two stretches of speech, with a pause between them.
+      let word = (0..<16_000 * 9).map { sin(Float($0) * 0.2) * 0.5 }
+      let speech = rig.speech
+      let first = DictationAudio(samples: word + [Float](repeating: 0, count: 16_000))
+      rig.capture.sound = first
+      // The cleanup of the last stretch fails, so the whole is run.
+      let cleaner = rig.cleaner
+      cleaner.before = { cleaner.reply = speech.calls == 2 ? nil : "Hello there, my friend." }
+      await rig.session.open()
+      let id = rig.start()
+      rig.capture.onLevels?([0.5])
+      rig.capture.sound = DictationAudio(samples: first.samples + word)
+      for _ in 0..<200 where speech.calls == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      speech.failsFrom = 3
+      rig.stop(id)
+      await rig.wait(for: .ready)
+      expectEqual(speech.calls, 3)
+      expectEqual(rig.errors, [])
+      expectEqual(rig.texts.map(\.raw), ["hello there my friend hello there my friend"])
+      expectEqual(rig.recordings.list(), [])
     }
 
     await Harness.test("the same in cleanup inserts the words as heard") {

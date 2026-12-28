@@ -72,6 +72,9 @@ final class SessionController {
   /// A longer recording is stopped, and still transcribed: a forgotten one must not run on for ever.
   static let longestTake: TimeInterval = 5 * 60
   static let maxLevels = 32
+  /// Ribbon 1 takes this long only when it loads slowly or hangs: the recording then goes to disk, so that it is still
+  /// there when the app is closed meanwhile.
+  static let saveAfter: TimeInterval = 4
   private static let noModelMessage = "Download the speech model in OpenWhispr Local first."
 
   private struct Take {
@@ -83,8 +86,10 @@ final class SessionController {
     var live: LiveChunks?
     /// The whole recording, once it has ended.
     var audio: DictationAudio?
-    /// The transcript, once it is there.
+    /// The whole transcript, once it is there.
     var raw: String?
+    /// The recording is on disk, and whether it stays there when this is over.
+    var isSaved = false, isKept = false
   }
 
   /// The recording that is being turned into text. Whoever takes it out of `work` ends it, so it ends once.
@@ -104,6 +109,10 @@ final class SessionController {
 
   private var take: Take?
   private var work: Work?
+  /// The last one that was ended without a transcript while it still hung.
+  private var abandoned: UUID?
+  /// Kept recordings that are being tried again.
+  private var retrying: Set<UUID> = []
   /// The dictation to begin as soon as the microphone is on and the one before is done; `gate` drops it when it was
   /// stopped or replaced meanwhile.
   private var pendingStart: IPCChannel.Received<StartDictation>?
@@ -278,7 +287,9 @@ final class SessionController {
         let pipeline = parts.pipeline
         Task { await pipeline.unloadIdleModel() }
       }
-    case .transcribing, .cleaning: endWorkThatHangs()
+    case .transcribing, .cleaning:
+      saveRecording()
+      endWorkThatHangs()
     default: break
     }
   }
@@ -416,6 +427,7 @@ final class SessionController {
 
   /// The recording has been dealt with: on to the next one, or the session ends.
   private func endTake(_ work: Work) {
+    if let take, take.isSaved, !take.isKept { try? parts.recordings?.delete(work.dictation) }
     take = nil
     lastUse = now()
     if closesWhenDone {
@@ -442,17 +454,10 @@ final class SessionController {
     take.live?.cancel()
     if parts.residency.useEnded() { Task { await dropCleanupModel() } }
     if !isDiscarded(work.dictation) {
-      if let raw = take.raw {
-        let text = TextPass(language: take.options.language, words: take.options.words).apply(raw)
-        let outcome = DictationOutcome(text: text, raw: raw, notes: [.cleanupTimedOut])
-        _ = try? parts.results.deliver(
-          DictationResult(dictation: work.dictation, outcome: outcome), over: parts.channel, now: now())
-      } else {
-        var isKept = false
-        if let audio = take.audio, let recordings = parts.recordings {
-          isKept = (try? recordings.keep(audio, as: recording(of: take, audio))) != nil
-        }
-        reportNoText(DeadlineExceeded(), for: work.dictation, isKept: isKept)
+      if !deliverRaw(of: take) {
+        abandoned = work.dictation
+        keepRecording()
+        reportNoText(DeadlineExceeded(), for: work.dictation)
       }
     }
     endTake(work)
@@ -485,7 +490,6 @@ final class SessionController {
       if live.count > 0 { await parts.pipeline.tellStepAgain() }
       // The last stretch may have got as far as its cleanup.
       if phase == .cleaning, isWorking(on: id) {
-        self.take?.raw = nil
         phase = .transcribing
         tell(.transcribing)
       }
@@ -530,28 +534,48 @@ final class SessionController {
         outcome, of: take, audio: audio, speechSeconds: speech.duration, usedVoiceModel: scores != nil, clock)
     } catch {
       guard isWorking(on: id), !isDiscarded(id) else { return }
-      let isKept = await keep(audio, of: take)
-      guard isWorking(on: id) else { return }
-      reportNoText(error, for: id, isKept: isKept)
+      // "Clean up while I talk" may have heard it all before the whole recording was run.
+      if let take = self.take, deliverRaw(of: take) { return }
+      keepRecording()
+      reportNoText(error, for: id)
     }
+  }
+
+  /// Inserts the transcript as it was heard, when there is one.
+  private func deliverRaw(of take: Take) -> Bool {
+    guard let raw = take.raw else { return false }
+    let text = TextPass(language: take.options.language, words: take.options.words).apply(raw)
+    let outcome = DictationOutcome(text: text, raw: raw, notes: [.cleanupTimedOut])
+    let result = DictationResult(dictation: take.start.dictation, outcome: outcome)
+    return (try? parts.results.deliver(result, over: parts.channel, now: now())) != nil
   }
 
   // MARK: - A recording that gave no text
 
-  private func recording(of take: Take, _ audio: DictationAudio) -> KeptRecording {
-    KeptRecording(
+  private func saveRecording() {
+    guard phase == .transcribing, let work, now().timeIntervalSince(work.began) >= Self.saveAfter,
+      take?.raw == nil, !isDiscarded(work.dictation)
+    else { return }
+    writeRecording()
+  }
+
+  private func keepRecording() {
+    writeRecording()
+    if take?.isSaved == true { take?.isKept = true }
+  }
+
+  private func writeRecording() {
+    guard let take, !take.isSaved, let audio = take.audio, audio.duration >= SpeechGate.shortestTake,
+      let recordings = parts.recordings
+    else { return }
+    let recording = KeptRecording(
       dictation: take.start.dictation, language: take.options.language, mode: take.options.mode, recordedAt: take.began,
       seconds: audio.duration)
+    self.take?.isSaved = (try? recordings.keep(audio, as: recording)) != nil
   }
 
-  private func keep(_ audio: DictationAudio, of take: Take) async -> Bool {
-    guard let recordings = parts.recordings else { return false }
-    let recording = recording(of: take, audio)
-    // Off the main thread: 5 minutes are 10 MB.
-    return await Task.detached { (try? recordings.keep(audio, as: recording)) != nil }.value
-  }
-
-  private func reportNoText(_ error: Error, for id: UUID, isKept: Bool) {
+  private func reportNoText(_ error: Error, for id: UUID) {
+    let isKept = take?.isKept ?? false
     let kept = isKept ? " The recording is in Recent." : ""
     switch error {
     case is NoSpeechModel: report(.noSpeechModel, for: id, Self.noModelMessage + kept)
@@ -565,8 +589,14 @@ final class SessionController {
   /// then stays. With no session on, the caller holds the speech model.
   func retry(_ recording: KeptRecording) async -> String? {
     guard let recordings = parts.recordings else { return nil }
+    guard !isWorking(on: recording.dictation), retrying.insert(recording.dictation).inserted else {
+      return "This recording is being turned into text already."
+    }
     let release = parts.stayAwake()
-    defer { release() }
+    defer {
+      retrying.remove(recording.dictation)
+      release()
+    }
     parts.residency.useBegan()
     let problem = await text(of: recording, in: recordings)
     if parts.residency.useEnded() { await dropCleanupModel() }
@@ -619,6 +649,8 @@ final class SessionController {
   }
 
   private func startedCleaning(_ id: UUID, raw: String) {
+    // Its recording is kept in place of this: the keyboard must not insert it now.
+    if id == abandoned { try? parts.results.confirm(id) }
     guard phase == .transcribing, take?.start.dictation == id else { return }
     take?.raw = raw
     phase = .cleaning
