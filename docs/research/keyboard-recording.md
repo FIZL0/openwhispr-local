@@ -16,15 +16,15 @@ The method is Hex's (MIT, commit `0b1583898fa540ce56d1028b6f500183b397801b`, `io
   Hex does.
 - **Permission prompt:** only if the app never asked. It shows over the host app, with the app's name and the app's
   usage text (`permission-prompt-in-notes.png`); recording starts on Allow. No prompt afterwards.
-- **Tap to first sound:** 285–301 ms with the web view made when the keyboard appears; 390–396 ms when it is made on
-  the tap. Make it when the keyboard appears. Speech in the first ~0.3 s after the tap is not in the recording.
+- **Tap to first sound:** 285–301 ms with the web view made when the keyboard appears (398 ms on the first take
+  after the permission prompt); 390–396 ms when it is made on the tap. Make it when the keyboard appears. Speech in the first ~0.3 s after the tap is not in the recording.
 - **Keyboard memory:** 14 MB idle, 16–19 MB recording. The keyboard's limit is 176 MB.
 
 ## Speech to text inside the keyboard
 
 | | Ribbon 1 | Apple SpeechTranscriber |
 |---|---|---|
-| Fits | yes: 44–47 MB loaded, 62 MB peak | yes: 20 MB |
+| Fits | yes: 47–52 MB loaded, 62 MB peak | yes: 20 MB |
 | Load | 12.1 s the first time after install, 0.18 s after | none to speak of |
 | 16.9 s of English speech | 0.23–0.30 s | 0.45 s |
 | Text on that clip | correct | the same words |
@@ -46,9 +46,10 @@ Neural Engine memory did not show in the keyboard's footprint. Hex's kill guard 
 and on the GPU: it loads, takes the keyboard to 169–174 of 176 MB, and iOS kills the keyboard before the first
 reply. 2B is bigger and was not tried in the keyboard.
 
-**Apple's Foundation Models fits** (availability `available`; the keyboard grew by 2–9 MB). With the app's full
-cleanup prompt (`CleanupPrompt.remote`, the one a general model gets): 1.3–1.6 s per sentence, 3.7 s for the first
-call of an earlier run with a short prompt. A short home-made prompt cleaned much worse, so use the full one.
+**Apple's Foundation Models fits** (availability `available`; the keyboard grew by 2–7 MB). With the app's full
+cleanup prompt (`CleanupPrompt.remote`, the one a general model gets): 1.3–1.6 s per sentence, measured only after
+five earlier calls. The first call of a run took 3.0 s and 3.7 s (short prompt), so the build should warm the model
+when the take starts. A short home-made prompt cleaned much worse, so use the full one.
 
 | Said | Apple's model (full prompt) | Text Edit 2B (app) |
 |---|---|---|
@@ -63,7 +64,7 @@ some"). Text Edit keeps them.
 
 **Handing over to the app** works and gives Text Edit 2B's text. The app had the URL 0.40–0.49 s after the tap.
 With the app not running: model loaded in 0.18 s, prompt prefilled in 0.63 s, first sentence cleaned about 2.4 s
-after the tap (13.9 s the first time after an install). But the app comes to the front and the person has to be sent
+after the tap (about 14.4 s the first time after an install). But the app comes to the front and the person has to be sent
 back, as today. The return trip was not timed here.
 
 ### Recommendation
@@ -79,9 +80,12 @@ whenever the keyboard stops.
 
 | What happened while recording | Result | Kept on disk |
 |---|---|---|
-| Home button (keyboard hidden) | microphone muted within 15 ms, keyboard suspended | 1.98 s, everything up to the hide |
-| Switching to another app | the same | up to the switch |
+| Home button (keyboard hidden) | microphone muted as the keyboard went, keyboard then suspended | 1.98 s: about 1 s of speech, then about 1 s of silence recorded after the hide |
+| Switching to another app | muted the same way, but the keyboard was **not** suspended: silence kept arriving, and on the next showing Hex's code reopened the microphone | the old take grew to 35.5 s, with muted time and audio from after the return, until the next Rec |
 | Clock timer ringing (stand-in for a call) | context `interrupted`, then `suspended`, then `running`; Hex's code reopened the microphone 3 s later and reported success, **but no more audio arrived** (26 s of chunks, then none for 20 s) | 25.98 s, everything up to the alarm |
+
+(Durations are `ffprobe` of the wav pulled from the App Group; the switch is from the chunk count in `log-4`.)
+So the build must **stop the take on hide** itself; left alone it records on after the person returns.
 
 So: **do not rely on resuming.** On hide, or on a `mute`/`interrupted` state, end the take, keep the file, and
 transcribe it: at once if the keyboard is still up, else the next time it opens (Hex's
@@ -99,7 +103,8 @@ In "Calls made after review", replace the **Session model** bullet with:
 > without the microphone permission, or when there is too little memory. If cleanup fails or is unavailable, the raw
 > transcript is inserted with a hint.
 
-The speed target (Polished adds at most ~2 s) holds for Apple's model at 1.3–1.6 s a sentence.
+The speed target (Polished adds at most ~2 s) holds for a warm Apple model at 1.3–1.6 s a sentence; a first call
+is over it, unless warmed early.
 
 ## What the code we reuse does
 
