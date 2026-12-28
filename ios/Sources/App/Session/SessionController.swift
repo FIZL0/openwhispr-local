@@ -71,7 +71,6 @@ final class SessionController {
 
   /// A longer recording is stopped, and still transcribed: a forgotten one must not run on for ever.
   static let longestTake: TimeInterval = 5 * 60
-  static let maxLevels = 32
   /// Ribbon 1 takes this long only when it loads slowly or hangs: the recording then goes to disk, so that it is still
   /// there when the app is closed meanwhile.
   static let saveAfter: TimeInterval = 4
@@ -81,7 +80,6 @@ final class SessionController {
     let start: StartDictation
     let options: DictationOptions
     let began: Date
-    var levels: [Float] = []
     /// With "Clean up while I talk" on.
     var live: LiveChunks?
     /// The whole recording, once it has ended.
@@ -381,11 +379,9 @@ final class SessionController {
   }
 
   private func add(levels: [Float]) {
-    guard phase == .recording, var take else { return }
-    take.levels = Array((take.levels + levels).suffix(Self.maxLevels))
-    self.take = take
+    guard phase == .recording, let take else { return }
     if let live = take.live { live.hear(parts.capture.sound(from: live.heard)) }
-    try? parts.channel.send(AudioLevels(dictation: take.start.dictation, levels: take.levels), at: now())
+    try? parts.channel.send(AudioLevels(dictation: take.start.dictation, levels: levels), at: now())
   }
 
   // MARK: - One recording

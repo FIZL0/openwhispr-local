@@ -1591,12 +1591,13 @@ final class DotScopeHostView: UIView {
     /// after it would hold the main thread until the next refresh: one frame left out ends that.
     private var skipsFrame = false
 
-    /// Told after each frame when it was due and how long it took, for the log of a test build.
+    /// Told after each frame that is drawn when it was due and how long it took, for the log of a test build.
     var onFrame: ((_ due: CFTimeInterval, _ work: CFTimeInterval) -> Void)?
 
     func stepAndRender(timestamp: CFTimeInterval, targetTimestamp: CFTimeInterval) {
         let began = CACurrentMediaTime()
-        defer { onFrame?(targetTimestamp, CACurrentMediaTime() - began) }
+        let isDrawn = !skipsFrame
+        defer { if isDrawn { onFrame?(targetTimestamp, CACurrentMediaTime() - began) } }
         let dt: Float
         if let prevTarget = lastTargetTimestamp {
             dt = Float(min(0.05, max(1.0 / 240.0, targetTimestamp - prevTarget)))

@@ -618,7 +618,7 @@ struct SessionControllerTests {
       let id = rig.start()
       rig.capture.onLevels?([0.1])
       rig.capture.onLevels?([0.2, 0.3])
-      expectEqual(rig.channel.latest(AudioLevels.self)?.message, AudioLevels(dictation: id, levels: [0.1, 0.2, 0.3]))
+      expectEqual(rig.channel.latest(AudioLevels.self)?.message, AudioLevels(dictation: id, levels: [0.2, 0.3]))
     }
 
     await Harness.test("an app that was killed in a session starts as off") {

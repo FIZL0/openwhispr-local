@@ -64,12 +64,12 @@ final class DictationDots: UIView {
     scope.updateTuning(.bar(leadingInset: inset(leading), trailingInset: inset(trailing)))
   }
 
-  /// The latest levels, oldest first; the last two are new.
+  /// The new levels, oldest first.
   func hear(_ levels: [Float]) {
     heard.hear(levels, at: CACurrentMediaTime())
     guard let log = Self.log else { return }
     let now = Date()
-    let new = levels.suffix(2).map { String(format: "%.1f", $0) }.joined(separator: " ")
+    let new = levels.map { String(format: "%.1f", $0) }.joined(separator: " ")
     let sentAt = AppGroup.defaults.flatMap { IPCChannel(defaults: $0, notifier: DarwinNotifier()).latest(AudioLevels.self)?.sentAt }
     let late = sentAt.map { now.timeIntervalSince($0) * 1000 } ?? -1
     log.notice("heard \(new, privacy: .public) dB, \(late, format: .fixed(precision: 1)) ms after it was sent")

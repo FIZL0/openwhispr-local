@@ -45,7 +45,7 @@ struct SessionState: IPCMessage {
   let dictation: UUID?
 }
 
-/// The latest loudness for the keyboard's dots, oldest first: the average power of 0.05 s each, in decibels, 0 at the
+/// The new loudness since the last message, for the keyboard's dots, oldest first: the average power of 0.05 s each, in decibels, 0 at the
 /// loudest.
 struct AudioLevels: IPCMessage {
   static let kind = IPCKind.levels

@@ -47,7 +47,7 @@ struct KeyboardStateTests {
       expectEqual(machine.state, .ready)
       expect(!machine.needsTime)
     }
-    await Harness.test("Dictate turns into Stop once, at the tap, and the words never take the waveform's place") {
+    await Harness.test("Dictate turns into Stop once, at the tap, and the words never take the dots' place") {
       var machine = Machine()
       let id = UUID()
       var seen: [Machine.Button?] = [machine.mainButton]

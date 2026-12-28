@@ -1,8 +1,8 @@
 import Foundation
 
-/// The loudness of the voice at any moment, in decibels, from the levels the app sends: two new ones ten times a second,
-/// each over 0.05 s. They are given out one after the other as they were spoken, so the dots see every syllable. It
-/// holds no UIKit, so ios/tests/HeardLoudnessTests.swift runs it on Linux.
+/// The loudness of the voice at any moment, in decibels, from the levels the app sends about ten times a second,
+/// two or three at a time, each over 0.05 s. They are given out one after the other as they were spoken, so the dots see
+/// every syllable. It holds no UIKit, so ios/tests/HeardLoudnessTests.swift runs it on Linux.
 struct HeardLoudness {
   /// What Hex gives its dots when it hears nothing.
   static let silence: Float = -62
@@ -13,9 +13,9 @@ struct HeardLoudness {
   private var latest: [Float] = []
   private var cameAt = 0.0
 
-  /// The latest levels, oldest first; the last two are new.
+  /// The new levels, oldest first.
   mutating func hear(_ levels: [Float], at time: Double) {
-    latest = Array(levels.suffix(2))
+    latest = levels
     cameAt = time
   }
 

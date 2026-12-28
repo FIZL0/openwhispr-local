@@ -381,9 +381,9 @@ microphone never looks on too early. Listening… has two traces that follow the
 running through the dots. A message in their place fades them away. The colours are Hex's own: warm white on dark,
 brown-grey on light, cooler while processing.
 
-The app sends `AudioLevels` ten times a second, two new levels each: the average power over 0.05 s, in decibels, with 0
-the loudest. The keyboard gives them out one after the other, so the dots see every syllable, as Hex feeds its dots.
-Silence is -62. After 0.4 s without a message the keyboard counts it as quiet. The dots level themselves to the room
+The app sends `AudioLevels` ten times a second, with the two or three new levels: the average power over 0.05 s each, in
+decibels as Hex feeds its dots, with 0 the loudest. The keyboard gives them out one after the other, so the dots see every
+syllable. Silence is -62. After 0.4 s without a message the keyboard counts it as quiet. The dots level themselves to the room
 and to the voice, so the traces swell and fall with the loudness.
 
 With Reduce Motion the traces do not travel along, and a change only fades. The loudness still moves them.

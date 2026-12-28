@@ -34,7 +34,7 @@ final class DictationRemote {
   private(set) var phase = Phase.resting {
     didSet { if phase != oldValue { onChange?() } }
   }
-  /// The latest loudness of the running recording, oldest first.
+  /// The newest levels of the running recording, oldest first.
   private(set) var levels: [Float] = [] {
     didSet { if levels != oldValue { onLevels?() } }
   }
