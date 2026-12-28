@@ -318,8 +318,9 @@ The strip shows one state at a time. The message and the buttons follow from it.
 and its buttons are 44 pt high. The large button is as wide as what it says, and the waveform or the message has the
 rest of the strip; the spinner's circle is 44 pt. The side button is at the left end (Discard as a round X, or Undo)
 and takes no room when there is none. Changes are fades of 0.2 s, and a tap in the middle of one goes on from there.
-The widths glide at the same time, and the side button also grows from 70 %. With Reduce Motion the widths change at once,
-and things only fade.
+The widths glide at the same time, and the side button also grows from 70 %. While the waveform's width glides, its bars
+are not stretched; they come out from the left. With Reduce Motion nothing glides: the strip as it was fades into the
+strip as it will be.
 
 | State | When | Large button | Beside it |
 |---|---|---|---|

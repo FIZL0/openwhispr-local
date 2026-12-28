@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Text contrast (WCAG) of the keyboard in the pictures of states.sh and longer.sh, from their pixels: what lies behind
+"""Text contrast (WCAG) of the keyboard in the pictures of states.sh, from their pixels: what lies behind
 the words is the most common colour in a box around them, the words the colour furthest from it. Exits 1 below 4.5:1.
 
   contrast.py RUN...      the folders of the runs
@@ -13,12 +13,13 @@ from PIL import Image
 # Boxes in screenshot pixels (1179 x 2556).
 KEYS = {"?": (240, 2215, 315, 2320), "space": (655, 2215, 830, 2320), "delete": (870, 2215, 980, 2320),
         "return": (1020, 2215, 1130, 2320)}
-REST = {"Dictate": (920, 2060, 1100, 2150), **KEYS}
+TOP = {"Auto-detect": (190, 1920, 420, 1985), "Raw": (750, 1925, 850, 1985), "Polished": (955, 1925, 1115, 1985)}
+REST = {**TOP, "Dictate": (920, 2060, 1100, 2150), **KEYS}
 BOXES = {
     "dark-rest": REST, "light-rest": REST, "dark-in-light-rest": REST,
     "dark-listening": {"Done": (970, 2060, 1110, 2150), "X": (85, 2070, 150, 2135), **KEYS},
     "light-listening": {"Done": (970, 2060, 1110, 2150), "X": (85, 2070, 150, 2135), **KEYS},
-    "dark-after-5": {"Undo": (90, 2060, 230, 2150), "message": (290, 2050, 700, 2160), **REST},
+    "dark-8": {"message": (90, 2050, 700, 2160)}, "dark-after-5": {"Undo": (90, 2060, 230, 2150), "message": (290, 2050, 700, 2160), **REST},
     "light-after-5": {"Undo": (90, 2060, 230, 2150), "message": (290, 2050, 700, 2160), **REST},
     "error-1": {"message": (90, 2050, 700, 2160), **REST},
     "full-access": {"message": (90, 2050, 700, 2160), "Open Settings": (770, 2060, 1110, 2150), **KEYS},
