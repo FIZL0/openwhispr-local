@@ -21,9 +21,9 @@ last warning, then it is written. Works on the Test iPhone.
   warning. A deleted meeting ends the wait.
 - `tools/check.sh` passed.
 - Test iPhone, iOS 27, Qwen 3.5 2B, with `iphone.sh` in this folder (`app-log.txt`, `waiting-and-summary.png`): the
-  warning came at 05:48:59, about 6.6 s after the speakers were found, with 315 MB in use. The wait ran from 05:49:02.
-  The summary went on at 05:49:59.9 and was written at 05:50:17, 84.7 s in all. Without a warning it takes about 17 to
-  19 s (F6a's journal).
+  warning came at 06:19:35, 6.3 s after the speakers were found, with 317 MB in use. The wait began at 06:19:38. The
+  summary went on at 06:20:35.9 and was written at 06:20:53, 84.0 s in all. Without a warning it takes about 17 to
+  19 s (F6a's journal). An earlier run, before the review's fix, gave the same (84.7 s).
 
 ## Failed on the way
 
@@ -32,8 +32,12 @@ last warning, then it is written. Works on the Test iPhone.
 - The brief named `memory-warning.py`. There is no such file. The warning is sent with `pymobiledevice3 notification
   post` (`docs/device-testing.md`, section 5).
 
+- The review found that a warning during a dictation, before the Summary model had loaded, could count towards the 3.
+  Now the cool-down is looked at again after the dictation, and such a warning only makes the summary wait.
+
 ## Not verified
 
+- A warning during a dictation that holds up a summary: read in the code only.
 - A real memory warning from iOS. The test build's stand-in posts the same notification.
 - Three warnings in one request, and that `tries.json` does not count the wait, on the phone. Both are read in the code
   only.

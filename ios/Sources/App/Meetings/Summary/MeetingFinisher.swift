@@ -212,6 +212,8 @@ final class MeetingFinisher: ObservableObject {
     while true {
       try await untilCooledDown(id)
       try await untilFree()
+      // A warning during a dictation: the summary did not bring it on, so it does not count here.
+      if !residency.mayLoad(now: Date()) { continue }
       do { return try await writer.ask(prompt) } catch SummaryWriter.Failure.interrupted {
         try Task.checkCancellation()
         // A session that has just opened loads its own models first.
