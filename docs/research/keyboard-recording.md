@@ -34,11 +34,40 @@ The method is Hex's (MIT, commit `0b1583898fa540ce56d1028b6f500183b397801b`, `io
 - Apple's assets **download without any iOS prompt** (German: 12.3 s, from the keyboard). Hex downloads them that
   way; our rule allows it only on the person's tap.
 - Speech recognition permission was never granted (status 0) and transcription still worked.
-- Quality is compared on **one clip only**. A wider comparison is filed (see Not verified in the journal).
+- Quality is compared on 10 clips per language, run in the app: see [Wider comparison](#wider-comparison-r4a1-2026-12-28) below.
 
 **Use Ribbon 1.** It is the desktop's model, it is already downloaded, and it fits with about 110 MB to spare.
 Neural Engine memory did not show in the keyboard's footprint. Hex's kill guard and memory gate should come with it
 (`KeyboardParakeetKillGuard.swift`, `KeyboardParakeetSettings.swift`): these numbers are from one phone with 8 GB.
+
+### Wider comparison (R4a1, 2026-12-28)
+
+20 FLEURS dev clips (google/fleurs, CC-BY 4.0): 10 en_us and 10 de_de, distinct sentences, 4–20 s, read speech. Run on
+an iPhone 15 Pro, iOS 27, inside the app (not the keyboard), with the same Ribbon 1 files and load code as the keyboard
+spike, and Apple SpeechTranscriber preset `.transcription`. WER = (substitutions + insertions + deletions) / reference
+words, case and punctuation ignored.
+
+| Language | Reference words (audio) | Ribbon 1 WER | Apple WER | Ribbon 1 time | Apple time |
+|---|---|---|---|---|---|
+| English | 176 (80 s) | 6.2% (11 errors) | 9.7% (17) | 0.8 s | 2.0 s |
+| German | 191 (102 s) | 3.1% (6) | 3.1% (6) | 0.9 s | 2.1 s |
+
+Times are the totals for the 10 clips of each language. Second count, where the same word written another way is not an
+error (digits vs number words, "you're" vs "you are", chillies/chilies):
+
+| Language | Ribbon 1 | Apple |
+|---|---|---|
+| English | 5.7% (10/176) | 7.4% (13/176) |
+| German | 2.6% (5/191) | 1.6% (3/191) |
+
+Apple writes numbers as digits ("2 Stunden", "1000s of miles"). On one German clip Apple's final results, joined, ended
+"Ergebnis.nis.", and on another it put a stray full stop mid-sentence. Ribbon wrote "Did-Nat-Finish" for "Did not
+Finish". Both heard "Javanese" as "Japanese", and both wrote "können" for "könnten".
+
+**Reading:** Ribbon 1 is better in English and about even in German. The sample is small (one word is about half a
+point), so it does not overturn "Use Ribbon 1". Data: `journal/2026-12-28-R4-keyboard-recording/log-9-fleurs-compare.txt`
+(all transcripts), `fleurs-refs.tsv` (references) and `spike/score.py` (scoring), in the same folder. What was not
+tested is in `journal/2026-12-28-R4a1-speech-compare/README.md`.
 
 ## Polished with the app closed
 
@@ -119,6 +148,6 @@ is over it, unless warmed early.
 ## Build tasks
 
 Queued: F38 recording (with the spec lines above), F39 Ribbon 1 in the keyboard, F40 cleanup with Apple's model
-(parked until the person picks), R4a1 the wider speech comparison. Copy from Hex with its MIT header and a `NOTICE` line: `KeyboardWebCapture.swift`,
+(parked until the person picks). R4a1, the wider speech comparison, is done: see Speech to text inside the keyboard. Copy from Hex with its MIT header and a `NOTICE` line: `KeyboardWebCapture.swift`,
 `KeyboardLocalDictation.swift` (parts), `KeyboardInterruptedRecording.swift`, `KeyboardParakeetKillGuard.swift`,
 `KeyboardParakeetSettings.swift`; upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` for the model call.
