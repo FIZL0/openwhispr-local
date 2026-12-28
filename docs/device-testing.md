@@ -39,7 +39,7 @@ Output: each run writes to its own folder. The script stops when the folder is n
 pass for this run. In the folder:
 
 - `build.log` and `lock.log`;
-- `1-keyboard-settings.png`, `2-keyboard-typed.png`, `3-app-saw-keyboard.png` (`sim-app.png` in the simulator);
+- `1-keyboard-settings.png`, `2-keyboard-typed.png`, `3-app-saw-keyboard.png` (`sim-app.png` in the simulator, which on a fresh install shows the setup's welcome screen);
 - `failed.png` and `failed.xml` (the screen's accessibility tree), after a failure only;
 - the app's `.txt` files from Documents, such as `app-log.txt`.
 
@@ -62,7 +62,11 @@ Functions:
   `wda dismiss` closes every question of iOS on the screen and prints what each said.
 - `shot NAME`: a screenshot to `$out/NAME.png`. Works in the simulator too.
 - `open_app ARGS`: start the app afresh with the test page (`-testPage`, always given) and these launch arguments, such
-  as `-testInput`. `wda launch "$app"` starts it with none, so the home screen shows as the person sees it.
+  as `-testInput`. It never shows the setup.
+- `wda launch "$app"` starts the app with no launch arguments. On a fresh install (or after `-testReset`) it shows the
+  setup, the first-run steps, not the home screen. The home screen shows as the person sees it only after the setup
+  was left or finished. A `--then` file that wants the home screen first taps `wda tap "name == 'setupLater'"` once.
+  That choice is kept until the next `-testReset`.
 - `app_log`: copy the app's `Documents/*.txt` into `$out`.
 - `wait_log TEXT SECS`: wait until a line of the app's log has TEXT, or fail.
 - `use_keyboard [TEXT]`: with a text field focused, switch to the dictation keyboard. It checks that TEXT (default
@@ -184,6 +188,8 @@ Other apps signed with the same profile can have the same group, so these rules 
   the App Group the app found, and when the keyboard last opened. `open_app` always passes it.
 - `-testDarkKeyboard` (a launch argument, test builds only, and `-testPage` too) adds a field `darkField` that asks for
   a dark keyboard, whatever the iPhone's own look.
+- `-testFreeSpace BYTES` (a launch argument, test builds only) makes the setup think the iPhone has this much free
+  space, to see the "not enough free space" message.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings

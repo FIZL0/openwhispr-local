@@ -176,3 +176,10 @@ _Said_: the first screen
 _On screen_: OpenWhispr Local
 _In code_: ios/Sources/App/Home, HomeView
 _Avoid_: main menu, dashboard
+
+**Setup**:
+The steps the app shows first, one full screen each: download the models, allow the microphone, add the keyboard, and dictate once. It can be left early and opened again.
+_Said_: first-run setup
+_On screen_: Go through setup again
+_In code_: ios/Sources/App/Onboarding, Setup, SetupStep
+_Avoid_: onboarding, wizard, tutorial
