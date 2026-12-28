@@ -244,7 +244,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   /// The parts that are here, and what has come of those under way or held.
   private func bytesHere(_ item: ModelItem) -> Int64 {
     let under = tasks[item.id] ?? [:]
-    return store(item).bytesHere() + (received[item.id] ?? [:]).reduce(0) { $0 + (under[$1.key] == nil ? 0 : $1.value) }
+    return store(item).bytesHere(with: (received[item.id] ?? [:]).filter { under[$0.key] != nil })
   }
 
   /// Checks what came, puts it in place and throws the rest away.

@@ -63,6 +63,14 @@ struct ModelDownloadTests {
       try land(parts[1], in: later)
       expectEqual(read(later.joined(0)), contents[0])
     }
+    await Harness.test("parts under way count, but never twice and never as more than they are") {
+      let store = try store("under-way")
+      let parts = store.parts(of: 0)
+      try land(parts[0], in: store)
+      expectEqual(store.bytesHere(with: [:]), 4)
+      expectEqual(store.bytesHere(with: [parts[1]: 3]), 7)
+      expectEqual(store.bytesHere(with: [parts[0]: 4, parts[1]: 9, parts[2]: -1]), 8)
+    }
     await Harness.test("a join that was cut off is done again") {
       let store = try store("torn")
       let parts = store.parts(of: 0)

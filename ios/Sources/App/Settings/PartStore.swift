@@ -54,6 +54,13 @@ struct PartStore {
   /// How much of the model is here.
   func bytesHere() -> Int64 { files.reduce(0) { $0 + $1.bytes } - missing().reduce(0) { $0 + $1.bytes } }
 
+  /// The same with what has come of the parts under way. One that is here already is not counted twice: after a restart
+  /// iOS can still name it as under way.
+  func bytesHere(with received: [Part: Int64]) -> Int64 {
+    let missing = missing()
+    return files.reduce(0) { $0 + $1.bytes } - missing.reduce(0) { $0 + $1.bytes - min($1.bytes, max(0, received[$1] ?? 0)) }
+  }
+
   /// Takes a part that has landed at `temporary`. One of the wrong size is refused.
   func add(_ part: Part, from temporary: URL) throws {
     guard ModelItem.size(of: temporary) == part.bytes else { throw CocoaError(.fileReadCorruptFile) }

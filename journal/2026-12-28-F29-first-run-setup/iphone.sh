@@ -5,10 +5,15 @@
 next() { wda tap "name == 'setupNext'" "${1:-10}"; }
 titled() { wda wait "label == '$1' AND type == 'XCUIElementTypeStaticText'" "${2:-10}"; }
 start() { wda launch "$app" -testInput "$input" "$@"; sleep 3; }
-settings() { wda stop com.apple.Preferences; ui open "$1"; sleep 2; }
-wifi() {
-  settings App-prefs:WIFI
-  wda "$1" "type == 'XCUIElementTypeSwitch' AND (name == 'Wi-Fi' OR label == 'Wi-Fi')"; sleep 3
+wifi() {  # on iOS 27 no link opens this page
+  wda launch com.apple.Preferences && wda tap "name == 'com.apple.settings.wifi'" &&
+    wda "$1" "type == 'XCUIElementTypeSwitch' AND name == 'Wi-Fi'" && sleep 3 &&
+    wda wait "type == 'XCUIElementTypeSwitch' AND name == 'Wi-Fi' AND value == '$([ "$1" = on ] && echo 1 || echo 0)'" 5
+}
+offline() {  # joined with &&: bash ignores `set -e` in what is tested
+  start && wda wait "name == 'setupProblem'" 5 && shot c-offline &&
+    next && titled 'Allow the microphone' && sleep 2 && shot d-microphone-offline &&
+    wda wait "name == 'setupDownload' AND label CONTAINS 'No internet'" 5
 }
 
 say "a fresh install"
@@ -19,12 +24,8 @@ start; titled 'Speak instead of typing'; shot a-welcome
 start -testFreeSpace 1000000000; next; wda wait "name == 'setupProblem'" 5; shot b-no-space
 
 say "no network"
-wifi off
-( set -e
-  start; wda wait "name == 'setupProblem'" 5; shot c-offline
-  next; titled 'Allow the microphone'; sleep 2; shot d-microphone-offline
-  wda wait "name == 'setupDownload' AND label CONTAINS 'No internet'" 5 ) && ok=1 || ok=0
-wifi on
+if wifi off && offline; then ok=1; else ok=0; shot offline-failed; fi
+wifi on || wifi on || fail "Wi-Fi is still off on the iPhone"
 [ $ok = 1 ] || fail "the steps without a network"
 
 say "the microphone, not allowed at first"
@@ -35,6 +36,11 @@ wda dismiss; titled 'The microphone is off'; shot g-microphone-denied
 start; titled 'The microphone is off'  # a restart comes back to it
 next; sleep 3; shot h-settings-microphone
 wda on "type == 'XCUIElementTypeSwitch' AND (name == 'Microphone' OR label == 'Microphone')"; sleep 2
+# iOS may remember the keyboard's switch from before the reinstall: note it, and begin with it off.
+wda tap "name == 'KEYBOARDS'" 5
+say "the keyboard's switch after the reinstall: $(wda text "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'")"
+shot h2-keyboard-after-reinstall
+wda off "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'"; sleep 1
 
 say "the keyboard"
 start; titled 'Add the keyboard'; shot i-keyboard
