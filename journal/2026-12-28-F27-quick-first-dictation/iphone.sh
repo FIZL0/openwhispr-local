@@ -12,6 +12,10 @@ download() {  # ends as soon as the download is checked
   wda wait "name == 'status ribbon-1' AND (label CONTAINS 'Getting ready' OR label CONTAINS 'downloaded')" 1200
 }
 delete() { wda tap "label == 'Delete Ribbon 1'" 30; wda tap "type == 'XCUIElementTypeButton' AND label == 'Delete'" 5; sleep 2; }
+wait_count() {  # TEXT N SECS: until the log has N lines with TEXT
+  local end=$((SECONDS + $3))
+  until [ "$(count "$1")" -ge "$2" ]; do [ $SECONDS -lt $end ] || fail "not $2 times in the log: $1"; sleep 1; done
+}
 start_session() {
   wda tap "label == 'Debug'"; wda tap "label == 'Start session'"
   wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 3 2>/dev/null || true
@@ -34,8 +38,8 @@ if [ "${PART:-1}" = 2 ]; then
   say "a session started while Ribbon 1 gets ready"
   open_app -testInput "$input"; sleep 1; models; delete; download; shot getting-ready
   back; back; start_session
-  wait_log 'Ribbon 1 loaded' 60; sleep 2
-  [ "$(count 'Ribbon 1 is ready')" = 2 ] || fail "not made ready a second time"
+  # The log's times say whether the session came before the end of that load.
+  wait_count 'Ribbon 1 is ready' 2 40; wait_count 'Ribbon 1 loaded' 2 10
 
   say "the app closed while Ribbon 1 gets ready"
   open_app -testInput "$input"; sleep 1; models; delete; download

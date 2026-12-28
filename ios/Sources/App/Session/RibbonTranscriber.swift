@@ -40,6 +40,8 @@ actor RibbonTranscriber: LocalTranscriber {
   func getReady() async throws {
     let owner = "getting ready"
     hold(owner)
+    // Still the model of an earlier download, deleted since. In use, it stays until the next try.
+    if isLoaded.value, !Self.firstLoad.isDone, !residency.isInUse { await unloadSpeech() }
     residency.useBegan()  // a memory warning waits for the end: a load can't be stopped, and a second one would add to it
     let result: Result<Void, Error>
     do { result = .success(try await load()) } catch { result = .failure(error) }
@@ -48,9 +50,11 @@ actor RibbonTranscriber: LocalTranscriber {
     try result.get()
   }
 
-  /// Loads the voice detector ahead of its use, for a session that is on. False when it is not there.
+  /// Loads the voice detector ahead of its use, for a session that is on. False when it is not there, or has to wait
+  /// for memory; the speech gate then loads it. It is about 1 MB, so the budget's margin is room enough.
   func loadVoiceDetector() async -> Bool {
-    guard !holders.isEmpty else { return false }
+    guard !holders.isEmpty, !residency.isCoolingDown(now: Date()), MemoryProbe.availableBytes() >= MemoryBudget.margin
+    else { return false }
     return await voiceDetector() != nil
   }
 
