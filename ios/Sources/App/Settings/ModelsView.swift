@@ -90,6 +90,7 @@ private struct ModelRow: View {
   var use: (() -> Void)?
 
   @ObservedObject private var downloads = ModelDownloads.shared
+  @ObservedObject private var readiness = RibbonReadiness.shared
   @ViewState private var asking = false
 
   var body: some View {
@@ -114,6 +115,8 @@ private struct ModelRow: View {
     }
   }
 
+  private var isGettingReady: Bool { item == .ribbon && readiness.isGettingReady }
+
   @ViewBuilder
   private func buttons(_ state: ModelDownloads.State) -> some View {
     switch state {
@@ -127,6 +130,8 @@ private struct ModelRow: View {
         delete
       }
     case .finishing:
+      ProgressView()
+    case .installed where isGettingReady:
       ProgressView()
     case .installed:
       HStack {
@@ -159,6 +164,7 @@ private struct ModelRow: View {
     case .downloading(let here): return "\(ModelDownloads.size(here)) of \(all)"
     case .paused(let here, _): return "Paused at \(ModelDownloads.size(here)) of \(all)"
     case .finishing: return "Checking the download…"
+    case .installed where isGettingReady: return "Getting ready…"
     case .installed: return isUsed ? "\(all), in use" : "\(all), downloaded"
     }
   }

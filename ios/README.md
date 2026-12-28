@@ -208,8 +208,15 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 - `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again
   by itself.
 - `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load only
-  from files on the phone. Ribbon 1 loads when a session opens, and again after a memory warning has dropped it. A long
-  recording is transcribed one stretch at a time.
+  from files on the phone. Ribbon 1 loads when a session opens, and the voice detector beside it, also when
+  a transcription server is set, since the speech gate needs it. Ribbon 1 loads again after a memory warning has
+  dropped it. A long recording is transcribed one stretch at a time.
+- `RibbonReadiness.swift`: gets Ribbon 1 ready. It loads Ribbon 1 once as soon as its download is checked, or at
+  the next opening of the app when that did not get done, then lets it go. A dictation started meanwhile waits for
+  the same load. Settings > Models shows "Getting ready…". `isReady` and `isGettingReady` are published, for the
+  onboarding to use.
+- `RibbonFirstLoad.swift`: the note, in the app's Caches, that Ribbon 1's slow first load has been done. It
+  counts for one download, one iOS version and one build of the app. Tested on Linux.
 - `RibbonFiles.swift`: checks Ribbon 1's files before it loads (`RibbonFiles.missing`). A missing file removes the
   `.unpacked` mark, so Settings > Models offers the download again.
 - `ModelResidency.swift`: when the cleanup model and Ribbon 1 leave memory, and when they may load again (below).
@@ -224,6 +231,11 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 - `DebugView.swift`: the Debug screen. It shows the session's state, with Start and End session buttons, the last
   dictations' times, and the log.
 - `DictationTimings.swift`: how long each step of a dictation took.
+
+Core ML fits Ribbon 1 to the phone's chip at its first load, which takes about 11 s on the iPhone 15 Pro; later
+loads take under 0.5 s. The early load stays within `MemoryBudget`: with too little memory, or within 60 s of a
+memory warning, it is not loaded then, and the next opening of the app tries again. A warning during that load lets
+the load end, then drops the model.
 
 The flow of one dictation:
 

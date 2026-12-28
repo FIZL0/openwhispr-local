@@ -26,6 +26,8 @@ struct ModelResidency: Sendable {
     return false
   }
 
+  var isInUse: Bool { uses > 0 }
+
   mutating func useBegan() { uses += 1 }
 
   /// Whether to drop the model now, for a warning that came while it was in use.
