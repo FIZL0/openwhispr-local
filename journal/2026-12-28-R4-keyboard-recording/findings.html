@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polished dictation with the app closed</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;max-width:640px;margin-inline:auto;background:#fff;color:#111}
+h1{font-size:22px;line-height:1.3}h2{font-size:18px;margin-top:28px}
+.box{border:1px solid #ccc;border-radius:10px;padding:12px;margin:10px 0}
+.said{color:#666;font-style:italic}
+@media(prefers-color-scheme:dark){body{background:#111;color:#eee}.box{border-color:#444}.said{color:#999}}
+</style></head><body>
+<h1>Who should clean up your text when the app is closed?</h1>
+<p>Measured on the iPhone 15 Pro: the keyboard can record and write down your words by itself. OpenWhispr Text Edit,
+your desktop's cleanup model, does not fit inside a keyboard: iOS kills it.</p>
+
+<h2>A. Apple's model, in the keyboard (recommended)</h2>
+<p>You stay where you are. About 1.5 seconds a sentence. It rewrites a bit more and drops some of your words. Needs
+Apple Intelligence; without it you get the raw text.</p>
+
+<h2>B. Open the app, for Text Edit</h2>
+<p>Keeps your words, as on your desktop. The app comes to the front each time and has to send you back. The first
+cleaned sentence was ready about 2.4 seconds after the tap (the trip back was not timed).</p>
+
+<h2>Same speech, both ways</h2>
+<div class="box"><p class="said">“hey can you send me the the report when you get a chance i need it before friday thanks”</p>
+<p><b>A:</b> Can you send me the report before Friday?</p>
+<p><b>B:</b> Hey, can you send me the report when you get a chance? I need it before Friday. Thanks.</p></div>
+<div class="box"><p class="said">“um so I think we should uh meet on Tuesday no wait Wednesday at three pm to go over the budget”</p>
+<p><b>A:</b> We should meet on Wednesday at 3:00 PM to go over the budget.</p>
+<p><b>B:</b> I think we should meet on Wednesday at 3 PM to go over the budget.</p></div>
+<div class="box"><p class="said">“remind me to buy milk eggs and bread oh and also scratch the bread we have some”</p>
+<p><b>A:</b> Remind me to buy milk, eggs, and bread. Also, scratch the bread.</p>
+<p><b>B:</b> Remind me to buy milk, eggs and bread. Oh, and also, scratch the bread, we have some.</p></div>
+</body></html>

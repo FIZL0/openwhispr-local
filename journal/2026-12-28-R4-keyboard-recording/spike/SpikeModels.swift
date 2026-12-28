@@ -89,6 +89,16 @@ enum SpikeModels {
         SpikeLog.write("fm in \(seconds(start)): \(reply.replacingOccurrences(of: "\n", with: "\\n"))")
       } catch { SpikeLog.write("fm FAILED after \(seconds(start)): \(error)") }
     }
+    // The same samples with the app's full cleanup prompt (the one a general model gets).
+    for sample in samples {
+      let start = Date()
+      let prompt = CleanupPrompt.remote(sample, model: nil, language: "en", words: [], customPrompt: nil)
+      do {
+        let session = LanguageModelSession(instructions: prompt.system)
+        let reply = try await session.respond(to: prompt.parts[0].user, options: GenerationOptions(temperature: 0, maximumResponseTokens: 400)).content
+        SpikeLog.write("fmFull in \(seconds(start)): \(reply.replacingOccurrences(of: "\n", with: "\\n"))")
+      } catch { SpikeLog.write("fmFull FAILED after \(seconds(start)): \(error)") }
+    }
   }
 
   // MARK: - Text Edit

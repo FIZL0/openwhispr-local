@@ -22,7 +22,7 @@ final class KeyboardViewController: UIInputViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     SpikeLog.write("viewDidLoad")
-    let names = [["Rec", "Cold", "Stop", "Mem"], ["Speech", "SpeechRec", "SpeechDL", "FM"], ["Ribbon", "TE08", "TE08small", "TE08gpu"], ["TE2", "Next", "Info", "Clear"]]
+    let names = [["Rec", "Cold", "Stop", "Mem", "Hand"], ["Speech", "SpeechRec", "SpeechDL", "FM"], ["Ribbon", "TE08", "TE08small", "TE08gpu"], ["TE2", "Next", "Info", "Clear"]]
     let stack = UIStackView()
     stack.axis = .vertical
     stack.spacing = 4
@@ -106,6 +106,7 @@ final class KeyboardViewController: UIInputViewController {
     case "Cold": record(cold: true)
     case "Stop": stop()
     case "Mem": say("mem")
+    case "Hand": handOver()
     case "Next": advanceToNextInputMode()
     case "Clear": try? FileManager.default.removeItem(at: SpikeLog.url); say("cleared")
     case "Speech":
@@ -123,6 +124,15 @@ final class KeyboardViewController: UIInputViewController {
     case "Info": say("pid \(getpid()) limit=\(SpikeLog.footprint + os_proc_available_memory() / 1_048_576) MB ram=\(ProcessInfo.processInfo.physicalMemory / 1_048_576) MB")
     default: break
     }
+  }
+
+  private func handOver() {
+    var responder: UIResponder? = self
+    while let current = responder, !(current is UIApplication) { responder = current.next }
+    guard let application = responder as? UIApplication,
+          let url = URL(string: "openwhisprlocal://spikeclean?at=\(pressedAt.timeIntervalSince1970)") else { return say("hand: no application") }
+    say("hand over…")
+    application.open(url, options: [:]) { didOpen in SpikeLog.write("hand: open returned \(didOpen)") }
   }
 
   private func textEdit(_ model: String, gpu: Bool, context: Int, batch: Int, guess: Int, label: String) {
