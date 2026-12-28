@@ -39,15 +39,21 @@ done
 [ -n "$out" ] || out=$root/ios/build/device-test/$(date +%Y%m%d-%H%M%S)
 mkdir -p "$out"
 [ -z "$(ls -A "$out")" ] || fail "$out is not empty: an old log or picture there could pass for this run's"
-# The lock's owner. Prefixed: iFizBox's own tasks have the same ids, and its ui-release.sh frees locks by id.
+# The lock's owner. Prefixed: iFizBox's own tasks have the same ids, and its ui-release.sh frees locks by id. With this
+# run's process ID: the rig lets an owner in twice, so two runs on one branch would share the device.
 branch=$(git -C "$root" rev-parse --abbrev-ref HEAD)
-me=owl-${branch#task/}
+me=owl-${branch#task/}-$$
 if [ $device = iphone ]; then rig=$rigs/ui-15.sh; else rig=$rigs/ui-sim.sh; fi
 
 # --- for a --then file ---------------------------------------------------------------------------------------------
 ui() { sh "$rig" "$me" "$@"; }                        # iFizBox's own commands: ui tap X Y, ui open URL, ui home …
-wda() { python3 -I "$root/tools/wda.py" "$@"; }       # by name, the test iPhone only: wda tap "name == 'Allow'" …
-ios15() { (cd "${IFIZBOX_15_RIG:-$HOME/.local/share/ifizbox-rig}" && ios --udid="${IFIZBOX_15_UDID:-00008130-0018450C3661001C}" "$@"); }
+# Without AGENT_SLOT: iFizBox's ui-release.sh frees a lock that names its slot number, and slots count from 1 there too.
+lock() { env -u AGENT_SLOT sh "$rig" lock "$me"; }
+# `ui` commands check the lock themselves; what goes past them asks here. Locking again is the check: it fails when
+# another run has the device, and keeps our lock from going stale in a long wait.
+still_ours() { lock 2>/dev/null || { say "another run has the device's lock now" >&2; exit 1; }; }
+wda() { still_ours; python3 -I "$root/tools/wda.py" "$@"; }  # by name, the test iPhone only: wda tap "name == 'Allow'" …
+ios15() { still_ours; (cd "${IFIZBOX_15_RIG:-$HOME/.local/share/ifizbox-rig}" && ios --udid="${IFIZBOX_15_UDID:-00008130-0018450C3661001C}" "$@"); }
 shot() {  # shot NAME: a screenshot in the output folder
   if [ $device = iphone ]; then ios15 screenshot --output="$out/$1.png" >/dev/null 2>&1; else ui shot "$out/$1.png" >/dev/null; fi
   say "screenshot $out/$1.png"
@@ -103,6 +109,11 @@ finish() {
   code=$?
   trap - EXIT
   set +e
+  if ! lock 2>/dev/null; then  # touch nothing: another run is using it
+    say "FAILED: lost the device's lock during the test, so nothing was cleaned up" >&2
+    [ $code != 0 ] || code=1
+    exit $code
+  fi
   if [ $installed = 1 ]; then
     [ $code = 0 ] || { shot failed; ui source >"$out/failed.xml"; }
     app_log
@@ -116,8 +127,7 @@ finish() {
 }
 take_lock() {
   local end=$((SECONDS + ${OWL_DEVICE_WAIT:-2400})) told=''
-  # Without AGENT_SLOT: iFizBox's ui-release.sh frees a lock that names its slot number, and slots count from 1 there too.
-  until env -u AGENT_SLOT sh "$rig" lock "$me" 2>"$out/lock.log"; do
+  until lock 2>"$out/lock.log"; do
     [ $SECONDS -lt $end ] || { cat "$out/lock.log" >&2; exit 75; }
     [ -n "$told" ] || { say "waiting: $(cat "$out/lock.log")"; told=1; }
     sleep 15

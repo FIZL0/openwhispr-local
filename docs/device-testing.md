@@ -31,7 +31,9 @@ stayed busy for `OWL_DEVICE_WAIT` seconds (default 2400); 130 the run was interr
 
 The build runs first, so the phone is locked only while it is used. The script takes the phone's lock through
 iFizBox's `ui-15.sh` (`ui-sim.sh` in the simulator). If another run has it, the script waits, up to
-`OWL_DEVICE_WAIT` seconds, and says "waiting" once. The lock is given back however the run ends.
+`OWL_DEVICE_WAIT` seconds, and says "waiting" once. Each run has its own lock name, so a second run from the same
+worktree waits too. A run that finds another run has the lock stops, touches nothing more and cleans nothing up (exit 1).
+The lock is given back however the run ends, unless another run has taken it.
 
 Output: each run writes to its own folder. The script stops when the folder is not empty, so an old picture cannot
 pass for this run. In the folder:
@@ -203,11 +205,15 @@ Other apps signed with the same profile can have the same group, so these rules 
   tap Keyboards.
 - Settings' own search field moves and is unreliable as a test field. The test app has "Try the keyboard" instead.
 - Removing the app removes its dictation keyboard from the list.
-- A silent stretch of over 30 minutes with no `ui` command makes the lock stale.
-- The lock is taken without `AGENT_SLOT`, and as `owl-<ID>`, where ID is the branch name after `task/`. iFizBox's
-  `ui-release.sh` frees locks by slot number and by task ID. Without `AGENT_SLOT` a slot number cannot match, and the
-  `owl-` prefix keeps the task ID from matching iFizBox's own tasks. This is the likely cause of the T1 lock vanishing
-  twice (not confirmed).
+- A silent stretch of over 30 minutes with no `ui`, `wda` or `ios15` command makes the lock stale.
+- The lock is taken without `AGENT_SLOT`, and as `owl-<ID>-<process ID>`, where ID is the branch name after `task/`.
+  iFizBox's `ui-release.sh` frees locks by slot number and by task ID. Without `AGENT_SLOT` a slot number cannot match,
+  and the `owl-` prefix keeps the task ID from matching iFizBox's own tasks: the likely cause of the T1 lock vanishing
+  twice (not confirmed). The process ID is there because `ui-15.sh` lets the same name in twice, and the first run to
+  end freed it under the other.
+- A run killed outright (`kill -9`) leaves its lock until it is stale (30 minutes), and the next run waits for that. To
+  free it sooner, only when that process is gone:
+  `sh ~/repos/iFizBox/tools/ui-15.sh unlock owl-<ID>-<process ID>` (the "waiting" line shows the name).
 - Never put files in the App Group with `ios file push`: the folders it makes belong to root, and the app cannot
   delete them or write in them. Let the app make its own files. (`ios fsync --app=...` into the app's Documents is
   fine.)
