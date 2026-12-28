@@ -1,0 +1,2 @@
+2026-12-28 07:04:31.582 cleanup: 64+563 prompt tokens in 2.70 s, 544 reply tokens in 22.24 s (418 steps, 126 of 194 guesses right)
+2026-12-28 07:04:31.589 dictation polished | 162.8 s of sound, 155.9 s of speech | 472 words | gate 0.15 s, transcribe 1.31 s, clean up 24.95 s | text 26.41 s after stop | voice model | memory 443 MB, 2933 MB free

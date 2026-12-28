@@ -1,9 +1,8 @@
 # B2: guesses go on through a long dictation
 
 With "Clean up while I talk" off, a 160 s dictation now takes 17.9 s from Stop to text on the Test iPhone (iPhone 15 Pro),
-instead of 26 s. The cause was in `Guesser.swift`, and the fix is there too. The setting is F18
-(`journal/2026-12-28-F18-clean-up-while-talking/journal.md`). The "before" run is F18a's, from the same day
-(`journal/2026-12-28-F18a-clean-up-while-talking-on-iphone/journal.md`).
+instead of 26.4 s, with the same text. The cause was in `Guesser.swift`, and the fix is there too. The setting is F18
+(`journal/2026-12-28-F18-clean-up-while-talking/journal.md`); F18a timed it and found this bug.
 
 ## Cause
 
@@ -49,39 +48,37 @@ The first version of the long transcript test also passed on the old code. It le
 
 ## iPhone
 
-Setting off, about 160 s, two rounds. The "before" is F18a's run from the same day. It was not measured again: nothing
-under `ios/` changed between F18a and this task (`git diff` is empty), and the wav and the script were the same.
+Before the fix: main's `Guesser.swift` in an otherwise equal build, one round. After: two rounds. Same wav, same script.
 
-| about 160 s, setting off   | Before             | After              |
-|----------------------------|--------------------|--------------------|
-| Stop to text, round 1 / 2  | 26.23 / 26.71 s    | 17.87 / 17.87 s    |
-| Steps                      | 421                | 73                 |
-| Guesses right              | 124 of 194         | 471 of 549         |
-| Reply tokens               | 545                | 544                |
-| Time of the reply          | about 22 s         | 13.61 / 13.84 s    |
+| about 160 s, setting off | Before (main) | After, round 1 / 2 |
+|--------------------------|---------------|--------------------|
+| Stop to text             | 26.41 s       | 17.87 / 17.87 s    |
+| Steps                    | 418           | 73 / 73            |
+| Guesses right            | 126 of 194    | 471 of 549, both   |
+| Reply tokens             | 544           | 544 / 544          |
+| Time of the reply        | 22.24 s       | 13.61 / 13.84 s    |
 
-With the setting on, after the fix, round 1 took 0.85 s from Stop to text (before: 0.89 / 0.83 s).
+F18a's run had 26.23 / 26.71 s and 421 steps. With the setting on, Stop to text is 0.87 s before and 0.85 s after (round 1).
 
 Command: `ROUNDS="1 2" MARKS="160.8" tools/device-test.sh --no-build --then journal/2026-12-28-F18-clean-up-while-talking/iphone.sh`,
-after `ios/build.sh --device` with `OWL_TEST_WAV=talk.wav`. The Test iPhone was cleaned up after.
+after `ios/build.sh --device` with `OWL_TEST_WAV=talk.wav` (`ROUNDS=1` for the before run). The runs passed, which
+includes removing the app from the Test iPhone.
 
 What is left of the time: checking a guess still costs per token, so the reply does not get as fast as the step count
 falls. This is an inference from the timings (73 steps in 13.6 s), not measured.
 
 ## Texts
 
-The texts of round 1 and round 2 are identical (`ios/build/device-test/b2-after/text-off-160-1.txt` and
-`text-off-160-2.txt`). Compared with F18a's `text-off-160-1.txt`, they differ in 7 places:
+The text before and after the fix is the same, byte for byte, with the setting off and on. The fix changes only the speed.
+It differs from F18a's text in 7 small places ("gets out" / "gets there", "the Dodd" / "the dog"). Main's code gives those
+too with this wav, so they come from the sound: this `talk.wav` is most likely not the exact file F18a used.
 
-- "gets out at 3" -> "gets there at 3"
-- "rained the whole week" -> "rained a whole week"
-- "the Dodd can stay" -> "the dog can stay"
-- "And please do not" -> "Please do not"
-- "in this shed, right behind" -> "in the shed right behind"
-- "same. One" -> "same, one"
-- "to the station we need" -> "to the station, we need"
+## Failed on the way
 
-The guesses should change only the speed, not the text. The cause of these differences was not looked into.
+- F18a's times were first taken as the "before". The different words showed that the sound was not the same, so main's
+  code was timed again with this wav.
+- That run failed twice before any dictation: WebDriverAgent closed the connection, at a different step each time. The
+  third try passed.
 
 ## Why F18 missed it
 
@@ -97,5 +94,5 @@ no pair stands twice.
 
 ## Files
 
-- `log-off-160.txt`: the log lines of both rounds.
-- `text-off-160-1.txt`: the text of round 1.
+- `log-off-160.txt`: the log lines of both rounds after the fix. `log-off-160-before.txt`: those of main's code.
+- `text-off-160-1.txt`: the text, the same before and after.
