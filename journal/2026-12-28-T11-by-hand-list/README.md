@@ -9,7 +9,7 @@ T11 lands.
 
 | Check (shortened) | Now | Why |
 |---|---|---|
-| F13 real URL, email and name fields | Dropped | Run here, passed. |
+| F13 real URL, email and name fields | Dropped | Run here: spaces and capitals are right. One "?" is missing, most likely not heard (below). |
 | F6 summary by a cleanup server from the phone | Dropped | Run here, passed. |
 | F16 memory warning and damaged Ribbon 1 | Memory warning half run here, passed; damaged half filed as T13 | The damaged half could not run here: the file is in the App Group, which nothing on this machine can delete from. A person cannot do it by hand either. |
 | B1 real phone call | Merged into F8 | The same check. |
@@ -39,8 +39,9 @@ over https with Tailscale for that run only, then runs `tools/device-test.sh --t
     space.
   - Plain field: one space, sentence capitals.
   - In the name field the last value the page reported lacks the final "?"; the screenshot agrees. The other fields
-    have it. The cause was not looked into. The wav is cut at a different place in each dictation, so the transcript
-    can differ.
+    have it. `InsertionFormatter`, read for this, keeps every character there and only
+    changes capitals. That dictation was also the longest cut of the wav (9.3 s, the others 9.1 to 9.2 s), so the speech
+    model most likely heard an unfinished sentence. The app's log has no text, so this is not proven.
 - **Memory warning** (`f16-again.sh`, which runs F16's `iphone.sh`; excerpt in `memory-warning-log.txt`):
   - An idle warning dropped Text Edit 0.8B and Ribbon 1 (memory 326 MB to 179 MB).
   - A dictation 30 s later gave the raw text 0.50 s after stop ("Cleanup failed. Inserted the raw text."). One after
