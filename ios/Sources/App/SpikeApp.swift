@@ -4,7 +4,9 @@ import UIKit
 @main
 struct SpikeApp: App {
   var body: some Scene {
-    WindowGroup { SpikeView(log: SpikeLog.shared).onOpenURL { DictationSession.shared.open($0) } }
+    WindowGroup {
+      SpikeView(log: SpikeLog.shared).modifier(SwipeBackCover()).onOpenURL { DictationSession.shared.open($0) }
+    }
   }
 
   init() {

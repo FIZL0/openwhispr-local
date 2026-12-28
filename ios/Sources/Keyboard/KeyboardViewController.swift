@@ -24,6 +24,7 @@ final class KeyboardViewController: UIInputViewController {
   private var waveformCenter: NSLayoutConstraint?
 
   private var machine = DictationStateMachine()
+  private let hostFinder = HostFinder()
   private var ticker: Timer?
   private let buzz = UIImpactFeedbackGenerator(style: .medium)
 
@@ -50,11 +51,15 @@ final class KeyboardViewController: UIInputViewController {
       UIAccessibility.post(notification: .announcement, argument: error.message)
     }
     remote.insert = { [weak self] in self?.insert($0) }
-    remote.openApp = { [weak self] in self?.open(SessionLink.url, then: $0) }
+    remote.openApp = { [weak self] done in
+      guard let self else { return }
+      self.open(SessionLink.url(from: self.hostFinder.host(of: self)), then: done)
+    }
   }
 
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+    hostFinder.keyboardAppears()
     // The app may have changed them meanwhile.
     refreshPickers()
     machine.appear()
@@ -65,6 +70,12 @@ final class KeyboardViewController: UIInputViewController {
     super.viewDidAppear(animated)
     // Not before: a waiting text needs the text in front of the cursor, which arrives with the keyboard.
     remote.appear()
+    hostFinder.look()
+  }
+
+  override func textDidChange(_ textInput: UITextInput?) {
+    super.textDidChange(textInput)
+    hostFinder.look()
   }
 
   override func viewWillDisappear(_ animated: Bool) {
@@ -114,10 +125,10 @@ final class KeyboardViewController: UIInputViewController {
   // MARK: - The text
 
   private func insert(_ results: [PendingResult]) {
-    let context = textDocumentProxy.documentContextBeforeInput
-    let text = TextInsertion.joined(results.map(\.text), after: context)
+    let field = InsertionFormatter.Field(textDocumentProxy)
+    let text = InsertionFormatter.format(results.map(\.text), in: field)
     textDocumentProxy.insertText(text)
-    machine.inserted(.init(text: text, raw: TextInsertion.joined(results.map(\.raw), after: context)), now: Date())
+    machine.inserted(.init(text: text, raw: InsertionFormatter.format(results.map(\.raw), in: field)), now: Date())
     refresh()
   }
 
@@ -439,5 +450,19 @@ final class KeyboardViewController: UIInputViewController {
     let stack = UIStackView(arrangedSubviews: views)
     stack.spacing = 8
     return stack
+  }
+}
+
+private extension InsertionFormatter.Field {
+  init(_ proxy: UITextDocumentProxy) {
+    self.init(before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput)
+    if proxy.keyboardType == .URL || proxy.textContentType == .URL { kind = .url }
+    if proxy.keyboardType == .emailAddress || proxy.textContentType == .emailAddress { kind = .email }
+    switch proxy.autocapitalizationType ?? .sentences {
+    case .none: capitalization = .none
+    case .words: capitalization = .words
+    case .allCharacters: capitalization = .allCharacters
+    default: capitalization = .sentences
+    }
   }
 }

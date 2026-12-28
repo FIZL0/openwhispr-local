@@ -51,10 +51,12 @@ struct SettingsView: View {
         Picker(selection: form.binding(\.idleTimeout)) {
           ForEach(timeouts, id: \.self) { Text(Self.name(ofTimeout: $0)).tag($0) }
         } label: { Label("Stop listening after", systemImage: "timer") }
+        Toggle(isOn: form.binding(\.returnsToHost)) { Label("Go back by itself", systemImage: "arrow.uturn.backward") }
+          .accessibilityIdentifier("returnsToHost")
       } header: {
         Text("Dictation")
       } footer: {
-        Text("Raw inserts the words as they were heard. Polished cleans them up first. The keyboard can change the language and the mode too.\n\nAfter a dictation the app stays ready for the next one, with the microphone on, until none has come for this long.")
+        Text("Raw inserts the words as they were heard. Polished cleans them up first. The keyboard can change the language and the mode too.\n\nAfter a dictation the app stays ready for the next one, with the microphone on, until none has come for this long.\n\nThe first dictation opens this app to turn the microphone on. Go back by itself then returns you to the app you were in, when that app is one it knows.")
       }
       Section("Cleanup") {
         NavigationLink { PromptView() } label: {

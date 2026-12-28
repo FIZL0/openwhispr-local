@@ -215,3 +215,5 @@ Other apps signed with the same profile can have the same group, so these rules 
 - A haptic can be checked without a hand, from the phone's system log. Use the real microphone, not the test
   input. Look for `muteHaptics: [doMute: 1`, since iOS logs `played feedback` for a muted haptic too. The example
   script is `journal/2026-12-28-T8-haptic-on-iphone/haptic-test.sh`.
+- iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. The script
+  taps Allow before it reads the app's first screen.
