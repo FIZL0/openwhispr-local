@@ -13,17 +13,16 @@ final class KeyboardViewController: UIInputViewController {
   private let languageButton = UIButton(type: .system)
   private let modePicker = UISegmentedControl()
   private let waveform = WaveformView()
-  private let message = UILabel()
-  private let listening = UILabel()
-  private let sideButton = UIButton(type: .system)
-  private let dictateButton = UIButton(type: .system)
+  private let message = FadingStack()
+  private let sideButton = FadingButton()
+  private let dictateButton = FadingButton()
   private let globe = KeyboardKey(symbol: "globe", name: "Next keyboard")
 
   private var languageList: LanguageList?
   private var panelBottom: NSLayoutConstraint?
-  private var waveformCenter: NSLayoutConstraint?
 
   private var machine = DictationStateMachine()
+  private var said: String?
   private let hostFinder = HostFinder()
   private var ticker: Timer?
   private let buzz = UIImpactFeedbackGenerator(style: .medium)
@@ -63,7 +62,7 @@ final class KeyboardViewController: UIInputViewController {
     // The app may have changed them meanwhile.
     refreshPickers()
     machine.appear()
-    refresh()
+    refresh(animated: false)
   }
 
   override func viewDidAppear(_ animated: Bool) {
@@ -98,7 +97,7 @@ final class KeyboardViewController: UIInputViewController {
     case .openSettings:
       remote.forgetError()  // back from Settings it may be allowed
       openSettings()
-    case .dictate, .retry, .cancel, .stop:
+    case .dictate, .retry, .stop:
       machine.clearMessages()
       remote.tapDictate()
       refresh()
@@ -188,26 +187,24 @@ final class KeyboardViewController: UIInputViewController {
 
   // MARK: - What it shows
 
-  private func refresh() {
+  /// Everything keeps its place and size: only words, colours and what is visible change.
+  private func refresh(animated: Bool = true) {
     machine.hasFullAccess = hasFullAccess
-    let isResting = machine.phase == .resting
-    languageButton.isEnabled = isResting
-    modePicker.isEnabled = isResting
+    letPick(machine.canPick)
 
-    let state = machine.state
-    let isListening = state == .listening
-    showMain(machine.mainButton, isLive: isListening)
-    showSide(machine.sideButton)
+    let isListening = machine.state == .listening
+    showMain(machine.mainButton, isLive: isListening, animated: animated)
+    showSide(machine.sideButton, animated: animated)
 
-    // While it listens the words are small, above the waveform; else they take its place.
-    let text = isListening ? nil : machine.message
-    message.text = text
-    message.isHidden = text == nil
-    listening.text = isListening ? machine.message : nil
-    waveform.isHidden = text != nil
-    waveformCenter?.constant = isListening ? 6 : 0
-    waveform.color = isListening ? KeyboardColor.live : UIColor(white: 1, alpha: 0.3)
-    waveform.levels = isListening ? remote.levels : []
+    let text = machine.message
+    message.show(text, animated: animated) { messageLabel(text) }
+    let alpha: CGFloat = text == nil ? 1 : 0
+    if waveform.alpha != alpha { Fade.run(animated: animated) { self.waveform.alpha = alpha } }
+    if text == nil {  // else it fades out as it was
+      waveform.color = isListening ? KeyboardColor.live : UIColor(white: 1, alpha: 0.3)
+      waveform.levels = isListening ? remote.levels : []
+    }
+    sayAloud(machine.spoken)
 
     if !machine.needsTime {
       ticker?.invalidate()
@@ -224,48 +221,49 @@ final class KeyboardViewController: UIInputViewController {
     if machine.state != before || !machine.needsTime { refresh() }
   }
 
-  private func showMain(_ button: DictationStateMachine.Button?, isLive: Bool) {
-    var pill = UIButton.Configuration.filled()
-    pill.cornerStyle = .capsule
-    pill.imagePadding = 5
-    pill.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
-    pill.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
-    pill.titleLineBreakMode = .byTruncatingTail
-    var color = KeyboardColor.accent
+  private func showMain(_ button: DictationStateMachine.Button?, isLive: Bool, animated: Bool) {
+    var face: FadingButton.Face
     switch button {
-    case .dictate: (pill.title, pill.image) = ("Dictate", UIImage(systemName: "mic.fill"))
-    case .retry: (pill.title, pill.image) = ("Retry", UIImage(systemName: "arrow.clockwise"))
-    case .openSettings: pill.title = "Open Settings"
-    case .cancel: (pill.title, pill.image, color) = ("Cancel", UIImage(systemName: "xmark"), KeyboardColor.key)
+    case .dictate: face = .init(title: "Dictate", symbol: "mic.fill")
+    case .retry: face = .init(title: "Retry", symbol: "arrow.clockwise")
+    case .openSettings: face = .init(title: "Open Settings")
     case .stop:
-      (pill.title, pill.image) = ("Stop", UIImage(systemName: "stop.fill"))
-      color = isLive ? KeyboardColor.live : KeyboardColor.key
-    case .discard, .undo, nil:
-      pill.showsActivityIndicator = true
-      color = KeyboardColor.key
+      // Brighter only once the microphone is heard, so that it never looks on too early.
+      face = .init(title: "Stop", symbol: "stop.fill", color: isLive ? KeyboardColor.live : KeyboardColor.accent)
+    case .discard, .undo, nil: face = .init(color: KeyboardColor.key, name: machine.message)
     }
-    pill.baseBackgroundColor = color
-    pill.baseForegroundColor = color == KeyboardColor.key ? .white : KeyboardColor.panel
-    dictateButton.configuration = pill
+    dictateButton.show(face, animated: animated)
     dictateButton.isEnabled = button != nil
-    dictateButton.accessibilityLabel = pill.title ?? machine.message
+    dictateButton.accessibilityValue = machine.spoken
   }
 
-  private func showSide(_ button: DictationStateMachine.Button?) {
-    sideButton.isHidden = button == nil
-    guard let button else {
-      sideButton.configuration = nil  // so that it takes no room
-      return
+  private func showSide(_ button: DictationStateMachine.Button?, animated: Bool) {
+    switch button {
+    case .undo: sideButton.show(.init(title: "Undo", color: KeyboardColor.key), animated: animated)
+    case .discard:
+      sideButton.show(.init(symbol: "xmark", color: KeyboardColor.key, name: "Discard"), animated: animated)
+    default: sideButton.show(nil, animated: animated)
     }
-    var side = UIButton.Configuration.filled()
-    side.cornerStyle = .capsule
-    side.baseBackgroundColor = KeyboardColor.key
-    side.baseForegroundColor = .white
-    side.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
-    side.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
-    if button == .undo { side.title = "Undo" } else { side.image = UIImage(systemName: "xmark") }
-    sideButton.configuration = side
-    sideButton.accessibilityLabel = button == .undo ? "Undo" : "Discard"
+  }
+
+  private func messageLabel(_ text: String?) -> UILabel {
+    let label = UILabel()
+    label.text = text
+    label.font = .systemFont(ofSize: 13)
+    label.textColor = KeyboardColor.secondaryText
+    label.numberOfLines = 3
+    label.adjustsFontSizeToFitWidth = true
+    label.minimumScaleFactor = 0.8
+    return label
+  }
+
+  private func sayAloud(_ text: String?) {
+    guard text != said else { return }
+    said = text
+    guard let text else { return }
+    // After what VoiceOver is saying: the tap has just changed the name of the button it is on.
+    let queued = NSAttributedString(string: text, attributes: [.accessibilitySpeechQueueAnnouncement: true])
+    UIAccessibility.post(notification: .announcement, argument: queued)
   }
 
   private func show(hint text: String) {
@@ -275,6 +273,18 @@ final class KeyboardViewController: UIInputViewController {
   }
 
   // MARK: - The pickers
+
+  /// During a dictation they look the same but take no taps, and VoiceOver says that they are dimmed.
+  private func letPick(_ can: Bool) {
+    languageButton.isUserInteractionEnabled = can
+    languageButton.accessibilityTraits = can ? .button : [.button, .notEnabled]
+    modePicker.isUserInteractionEnabled = can
+    // Its two halves are elements of their own, which know nothing of the picker's traits: it speaks for them.
+    modePicker.isAccessibilityElement = !can
+    modePicker.accessibilityLabel = can ? nil : "Mode"
+    modePicker.accessibilityValue = can ? nil : modePicker.titleForSegment(at: max(0, modePicker.selectedSegmentIndex))
+    modePicker.accessibilityTraits = can ? .none : [.button, .notEnabled]
+  }
 
   private func refreshPickers() {
     modePicker.selectedSegmentIndex = DictationMode.allCases.firstIndex(of: settings.mode) ?? 0
@@ -360,32 +370,18 @@ final class KeyboardViewController: UIInputViewController {
     spacer.setContentHuggingPriority(.init(1), for: .horizontal)
     let top = row([icon, languageButton, spacer, modePicker])
 
-    message.font = .systemFont(ofSize: 14)
-    message.textColor = KeyboardColor.secondaryText
-    message.numberOfLines = 2
-    message.adjustsFontSizeToFitWidth = true
-    message.minimumScaleFactor = 0.8
-    listening.font = .systemFont(ofSize: 11, weight: .medium)
-    listening.textColor = KeyboardColor.live
+    message.isUserInteractionEnabled = false
     dictateButton.addAction(UIAction { [weak self] _ in self?.tapMain() }, for: .touchUpInside)
     sideButton.addAction(UIAction { [weak self] _ in self?.tapSide() }, for: .touchUpInside)
-    for button in [dictateButton, sideButton] {
-      button.setContentHuggingPriority(.required, for: .horizontal)
-      button.setContentCompressionResistancePriority(.required, for: .horizontal)
-    }
-    message.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     let buttons = row([sideButton, dictateButton])
     let strip = UIView()
     strip.backgroundColor = KeyboardColor.strip
     strip.layer.cornerRadius = 14
     strip.layer.cornerCurve = .continuous
-    for part in [waveform, listening, message, buttons] {
+    for part in [waveform, message, buttons] {
       part.translatesAutoresizingMaskIntoConstraints = false
       strip.addSubview(part)
     }
-
-    let waveformCenter = waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor)
-    self.waveformCenter = waveformCenter
 
     globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
     let marks = [
@@ -424,18 +420,18 @@ final class KeyboardViewController: UIInputViewController {
       strip.heightAnchor.constraint(equalToConstant: 60),
       waveform.leadingAnchor.constraint(equalTo: strip.leadingAnchor, constant: 14),
       waveform.trailingAnchor.constraint(equalTo: buttons.leadingAnchor, constant: -12),
-      waveformCenter,
+      waveform.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
       waveform.heightAnchor.constraint(equalToConstant: 32),
       message.leadingAnchor.constraint(equalTo: waveform.leadingAnchor),
       message.trailingAnchor.constraint(equalTo: waveform.trailingAnchor),
-      message.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-      listening.leadingAnchor.constraint(equalTo: waveform.leadingAnchor),
-      listening.topAnchor.constraint(equalTo: strip.topAnchor, constant: 5),
+      message.topAnchor.constraint(equalTo: strip.topAnchor, constant: 4),
+      message.bottomAnchor.constraint(equalTo: strip.bottomAnchor, constant: -4),
       buttons.trailingAnchor.constraint(equalTo: strip.trailingAnchor, constant: -8),
       buttons.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
       buttons.heightAnchor.constraint(equalToConstant: 44),
-      dictateButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 116),
-      sideButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 44),
+      // Wide enough for the longest words, Open Settings. The side button's room stays when there is none.
+      dictateButton.widthAnchor.constraint(equalToConstant: 124),
+      sideButton.widthAnchor.constraint(equalToConstant: 52),
 
       keys.heightAnchor.constraint(equalToConstant: 44),
       delete.widthAnchor.constraint(equalToConstant: 42),

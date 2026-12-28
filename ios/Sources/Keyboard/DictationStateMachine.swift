@@ -20,7 +20,7 @@ struct DictationStateMachine {
     case microphoneBusy(String)
   }
 
-  enum Button: Equatable { case dictate, cancel, stop, discard, undo, openSettings, retry }
+  enum Button: Equatable { case dictate, stop, discard, undo, openSettings, retry }
 
   /// What was put in the field, and what was heard.
   struct Insertion: Equatable {
@@ -140,11 +140,10 @@ struct DictationStateMachine {
     }
   }
 
+  /// The words in place of the waveform; nil while the waveform shows.
   var message: String? {
     switch state {
-    case .ready: return nil
-    case .starting: return "Starting…"
-    case .listening: return "Listening…"
+    case .ready, .starting, .listening: return nil
     case .processing(let isSlow): return isSlow ? "Taking longer than usual…" : "Processing…"
     case .canUndo: return "Go back to the words as heard?"
     case .hint(let text), .microphoneDenied(let text), .microphoneBusy(let text): return text
@@ -152,17 +151,29 @@ struct DictationStateMachine {
     }
   }
 
+  /// What only VoiceOver says: on screen the Stop button and the waveform show it.
+  var spoken: String? {
+    switch state {
+    case .starting: return "Starting…"
+    case .listening: return "Listening…"
+    default: return nil
+    }
+  }
+
+  /// The language and the mode stay as they are during a dictation.
+  var canPick: Bool { phase == .resting }
+
   /// The large button; nil while there is nothing to do but wait.
   var mainButton: Button? {
-    // Before its sound comes in, a recording is stopped like any other: what was said is still inserted.
-    if case .recording = phase { return .stop }
     if phase == .resting, !hasFullAccess { return .openSettings }
     switch state {
-    case .starting: return .cancel
+    // Stop from the tap on, so that the button changes once. Before the app records, it takes the request back. After
+    // that, also before sound comes in, what was said is still inserted.
+    case .starting, .listening: return .stop
     case .processing: return nil
     case .microphoneDenied: return .openSettings
     case .microphoneBusy: return .retry
-    case .ready, .canUndo, .hint, .listening, .needsFullAccess: return .dictate
+    case .ready, .canUndo, .hint, .needsFullAccess: return .dictate
     }
   }
 
