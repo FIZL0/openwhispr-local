@@ -183,7 +183,7 @@ private final class KeyBalloon: UIView {
     layer.shadowOffset = CGSize(width: 0, height: 2)
     let label = UILabel(frame: bounds)
     label.text = mark
-    label.font = .systemFont(ofSize: 35)
+    label.font = .systemFont(ofSize: 36, weight: .medium)
     label.textColor = KeyboardColor.text
     label.textAlignment = .center
     addSubview(label)

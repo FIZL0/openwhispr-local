@@ -43,11 +43,11 @@ for look in light dark; do
   field; wda key Raw; sleep 1
   wda key Dictate; sleep 2; shot ours-$look-listening
   wda keyat Stop >"$out/at.txt"; read -r x y <"$out/at.txt"
-  ui tap "$(printf '%.0f' "$(bc <<<"$x * 3")")" "$(printf '%.0f' "$(bc <<<"$y * 3")")"
-  for n in 1 2 3 4; do shot ours-$look-stopped-$n; done
+  ui tap $(python3 -c "print(round($x * 3), round($y * 3))")
+  for n in 1 2 3 4 5; do shot ours-$look-stopped-$n; done
 done
 wda look light
-open_app -testDarkKeyboard; field; shot ours-dark-in-light
+open_app -testDarkKeyboard; wda tap "name == 'darkField'"; use_keyboard; sleep 1; shot ours-dark-in-light
 pick_keyboard English; sleep 2; shot apple-dark-in-light
 kill $forward 2>/dev/null || true
 wda look dark

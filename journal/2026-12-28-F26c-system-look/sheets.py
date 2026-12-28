@@ -27,5 +27,5 @@ def sheet(name, rows):
 
 for look in ("light", "dark"):
     sheet(look, [(f"ours-{look}{s}", f"apple-{look}{s}") for s in ("", "-question", "-space", "-delete")])
-    sheet(look + "-states", [(f"ours-{look}-languages", f"ours-{look}-listening"), (f"ours-{look}-stopped-1", f"ours-{look}-stopped-4")])
+    sheet(look + "-states", [(f"ours-{look}-languages", f"ours-{look}-listening"), (f"ours-{look}-stopped-1", f"ours-{look}-stopped-5")])
 sheet("dark-in-light", [("ours-dark-in-light", "apple-dark-in-light")])

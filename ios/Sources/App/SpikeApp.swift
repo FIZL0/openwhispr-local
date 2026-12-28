@@ -11,17 +11,6 @@ struct SpikeApp: App {
 
   init() {
     TestInput.resetIfAsked()
-    // A test's text field that asks for a dark keyboard, whatever the iPhone's own look.
-    if TestInput.isTestBuild, ProcessInfo.processInfo.arguments.contains("-testDarkKeyboard") {
-      // SwiftUI sets its fields' keyboard itself, so it is changed once the field is in use.
-      NotificationCenter.default.addObserver(
-        forName: UITextField.textDidBeginEditingNotification, object: nil, queue: .main
-      ) { note in
-        guard let field = note.object as? UITextField else { return }
-        field.keyboardAppearance = .dark
-        field.reloadInputViews()
-      }
-    }
     _ = DictationSession.shared  // answers the keyboard from here on
     _ = MeetingRecorder.shared  // picks up a meeting that was cut off
     MeetingFinisher.shared.start()  // and speakers and summaries that are still to come
@@ -45,6 +34,7 @@ struct SpikeView: View {
         Section { NavigationLink("Meetings") { MeetingsView() }.accessibilityIdentifier("openMeetings") }
         Section("Try the keyboard") {
           TextField("Tap here, then switch to OpenWhispr Local", text: $tryText).accessibilityIdentifier("tryField")
+          if DarkKeyboardField.isAsked { DarkKeyboardField() }
         }
         Section { NavigationLink("Debug") { DebugView() } }
         Section("Linked") {
@@ -124,4 +114,20 @@ struct SpikeView: View {
       UIApplication.shared.isIdleTimerDisabled = false
     }
   }
+}
+
+/// For tests: a text field that asks for a dark keyboard, whatever the iPhone's own look (`-testDarkKeyboard`, test
+/// builds only). SwiftUI's fields can't ask.
+private struct DarkKeyboardField: UIViewRepresentable {
+  static let isAsked = TestInput.isTestBuild && ProcessInfo.processInfo.arguments.contains("-testDarkKeyboard")
+
+  func makeUIView(context: Context) -> UITextField {
+    let field = UITextField()
+    field.placeholder = "Dark keyboard"
+    field.keyboardAppearance = .dark
+    field.accessibilityIdentifier = "darkField"
+    return field
+  }
+
+  func updateUIView(_ field: UITextField, context: Context) {}
 }
