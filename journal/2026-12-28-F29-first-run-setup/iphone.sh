@@ -46,11 +46,16 @@ say "the keyboard"
 start; titled 'Add the keyboard'; shot i-keyboard
 next; sleep 3; shot j-settings-page
 wda tap "name == 'KEYBOARDS'" 5
-wda on "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'"
+# The keyboard alone first, and back: the step has to tick itself.
+wda on "type == 'XCUIElementTypeSwitch' AND name == '$app.keyboard'"; sleep 1
+ui launch $app; titled 'The keyboard is on'; shot k-keyboard-on
+wda tap "name == 'setupOther'"; sleep 3; shot k2-settings-again
+wda tap "name == 'KEYBOARDS'" 5 2>/dev/null || true  # Settings may still be on that page
 wda on "type == 'XCUIElementTypeSwitch' AND label CONTAINS 'Full Access'"
 wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 4 2>/dev/null || true
-sleep 1; ui launch $app; titled 'The keyboard is on'; shot k-keyboard-on
-next; sleep 2; shot l-waiting
+sleep 1; ui launch $app; sleep 3; shot l-after-full-access
+# iOS closes the app when Full Access changes: it then opens at the last step. If not, it is still at this one.
+if wda wait "label == 'The keyboard is on'" 2 2>/dev/null; then say "the app stayed open"; next; else say "iOS closed the app"; fi
 
 say "the try-it field"
 start; wda wait "name == 'setupTryField'" 1500; sleep 2; shot m-try-it
