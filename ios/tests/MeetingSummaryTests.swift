@@ -3,6 +3,7 @@
 // sources: Sources/App/Meetings/Speakers/MeetingDetails.swift
 // sources: Sources/App/Meetings/Summary/MeetingSummary.swift Sources/App/Meetings/Summary/SummaryPrompt.swift
 // sources: Sources/App/Meetings/Summary/MeetingSummarizer.swift Sources/App/Meetings/Summary/MeetingExport.swift
+// sources: Sources/App/Meetings/Summary/SummaryResidency.swift Sources/App/Session/ModelResidency.swift
 import Foundation
 
 #if canImport(FoundationNetworking)
@@ -54,6 +55,15 @@ private func chunk(_ start: TimeInterval, _ words: [(String, TimeInterval, TimeI
     words: words.map { MeetingWord(text: $0.0, start: $0.1, end: $0.2) })
 }
 
+/// A clock that only moves when someone sleeps, a second each time.
+private final class Clock: @unchecked Sendable {
+  private let lock = NSLock()
+  private var seconds: TimeInterval = 0
+  var slept: TimeInterval { lock.withLock { seconds } }
+  var now: Date { Date(timeIntervalSince1970: 1_800_000_000 + slept) }
+  func sleep() { lock.withLock { seconds += 1 } }
+}
+
 @main
 struct MeetingSummaryTests {
   static func main() async {
@@ -63,7 +73,36 @@ struct MeetingSummaryTests {
     await speakers()
     await exporting()
     await files()
+    await memoryWarnings()
     Harness.finish("MeetingSummaryTests")
+  }
+
+  static func memoryWarnings() async {
+    await Harness.test("without a memory warning the Summary model loads at once") {
+      let clock = Clock(), residency = SummaryResidency()
+      expect(residency.mayLoad(now: clock.now))
+      try await residency.untilCooledDown(now: { clock.now }, sleep: { clock.sleep() })
+      expectEqual(clock.slept, 0)
+    }
+    await Harness.test("after a memory warning the Summary model waits for the cool-down, from the last warning on") {
+      let clock = Clock(), residency = SummaryResidency()
+      residency.memoryWarning(now: clock.now)
+      expect(!residency.mayLoad(now: clock.now))
+      try await residency.untilCooledDown(now: { clock.now }, sleep: {
+        clock.sleep()
+        if clock.slept == 20 { residency.memoryWarning(now: clock.now) }
+      })
+      expectEqual(clock.slept, 20 + ModelResidency.coolDown)
+      expect(residency.mayLoad(now: clock.now))
+    }
+    await Harness.test("a meeting deleted during the wait ends it") {
+      let clock = Clock(), residency = SummaryResidency()
+      residency.memoryWarning(now: clock.now)
+      do {
+        try await residency.untilCooledDown(now: { clock.now }, sleep: { throw CancellationError() })
+        expect(false, "it went on")
+      } catch { expect(error is CancellationError) }
+    }
   }
 
   static func prompts() async {

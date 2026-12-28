@@ -1,0 +1,14 @@
+2026-12-28 06:15:42.139 Ribbon 1 is ready, after 10.83 s
+2026-12-28 06:16:50.864 meeting 8424: recording
+2026-12-28 06:16:50.894 Live Activity started
+2026-12-28 06:17:50.870 meeting 8424: 60 s recorded, transcribed up to 51 s, memory 712 MB
+2026-12-28 06:18:50.869 meeting 8424: 120 s recorded, transcribed up to 114 s, memory 711 MB
+2026-12-28 06:19:26.758 meeting 8424: ended, 155.8 s recorded
+2026-12-28 06:19:27.287 meeting 8424: transcribed
+2026-12-28 06:19:29.203 meeting 8424: 2 speakers in 38 turns, found in 1.9 s, memory 127 MB
+2026-12-28 06:19:35.507 memory warning, memory 317 MB, 3059 MB free
+2026-12-28 06:19:35.510 Ribbon 1 not loaded, memory 195 MB, 3181 MB free
+2026-12-28 06:19:38.702 meeting 8424: the summary waits after a memory warning
+2026-12-28 06:20:35.853 meeting 8424: the summary goes on
+2026-12-28 06:20:53.228 summary: 909 prompt tokens in 3.3 s, 418 reply tokens in 13.9 s, memory 277 MB, 3099 MB free
+2026-12-28 06:20:53.232 meeting 8424: summary by Qwen 3.5 2B in 84.0 s: 10 key points, 4 decisions, 5 action items
