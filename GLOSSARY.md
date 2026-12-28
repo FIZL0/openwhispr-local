@@ -148,3 +148,10 @@ _Said_: the swipe back screen
 _On screen_: The microphone is on
 _In code_: SwipeBackView
 _Avoid_: overlay, handoff screen
+
+**Free memory after**:
+How long the cleanup model stays in memory with no dictation. It loads again when the next one starts.
+_Said_: unload the model
+_On screen_: Free memory after
+_In code_: AppSettings.cleanupIdleTimeout, ModelResidency
+_Avoid_: keep-alive, eviction
