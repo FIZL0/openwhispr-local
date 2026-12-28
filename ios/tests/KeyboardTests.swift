@@ -227,6 +227,24 @@ struct KeyboardTests {
       _ = away.keyboard()
       expectEqual(away.hints, ["Denied"])
     }
+    await Harness.test("an error whose message got lost is still said, once") {
+      let rig = Rig()
+      try rig.say(.ready)
+      let keyboard = rig.keyboard()
+      keyboard.tapDictate()
+      let id = keyboard.phase.dictation!
+      try rig.say(.transcribing, id)
+      rig.notifier.isDeaf = true
+      try rig.app.send(DictationError(dictation: id, code: .transcriptionFailed, message: "Took too long."), at: rig.clock)
+      try rig.say(.ready)
+      rig.notifier.isDeaf = false
+      expectEqual(keyboard.phase, .transcribing(id))
+      keyboard.tick()
+      expectEqual(keyboard.phase, .resting)
+      keyboard.tick()
+      expectEqual(rig.hints, ["Took too long."])
+    }
+
     await Harness.test("an error said as the app opens is said again by the next keyboard, and by no other") {
       let rig = Rig()
       let leaving = rig.keyboard()

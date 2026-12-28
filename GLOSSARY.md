@@ -189,3 +189,10 @@ The field of small dots in the dictation keyboard that lies still at rest, follo
 _Said_: the waveform
 _In code_: DictationDots, DotScope
 _Avoid_: waveform, bars, visualizer
+
+**Kept recording**:
+A dictation's sound that could not be turned into text. It is in Recent, to try again or delete.
+_Said_: the recording
+_On screen_: Not turned into text yet
+_In code_: KeptRecordings, KeptRecordingsSection, SessionController.retry
+_Avoid_: failed dictation, audio backup

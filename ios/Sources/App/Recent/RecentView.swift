@@ -20,29 +20,53 @@ private extension View {
   }
 }
 
+private extension View {
+  /// The same for the recordings that gave no text.
+  func followsRecordings(_ recordings: Binding<[KeptRecording]>) -> some View {
+    task {
+      while !Task.isCancelled {
+        let list = KeptRecordings.shared.list()
+        if list != recordings.wrappedValue { recordings.wrappedValue = list }
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+      }
+    }
+  }
+}
+
 /// The row that opens Recent, with how many there are.
 struct RecentRow: View {
   @ViewState private var entries: [PendingResult] = []
+  @ViewState private var recordings: [KeptRecording] = []
 
   var body: some View {
     NavigationLink { RecentView() } label: {
-      LabeledContent { if !entries.isEmpty { Text("\(entries.count)") } } label: {
+      LabeledContent { if count > 0 { Text("\(count)") } } label: {
         Label("Recent", systemImage: "clock.arrow.circlepath")
       }
     }
     .accessibilityIdentifier("openRecent")
     .followsRecent($entries)
+    .followsRecordings($recordings)
   }
+
+  private var count: Int { entries.count + recordings.count }
 }
 
 /// The dictations whose text was never confirmed as inserted, each to copy or delete.
 struct RecentView: View {
   @ViewState private var entries = RecentDictations.shared.list()
+  @ViewState private var recordings = KeptRecordings.shared.list()
   @ViewState private var copied: UUID?
   @ViewState private var deleteFailed = false
 
   var body: some View {
     List {
+      if !recordings.isEmpty {
+        KeptRecordingsSection(recordings: recordings) {
+          recordings = KeptRecordings.shared.list()
+          entries = RecentDictations.shared.list()
+        }
+      }
       if !entries.isEmpty {
         Section {
           ForEach(entries, id: \.dictation) { entry in
@@ -55,7 +79,7 @@ struct RecentView: View {
       }
     }
     .overlay {
-      if entries.isEmpty {
+      if entries.isEmpty, recordings.isEmpty {
         ContentUnavailableView(
           "No recent dictations", systemImage: "checkmark.circle",
           description: Text("When the keyboard can't insert a dictation, its text is kept here."))
@@ -64,6 +88,7 @@ struct RecentView: View {
     .navigationTitle("Recent")
     .navigationBarTitleDisplayMode(.inline)
     .followsRecent($entries)
+    .followsRecordings($recordings)
     .alert("Could not delete the dictation. Try again.", isPresented: $deleteFailed) {}
   }
 

@@ -15,6 +15,10 @@ actor RibbonTranscriber: LocalTranscriber {
   private var loading: Task<AsrManager, Error>?
   private var voice: Task<VadManager?, Never>?
   private var residency = ModelResidency()
+  /// Goes up when the models are given up on: what still hangs in the ones before no longer counts.
+  private var generation = 0
+
+  nonisolated var isReady: Bool { isLoaded.value }
 
   /// Whether Ribbon 1 is loaded, for the memory budget; read from other threads.
   nonisolated let isLoaded = Flag()
@@ -45,10 +49,11 @@ actor RibbonTranscriber: LocalTranscriber {
     hold(owner)
     // Still the model of an earlier download, deleted since. In use, it stays until the next try.
     if isLoaded.value, !Self.firstLoad.isDone, !residency.isInUse { await unloadSpeech() }
+    let mine = generation
     residency.useBegan()  // a memory warning waits for the end: a load can't be stopped, and a second one would add to it
     let result: Result<Void, Error>
     do { result = .success(try await load()) } catch { result = .failure(error) }
-    if residency.useEnded() { await unloadSpeech() }
+    if mine == generation, residency.useEnded() { await unloadSpeech() }
     await release(owner)
     try result.get()
   }
@@ -80,6 +85,17 @@ actor RibbonTranscriber: LocalTranscriber {
     await unloadSpeech()
   }
 
+  /// Lets go of Ribbon 1 without waiting for it. What hangs in it keeps its memory until it ends, if it does.
+  func giveUp() {
+    generation += 1
+    loading = nil
+    isLoaded.value = false
+    residency.forgetUses()
+  }
+
+  /// The same for the voice detector.
+  func giveUpVoiceDetector() { voice = nil }
+
   private func unloadSpeech() async {
     let old = loading
     loading = nil
@@ -94,18 +110,22 @@ actor RibbonTranscriber: LocalTranscriber {
   /// The transcript with the time of each token.
   func hear(_ audio: DictationAudio, language: String) async throws -> ASRResult {
     residency.useBegan()
+    let mine = generation
+    await TestInput.hangIfAsked()
     let result: Result<ASRResult, Error>
     do { result = .success(try await hearTwice(audio, language: language)) } catch { result = .failure(error) }
-    if residency.useEnded() { await unloadSpeech() }
+    if mine == generation, residency.useEnded() { await unloadSpeech() }
     return try result.get()
   }
 
   private func hearTwice(_ audio: DictationAudio, language: String) async throws -> ASRResult {
     // A language Ribbon 1 does not know is left for it to detect.
+    let mine = generation
     let hint = DictationLanguage.transcriptionCode(for: language).flatMap(Language.init(rawValue:))
     do { return try await transcribe(audio, hint) } catch let error where !(error is NoSpeechModel || error is CancellationError) {
+      if Task.isCancelled { throw error }  // nobody waits for it any more
       // Once more with the model loaded afresh, before the person's words are given up.
-      await unloadSpeech()
+      if mine == generation { await unloadSpeech() }
       return try await transcribe(audio, hint)
     }
   }

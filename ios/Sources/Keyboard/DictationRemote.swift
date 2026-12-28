@@ -193,6 +193,11 @@ final class DictationRemote {
     guard let id = state.dictation, state.phase != .off, state.phase != .ready else {
       // Before a recording begins the app is ready, or still off.
       guard !isStarting, phase != .resting else { return }
+      // The message that says why it gave no text comes before this one, but can get lost.
+      if let error = channel.latest(DictationError.self), error.message.dictation == phase.dictation {
+        take(error)
+        if phase == .resting { return }
+      }
       phase = .resting
       // In case the message with its text got lost.
       deliver(results.toRedeliver(appIsAlive: true, now: now()))

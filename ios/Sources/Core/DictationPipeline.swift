@@ -3,6 +3,15 @@ import Foundation
 /// Speech to text on the phone (Ribbon 1).
 protocol LocalTranscriber: Sendable {
   func transcribe(_ audio: DictationAudio, language: String) async throws -> String
+  /// Whether its model is loaded, so that no slow load comes first.
+  var isReady: Bool { get }
+  /// What it was doing hangs: lets go of it without waiting, so that the next call starts afresh.
+  func giveUp() async
+}
+
+extension LocalTranscriber {
+  var isReady: Bool { false }
+  func giveUp() async {}
 }
 
 /// Runs a Text Edit model on the phone (llama.cpp).
@@ -86,6 +95,7 @@ actor DictationPipeline {
   private let remote: RemoteClient
   private let memoryBytes: UInt64
   private let loadTimeout: TimeInterval
+  private let limits: SpeechLimits
 
   /// The largest model this session may still use, once one was too large.
   private var largest: CleanupModel?
@@ -96,16 +106,19 @@ actor DictationPipeline {
 
   init(
     transcriber: LocalTranscriber, cleaner: LocalCleaner, remote: RemoteClient = RemoteClient(),
-    memoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory, loadTimeout: TimeInterval = 30
+    memoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory, loadTimeout: TimeInterval = 30,
+    limits: SpeechLimits = SpeechLimits()
   ) {
     self.transcriber = transcriber
     self.cleaner = cleaner
     self.remote = remote
     self.memoryBytes = memoryBytes
     self.loadTimeout = loadTimeout
+    self.limits = limits
   }
 
-  /// Throws only when there is no transcript at all. Empty text means no speech was heard.
+  /// Throws only when there is no transcript at all, with `DeadlineExceeded` when Ribbon 1 took too long. Empty text
+  /// means no speech was heard.
   func run(
     _ audio: DictationAudio, options: DictationOptions, onStep: @Sendable (DictationStep) -> Void = { _ in }
   ) async throws -> DictationOutcome {
@@ -114,8 +127,10 @@ actor DictationPipeline {
     var heard: String?
     if let server = options.remoteTranscription {
       do {
-        heard = try await remote.transcribe(
-          wav: audio.wav(), language: options.language, on: server, timeout: 15 + audio.duration)
+        let remote = self.remote, timeout = 15 + audio.duration
+        heard = try await withDeadline(timeout + RemoteClient.connectTimeout) {
+          try await remote.transcribe(wav: audio.wav(), language: options.language, on: server, timeout: timeout)
+        }
       } catch {
         notes.append(.remoteTranscriptionFailed)
       }
@@ -125,9 +140,11 @@ actor DictationPipeline {
       raw = heard
     } else if heard != nil {
       // The server heard nothing: let the phone listen too before the dictation counts as silence.
-      raw = (try? await transcriber.transcribe(audio, language: options.language)) ?? ""
+      do { raw = try await hear(audio, language: options.language) } catch let error as DeadlineExceeded {
+        throw error
+      } catch { raw = "" }
     } else {
-      raw = try await transcriber.transcribe(audio, language: options.language)
+      raw = try await hear(audio, language: options.language)
     }
 
     // Only a stretch worked on during the recording is ever cancelled (`LiveChunks`), and nobody waits for it then.
@@ -141,6 +158,23 @@ actor DictationPipeline {
     // Text Edit joins lines that are already broken, but breaks them itself where it reads "new line".
     let cleaned = await clean(pass.apply(raw, readsMarks: false), fallback: text, options: options)
     return DictationOutcome(text: cleaned.text, raw: raw, notes: notes + cleaned.notes)
+  }
+
+  /// Ribbon 1, for a limited time. One that hangs is let go, so that it is not in the way of the next dictation.
+  private func hear(_ audio: DictationAudio, language: String) async throws -> String {
+    let transcriber = self.transcriber, isReady = transcriber.isReady
+    let start = DispatchTime.now().uptimeNanoseconds
+    do {
+      return try await withDeadline(limits.transcription(for: audio, isReady: isReady)) {
+        try await transcriber.transcribe(audio, language: language)
+      }
+    } catch {
+      let seconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e9
+      // Cancelled: a stretch of "Clean up while I talk" that was late. The whole recording comes next.
+      let isStuck = error is CancellationError && isReady && seconds >= limits.stuck
+      if error is DeadlineExceeded || isStuck { await transcriber.giveUp() }
+      throw error
+    }
   }
 
   /// Cleans up a transcript, or gives it (or `fallback`) back as it is with a note that says why.

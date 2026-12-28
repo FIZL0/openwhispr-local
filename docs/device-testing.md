@@ -197,6 +197,8 @@ Other apps signed with the same profile can have the same group, so these rules 
   a dark keyboard, whatever the iPhone's own look.
 - `-testFreeSpace BYTES` (a launch argument, test builds only) makes the setup think the iPhone has this much free
   space, to see the "not enough free space" message.
+- `-testSpeechHangs` (a launch argument, test builds only) makes the first transcription after the launch never return,
+  to see the limits end it and the recording be kept in Recent (`ios/README.md`, "The dictation session").
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
