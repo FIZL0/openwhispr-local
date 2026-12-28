@@ -3,7 +3,7 @@
 On the Test iPhone (iOS 27) the Dictation keyboard now looks like Apple's own keyboard. It paints no panel, so the
 system's background shows through. It is light or dark after the field's keyboardAppearance, else after the system.
 Only Dictate, and Stop (the same button), are green. Keys, sizes and the pressed look are measured from Apple's
-keyboard on the same phone. Before, it was a dark panel with green on every key row.
+keyboard on the same phone. Before, it was always a blue-black block above the system's globe and microphone row.
 
 ## Pictures
 
@@ -13,8 +13,10 @@ Ours is on the left and Apple's on the right, in the same field.
 - [light-states.png](light-states.png) and [dark-states.png](dark-states.png): the language list, listening, and
   after inserting.
 - [dark-in-light.png](dark-in-light.png): a field that asks for a dark keyboard while the iPhone is light.
-- [contrast.txt](contrast.txt): the output of `contrast.py`. The lowest text contrast is 5.2:1: white on the picked
-  half of the mode picker, dark.
+- [before-ios-26.png](before-ios-26.png): the look for before iOS 26, from a throwaway build on the same phone.
+- [contrast.txt](contrast.txt): the output of `contrast.py`. All text is at 4.5:1 or more. The lowest is white on the
+  picked half of the mode picker, iOS's own control, in a dark keyboard over a light app. There is no seam: going down
+  into the system's row, in every gap between keys, no two rows of pixels differ by more than 2 of 255.
 
 ## What I built
 
@@ -25,7 +27,7 @@ Ours is on the left and Apple's on the right, in the same field.
   Return too.
 - Measured sizes of the symbols: marks 22 pt, words 18 pt, symbols 19.5 pt. Space and Delete turn grey when pressed
   (light 196,195,200; dark white at 45 %), and Delete's symbol is filled while pressed. A pressed mark gets a balloon
-  67 pt high and 24 pt wider than its key.
+  67 pt high and 24 pt wider than its key. Before iOS 26 the balloon is joined to the key.
 - The language list has no background of its own. So the panel is hidden while it is open. The picked language has a
   checkmark, and the rows fade out at the bottom.
 - The waveform strip's own background is gone. `Fading.swift` and `WaveformView.swift` use the new colours.
@@ -40,7 +42,9 @@ c. Quote keys show curly marks and type straight ones, as Apple's do.
 d. 12 pt above the top row. iOS sometimes adds 17 pt of room above the keyboard and sometimes none. The cause is not
    found.
 e. The word "space" stays on the key. Apple's showed none on the Test iPhone.
-f. Files beyond the four named were needed. `Fading.swift` and `WaveformView.swift` used the old colours.
+f. Space and Delete, pressed in the dark, are white at 38 %, not Apple's 45 %. Apple's gives white words 3.7:1, and
+   the task asks for 4.5:1.
+g. Files beyond the four named were needed. `Fading.swift` and `WaveformView.swift` used the old colours.
    `SpikeApp.swift` has a test-only field that asks for a dark keyboard (`-testDarkKeyboard`). `tools/wda.py` got
    `look`, `where` and `keyat`.
 
@@ -55,6 +59,7 @@ f. Files beyond the four named were needed. `Fading.swift` and `WaveformView.swi
 
 ## How to repeat
 
+- `old.sh` takes the look for before iOS 26, with `KeyboardShape.isGlass` set to false for that build only.
 - The comment at the top of `looks.sh` gives the command, which runs it as a `--then` file. `sheets.py RUN OUT` makes
   the side-by-side pictures, and `contrast.py RUN` makes `contrast.txt`. `press.py` takes the pressed pictures.
 
@@ -69,7 +74,10 @@ The last device-test run without `--keep` removes the Test app. The iPhone is da
 
 ## Not verified
 
-- iOS 17 to 25. The values there are from memory of Apple's older keyboard. No such device or simulator is here.
+- iOS 17 to 25. The values there are from memory of Apple's older keyboard. No such device or simulator is here. The
+  code for it ran on iOS 27 in the throwaway build, so it works, but it was not laid beside Apple's.
+- The pressed Space and Delete in a dark keyboard over a light app: about 4:1 by calculation, for as long as the finger
+  is down.
 - The person's iPhone 18 Pro.
 - Backgrounds behind the glass other than the Test app's.
 - VoiceOver by ear.

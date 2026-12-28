@@ -1,19 +1,27 @@
-light             Auto-detect             21.0:1  (0, 0, 0) on (255, 255, 255)
-light             Raw / Polished, left    14.3:1  (0, 0, 0) on (212, 213, 218)
-light             Raw / Polished, right   21.0:1  (0, 0, 0) on (255, 255, 255)
-light             Dictate                  8.2:1  (21, 23, 28) on (109, 191, 162)
-light             ?                       21.0:1  (0, 0, 0) on (255, 255, 255)
-light             space                   21.0:1  (0, 0, 0) on (255, 255, 255)
-light             delete                  21.0:1  (0, 0, 0) on (255, 255, 255)
-light             biggest step from one row of pixels to the next, 2300 to 2350: 1
-light-languages   language                21.0:1  (0, 0, 0) on (255, 255, 255)
-light-languages   biggest step from one row of pixels to the next, 2300 to 2350: 1
-light-listening   Stop                     6.0:1  (21, 23, 28) on (74, 166, 123)
-light-listening   Discard                 21.0:1  (0, 0, 0) on (255, 255, 255)
-light-listening   biggest step from one row of pixels to the next, 2300 to 2350: 1
-light-stopped-5   message                  6.8:1  (75, 75, 77) on (226, 227, 232)
-light-stopped-5   Undo                    21.0:1  (0, 0, 0) on (255, 255, 255)
-light-stopped-5   biggest step from one row of pixels to the next, 2300 to 2350: 1
+light            Auto-detect             21.0:1  (0, 0, 0) on (255, 255, 255)
+light            Raw / Polished, left    14.3:1  (0, 0, 0) on (212, 213, 218)
+light            Raw / Polished, right   21.0:1  (0, 0, 0) on (255, 255, 255)
+light            Dictate                  8.2:1  (21, 23, 28) on (109, 191, 162)
+light            ?                       21.0:1  (0, 0, 0) on (255, 255, 255)
+light            space                   21.0:1  (0, 0, 0) on (255, 255, 255)
+light            delete                  21.0:1  (0, 0, 0) on (255, 255, 255)
+light            biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 1
+light-question   ? pressed               16.4:1  (0, 0, 0) on (227, 227, 227)
+light-question   balloon                 21.0:1  (0, 0, 0) on (255, 255, 255)
+light-question   biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 0
+light-space      space pressed           12.0:1  (0, 0, 0) on (196, 195, 200)
+light-space      biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 0
+light-delete     delete pressed          12.0:1  (0, 0, 0) on (196, 195, 200)
+light-delete     biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 0
+light-languages  title                   16.4:1  (0, 0, 0) on (226, 227, 232)
+light-languages  language                21.0:1  (0, 0, 0) on (255, 255, 255)
+light-languages  biggest step from one row of pixels to the next, 2310 to 2370, at 3 places: 1
+light-listening  Stop                     6.0:1  (21, 23, 28) on (74, 166, 123)
+light-listening  Discard                 21.0:1  (0, 0, 0) on (255, 255, 255)
+light-listening  biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 1
+light-stopped-5  message                  6.8:1  (75, 75, 77) on (226, 227, 232)
+light-stopped-5  Undo                    21.0:1  (0, 0, 0) on (255, 255, 255)
+light-stopped-5  biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 1
 dark             Auto-detect              9.4:1  (255, 255, 255) on (70, 70, 71)
 dark             Raw / Polished, left     5.2:1  (255, 255, 255) on (108, 108, 114)
 dark             Raw / Polished, right   12.0:1  (255, 255, 255) on (54, 54, 57)
@@ -21,12 +29,28 @@ dark             Dictate                  8.1:1  (21, 24, 29) on (76, 194, 160)
 dark             ?                        9.4:1  (255, 255, 255) on (70, 70, 71)
 dark             space                    9.4:1  (255, 255, 255) on (70, 70, 71)
 dark             delete                   9.4:1  (255, 255, 255) on (70, 70, 71)
-dark             biggest step from one row of pixels to the next, 2300 to 2350: 1
+dark             biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 1
+dark-question    ? pressed                5.3:1  (255, 255, 255) on (107, 107, 109)
+dark-question    balloon                  7.1:1  (255, 255, 255) on (88, 88, 88)
+dark-question    biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 2
+dark-space       space pressed            4.5:1  (255, 255, 255) on (118, 118, 120)
+dark-space       biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 2
+dark-delete      delete pressed           4.5:1  (255, 255, 255) on (118, 118, 120)
+dark-delete      biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 2
+dark-languages   title                   15.9:1  (255, 255, 255) on (34, 34, 34)
 dark-languages   language                 9.3:1  (254, 254, 254) on (70, 70, 71)
-dark-languages   biggest step from one row of pixels to the next, 2300 to 2350: 1
+dark-languages   biggest step from one row of pixels to the next, 2310 to 2370, at 3 places: 1
 dark-listening   Stop                    14.6:1  (21, 24, 29) on (125, 255, 219)
 dark-listening   Discard                  9.4:1  (255, 255, 255) on (70, 70, 71)
-dark-listening   biggest step from one row of pixels to the next, 2300 to 2350: 1
+dark-listening   biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 1
 dark-stopped-5   message                  8.6:1  (191, 191, 191) on (34, 34, 35)
 dark-stopped-5   Undo                     9.4:1  (255, 255, 255) on (70, 70, 71)
-dark-stopped-5   biggest step from one row of pixels to the next, 2300 to 2350: 1
+dark-stopped-5   biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 1
+dark-in-light    Auto-detect              7.3:1  (255, 255, 255) on (86, 86, 88)
+dark-in-light    Raw / Polished, left     4.5:1  (255, 255, 255) on (118, 118, 124)
+dark-in-light    Raw / Polished, right    9.7:1  (255, 255, 255) on (68, 68, 72)
+dark-in-light    Dictate                  8.1:1  (21, 24, 29) on (76, 194, 160)
+dark-in-light    ?                        7.2:1  (255, 255, 255) on (87, 87, 87)
+dark-in-light    space                    7.2:1  (255, 255, 255) on (87, 87, 87)
+dark-in-light    delete                   7.2:1  (255, 255, 255) on (87, 87, 87)
+dark-in-light    biggest step from one row of pixels to the next, 2310 to 2370, at 10 places: 1
