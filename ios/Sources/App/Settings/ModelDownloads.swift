@@ -182,7 +182,8 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
       let store = store(item)
       if store.isStopped {
         // The mark decides: the app can have been closed between writing it and telling iOS.
-        for task in mine { task.suspend() }
+        // iOS counts suspends: one too many, and Resume would not start it.
+        for task in mine where task.state == .running { task.suspend() }
         if !mine.isEmpty { held.insert(item.id) }
       } else if store.isStarted, !item.isInstalled(in: folder) {
         for task in mine where task.state == .suspended { task.resume() }

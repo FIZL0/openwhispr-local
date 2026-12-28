@@ -18,6 +18,8 @@ The script is `../2026-12-28-F29-first-run-setup/iphone.sh`.
    relaunch. They were counted twice, so the screen said "2.02 GB of 1.83 GB". They now count as under way until iOS
    hands them over.
 
+Both are in `ios/Sources/App/Settings`, outside the files the task named, because that is where the run led.
+
 ## Script fixes
 
 - The Wi-Fi page is opened by tapping.
@@ -35,7 +37,12 @@ The script is `../2026-12-28-F29-first-run-setup/iphone.sh`.
 ## Checks
 
 - `tools/check.sh` passes, with two new tests in `ModelDownloadTests`.
-- TODO-RUNS
+- The whole setup passed on the iPhone with `iphone.sh`. The pictures in this folder, a to s, are from that run.
+- `pause.sh`: one model paused, the other not, then iOS closed the app for a changed switch. The paused one stayed at
+  208.6 MB, the other went on by itself, and Resume went on with the first. This run came after one more line in the
+  code for paused downloads; the whole setup was not run again after it, as it pauses nothing.
+- The spec review found three cases where iOS and the stop mark could disagree at launch, all fixed. One of those
+  fixes suspended a part twice, and Resume then did nothing: `pause.sh` showed it, and it is fixed too.
 
 ## Not verified
 
