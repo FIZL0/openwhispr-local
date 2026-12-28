@@ -34,6 +34,5 @@ session. F29a does that check, with `iphone.sh` in this folder.
 
 ## Not verified
 
-- Everything on the iPhone (F29a): it was locked by another project the whole time. `iphone.sh` was written but has
-  never run, so it may need fixing too. No screenshots of the steps after the welcome exist.
+- The iPhone: done in F29a, see [`../2026-12-28-F29a-setup-on-iphone/`](../2026-12-28-F29a-setup-on-iphone/).
 - Large text sizes and small iPhones.

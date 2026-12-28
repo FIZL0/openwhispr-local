@@ -64,7 +64,9 @@ use_keyboard; sleep 1; shot n-try-it-keyboard
 wda key Dictate; sleep 8; shot o-speaking
 sleep 11; wda key Stop
 titled "You\\'re all set" 60; sleep 1; shot p-landed
-say "in the field: $(wda text "name == 'setupTryField'")"
+landed=$(wda text "name == 'setupTryField'")
+say "in the field: $landed"
+case $landed in *'net new code'*) ;; *) fail "the try-it field does not have the dictation" ;; esac
 wait_log 'dictation polished' 10
 next; wda wait "name == 'openSettings'" 5; shot q-home
 if wda wait "name == 'continueSetup'" 2 2>/dev/null; then fail "asks to go on with a setup that is done"; fi

@@ -154,11 +154,16 @@ The settings and the model downloads are in `Sources/App/Settings`.
   21 files from FluidInference/speaker-diarization-coreml, in `Models/speaker-diarization/`). Each file has its URL,
   size and sha256 pinned. Ribbon 1 brings the Silero voice detector on the same tap.
 - `PartStore`: the unfinished download on disk, in `Models/.partial/<id>/`. Files come in 16 MB parts, joined in
-  order as they land. The disk is the whole state.
+  order as they land. The disk is the whole state. A pause or a failure leaves a file `stopped` in that folder.
+  Without it, an unfinished download goes on by itself at the next launch. iOS cancels all the app's downloads when
+  it closes the app because one of its switches changed in Settings (the microphone, Full Access). It probably does
+  the same when the person closes the app in the app switcher, which is not tested here.
 - `ModelDownloads`: a background URLSession. While the app is open it runs 4 parts at a time. When the app goes to
   the background, all its parts are handed to iOS, because a suspended app cannot start the next one. On a pause iOS
   holds the parts under way (`suspend`), also over a restart. If it drops one, Resume fetches that part again. Each
-  file is checked against its sha256 before it goes in place.
+  file is checked against its sha256 before it goes in place. At launch iOS lists the parts that came in while the
+  app was closed as `.completed`, and hands them over just after. They count as under way until then. Otherwise
+  they would be fetched twice.
 
 ## Recent
 

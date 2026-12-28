@@ -217,8 +217,11 @@ Other apps signed with the same profile can have the same group, so these rules 
   app yet. The script retries.
 - Links into General > Keyboard (`App-prefs:` with that path) don't work on iOS 27. Go through the app's own page and
   tap Keyboards.
+- `App-prefs:WIFI` opens the Apps list on iOS 27. Start `com.apple.Preferences` with `wda launch` and tap
+  `name == 'com.apple.settings.wifi'`.
 - Settings' own search field moves and is unreliable as a test field. The test page has the field `tryField` instead.
-- Removing the app removes its dictation keyboard from the list.
+- Removing the app removes its dictation keyboard from the list. Reinstalled right away, the keyboard's switch was
+  still on, with Full Access off.
 - A silent stretch of over 30 minutes with no `ui`, `wda` or `ios15` command makes the lock stale.
 - The lock is taken without `AGENT_SLOT`, and as `owl-<ID>-<process ID>`, where ID is the branch name after `task/`.
   iFizBox's `ui-release.sh` frees locks by slot number and by task ID. Without `AGENT_SLOT` a slot number cannot match,

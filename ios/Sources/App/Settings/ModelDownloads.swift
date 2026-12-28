@@ -2,8 +2,9 @@ import Foundation
 import UIKit
 
 /// Downloads, keeps and deletes the models, only ever on the person's tap. iOS does the downloading outside the app
-/// (a background URLSession), so it goes on while the app is in the background or closed by iOS. What is there after a
-/// pause, a lost connection or a restart is kept (`PartStore`). Each file is checked against its pinned sha256 before
+/// (a background URLSession), so it goes on while the app is in the background or closed by iOS. One they began and did
+/// not pause also goes on at the next launch, when iOS had cancelled it. What is there after a pause, a lost connection
+/// or a restart is kept (`PartStore`). Each file is checked against its pinned sha256 before
 /// it goes into the models folder.
 final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  // all but `states` is used on `work` only
   enum State: Equatable {
@@ -171,6 +172,8 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
     let known = running.filter { task in !early.contains { $0.task === task } } + early.map(\.task)
     for task in known where task.state != .canceling {
       guard let (item, part) = Self.parse(task), store(item).isStarted else { task.cancel(); continue }
+      // One that was cancelled and has not been handed over yet can be of the same part as one that runs.
+      if let other = tasks[item.id]?[part], other.state == .running || other.state == .suspended { continue }
       tasks[item.id, default: [:]][part] = task
       received[item.id, default: [:]][part] = task.countOfBytesReceived
     }
@@ -178,8 +181,11 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
       let mine = (tasks[item.id] ?? [:]).values
       let store = store(item)
       if store.isStopped {
+        // The mark decides: the app can have been closed between writing it and telling iOS.
+        for task in mine { task.suspend() }
         if !mine.isEmpty { held.insert(item.id) }
       } else if store.isStarted, !item.isInstalled(in: folder) {
+        for task in mine where task.state == .suspended { task.resume() }
         fetchNext(of: item)
       }
       // Closed between putting a model in place and throwing its download away.
