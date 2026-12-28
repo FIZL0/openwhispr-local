@@ -135,6 +135,7 @@ struct CoreTests {
       expectEqual(s.language, "auto")
       expectEqual(s.mode, .polished)
       expectEqual(s.idleTimeout, 300)
+      expectEqual(s.cleanupIdleTimeout, 300)
       expectEqual(s.wordList, [])
       expect(s.returnsToHost)
       expect(s.cleanupModel == nil && s.remoteCleanup == nil && s.remoteTranscription == nil)
@@ -147,6 +148,7 @@ struct CoreTests {
       let keyboard = AppSettings(defaults: UserDefaults(suiteName: suite)!)
       app.wordList = ["Tailscale", "Ribbon"]
       app.idleTimeout = 60
+      app.cleanupIdleTimeout = 120
       app.returnsToHost = false
       app.cleanupModel = .textEdit08B
       app.remoteCleanupURL = "desk:1234"
@@ -163,6 +165,7 @@ struct CoreTests {
       expectEqual(app.mode, .raw)
       expectEqual(app.language, "de")
       expectEqual(keyboard.idleTimeout, 60)
+      expectEqual(keyboard.cleanupIdleTimeout, 120)
       expect(!keyboard.returnsToHost)
     }
     await Harness.test("the cleanup prompt resets to upstream's default") {

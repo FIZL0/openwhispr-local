@@ -44,6 +44,16 @@ enum TestInput {
     }
   }
 
+  /// The Darwin notification that stands for a memory warning in a test build: iOS sends none on request.
+  static let memoryWarning = "com.ryha.openwhisprlocal.test.memory-warning"
+  @MainActor private static var notifier: DarwinNotifier?
+
+  @MainActor static func onMemoryWarning(_ handler: @escaping () -> Void) {
+    guard isTestBuild else { return }
+    notifier = notifier ?? DarwinNotifier()
+    notifier?.observe(memoryWarning, handler)
+  }
+
   /// The wav as a microphone tap would deliver it: float buffers of `frames` samples, in the wav's own sample rate,
   /// one each time that much speech has gone by. It ends with the wav, or when the reader stops reading.
   static func buffers(of url: URL, frames: AVAudioFrameCount = 1024) throws -> AsyncStream<AVAudioPCMBuffer> {

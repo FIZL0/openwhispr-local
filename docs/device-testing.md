@@ -181,6 +181,9 @@ Other apps signed with the same profile can have the same group, so these rules 
   could not delete is listed in `Documents/test-reset-failed.txt`, which the script copies. It works in test builds
   only. iOS keeps an App Group after its apps are uninstalled, so a setting or a recording would outlive the test.
   The script runs `-testReset` before the test and again in clean-up.
+- A memory warning: `pymobiledevice3 notification post --udid UDID com.ryha.openwhisprlocal.test.memory-warning`. A test
+  build then does what it does when iOS warns it. iOS 27 refuses to send a real one from Linux (CoreDevice's
+  `sendmemorywarningtoprocess` fails with error 2).
 - Clean-up (unless `--keep`) resets, uninstalls the app (which takes its dictation keyboard with it), and checks that
   no `OpenWhisprLocal` folder is left in the App Group. Other apps' data in the group is not touched.
 - A real microphone recording must be kept in `AppGroup.folder` or the app's own container, so that clean-up

@@ -20,9 +20,20 @@ enum MemoryBudget {
   }
 
   /// What to keep free for Ribbon 1 while it is not loaded yet: its peak, measured on the iPhone 15 Pro.
-  static func ribbonNeed(countsNeuralEngine: Bool) -> UInt64 { (countsNeuralEngine ? 800 : 300) * megabyte }
+  /// On the CPU alone (`RibbonUnits`) it is Dictus's figure, 440 to 510 MB on an A12X, rounded up.
+  static func ribbonNeed(countsNeuralEngine: Bool, onCPU: Bool = false) -> UInt64 {
+    (onCPU ? 600 : countsNeuralEngine ? 800 : 300) * megabyte
+  }
 
-  static func allows(_ model: CleanupModel, available: UInt64, ribbonLoaded: Bool, countsNeuralEngine: Bool) -> Bool {
-    available >= need(model) + margin + (ribbonLoaded ? 0 : ribbonNeed(countsNeuralEngine: countsNeuralEngine))
+  /// Whether Ribbon 1 may be loaded ahead of its use. A dictation that waits for it loads it in any case.
+  static func allowsRibbon(available: UInt64, countsNeuralEngine: Bool, onCPU: Bool = false) -> Bool {
+    available >= ribbonNeed(countsNeuralEngine: countsNeuralEngine, onCPU: onCPU) + margin
+  }
+
+  static func allows(
+    _ model: CleanupModel, available: UInt64, ribbonLoaded: Bool, countsNeuralEngine: Bool, ribbonOnCPU: Bool = false
+  ) -> Bool {
+    available >= need(model) + margin
+      + (ribbonLoaded ? 0 : ribbonNeed(countsNeuralEngine: countsNeuralEngine, onCPU: ribbonOnCPU))
   }
 }

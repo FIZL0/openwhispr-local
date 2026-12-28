@@ -11,6 +11,7 @@ enum DictationMode: String, Codable, CaseIterable, Sendable {
 /// so a change made in one process is seen in the other and never overwrites a different setting.
 final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   static let defaultIdleTimeout: TimeInterval = 5 * 60
+  static let defaultCleanupIdleTimeout: TimeInterval = 5 * 60
 
   private let defaults: UserDefaults
 
@@ -18,7 +19,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
 
   private enum Key: String {
     case summaryModel, remoteTranscriptionModel
-    case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupModel, returnsToHost
+    case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupIdleTimeout, cleanupModel, returnsToHost
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
     var name: String { "owl.settings." + rawValue }
@@ -67,6 +68,12 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   var idleTimeout: TimeInterval {
     get { let t = defaults.double(forKey: Key.idleTimeout.name); return t > 0 ? t : Self.defaultIdleTimeout }
     set { set(newValue, .idleTimeout) }
+  }
+
+  /// How long the cleanup model stays in memory with no dictation, in seconds. It never outlasts the session.
+  var cleanupIdleTimeout: TimeInterval {
+    get { let t = defaults.double(forKey: Key.cleanupIdleTimeout.name); return t > 0 ? t : Self.defaultCleanupIdleTimeout }
+    set { set(newValue, .cleanupIdleTimeout) }
   }
 
   /// Whether the app sends the person back to the app they were in, once the keyboard has opened it.

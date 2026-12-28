@@ -14,11 +14,32 @@ actor RibbonTranscriber: LocalTranscriber {
   private var holders: Set<String> = []
   private var loading: Task<AsrManager, Error>?
   private var voice: Task<VadManager?, Never>?
+  private var residency = ModelResidency()
 
   /// Whether Ribbon 1 is loaded, for the memory budget; read from other threads.
   nonisolated let isLoaded = Flag()
 
-  func load() async throws { _ = try await manager() }
+  /// Not now: iOS has just warned about memory, or there is too little of it.
+  struct NoRoom: Error {}
+
+  /// Loads Ribbon 1 ahead of its use. Throws `NoRoom` when that has to wait; `transcribe` then loads it.
+  func load() async throws {
+    if loading == nil {
+      guard !residency.isCoolingDown(now: Date()), MemoryBudget.allowsRibbonNow else { throw NoRoom() }
+    }
+    _ = try await manager()
+  }
+
+  /// Loads Ribbon 1 again when a memory warning has dropped it and someone still needs it.
+  func reload() async throws {
+    guard loading == nil, !holders.isEmpty else { return }
+    try await load()
+  }
+
+  /// iOS warned about memory. A transcription that is running keeps Ribbon 1 until it ends.
+  func memoryWarning() async {
+    if residency.memoryWarning(now: Date()) { await unloadSpeech() }
+  }
 
   func hold(_ owner: String) { holders.insert(owner) }
 
@@ -41,6 +62,14 @@ actor RibbonTranscriber: LocalTranscriber {
 
   /// The transcript with the time of each token.
   func hear(_ audio: DictationAudio, language: String) async throws -> ASRResult {
+    residency.useBegan()
+    let result: Result<ASRResult, Error>
+    do { result = .success(try await hearTwice(audio, language: language)) } catch { result = .failure(error) }
+    if residency.useEnded() { await unloadSpeech() }
+    return try result.get()
+  }
+
+  private func hearTwice(_ audio: DictationAudio, language: String) async throws -> ASRResult {
     // A language Ribbon 1 does not know is left for it to detect.
     let hint = DictationLanguage.transcriptionCode(for: language).flatMap(Language.init(rawValue:))
     do { return try await transcribe(audio, hint) } catch let error where !(error is NoSpeechModel || error is CancellationError) {
@@ -64,12 +93,14 @@ actor RibbonTranscriber: LocalTranscriber {
 
   private func manager() async throws -> AsrManager {
     if let loading { return try await loading.value }
-    guard ModelFiles.hasRibbon else { throw NoSpeechModel() }
+    guard ModelFiles.hasRibbon, ModelFiles.checkRibbon() else { throw NoSpeechModel() }
     let task = Task.detached(priority: .userInitiated) {
       let models = try Self.loadOffline(from: ModelFiles.ribbon)
       // Ribbon 1 is a v3 model with a vocabulary of its own; its blank ID comes right after it.
       let blank = (models.vocabulary.keys.max() ?? -1) + 1
-      let manager = AsrManager(config: ASRConfig(tdtConfig: TdtConfig(blankId: blank)))
+      let manager = AsrManager(config: ASRConfig(
+        // One stretch of a long recording at a time: FluidAudio's four at once take more memory.
+        tdtConfig: TdtConfig(blankId: blank), parallelChunkConcurrency: 1))
       try await manager.loadModels(models)
       return manager
     }
@@ -105,17 +136,39 @@ actor RibbonTranscriber: LocalTranscriber {
       configuration.computeUnits = units
       return try MLModel(contentsOf: folder.appendingPathComponent(name), configuration: configuration)
     }
+    let units: MLComputeUnits = RibbonUnits.current == .cpuOnly ? .cpuOnly : .cpuAndNeuralEngine
     let json = try JSONSerialization.jsonObject(
       with: Data(contentsOf: folder.appendingPathComponent(ModelNames.ASR.vocabularyFile)))
     guard let words = json as? [String: String] else { throw CocoaError(.fileReadCorruptFile) }
     var vocabulary: [Int: String] = [:]
     for (id, word) in words { if let id = Int(id) { vocabulary[id] = word } }
     return AsrModels(
-      encoder: try load(ModelNames.ASR.encoderFile, .cpuAndNeuralEngine),
+      encoder: try load(ModelNames.ASR.encoderFile, units),
       preprocessor: try load(ModelNames.ASR.preprocessorFile, .cpuOnly),
-      decoder: try load(ModelNames.ASR.decoderFile, .cpuAndNeuralEngine),
-      joint: try load(ModelNames.ASR.jointV3File, .cpuAndNeuralEngine),
+      decoder: try load(ModelNames.ASR.decoderFile, units),
+      joint: try load(ModelNames.ASR.jointV3File, units),
       configuration: AsrModels.defaultConfiguration(), vocabulary: vocabulary, version: .v3)
+  }
+}
+
+extension MemoryBudget {
+  /// From iOS 27 on.
+  private static var countsNeuralEngine: Bool {
+    if #available(iOS 27.0, *) { return true }
+    return false
+  }
+
+  /// Whether this model fits beside Ribbon 1 now, on this phone.
+  static func allowsNow(_ model: CleanupModel) -> Bool {
+    allows(
+      model, available: MemoryProbe.availableBytes(), ribbonLoaded: RibbonTranscriber.shared.isLoaded.value,
+      countsNeuralEngine: countsNeuralEngine, ribbonOnCPU: RibbonUnits.current == .cpuOnly)
+  }
+
+  static var allowsRibbonNow: Bool {
+    allowsRibbon(
+      available: MemoryProbe.availableBytes(), countsNeuralEngine: countsNeuralEngine,
+      onCPU: RibbonUnits.current == .cpuOnly)
   }
 }
 

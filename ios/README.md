@@ -205,14 +205,18 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
   keeps sound only from `begin` to `finish`. A test build with the test input option plays a wav instead.
 - `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again
   by itself.
-- `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load
-  once per session, and only from files on the phone.
+- `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load only
+  from files on the phone. Ribbon 1 loads when a session opens, and again after a memory warning has dropped it. A long
+  recording is transcribed one stretch at a time.
+- `RibbonFiles.swift`: checks Ribbon 1's files before it loads (`RibbonFiles.missing`). A missing file removes the
+  `.unpacked` mark, so Settings > Models offers the download again.
+- `ModelResidency.swift`: when the cleanup model and Ribbon 1 leave memory, and when they may load again (below).
 - `LlamaCleaner.swift`: runs the Text Edit models on the CPU, one job at a time. It also has `LlamaBackend`, which opens
   the best llama.cpp CPU build for the phone's chip.
 - `LlamaEngine.swift`: one model loaded in llama.cpp, with its context. It keeps the start of the prompt, and guesses
   the next words of the reply from the transcript.
 - `Guesser.swift`: the guesses for `LlamaEngine`: the transcript's next words, checked in one step.
-- `MemoryBudget.swift`: whether a cleanup model fits beside Ribbon 1.
+- `MemoryBudget.swift`: whether a cleanup model fits beside Ribbon 1, and whether Ribbon 1 may load early.
 - `ModelFiles.swift`: where the models are.
 - `AppLog.swift`: the log, on the Debug screen and in `Documents/app-log.txt`.
 - `DebugView.swift`: the Debug screen. It shows the session's state, with Start and End session buttons, the last
@@ -242,6 +246,18 @@ is shown.
 
 The models are looked for only in `Models/` in the App Group container, or in Application Support when there is no
 App Group (`ModelFiles.swift`). A model that is missing or incomplete is not used.
+
+Models leave memory when they are idle or after a memory warning (`ModelResidency.swift`). When there is no dictation,
+the cleanup model is dropped after `AppSettings.cleanupIdleTimeout` (2, 5 or 15 minutes, 5 by default; Settings >
+Cleanup > "Free memory after"), and it loads again when the next recording starts. Ending the session still drops
+everything, so with the default 5 minute session timeout the setting only shows for 2 minutes or for longer sessions.
+On a memory warning, a dictation being transcribed or cleaned up finishes with its model; then the cleanup model is
+dropped and steps down one size for the session. Otherwise (idle or still recording) it is dropped at once. Ribbon 1
+is likewise kept until its running transcription ends, else dropped at once. For 60 s after a warning
+(`ModelResidency.coolDown`), the size that was dropped and the larger ones do not load; a smaller one may, and with
+none, Polished inserts the raw text. Ribbon 1 is not loaded ahead of use in that time. A dictation or meeting that
+needs Ribbon 1 always loads it, so no dictation is lost. Chips before the A14 (iPhone 11 and older) run Ribbon 1 on
+the CPU only (`RibbonUnits`).
 
 The Debug screen and `Documents/app-log.txt` show times and steps, never the dictated text.
 

@@ -64,6 +64,16 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/Session/RibbonTranscriber.swift: loading and transcribing follow OpenWhispr,
   openwhispr-mobile/modules/parakeet-asr/ios/ParakeetASRModule.swift (commit 41454d8). MIT License, Copyright (c) 2026
   Gizmo Labs Inc. (the notice above).
+- ios/Sources/App/Session/ModelResidency.swift: the policy follows OpenWhispr,
+  openwhispr-mobile/plugins/keyboard-extension/ios/DirectLocalTranscription.swift (ParakeetResidency) and
+  KeyboardParakeetTranscriber.swift (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc. (the notice
+  above). Its idle unload follows Handy (https://github.com/cjpais/Handy), src-tauri/src/managers/transcription.rs
+  (commit cbde284). MIT License, Copyright (c) 2025 CJ Pais; the terms are those of the notice above.
+- ios/Sources/App/Session/RibbonFiles.swift: follows Dictus (https://github.com/getdictus/dictus-ios),
+  DictusApp/Models/ParakeetCacheRepair.swift, DictusCore/Sources/DictusCore/ParakeetModelRepository.swift,
+  DeviceCapabilities.swift and DeviceCapabilities+Parakeet.swift (commit caae337). MIT License, Copyright (c) 2026
+  PIVI Solutions; the terms are those of the notice above. RibbonTranscriber.swift's one-chunk-at-a-time setting
+  follows its DictusApp/Audio/ParakeetEngine.swift.
 - ios/Sources/App/Session/ReturnTarget.swift and HostAppObserver.swift: copied, with changes, from OpenWhispr,
   openwhispr-mobile/modules/app-group-storage/ios/ReturnTargetResolver.swift and HostAppObserver.swift (commit 41454d8);
   ReturnToHost.swift beside them follows AppGroupStorageModule.swift there, and ios/tests/ReturnTargetTests.swift takes

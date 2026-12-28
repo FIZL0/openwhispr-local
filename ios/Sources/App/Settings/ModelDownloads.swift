@@ -81,6 +81,9 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   func state(_ item: ModelItem) -> State { states[item.id] ?? .absent }
   func isInstalled(_ item: ModelItem) -> Bool { state(item) == .installed }
 
+  /// Its files changed without a tap here.
+  func lookAgain(at item: ModelItem) { onWork { [self] in report(item) } }
+
   /// Starts a download, or goes on with one.
   func start(_ item: ModelItem) {
     onWork { [self] in

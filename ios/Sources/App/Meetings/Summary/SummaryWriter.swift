@@ -64,12 +64,7 @@ final class SummaryWriter: @unchecked Sendable {
   private func load() throws -> LlamaEngine {
     let file = ModelFiles.folder.appendingPathComponent(model.fileName)
     guard FileManager.default.fileExists(atPath: file.path) else { throw Failure.missing }
-    var countsNeuralEngine = false
-    if #available(iOS 27.0, *) { countsNeuralEngine = true }
-    guard MemoryBudget.allows(
-      model.peer, available: MemoryProbe.availableBytes(), ribbonLoaded: RibbonTranscriber.shared.isLoaded.value,
-      countsNeuralEngine: countsNeuralEngine)
-    else { throw Failure.memory }
+    guard MemoryBudget.allowsNow(model.peer) else { throw Failure.memory }
     guard LlamaBackend.isReady else { throw Failure.backend }
     var settings = LlamaEngine.Settings()
     settings.threads = LlamaBackend.threads

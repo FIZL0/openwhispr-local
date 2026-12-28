@@ -1,0 +1,21 @@
+2026-12-28 00:41:36.811 session ready
+2026-12-28 00:41:47.724 Ribbon 1 loaded in 10.91 s, memory 696 MB, 2680 MB free
+2026-12-28 00:42:24.530 session recording
+2026-12-28 00:42:25.387 Text Edit 0.8B loaded in 0.80 s, ggml_cpu_i8mm, 6 threads
+2026-12-28 00:42:25.604 prompt start prefilled in 0.22 s
+2026-12-28 00:42:50.601 session transcribing
+2026-12-28 00:42:50.625 recorded 16.9 s, peak 0.418
+2026-12-28 00:42:51.214 session cleaning
+2026-12-28 00:42:51.700 cleanup: 64+50 prompt tokens in 0.21 s, 35 reply tokens in 0.27 s (4 steps, 31 of 31 guesses right)
+2026-12-28 00:42:51.705 dictation polished | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.28 s, transcribe 0.33 s, clean up 0.49 s | text 1.10 s after stop | voice model | memory 966 MB, 2410 MB free
+2026-12-28 00:42:51.705 session ready
+2026-12-28 00:44:51.816 Text Edit 0.8B dropped
+2026-12-28 00:45:18.409 session recording
+2026-12-28 00:45:18.590 Text Edit 0.8B loaded in 0.17 s, ggml_cpu_i8mm, 6 threads
+2026-12-28 00:45:18.832 prompt start prefilled in 0.24 s
+2026-12-28 00:45:41.487 session transcribing
+2026-12-28 00:45:41.498 recorded 16.9 s, peak 0.418
+2026-12-28 00:45:41.866 session cleaning
+2026-12-28 00:45:42.349 cleanup: 64+50 prompt tokens in 0.21 s, 35 reply tokens in 0.27 s (4 steps, 31 of 31 guesses right)
+2026-12-28 00:45:42.351 dictation polished | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.04 s, transcribe 0.34 s, clean up 0.49 s | text 0.86 s after stop | voice model | memory 925 MB, 2451 MB free
+2026-12-28 00:45:42.351 session ready
