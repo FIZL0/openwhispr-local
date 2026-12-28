@@ -110,7 +110,7 @@ private final class FinishRig {
       needsSpeakers: { store.speakers($0) == nil }, needsSummary: { store.summary($0) == nil },
       language: { _ in nil }, untilFree: {}, memoryMB: { 0 },
       onStep: { [unowned self] in steps[$0] = $1 }, onProblem: { [unowned self] in problems[$0] = $1 },
-      onSaved: {}, log: { _, _ in }))
+      onSaved: {}, log: { _, _ in }, limits: FinishLimits(speakers: 0.2, summary: 0.2)))
   }
 
   deinit { try? FileManager.default.removeItem(at: directory) }
@@ -166,6 +166,14 @@ struct MeetingSummaryTests {
       expect(await rig.finish(first), "an end of the second try")
       expectEqual(rig.store.summary(first)?.keyPoints, ["Fine."])
       expectEqual(rig.problems, [:])
+    }
+    await Harness.test("a speaker finder that always hangs is not started again and again") {
+      let rig = FinishRig(finderHangs: 9)
+      let ids = try (0..<4).map { _ in try rig.meeting() }
+      expect(await rig.finish(ids[0], ids[1], ids[2], ids[3]), "an end; it is still at \(rig.steps)")
+      expectEqual(rig.finder.calls, MeetingFinishWork.mostHungSearches)
+      expectEqual(ids.map { rig.store.tries($0).speakers }, [1, 1, 0, 0])
+      expect(ids.allSatisfy { rig.store.summary($0) != nil }, "every summary")
     }
     await Harness.test("a meeting deleted while its speakers are looked for in vain ends it") {
       let rig = FinishRig(finderHangs: 1), id = try rig.meeting(), work = rig.work!

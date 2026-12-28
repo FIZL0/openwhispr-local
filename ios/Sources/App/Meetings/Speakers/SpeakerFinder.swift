@@ -8,6 +8,7 @@ import Foundation
 /// number, it cuts one voice in two when somebody never spoke.
 enum SpeakerFinder {
   static func find(in recording: URL) async throws -> MeetingSpeakers {
+    TestInput.blockIfAsked(.speakers)
     var config = OfflineDiarizerConfig.default
     // One speaker at every moment: each word goes to one.
     config.postProcessing.exclusiveSegments = true

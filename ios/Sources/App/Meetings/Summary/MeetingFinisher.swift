@@ -119,7 +119,7 @@ final class MeetingFinisher: ObservableObject {
   }
 
   private func needsSpeakers(_ id: UUID) -> Bool {
-    store.speakers(id) == nil && ModelItem.speakers.isInstalled(in: ModelFiles.folder)
+    work.maySearchSpeakers && store.speakers(id) == nil && ModelItem.speakers.isInstalled(in: ModelFiles.folder)
       && store.tries(id).speakers < MeetingTries.most && hasSpeech(id)
   }
 

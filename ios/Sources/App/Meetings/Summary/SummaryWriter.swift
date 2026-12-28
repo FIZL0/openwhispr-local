@@ -50,6 +50,7 @@ final class SummaryWriter: SummaryWriting, @unchecked Sendable {
 
   private func write(_ prompt: CleanupPrompt, _ stop: StopFlag) throws -> String {
     if stop.isRaised { throw Failure.interrupted }
+    TestInput.blockIfAsked(.summary)
     let engine = try self.engine ?? load()
     self.engine = engine
     let part = prompt.parts[0]

@@ -10,6 +10,18 @@ protocol SummaryWriting: Sendable {
 
 enum SummaryFailure: Error { case missing, memory, backend, interrupted }
 
+/// How long each step after the transcript may take, counted only while the app runs. Core ML and llama.cpp can hang,
+/// and nothing stops them there: without an end every later meeting would wait too. Nobody waits for these steps, so
+/// the limits leave much room for an old or a hot phone.
+struct FinishLimits: Sendable {
+  /// The speakers, their models' load included (2 s for a meeting of 2.5 minutes on the iPhone 15 Pro).
+  var speakers: TimeInterval = 120
+  /// One request to the Summary model, its load included (18 s on the iPhone 15 Pro; a full one takes about twice that).
+  var summary: TimeInterval = 600
+
+  func speakers(for duration: TimeInterval) -> TimeInterval { speakers + duration / 4 }
+}
+
 /// What `MeetingFinisher` does for one meeting: it tells the speakers apart, then writes the summary.
 ///
 /// It holds no iOS calls, so ios/tests/MeetingSummaryTests.swift runs it on Linux.
@@ -41,6 +53,7 @@ final class MeetingFinishWork {
     let onSaved: @MainActor () -> Void
     /// Never what was said, nor a name.
     let log: @MainActor (UUID, String) -> Void
+    var limits = FinishLimits()
   }
 
   /// Meetings whose summary is to be written again. The old one stays until the new one is there.
@@ -51,6 +64,11 @@ final class MeetingFinishWork {
   private let residency = SummaryResidency()
   /// After this many memory warnings in one request, the summary waits until the app is opened again.
   private static let mostWarnings = 3
+  /// Each speaker search that hangs keeps one of the few threads that all of the app's tasks share, dictation too. After
+  /// so many, no more are started until the app is.
+  static let mostHungSearches = 2
+  private var hungSearches = 0
+  var maySearchSpeakers: Bool { hungSearches < Self.mostHungSearches }
 
   init(_ parts: Parts) {
     self.parts = parts
@@ -66,7 +84,7 @@ final class MeetingFinishWork {
   }
 
   func finish(_ id: UUID) async {
-    if parts.needsSpeakers(id) { await findSpeakers(id) }
+    if maySearchSpeakers, parts.needsSpeakers(id) { await findSpeakers(id) }
     if !Task.isCancelled, parts.needsSummary(id) { await summarize(id) }
   }
 
@@ -77,7 +95,8 @@ final class MeetingFinishWork {
       // Counted before it starts, so that it also counts when it ends the app.
       count(id) { $0.speakers += 1 }
       let started = Date(), recording = store.audio(id), find = parts.findSpeakers
-      let found = try await Task.detached(priority: .userInitiated) { try await find(recording) }.value
+      let limit = parts.limits.speakers(for: store.meeting(id)?.duration ?? 0)
+      let found = try await withDeadline(limit, step: 1) { try await find(recording) }
       try Task.checkCancellation()
       try store.save(found, for: id)
       count(id) { $0.speakers = 0 }
@@ -88,6 +107,7 @@ final class MeetingFinishWork {
         format: "%d speakers in %d turns, found in %.1f s, memory %.0f MB", Set(found.turns.map(\.speaker)).count,
         found.turns.count, -started.timeIntervalSinceNow, parts.memoryMB()))
     } catch {
+      if error is DeadlineExceeded { hungSearches += 1 }
       if !(error is CancellationError) { parts.log(id, "speakers not found: \(error)") }
     }
   }
@@ -131,13 +151,14 @@ final class MeetingFinishWork {
 
   /// Asks the model on the phone, and asks again when something that goes first, or a memory warning, came in between.
   private func ask(_ writer: any SummaryWriting, _ prompt: CleanupPrompt, _ id: UUID) async throws -> String {
+    let limit = parts.limits.summary
     var warnings = 0
     while true {
       try await untilCooledDown(id)
       try await parts.untilFree()
       // A warning during a dictation: the summary did not bring it on, so it does not count here.
       if !residency.mayLoad(now: Date()) { continue }
-      do { return try await writer.ask(prompt) } catch SummaryFailure.interrupted {
+      do { return try await withDeadline(limit, step: 1) { try await writer.ask(prompt) } } catch SummaryFailure.interrupted {
         try Task.checkCancellation()
         // A session that has just opened loads its own models first.
         try await Task.sleep(nanoseconds: 3_000_000_000)
