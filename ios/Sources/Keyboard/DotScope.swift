@@ -1,7 +1,7 @@
 // Copied from Hex (https://github.com/anomalyco/hex), ios/HEXShared/DotScope.swift (commit 00ff25e).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 // Changed: the shader is compiled on the phone from its source (DotScopeMetalPipeline), the pipelines' labels, no slow
-// motion for debugging, and `onFrame`. DictationDots.swift drives it.
+// motion for debugging, `onFrame`, and `skipsFrame`. DictationDots.swift drives it.
 import Metal
 import QuartzCore
 import SwiftUI
@@ -1587,6 +1587,10 @@ final class DotScopeHostView: UIView {
         }
     }
 
+    /// The last frame had to wait for a free drawable. Once one frame is late all of them stay in use, and each frame
+    /// after it would hold the main thread until the next refresh: one frame left out ends that.
+    private var skipsFrame = false
+
     /// Told after each frame when it was due and how long it took, for the log of a test build.
     var onFrame: ((_ due: CFTimeInterval, _ work: CFTimeInterval) -> Void)?
 
@@ -1609,7 +1613,7 @@ final class DotScopeHostView: UIView {
             loudness: loudness,
             reduceMotion: reduceMotion
         )
-        renderCurrentFrame()
+        if skipsFrame { skipsFrame = false } else { renderCurrentFrame() }
         updateAnimatingState()
     }
 
@@ -1646,10 +1650,12 @@ final class DotScopeHostView: UIView {
         if metalLayer.presentsWithTransaction != withTransaction {
             metalLayer.presentsWithTransaction = withTransaction
         }
+        let asked = CACurrentMediaTime()
         guard let drawable = metalLayer.nextDrawable(),
               let commandBuffer = gpu.queue.makeCommandBuffer() else {
             return
         }
+        skipsFrame = CACurrentMediaTime() - asked > 0.004
 
         let pose = simulation.pose
         let palette = switch look {

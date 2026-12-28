@@ -15,7 +15,6 @@ final class DictationDots: UIView {
   override init(frame: CGRect) {
     let before = CACurrentMediaTime()
     let memory = Self.log == nil ? 0 : Memory.footprint
-    // Three pictures at a time: with two (0.6 MB less) each frame waits on the main thread for one, 13 ms.
     scope = DotScopeHostView(tuning: .bar())
     super.init(frame: frame)
     Self.log?.notice("""
