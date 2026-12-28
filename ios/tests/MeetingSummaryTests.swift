@@ -96,7 +96,7 @@ private final class FinishRig {
   var steps: [UUID: MeetingFinishWork.Step] = [:]
   private(set) var work: MeetingFinishWork!
 
-  init(finderHangs: Int = 0, writerHangs: Int = 0) {
+  init(finderHangs: Int = 0, finderSeconds: Double = 0, writerHangs: Int = 0) {
     store = MeetingStore(directory: directory)
     (finder, writer) = (Hanging(finderHangs), Hanging(writerHangs))
     let store = store, finder = finder, writer = writer
@@ -104,6 +104,8 @@ private final class FinishRig {
       store: store,
       findSpeakers: { _ in
         await finder.pass()
+        // Not to be stopped, like Core ML.
+        await Task.detached { try? await Task.sleep(nanoseconds: UInt64(finderSeconds * 1_000_000_000)) }.value
         return MeetingSpeakers(turns: [SpeakerTurn(start: 0, end: 5, speaker: 1)])
       },
       server: { nil }, writer: { _ in ("Phone", Writer(hanging: writer)) },
@@ -182,6 +184,16 @@ struct MeetingSummaryTests {
       task.cancel()
       expect((try? await withDeadline(5) { await task.value }) != nil, "an end")
       expectEqual(rig.writer.calls, 0)
+      expect(rig.work.maySearchSpeakers, "one more search to be allowed")
+    }
+    await Harness.test("a speaker search that is only slow holds back no later one") {
+      let rig = FinishRig(finderSeconds: 0.5)
+      let first = try rig.meeting(), second = try rig.meeting()
+      expect(await rig.finish(first, second), "an end")
+      expect(rig.store.speakers(first) == nil && rig.store.speakers(second) == nil, "both to be over the limit")
+      let end = Date() + 5
+      while !rig.work.maySearchSpeakers, Date() < end { try await Task.sleep(nanoseconds: 20_000_000) }
+      expect(rig.work.maySearchSpeakers, "a new search once they have returned")
     }
   }
 

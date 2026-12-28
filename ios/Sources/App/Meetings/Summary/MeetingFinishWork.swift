@@ -22,6 +22,14 @@ struct FinishLimits: Sendable {
   func speakers(for duration: TimeInterval) -> TimeInterval { speakers + duration / 4 }
 }
 
+/// How many calls have not returned yet, also of those that nobody waits for any more.
+private final class Running: @unchecked Sendable {
+  private let lock = NSLock()
+  private var running = 0
+  var count: Int { lock.withLock { running } }
+  func change(by difference: Int) { lock.withLock { running += difference } }
+}
+
 /// What `MeetingFinisher` does for one meeting: it tells the speakers apart, then writes the summary.
 ///
 /// It holds no iOS calls, so ios/tests/MeetingSummaryTests.swift runs it on Linux.
@@ -64,11 +72,11 @@ final class MeetingFinishWork {
   private let residency = SummaryResidency()
   /// After this many memory warnings in one request, the summary waits until the app is opened again.
   private static let mostWarnings = 3
-  /// Each speaker search that hangs keeps one of the few threads that all of the app's tasks share, dictation too. After
-  /// so many, no more are started until the app is.
+  /// Each speaker search that hangs keeps one of the few threads that all of the app's tasks share, dictation too. While
+  /// so many that were let go of still run, no more are started.
   static let mostHungSearches = 2
-  private var hungSearches = 0
-  var maySearchSpeakers: Bool { hungSearches < Self.mostHungSearches }
+  private let searches = Running()
+  var maySearchSpeakers: Bool { searches.count < Self.mostHungSearches }
 
   init(_ parts: Parts) {
     self.parts = parts
@@ -96,7 +104,12 @@ final class MeetingFinishWork {
       count(id) { $0.speakers += 1 }
       let started = Date(), recording = store.audio(id), find = parts.findSpeakers
       let limit = parts.limits.speakers(for: store.meeting(id)?.duration ?? 0)
-      let found = try await withDeadline(limit, step: 1) { try await find(recording) }
+      let searches = searches
+      searches.change(by: 1)
+      let found = try await withDeadline(limit, step: 1) {
+        defer { searches.change(by: -1) }
+        return try await find(recording)
+      }
       try Task.checkCancellation()
       try store.save(found, for: id)
       count(id) { $0.speakers = 0 }
@@ -107,7 +120,6 @@ final class MeetingFinishWork {
         format: "%d speakers in %d turns, found in %.1f s, memory %.0f MB", Set(found.turns.map(\.speaker)).count,
         found.turns.count, -started.timeIntervalSinceNow, parts.memoryMB()))
     } catch {
-      if error is DeadlineExceeded { hungSearches += 1 }
       if !(error is CancellationError) { parts.log(id, "speakers not found: \(error)") }
     }
   }
