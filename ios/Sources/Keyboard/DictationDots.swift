@@ -15,8 +15,8 @@ final class DictationDots: UIView {
   override init(frame: CGRect) {
     let before = CACurrentMediaTime()
     let memory = Self.log == nil ? 0 : Memory.footprint
-    // Two pictures at a time in place of three, as Hex does in its keyboard: a keyboard gets little memory.
-    scope = DotScopeHostView(tuning: .bar(), maximumDrawableCount: 2)
+    // Three pictures at a time: with two (0.6 MB less) each frame waits on the main thread for one, 13 ms.
+    scope = DotScopeHostView(tuning: .bar())
     super.init(frame: frame)
     Self.log?.notice("""
       made in \((CACurrentMediaTime() - before) * 1000, format: .fixed(precision: 1)) ms, \

@@ -11,7 +11,7 @@ if wda wait "label == 'Download Ribbon 1'" 4 2>/dev/null; then
   wda tap "label == 'Download Ribbon 1'"
   wda wait "name == 'status ribbon-1' AND (label CONTAINS 'downloaded' OR label CONTAINS 'in use')" 1200
 fi
-pymobiledevice3 syslog live --udid "${IFIZBOX_15_UDID:-00008130-0018450C3661001C}" --label --out "$out/syslog.log" >/dev/null 2>"$out/syslog-err.log" &
+pymobiledevice3 syslog live --udid "${IFIZBOX_15_UDID:-00008130-0018450C3661001C}" -pn OpenWhisprLocalKeyboard --label --out "$out/syslog.log" >/dev/null 2>"$out/syslog-err.log" &
 syslog=$!
 
 ready() {  # the session on, the keyboard up in the test app's field; sets x and y of Dictate
