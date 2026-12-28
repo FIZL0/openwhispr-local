@@ -41,7 +41,8 @@ recommended model did not change. The note is in `ios/Sources/App/Settings/Model
 
 ## Simulator
 
-TODO-SIM
+iPhone 18 Pro, iOS 27.2, light mode: Models shows all three notes in full, nothing is cut off (`simulator.png`, taken with
+`simulator.sh`). 2B is still the recommended one.
 
 ## How to run it again
 
