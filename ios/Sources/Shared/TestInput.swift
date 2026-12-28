@@ -44,6 +44,17 @@ enum TestInput {
     }
   }
 
+  /// `-testDamageRibbon` (test builds only) deletes one file of the downloaded Ribbon 1 at launch, its encoder's weights:
+  /// nothing outside the app can delete from the App Group on iOS 27.
+  static func damageRibbonIfAsked() {
+    guard isTestBuild, ProcessInfo.processInfo.arguments.contains("-testDamageRibbon"), let folder = AppGroup.folder else { return }
+    let weights = folder.appendingPathComponent("Models/openwhispr-ribbon-1/Encoder.mlmodelc/weights/weight.bin")
+    do { try FileManager.default.removeItem(at: weights) } catch {
+      let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+      try? "\(error)".write(to: documents.appendingPathComponent("test-damage-failed.txt"), atomically: true, encoding: .utf8)
+    }
+  }
+
   /// The Darwin notification that stands for a memory warning in a test build: iOS sends none on request.
   static let memoryWarning = "com.ryha.openwhisprlocal.test.memory-warning"
   @MainActor private static var notifier: DarwinNotifier?

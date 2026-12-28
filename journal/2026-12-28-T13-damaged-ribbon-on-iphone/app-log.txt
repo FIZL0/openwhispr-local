@@ -1,0 +1,7 @@
+2026-12-28 09:14:52.627 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 09:16:12.982 Ribbon 1 is ready, after 10.70 s, memory 639 MB, 2737 MB free
+2026-12-28 09:16:19.275 session ready
+2026-12-28 09:16:19.283 Ribbon 1 is damaged and has to be downloaded again: Encoder.mlmodelc
+2026-12-28 09:16:19.283 Ribbon 1 not loaded: NoSpeechModel()
+2026-12-28 09:16:19.516 voice detector loaded in 0.24 s
+2026-12-28 09:16:31.633 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
