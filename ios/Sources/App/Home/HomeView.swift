@@ -112,6 +112,10 @@ private struct HomePrompts: View {
 /// Whether the microphone is on, and how to dictate.
 private struct HomeSession: View {
   @ObservedObject private var session = DictationSession.shared
+  @ObservedObject private var recorder = MeetingRecorder.shared
+
+  /// A meeting has the microphone on without a session.
+  private var isMeeting: Bool { session.phase == .off && recorder.current != nil }
 
   var body: some View {
     Section {
@@ -121,7 +125,7 @@ private struct HomeSession: View {
           Text(note).font(.subheadline).foregroundStyle(.secondary)
         }
       } icon: {
-        Image(systemName: session.phase == .off ? "mic.slash" : "mic.fill")
+        Image(systemName: session.phase == .off && !isMeeting ? "mic.slash" : "mic.fill")
       }
       .padding(.vertical, 4)
       .accessibilityElement(children: .combine)
@@ -142,6 +146,7 @@ private struct HomeSession: View {
   }
 
   private var title: String {
+    if isMeeting { return recorder.isPaused ? "Meeting paused" : "Recording a meeting" }
     switch session.phase {
     case .off: return "The microphone is off"
     case .ready: return "Ready to dictate"
@@ -151,6 +156,7 @@ private struct HomeSession: View {
   }
 
   private var note: String {
+    if isMeeting { return "Open Meetings to see it or end it." }
     switch session.phase {
     case .off: return session.failure?.message ?? "Your first dictation opens this app to turn it on."
     case .ready: return "The microphone is on. It turns off by itself after a while without a dictation."

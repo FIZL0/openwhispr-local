@@ -26,6 +26,10 @@ wda tap "name == 'openDebug'"; wda tap "label == 'Start session'"
 wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 3 2>/dev/null || true
 sleep 3; wda tap "name == 'BackButton'"; sleep 1; shot microphone-on
 wda tap "name == 'openDebug'"; wda tap "label == 'End session'"
+wda tap "name == 'BackButton'"; wda tap "name == 'openMeetings'"; wda tap "name == 'startMeeting'"
+wda wait "name == 'meetingElapsed'" 20; wda tap "name == 'BackButton'"; sleep 1; shot meeting
+wda wait "label CONTAINS 'Recording a meeting'" 5
+wda tap "name == 'openMeetings'"; wda tap "name == 'endMeeting'"; sleep 3
 
 say "nothing set up: the keyboard off, and all data gone"
 wda stop com.apple.Preferences; ui open "App-prefs:$app"; sleep 2; wda tap "name == 'KEYBOARDS'"
