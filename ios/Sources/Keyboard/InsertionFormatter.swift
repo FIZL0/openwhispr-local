@@ -62,7 +62,7 @@ enum InsertionFormatter {
   static func format(_ texts: [String], in field: Field) -> String {
     guard field.kind == .text else {
       return texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-        .joined(separator: " ")
+        .joined()
     }
     var result = ""
     for text in texts where !text.isEmpty {
@@ -73,8 +73,7 @@ enum InsertionFormatter {
       result += space + (isInWord ? text : capitalized(text, after: (before ?? "") + space, field.capitalization))
     }
     if let last = result.last, !last.isWhitespace, !isOpening(last, after: result.dropLast().last),
-       !(isWordPart(field.before?.last) && isWordPart(field.after?.first)), let next = field.after?.first,
-       isWordPart(next) || openingMarks.contains(next) {
+       !(isWordPart(field.before?.last) && isWordPart(field.after?.first)), startsWord(field.after) {
       result += " "
     }
     return result
@@ -91,6 +90,14 @@ enum InsertionFormatter {
     if openingMarks.contains(mark) { return true }
     guard mark == "\"" || mark == "'" else { return false }
     return previous.map { $0.isWhitespace || openingMarks.contains($0) } ?? true
+  }
+
+  /// Whether a word begins at the start of `text`, with its opening mark if it has one.
+  private static func startsWord(_ text: String?) -> Bool {
+    guard let text, let first = text.first else { return false }
+    if isWordPart(first) || openingMarks.contains(first) { return true }
+    // A straight quotation mark with a word behind it opens; with nothing or a space behind it, it closes.
+    return "\"'@#".contains(first) && isWordPart(text.dropFirst().first)
   }
 
   private static func isWordPart(_ character: Character?) -> Bool {

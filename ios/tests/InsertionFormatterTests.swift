@@ -57,6 +57,9 @@ struct InsertionFormatterTests {
       expectEqual(insert("big", at: "a |dog"), "big ")
       expectEqual(insert("big", at: "a| dog"), " big")
       expectEqual(insert("big", at: "a |(dog)"), "big ")
+      expectEqual(insert("big", at: "a |\"dog\""), "big ")
+      expectEqual(insert("hi", at: "|@sam"), "hi ")
+      expectEqual(insert("dog", at: "\"a |\" he"), "dog")
       expectEqual(insert("dog", at: "a |."), "dog")
       expectEqual(insert("dog", at: "a |\nand"), "dog")
       expectEqual(insert("dog", at: "a |"), "dog")
@@ -126,6 +129,7 @@ struct InsertionFormatterTests {
     await Harness.test("an address gets no space and no capital") {
       for kind in [InsertionFormatter.Field.Kind.url, .email] {
         expectEqual(insert("example.com", at: "www.|", .sentences, kind: kind), "example.com")
+        expectEqual(insert("example", ".com", at: "www.|", .sentences, kind: kind), "example.com")
         expectEqual(insert(" sam", at: "|@example.com", .sentences, kind: kind), "sam")
         expectEqual(insert("sam", at: "to|me", .sentences, kind: kind), "sam")
       }

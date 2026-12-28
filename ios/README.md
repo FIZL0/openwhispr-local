@@ -81,7 +81,9 @@ Layout:
     app says, and hands over the text to insert.
   - `DictationStateMachine.swift`: what the keyboard shows: the state, its words and its buttons. It holds no UIKit,
     so `tests/KeyboardStateTests.swift` runs it on Linux.
-  - `TextInsertion.swift`: how a dictation joins the text already in the field, with a space when one is needed.
+  - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
+    when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
+    capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
   - `WaveformView.swift`: the loudness of the recording as bars, newest at the right, or a row of dots when nothing is
     recorded.
   - `KeyboardKey.swift`: the keyboard's colours, and one key of the bottom row. A key can repeat while it is held down.
