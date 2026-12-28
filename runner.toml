@@ -17,3 +17,7 @@ pass_env = ["SWIFT_TOOLCHAIN", "IOS_SDK"]
 push = "origin"
 push_merge = true
 land_edited = "wip"
+
+[hooks]
+# Puts the build on the shared app source when a merge changed the app (docs/SETUP.md).
+merge = "tools/publish.sh"
