@@ -204,6 +204,13 @@ Other apps signed with the same profile can have the same group, so these rules 
   could not delete is listed in `Documents/test-reset-failed.txt`, which the script copies. It works in test builds
   only. iOS keeps an App Group after its apps are uninstalled, so a setting or a recording would outlive the test.
   The script runs `-testReset` before the test and again in clean-up.
+- `-testDamageRibbon` (a launch argument, test builds only) deletes one file of the downloaded Ribbon 1 at launch:
+  `Encoder.mlmodelc/weights/weight.bin`. When a session then starts, the app's log says "Ribbon 1 is damaged and has
+  to be downloaded again: Encoder.mlmodelc", and Models offers Download Ribbon 1 again. Nothing outside the app can
+  delete from the App Group on iOS 27 (pymobiledevice3's `core-device remove-file` says it is not supported), so the
+  test is done in the app. If the file could not be deleted, the reason is in `Documents/test-damage-failed.txt`, which
+  the script copies. The example is the last part of `journal/2026-12-28-F16-model-residency/iphone.sh`;
+  `ONLY=damaged` in the environment runs just that part.
 - A memory warning: `pymobiledevice3 notification post --udid UDID com.ryha.openwhisprlocal.test.memory-warning`. A test
   build then does what it does when iOS warns it. iOS 27 refuses to send a real one from Linux (CoreDevice's
   `sendmemorywarningtoprocess` fails with error 2). For a real warning, use `-testFreeMemory` below.
