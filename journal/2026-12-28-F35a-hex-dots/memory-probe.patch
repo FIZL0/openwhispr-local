@@ -1,0 +1,54 @@
+diff --git i/ios/Sources/Keyboard/DictationDots.swift w/ios/Sources/Keyboard/DictationDots.swift
+index 110f242..93a9c6d 100644
+--- i/ios/Sources/Keyboard/DictationDots.swift
++++ w/ios/Sources/Keyboard/DictationDots.swift
+@@ -119,6 +119,10 @@ private struct FrameTimes {
+   }
+ }
+ 
++extension DictationDots {
++  static func note(_ what: String) { log?.notice("memory \(what, privacy: .public): \(Memory.footprint, format: .fixed(precision: 1)) MB") }
++}
++
+ private enum Memory {
+   /// What iOS counts against the keyboard's limit, in MB.
+   static var footprint: Double {
+diff --git i/ios/Sources/Keyboard/KeyboardViewController.swift w/ios/Sources/Keyboard/KeyboardViewController.swift
+index c6a164c..f3b2666 100644
+--- i/ios/Sources/Keyboard/KeyboardViewController.swift
++++ w/ios/Sources/Keyboard/KeyboardViewController.swift
+@@ -46,7 +46,7 @@ final class KeyboardViewController: UIInputViewController {
+     remote.onChange = { [weak self] in
+       guard let self else { return }
+       self.machine.follow(self.remote.phase, now: Date())
+-      if case .starting = self.remote.phase { self.buzz.prepare() }
++      if case .starting = self.remote.phase { if self.taps % 2 == 1 { DictationDots.note("before haptic"); self.buzz.prepare(); DictationDots.note("after haptic") } }
+       self.refresh()
+     }
+     remote.onLevels = { [weak self] in self?.showLevels() }
+@@ -113,12 +113,16 @@ final class KeyboardViewController: UIInputViewController {
+ 
+   // MARK: - Dictating
+ 
++  private var taps = 0
+   private func tapMain() {
+     switch machine.mainButton {
+     case .openSettings:
+       remote.forgetError()  // back from Settings it may be allowed
+       openSettings()
+     case .dictate, .retry, .stop:
++      if machine.mainButton == .dictate { taps += 1; DictationDots.note("at tap \(taps)")
++        for t in [0.02, 0.05, 0.2, 1, 5] { DispatchQueue.main.asyncAfter(deadline: .now() + t) { DictationDots.note("\(t) s after") } } }
++      defer { DictationDots.note("tap handled") }
+       machine.clearMessages()
+       remote.tapDictate()
+       refresh()
+@@ -136,7 +140,7 @@ final class KeyboardViewController: UIInputViewController {
+ 
+   private func showLevels() {
+     if machine.hear() {
+-      buzz.impactOccurred()
++      if taps % 2 == 1 { buzz.impactOccurred() }
+       refresh()
+     }
+     dots.hear(remote.levels)

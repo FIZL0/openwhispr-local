@@ -1,0 +1,93 @@
+15:09:03.162690 [1407] made in 15.2 ms, shader ready, memory 6.9 to 7.7 MB
+15:09:17.372892 [1407] memory at tap 1: 15.7 MB
+15:09:17.373616 [1407] memory before haptic: 15.7 MB
+15:09:17.374739 [1407] memory after haptic: 15.7 MB
+15:09:17.375981 [1407] idle: 30 frames, 53 a second, 3 later than 1/60 s, longest gap 50.4 ms, work 1.18 ms on average and 6.04 ms at most, memory 16.0 MB
+15:09:17.376080 [1407] memory tap handled: 16.0 MB
+15:09:17.381989 [1407] memory 0.02 s after: 39.4 MB
+15:09:17.401664 [1407] memory 0.05 s after: 48.4 MB
+15:09:17.455545 [1407] starting: 6 frames, 50 a second, 2 later than 1/60 s, longest gap 29.2 ms, work 0.71 ms on average and 0.99 ms at most, memory 48.4 MB
+15:09:17.524719 [1407] memory 0.2 s after: 48.5 MB
+15:09:18.354255 [1407] memory 1.0 s after: 48.5 MB
+15:09:22.555150 [1407] memory 5.0 s after: 48.4 MB
+15:09:26.101632 [1407] recording: 515 frames, 60 a second, 1 later than 1/60 s, longest gap 25.0 ms, work 1.58 ms on average and 20.37 ms at most, memory 48.6 MB
+15:09:26.101703 [1407] memory tap handled: 48.6 MB
+15:09:26.196000 [1407] processing: 8 frames, 54 a second, 2 later than 1/60 s, longest gap 25.0 ms, work 0.86 ms on average and 1.30 ms at most, memory 48.7 MB
+15:09:32.807182 [1407] memory at tap 2: 16.3 MB
+15:09:32.808573 [1407] idle: 44 frames, 58 a second, 2 later than 1/60 s, longest gap 33.3 ms, work 1.56 ms on average and 17.11 ms at most, memory 16.3 MB
+15:09:32.808822 [1407] memory tap handled: 16.3 MB
+15:09:32.809897 [1407] memory 0.02 s after: 48.6 MB
+15:09:32.827651 [1407] memory 0.05 s after: 48.6 MB
+15:09:32.916063 [1407] starting: 7 frames, 55 a second, 2 later than 1/60 s, longest gap 29.2 ms, work 0.93 ms on average and 1.29 ms at most, memory 48.6 MB
+15:09:32.985973 [1407] memory 0.2 s after: 48.6 MB
+15:09:33.825082 [1407] memory 1.0 s after: 48.6 MB
+15:09:38.024692 [1407] memory 5.0 s after: 48.6 MB
+15:09:41.576531 [1407] processing: 7 frames, 58 a second, 1 later than 1/60 s, longest gap 25.0 ms, work 0.78 ms on average and 1.08 ms at most, memory 48.6 MB
+15:09:48.195467 [1407] memory before haptic: 16.3 MB
+15:09:48.195509 [1407] memory after haptic: 16.3 MB
+15:09:48.197384 [1407] idle: 46 frames, 58 a second, 3 later than 1/60 s, longest gap 29.2 ms, work 1.72 ms on average and 18.12 ms at most, memory 16.3 MB
+15:09:48.197455 [1407] memory tap handled: 16.3 MB
+15:09:48.199881 [1407] memory 0.02 s after: 30.6 MB
+15:09:48.211132 [1407] memory 0.05 s after: 48.6 MB
+15:09:48.296548 [1407] starting: 7 frames, 58 a second, 2 later than 1/60 s, longest gap 29.2 ms, work 0.87 ms on average and 1.31 ms at most, memory 48.6 MB
+15:09:48.361251 [1407] memory 0.2 s after: 48.6 MB
+15:09:49.201761 [1407] memory 1.0 s after: 48.6 MB
+15:09:53.402717 [1407] memory 5.0 s after: 48.6 MB
+15:09:56.883643 [1407] recording: 512 frames, 60 a second, 1 later than 1/60 s, longest gap 25.0 ms, work 1.64 ms on average and 25.35 ms at most, memory 48.6 MB
+15:09:56.883823 [1407] memory tap handled: 48.6 MB
+15:09:56.964749 [1407] processing: 7 frames, 51 a second, 2 later than 1/60 s, longest gap 25.0 ms, work 0.81 ms on average and 1.15 ms at most, memory 48.6 MB
+15:10:03.597032 [1407] memory at tap 4: 16.3 MB
+15:10:03.598602 [1407] idle: 46 frames, 59 a second, 2 later than 1/60 s, longest gap 29.2 ms, work 1.96 ms on average and 17.98 ms at most, memory 16.3 MB
+15:10:03.598824 [1407] memory tap handled: 16.3 MB
+15:10:03.599762 [1407] memory 0.02 s after: 48.6 MB
+15:10:03.617086 [1407] memory 0.05 s after: 48.6 MB
+15:10:03.703722 [1407] starting: 7 frames, 55 a second, 2 later than 1/60 s, longest gap 25.0 ms, work 0.88 ms on average and 1.21 ms at most, memory 48.6 MB
+15:10:03.774986 [1407] memory 0.2 s after: 48.6 MB
+15:10:04.613192 [1407] memory 1.0 s after: 48.6 MB
+15:10:08.713962 [1407] memory 5.0 s after: 48.6 MB
+15:10:12.279253 [1407] recording: 512 frames, 60 a second, 1 later than 1/60 s, longest gap 25.0 ms, work 1.60 ms on average and 17.33 ms at most, memory 48.6 MB
+15:10:12.279306 [1407] memory tap handled: 48.6 MB
+15:10:12.380802 [1407] processing: 7 frames, 58 a second, 1 later than 1/60 s, longest gap 25.0 ms, work 0.83 ms on average and 1.23 ms at most, memory 48.6 MB
+15:10:36.052967 [1414] made in 13.1 ms, shader ready, memory 6.8 to 7.6 MB
+15:10:50.185333 [1414] memory at tap 1: 15.6 MB
+15:10:50.185956 [1414] memory before haptic: 15.6 MB
+15:10:50.187208 [1414] memory after haptic: 15.6 MB
+15:10:50.188809 [1414] idle: 31 frames, 53 a second, 2 later than 1/60 s, longest gap 66.7 ms, work 1.09 ms on average and 5.15 ms at most, memory 15.9 MB
+15:10:50.189210 [1414] memory tap handled: 15.9 MB
+15:10:50.193262 [1414] memory 0.02 s after: 22.3 MB
+15:10:50.216480 [1414] memory 0.05 s after: 48.4 MB
+15:10:50.278002 [1414] starting: 7 frames, 51 a second, 2 later than 1/60 s, longest gap 29.2 ms, work 0.70 ms on average and 1.12 ms at most, memory 48.4 MB
+15:10:50.347623 [1414] memory 0.2 s after: 48.4 MB
+15:10:51.176440 [1414] memory 1.0 s after: 48.4 MB
+15:10:55.377761 [1414] memory 5.0 s after: 48.3 MB
+15:10:56.164873 [1414] recording: 350 frames, 60 a second, 1 later than 1/60 s, longest gap 25.0 ms, work 1.62 ms on average and 21.35 ms at most, memory 48.5 MB
+15:10:56.164992 [1414] memory tap handled: 48.5 MB
+15:10:56.257232 [1414] processing: 7 frames, 51 a second, 2 later than 1/60 s, longest gap 25.0 ms, work 0.82 ms on average and 1.31 ms at most, memory 48.5 MB
+15:11:18.891193 [1419] made in 12.4 ms, shader ready, memory 6.9 to 7.7 MB
+15:11:32.945227 [1419] memory at tap 1: 15.6 MB
+15:11:32.945896 [1419] memory before haptic: 15.7 MB
+15:11:32.947245 [1419] memory after haptic: 15.7 MB
+15:11:32.948631 [1419] idle: 33 frames, 59 a second, 1 later than 1/60 s, longest gap 24.2 ms, work 1.10 ms on average and 6.15 ms at most, memory 16.0 MB
+15:11:32.948778 [1419] memory tap handled: 16.0 MB
+15:11:32.953712 [1419] memory 0.02 s after: 47.3 MB
+15:11:32.974316 [1419] memory 0.05 s after: 48.4 MB
+15:11:33.034131 [1419] starting: 6 frames, 48 a second, 3 later than 1/60 s, longest gap 25.0 ms, work 0.57 ms on average and 0.83 ms at most, memory 48.4 MB
+15:11:33.097942 [1419] memory 0.2 s after: 48.4 MB
+15:11:33.944366 [1419] memory 1.0 s after: 48.4 MB
+15:11:38.127534 [1419] memory 5.0 s after: 48.3 MB
+15:11:39.543684 [1419] recording: 388 frames, 60 a second, 1 later than 1/60 s, longest gap 25.0 ms, work 1.57 ms on average and 17.18 ms at most, memory 48.5 MB
+15:11:39.543747 [1419] memory tap handled: 48.5 MB
+15:11:39.652561 [1419] processing: 7 frames, 51 a second, 2 later than 1/60 s, longest gap 25.0 ms, work 0.74 ms on average and 0.97 ms at most, memory 48.5 MB
+15:12:00.230162 [1424] made in 10.6 ms, shader ready, memory 6.8 to 7.7 MB
+15:12:14.518520 [1424] memory at tap 1: 15.6 MB
+15:12:14.519294 [1424] memory before haptic: 15.6 MB
+15:12:14.520405 [1424] memory after haptic: 15.6 MB
+15:12:14.521964 [1424] idle: 33 frames, 59 a second, 1 later than 1/60 s, longest gap 29.2 ms, work 1.70 ms on average and 17.32 ms at most, memory 16.0 MB
+15:12:14.522017 [1424] memory tap handled: 16.0 MB
+15:12:14.527220 [1424] memory 0.02 s after: 48.3 MB
+15:12:14.548457 [1424] memory 0.05 s after: 48.4 MB
+15:12:14.574092 [1424] starting: 5 frames, 53 a second, 2 later than 1/60 s, longest gap 25.0 ms, work 0.67 ms on average and 0.88 ms at most, memory 48.4 MB
+15:12:14.668013 [1424] memory 0.2 s after: 48.4 MB
+15:12:15.517239 [1424] memory 1.0 s after: 48.4 MB
+15:12:19.587606 [1424] memory 5.0 s after: 48.3 MB
+15:12:26.459004 [1424] recording: 707 frames, 60 a second, 4 later than 1/60 s, longest gap 33.8 ms, work 1.49 ms on average and 11.20 ms at most, memory 48.3 MB
