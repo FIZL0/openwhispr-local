@@ -115,6 +115,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
   func pause(_ item: ModelItem) {
     onWork { [self] in
       guard isRunning(item) else { return report(item) }
+      store(item).stop()
       for (part, task) in tasks[item.id] ?? [:] {
         if received[item.id]?[part] ?? 0 > 0 {
           task.suspend()
@@ -175,10 +176,14 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
     }
     for item in ModelItem.all {
       let mine = (tasks[item.id] ?? [:]).values
-      if mine.contains(where: { $0.state == .suspended }), !mine.contains(where: { $0.state == .running }) { held.insert(item.id) }
-      if isRunning(item) { fetchNext(of: item) }
+      let store = store(item)
+      if store.isStopped {
+        if !mine.isEmpty { held.insert(item.id) }
+      } else if store.isStarted, !item.isInstalled(in: folder) {
+        fetchNext(of: item)
+      }
       // Closed between putting a model in place and throwing its download away.
-      if mine.isEmpty, item.isInstalled(in: folder) { try? store(item).discard() }
+      if mine.isEmpty, item.isInstalled(in: folder) { try? store.discard() }
       settle(item)
     }
     let taps = waiting ?? []
@@ -228,6 +233,7 @@ final class ModelDownloads: NSObject, ObservableObject, @unchecked Sendable {  /
 
   private func fail(_ item: ModelItem, _ message: String) {
     stop(item)
+    store(item).stop()
     messages[item.id] = message
     report(item)
   }
@@ -339,14 +345,15 @@ extension ModelDownloads: URLSessionDownloadDelegate {
       return report(item)
     }
     if store.missing().contains(part) {
-      if (error as? URLError)?.code == .cancelled {
-        // Not by us: iOS does it when the person closes the app in the app switcher. Resume goes on with it.
-        stop(item)
-        return report(item)
-      }
       let status = (task.response as? HTTPURLResponse)?.statusCode ?? 0
       let tried = (retries[item.id]?[part] ?? 0) + 1
       retries[item.id, default: [:]][part] = tried
+      if tried <= Self.maxRetries, (error as? URLError)?.code == .cancelled {
+        // Not by us: iOS cancels them all when it closes the app because a switch of it changed in Settings, and when
+        // the person closes it in the app switcher.
+        fetchNext(of: item)
+        return report(item)
+      }
       if tried <= Self.maxRetries, error != nil || status >= 500 || status == 429 {
         return fetch(part, of: item, after: Double(tried) * 2)
       }

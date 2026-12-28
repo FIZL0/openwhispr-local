@@ -71,6 +71,20 @@ struct ModelDownloadTests {
       expectEqual(store.bytesHere(with: [parts[1]: 3]), 7)
       expectEqual(store.bytesHere(with: [parts[0]: 4, parts[1]: 9, parts[2]: -1]), 8)
     }
+    await Harness.test("a stop is remembered until the download goes on") {
+      let store = try store("stopped")
+      expect(!store.isStopped)
+      store.stop()
+      try land(store.parts(of: 0)[0], in: store)
+      expect(PartStore(item, in: store.folder, partBytes: 4).isStopped)
+      try store.begin()
+      expect(!store.isStopped)
+      expectEqual(store.bytesHere(), 4)
+      store.stop()
+      try store.discard()
+      store.stop()  // nothing to stop
+      expect(!store.isStarted)
+    }
     await Harness.test("a join that was cut off is done again") {
       let store = try store("torn")
       let parts = store.parts(of: 0)

@@ -27,7 +27,19 @@ struct PartStore {
   /// Whether a download was begun and not finished or thrown away.
   var isStarted: Bool { FileManager.default.fileExists(atPath: folder.path) }
 
-  func begin() throws { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+  /// Begins it, or goes on with it after a stop.
+  func begin() throws {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    if isStopped { try FileManager.default.removeItem(at: stopMark) }
+  }
+
+  /// Whether it waits for the person: they paused it, or it failed. One that was only cut off, as when iOS closes the
+  /// app and cancels its downloads, goes on at the next launch.
+  var isStopped: Bool { FileManager.default.fileExists(atPath: stopMark.path) }
+
+  func stop() { if isStarted { try? Data().write(to: stopMark) } }
+
+  private var stopMark: URL { folder.appendingPathComponent("stopped") }
 
   func discard() throws { if isStarted { try FileManager.default.removeItem(at: folder) } }
 
