@@ -20,8 +20,9 @@ this folder, which has never been run.
   app then ends the recording and keeps it.
 - A cancelled ID is in a second shared list, `owl.keyboard.cancelled`. Without it the keyboard would delete a late text
   as already dealt with.
-- Ribbon 1 cancelled in its first 5 s may be hanging or just working. The app looks again at 5 s and lets go of it only
-  if it has not returned. The voice detector is small, so it is let go of at once.
+- A cancelled Ribbon 1 may be hanging or just working. The app lets go of it only if it has not returned 5 s after it
+  began (30 s when it was not loaded yet: a first load takes 11 to 12 s). The next dictation records at once, but its
+  transcription waits for that. The spec review found that it would otherwise hang behind the first one. The voice detector is small, so it is let go of at once.
 - The keyboard's own recording has a Cancel too, while it waits for the last samples. It keeps the recording.
 - A recording with no speech in it is kept as well when it is cancelled before anyone has listened to it.
 
@@ -36,5 +37,3 @@ let go of twice: the first stretch, cancelled at once, still hung when it was lo
   had grown past the runner's limit.
 - VoiceOver by ear, and the iPhone 18 Pro.
 - A hang inside Core ML itself. The tests use a stand-in that never returns.
-- If the first Ribbon 1 hangs and the next dictation is already being transcribed before those 5 s are over, that one
-  may still wait for its own limit. Its recording is then kept.

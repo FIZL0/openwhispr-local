@@ -289,8 +289,9 @@ Each step has a limit (`SpeechLimits.swift`), so a model that hangs in Core ML c
 voice detector gets 10 s plus a tenth of the recording; then the speech gate goes by loudness. Ribbon 1 gets 20 s plus
 half the recording, and 60 s more when it is not loaded yet. A model that does not return is let go of
 (`LocalTranscriber.giveUp`, `RibbonTranscriber.giveUp`), and the next dictation loads a fresh one. The next session waits
-at most 5 s for the last one's models to be dropped. A Ribbon 1 transcription cancelled (Cancel) that has not returned 5 s
-after it began is let go of too (`RibbonTranscriber.giveUp`), so the next dictation loads a fresh one. The voice
+at most 5 s for the last one's models to be dropped. A cancelled Ribbon 1 transcription that has not returned 5 s
+after it began (30 s when it was not loaded yet) is let go of too. The next dictation records at once, and its
+transcription waits for that, so that it does not hang with it. The voice
 detector is let go of at once when a dictation is cancelled. Behind all of them, a whole dictation ends at 240 s plus 3
 times the recording's length (`SessionController.endWorkThatHangs`), and inserts the raw transcript if there is one.
 

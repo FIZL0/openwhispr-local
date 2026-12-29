@@ -111,6 +111,8 @@ actor DictationPipeline {
   private var current: CleanupModel?
   /// A step down the person has not been told about yet.
   private var untoldStep: CleanupModel?
+  /// Ends when a cancelled transcription has returned, or was let go of because it hangs.
+  private var leftover: Task<Void, Never>?
 
   init(
     transcriber: LocalTranscriber, cleaner: LocalCleaner, remote: RemoteClient = RemoteClient(),
@@ -170,6 +172,9 @@ actor DictationPipeline {
 
   /// Ribbon 1, for a limited time. One that hangs is let go, so that it is not in the way of the next dictation.
   private func hear(_ audio: DictationAudio, language: String) async throws -> String {
+    // Else this one would wait behind a hanging one, and be lost with it.
+    await leftover?.value
+    try Task.checkCancellation()
     let transcriber = self.transcriber, isReady = transcriber.isReady
     let start = DispatchTime.now().uptimeNanoseconds
     let ended = Ended()
@@ -184,11 +189,13 @@ actor DictationPipeline {
       let isStuck = error is CancellationError && isReady && seconds >= limits.stuck
       if error is DeadlineExceeded || isStuck {
         await transcriber.giveUp()
-      } else if error is CancellationError, isReady {
-        // Cancelled too early to tell: the next dictation must not find it hanging.
-        let left = limits.stuck - seconds
-        Task {
-          try? await Task.sleep(nanoseconds: UInt64(max(0, left) * 1e9))
+      } else if error is CancellationError {
+        // Cancelled too early to tell whether it hangs.
+        let end = start + UInt64((isReady ? limits.stuck : limits.stuckLoad) * 1e9)
+        leftover = Task {
+          while !ended.isNoted, DispatchTime.now().uptimeNanoseconds < end {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+          }
           if !ended.isNoted { await transcriber.giveUp() }
         }
       }

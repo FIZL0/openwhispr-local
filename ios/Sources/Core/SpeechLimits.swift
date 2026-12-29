@@ -11,6 +11,8 @@ struct SpeechLimits: Sendable {
   var load: TimeInterval = 60
   /// A loaded Ribbon 1 that was still at one stretch after this long, when it was cancelled, hangs.
   var stuck: TimeInterval = 5
+  /// The same for one that was not loaded yet when it was asked.
+  var stuckLoad: TimeInterval = 30
   /// The last session's models being dropped, before the next session goes on without waiting for it.
   var teardown: TimeInterval = 5
   /// All steps together, servers and cleanup too. Only for a hang that none of the limits above ends.

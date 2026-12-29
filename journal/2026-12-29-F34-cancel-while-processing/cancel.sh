@@ -55,3 +55,4 @@ for n in $(seq 40); do [ "$(field)" = "$before" ] || break; sleep 1; done
 after=$(field); say "inserted: $after"; shot real-next
 [ "$after" != "$before" ] || fail "the next dictation gave no text"
 recent recent
+wda wait "name == 'copyRecent' OR name == 'retryRecording'" 5 || fail "Recent has nothing of the cancelled dictations"

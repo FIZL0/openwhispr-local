@@ -63,8 +63,7 @@ final class SessionController {
     func timedVoiceScores(_ audio: DictationAudio) async -> [Float]? {
       let voiceScores = self.voiceScores
       do { return try await withDeadline(limits.voice(for: audio)) { await voiceScores(audio) } } catch {
-        // Cancelled, it may hang all the same. It is small and loads fast.
-        if error is DeadlineExceeded || error is CancellationError { await giveUpVoiceDetector() }
+        if error is DeadlineExceeded { await giveUpVoiceDetector() }
         return nil
       }
     }
@@ -450,6 +449,11 @@ final class SessionController {
     work.task?.cancel()
     take.live?.cancel()
     if parts.residency.useEnded() { Task { await dropCleanupModel() } }
+    if take.raw == nil {
+      // It may be what hangs. It is small and loads fast.
+      let giveUpVoiceDetector = parts.giveUpVoiceDetector
+      Task { await giveUpVoiceDetector() }
+    }
     if !keepRaw(of: take) {
       keepRecording()
       if self.take?.isKept == true { abandoned = work.dictation }

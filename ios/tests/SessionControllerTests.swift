@@ -683,7 +683,7 @@ struct SessionControllerTests {
       let pipeline = DictationPipeline(transcriber: speech, cleaner: Cleaner(), limits: limits)
       let audio = DictationAudio(samples: [Float](repeating: 0.5, count: 16_000))
       // The first is let go of too, a little later: it was cancelled before anyone could tell.
-      for (seconds, givenUp) in [(0.0, 0), (0.1, 2)] {
+      for (seconds, givenUp) in [(0.0, 0), (0.4, 2)] {
         let stretch = Task { try await pipeline.run(audio, options: DictationOptions(mode: .raw)) }
         try await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
         stretch.cancel()
@@ -864,6 +864,28 @@ struct SessionControllerTests {
       expectEqual(rig.results.toRedeliver(appIsAlive: false, now: rig.clock).map(\.dictation), [second])
       expectEqual(rig.recordings.list().map(\.dictation), [first])
       expectEqual(rig.session.phase, .ready)
+    }
+
+    await Harness.test("a cancel while Ribbon 1 hangs, loaded or loading: a dictation right after it still gives its text") {
+      for isReady in [true, false] {
+        let limits = SpeechLimits(voice: 1, transcription: 5, load: 5, stuck: 0.2, stuckLoad: 0.3)
+        let rig = Rig(limits: limits), hang = Hang(), speech = rig.speech
+        speech.isReady = isReady
+        // Every call hangs until the model is loaded afresh.
+        speech.before = { if speech.givenUp == 0 { await hang.wait() } }
+        await rig.session.open()
+        let first = rig.start()
+        rig.stop(first)
+        for _ in 0..<200 where hang.count == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+        rig.cancel(first)
+        let second = rig.start()
+        rig.stop(second)
+        await rig.wait(for: .ready)
+        expectEqual(rig.texts.map(\.dictation), [second])
+        expectEqual(speech.givenUp, 1)
+        expectEqual(hang.count, 1)
+        hang.letGo()
+      }
     }
 
     await Harness.test("a cancel in cleanup leaves the raw text in Recent, and the next one is delivered") {
