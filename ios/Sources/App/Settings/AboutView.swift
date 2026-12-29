@@ -57,10 +57,15 @@ private struct LicenseView: View {
 
   var body: some View {
     ScrollView {
-      Text(text).font(.footnote).foregroundStyle(AppColors.textMuted).textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, HexTheme.pageMargin)
-        .padding(.vertical, 20)
+      // Paragraph by paragraph: with the largest texts all of NOTICE in one piece was too tall for iOS to draw.
+      LazyVStack(alignment: .leading, spacing: 14) {
+        ForEach(Array(text.components(separatedBy: "\n\n").enumerated()), id: \.offset) { Text($0.element) }
+      }
+      .font(.footnote)
+      .foregroundStyle(AppColors.textMuted)
+      .textSelection(.enabled)
+      .padding(.horizontal, HexTheme.pageMargin)
+      .padding(.vertical, 20)
     }
     .background(AppColors.page.ignoresSafeArea())
     .navigationTitle(title)
