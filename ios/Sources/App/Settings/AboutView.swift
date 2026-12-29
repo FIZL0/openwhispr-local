@@ -24,7 +24,7 @@ struct AboutView: View {
       }
       SettingsSectionHeader(title: "Credits")
       SettingsCard {
-        text("The dictation keyboard's layout and dots and the look of the home screen and Settings come from Hex by Christopher Langton, under the MIT License.")
+        text("The dictation keyboard's layout and dots and the look of the app's screens come from Hex by Christopher Langton, under the MIT License.")
         SettingsDivider()
         link("Hex on GitHub", "https://github.com/anomalyco/hex")
       }

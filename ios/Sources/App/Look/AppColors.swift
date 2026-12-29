@@ -8,8 +8,8 @@ enum AppColors {
   static let page = pair(HexTheme.bgDeep, light: 0xF1F2F4)
   static let card = pair(HexTheme.bgBase, light: 0xFFFFFF)
   static let text = pair(HexTheme.textBase, light: 0x14161B)
-  static let textMuted = pair(HexTheme.textMuted, light: 0x4E5461)
-  static let divider = pair(HexTheme.borderWeak, light: 0xE4E6EA)
+  static let textMuted = pair(HexTheme.textMuted, light: 0x4E5461, contrast: (.white.opacity(0.82), 0x2A2E37))
+  static let divider = pair(HexTheme.borderWeak, light: 0xE4E6EA, contrast: (.white.opacity(0.4), 0x858B97))
   /// Behind a status, a choice or the chosen one of several.
   static let pill = pair(.white.opacity(0.07), light: 0xE4E6EA)
   static let segments = pair(.white.opacity(0.055), light: 0xECEEF1)
@@ -22,11 +22,18 @@ enum AppColors {
   /// Switches only.
   static let success = HexTheme.success
 
-  private static func pair(_ dark: Color, light: UInt32) -> Color {
-    let dark = UIColor(dark)
-    let light = UIColor(
-      red: CGFloat(light >> 16 & 0xFF) / 255, green: CGFloat(light >> 8 & 0xFF) / 255, blue: CGFloat(light & 0xFF) / 255,
-      alpha: 1)
-    return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+  /// `contrast` takes over while Increase Contrast is on in the iPhone's settings.
+  private static func pair(_ dark: Color, light: UInt32, contrast: (dark: Color, light: UInt32)? = nil) -> Color {
+    let normal = (dark: UIColor(dark), light: rgb(light))
+    let strong = contrast.map { (dark: UIColor($0.dark), light: rgb($0.light)) } ?? normal
+    return Color(uiColor: UIColor {
+      let colors = $0.accessibilityContrast == .high ? strong : normal
+      return $0.userInterfaceStyle == .dark ? colors.dark : colors.light
+    })
+  }
+
+  private static func rgb(_ hex: UInt32) -> UIColor {
+    UIColor(
+      red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
   }
 }

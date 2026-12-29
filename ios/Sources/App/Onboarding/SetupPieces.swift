@@ -144,6 +144,8 @@ struct SetupTopBar: View {
       .frame(maxWidth: .infinity, alignment: .trailing)
     }
     .frame(minHeight: 44)
+    // It never scrolls, so the largest texts would take the step's own room. iOS's bars stop growing too.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
   }
 
   private var leaveButton: some View {

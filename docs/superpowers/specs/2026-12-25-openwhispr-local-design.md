@@ -186,9 +186,11 @@ and states. The app follows the iPhone's look. In dark it uses Hex's own colours
 of Hex's light keyboard, on light grey and white.
 
 The Home screen shows, from the top: the status (Not set up, Ready, Microphone on, Listening, Writing, a meeting's
-running time, or Paused); what is still missing, under Finish setting up; whether the microphone is on; Meetings and
-Recent; Settings and Debug; and how to dictate in three steps. Settings, Meetings and Recent follow the same
-look in later tasks.
+running time, or Paused); what is still missing, under Finish setting up, where, while the setup is unfinished,
+Continue setup is the one filled button; a dictation that did not start, said under the title Dictation did not start
+with a red mark; whether the microphone is on; Meetings and Recent; Settings and Debug; and how to dictate in three
+steps. Settings, Meetings, Recent, Debug and the swipe screen (the screen for going back to the person's app) have
+the same look.
 
 The setup has the look too. It keeps its four steps: download both models, with their sizes, only on a tap; the
 microphone; the keyboard, with Full Access; and try it. A pill at the top shows how far the download is, and a problem

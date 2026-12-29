@@ -116,6 +116,14 @@ private struct HomeHeader: View {
         Spacer(minLength: 8)
         pill.fixedSize()
       }
+      // Rather a shorter word than a header that jumps to two lines, on an iPhone SE.
+      if status == .microphoneOn {
+        HStack(spacing: 9) {
+          name.fixedSize()
+          Spacer(minLength: 8)
+          live("Mic on", AppColors.microphone).fixedSize().accessibilityElement().accessibilityLabel("Microphone on")
+        }
+      }
       VStack(alignment: .leading, spacing: 10) {
         name
         pill
@@ -177,17 +185,21 @@ private struct HomePrompts: View {
     VStack(alignment: .leading, spacing: 8) {
       SettingsSectionHeader(title: "Finish setting up")
       SettingsCard {
+        // The setup goes through all of the rows, so it is the one filled button.
         if state.canContinueSetup {
-          Button { Setup.shared.open() } label: {
-            HomeRow(title: "Continue setup", icon: "checklist", note: "Step by step, up to your first dictation.")
-          }.accessibilityIdentifier("continueSetup")
+          VStack(alignment: .leading, spacing: 12) {
+            SettingsRowLabel(title: "Set up step by step", detail: "Up to your first dictation.")
+            Button("Continue setup") { Setup.shared.open() }
+              .buttonStyle(CardPrimaryButtonStyle())
+              .accessibilityIdentifier("continueSetup")
+          }
+          .padding(16)
         }
         ForEach(state.prompts, id: \.self) { prompt in
           if state.canContinueSetup || prompt != state.prompts.first { SettingsIconDivider() }
-          row(prompt)
+          row(prompt).buttonStyle(.plain)
         }
       }
-      .buttonStyle(.plain)
     }
   }
 
@@ -227,7 +239,8 @@ private struct HomeSession: View {
   var body: some View {
     SettingsCard {
       HomeRow(
-        title: state.title, icon: state.isMicrophoneOn ? "mic.fill" : "mic.slash", note: state.note, opensSomething: false)
+        title: state.title, icon: state.isProblem ? "exclamationmark.circle.fill" : state.isMicrophoneOn ? "mic.fill" : "mic",
+        note: state.note, isProblem: state.isProblem, opensSomething: false)
     }
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("homeSession")
@@ -242,12 +255,14 @@ private struct HomeRow: View {
   let icon: String
   let note: String
   var fraction: Double?
+  var isProblem = false
   var opensSomething = true
 
   var body: some View {
     HStack(spacing: 12) {
       if !dynamicTypeSize.isAccessibilitySize {
-        Image(systemName: icon).font(.body).foregroundStyle(AppColors.textMuted).frame(width: iconWidth).accessibilityHidden(true)
+        Image(systemName: icon).font(.body).foregroundStyle(isProblem ? AppColors.recording : AppColors.textMuted)
+          .frame(width: iconWidth).accessibilityHidden(true)
       }
       VStack(alignment: .leading, spacing: 6) {
         SettingsRowLabel(title: title, detail: note).monospacedDigit()

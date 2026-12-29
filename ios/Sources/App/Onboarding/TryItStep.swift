@@ -88,9 +88,12 @@ private struct TryItField: View {
             .tint(AppColors.text)
             .lineLimit(2...6)
             .focused($isFocused)
+            .accessibilityLabel("Your words land here")
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(AppColors.card, in: RoundedRectangle(cornerRadius: HexTheme.cardRadius, style: .continuous))
+            .contentShape(Rectangle())
+            .onTapGesture { isFocused = true }  // the edge of the box too
             .accessibilityIdentifier("setupTryField")
           if !hasLanded { note.padding(.horizontal, 4) }
         }

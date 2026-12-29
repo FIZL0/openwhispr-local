@@ -88,7 +88,7 @@ struct SettingsView: View {
         SettingsDivider()
         SettingsToggleRow(
           title: "Go back by itself",
-          detail: "The first dictation opens this app for the microphone. This returns you to the app you were in, when it is one it knows.",
+          detail: "When a dictation has to open this app, it returns you to the app you were in, if it knows that one.",
           isOn: form.binding(\.returnsToHost))
           .accessibilityIdentifier("returnsToHost")
       }
