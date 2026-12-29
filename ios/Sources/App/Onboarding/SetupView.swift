@@ -52,6 +52,7 @@ private struct SetupView: View {
 /// How each step looks: a title and what it is about in the middle, which scrolls when the text is large, above its one
 /// large button.
 struct SetupPage<Content: View>: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   var showsGlyph = false
   let title: String
   var isDone = false
@@ -70,12 +71,14 @@ struct SetupPage<Content: View>: View {
         ScrollView {
           VStack(spacing: 24) {
             VStack(spacing: 10) {
-              if showsGlyph { AppGlyph(size: 56, color: AppColors.text).padding(.bottom, 10) }
+              if showsGlyph, !dynamicTypeSize.isAccessibilitySize { AppGlyph(size: 56, color: AppColors.text).padding(.bottom, 10) }
               SetupTitle(title: title, isDone: isDone)
               Text(text).font(.body).foregroundStyle(AppColors.textMuted)
             }
             .setupStagger(0)
             content
+            // The largest texts leave no room for it below, beside the buttons.
+            if showsProblem, dynamicTypeSize.isAccessibilitySize { SetupDownloadProblem() }
           }
           .multilineTextAlignment(.center)
           .padding(.vertical, 16)
@@ -84,7 +87,7 @@ struct SetupPage<Content: View>: View {
         .scrollBounceBehavior(.basedOnSize)
       }
       VStack(spacing: 10) {
-        if showsProblem { SetupDownloadProblem() }
+        if showsProblem, !dynamicTypeSize.isAccessibilitySize { SetupDownloadProblem() }
         if let button { SetupPrimaryButton(title: button, action: action).accessibilityIdentifier("setupNext") }
         if let other { SetupQuietButton(title: other, action: otherAction).accessibilityIdentifier("setupOther") }
       }
@@ -164,8 +167,9 @@ private struct MicrophoneStep: View {
           SetupMark(isDone: isAllowed)
         }
         SettingsIconDivider()
-        SetupNeedRow(icon: "keyboard", title: "Keyboard", detail: "With Full Access, in the next step") {
-          SetupMark(isDone: KeyboardSetup.current != .notAdded)
+        let isAdded = KeyboardSetup.current != .notAdded
+        SetupNeedRow(icon: "keyboard", title: "Keyboard", detail: isAdded ? "It is on" : "With Full Access, in the next step") {
+          SetupMark(isDone: isAdded)
         }
       }
       .setupStagger(1)
@@ -247,6 +251,7 @@ private struct KeyboardStep: View {
 /// app knows that it is on.
 struct KeyboardPicture: View {
   @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let isKeyboardOn: Bool
   let hasFullAccess: Bool
 
@@ -255,9 +260,9 @@ struct KeyboardPicture: View {
       line(1, "Keyboards") {
         Image(systemName: "chevron.right").font(.subheadline.weight(.medium)).foregroundStyle(AppColors.textMuted)
       }
-      SettingsDivider(leading: 28 + iconWidth)
+      SettingsIconDivider()
       line(2, "OpenWhispr Local") { mark(isKeyboardOn) }
-      SettingsDivider(leading: 28 + iconWidth)
+      SettingsIconDivider()
       line(3, "Allow Full Access") { mark(hasFullAccess) }
     }
     .accessibilityElement()
@@ -265,8 +270,11 @@ struct KeyboardPicture: View {
   }
 
   private func line(_ number: Int, _ title: String, @ViewBuilder _ end: () -> some View) -> some View {
-    HStack(spacing: 12) {
-      Image(systemName: "\(number).circle").foregroundStyle(AppColors.textMuted).frame(width: iconWidth)
+    // One below the other with the largest texts, or the words are broken in two.
+    let isLarge = dynamicTypeSize.isAccessibilitySize
+    let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+    return layout {
+      if !isLarge { Image(systemName: "\(number).circle").foregroundStyle(AppColors.textMuted).frame(width: iconWidth) }
       Text(title).foregroundStyle(AppColors.text).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
       end()
     }

@@ -265,8 +265,11 @@ struct SetupNeedRow<End: View>: View {
   @ViewBuilder let end: End
 
   var body: some View {
-    HStack(spacing: 12) {
-      if !dynamicTypeSize.isAccessibilitySize {  // the largest texts need the width
+    // One below the other, and no icon, with the largest texts, or the words are broken in two.
+    let isLarge = dynamicTypeSize.isAccessibilitySize
+    let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+    layout {
+      if !isLarge {
         Image(systemName: icon).font(.body).foregroundStyle(AppColors.text).frame(width: iconWidth).accessibilityHidden(true)
       }
       VStack(alignment: .leading, spacing: 2) {
@@ -301,7 +304,7 @@ struct SetupPrimaryButton: View {
 
   var body: some View {
     Button(action: action) {
-      Text(title).font(.headline).foregroundStyle(AppColors.page)
+      Text(title).font(.headline).foregroundStyle(AppColors.page).multilineTextAlignment(.center)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 50)
@@ -319,7 +322,7 @@ struct SetupQuietButton: View {
 
   var body: some View {
     Button(action: action) {
-      Text(title).font(.body.weight(.medium)).foregroundStyle(AppColors.text).frame(minWidth: 44, minHeight: 44)
+      Text(title).font(.body.weight(.medium)).foregroundStyle(AppColors.text).multilineTextAlignment(.center).frame(minWidth: 44, minHeight: 44)
         .contentShape(Rectangle())
     }
     .buttonStyle(SetupPressStyle())
