@@ -28,6 +28,8 @@ struct HomeTests {
       expectEqual(HomeState().status, .ready)
       expectEqual(HomeState(prompts: [.addKeyboard]).status, .notSetUp)
       expectEqual(HomeState(isKnown: false).status, nil)
+      expectEqual(HomeState(canContinueSetup: true).status, nil)
+      expectEqual(HomeState(prompts: [.downloadCleanup]).status, nil)
       expectEqual(HomeState(failure: "No microphone").status, nil)
     }
     await Harness.test("what has the microphone goes before what is missing") {

@@ -36,7 +36,8 @@ struct HomeState: Equatable {
   var meeting: Meeting? { phase == .off ? recorded : nil }
   var isMicrophoneOn: Bool { phase != .off || meeting != nil }
 
-  /// What has the microphone goes first; nil while it is not known whether something is missing.
+  /// What has the microphone goes first. Nil when neither "Ready" nor "Not set up" would be true: something is still to do
+  /// but a dictation works without it (a cleanup model, the end of the setup), the last one failed, or it is not known yet.
   var status: Status? {
     if let meeting { return meeting.isPaused ? .meetingPaused : .meeting(meeting.seconds) }
     switch phase {
@@ -44,8 +45,8 @@ struct HomeState: Equatable {
     case .recording: return .listening
     case .transcribing, .cleaning: return .writing
     case .off:
-      if !prompts.isEmpty { return .notSetUp }
-      return isKnown && failure == nil ? .ready : nil
+      if prompts.contains(where: { $0 != .downloadCleanup }) { return .notSetUp }
+      return isKnown && failure == nil && prompts.isEmpty && !canContinueSetup ? .ready : nil
     }
   }
 

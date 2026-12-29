@@ -14,7 +14,7 @@ enum AppColors {
   static let pill = pair(.white.opacity(0.07), light: 0xE4E6EA)
   static let segments = pair(.white.opacity(0.055), light: 0xECEEF1)
   static let segmentChosen = pair(.white.opacity(0.14), light: 0xFFFFFF)
-  /// The dots for recording and for a microphone that is on, and the icon of a failure.
+  /// The dots for recording and for a microphone that is on.
   static let recording = pair(HexTheme.danger, light: 0xC9372C)
   static let microphone = pair(HexTheme.warmMic, light: 0xB35C00)
   /// Switches only.

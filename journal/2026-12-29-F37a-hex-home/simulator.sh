@@ -4,7 +4,7 @@ set -u
 x="$HOME/.local/share/simbox/home/engine/x86sim/current/x86sim.AppImage"
 phone=$1 out=$2 kind=$3 looks=$4 sizes=$5; app=com.ryha.openwhisprlocal; mkdir -p "$out"
 q() { timeout 120 "$x" --phone "$phone" "$@"; }
-go() { name=$1; shift; q launch --terminate-running-process $app "$@" >/dev/null 2>&1; sleep 4; q screenshot "$out/$name.png" >/dev/null 2>&1 || echo "no $name"; }
+go() { name=$1; shift; q launch --terminate-running-process $app "$@" >/dev/null 2>&1; sleep ${WAIT:-4}; q screenshot "$out/$name.png" >/dev/null 2>&1 || echo "no $name"; }
 if [ $kind = after ]; then states="nothing downloading ready failed microphone-on recording writing meeting meeting-paused"; else states="nothing downloading ready recording meeting"; fi
 [ -z "${STATES:-}" ] || states=$STATES
 for size in $sizes; do for look in $looks; do
