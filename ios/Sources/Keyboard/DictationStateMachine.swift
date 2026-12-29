@@ -42,6 +42,8 @@ struct DictationStateMachine {
   static let hintSeconds: TimeInterval = 4
 
   var hasFullAccess = true
+  /// Ribbon 1's slow first load runs in the keyboard.
+  var isGettingReady = false
   private(set) var phase = DictationRemote.Phase.resting
   private(set) var undo: Insertion?
 
@@ -151,6 +153,7 @@ struct DictationStateMachine {
   /// The words in the top row. Those of `canUndo` are only for VoiceOver: on screen the Undo button says enough.
   var message: String? {
     switch state {
+    case .ready where isGettingReady, .processing where isGettingReady: return "Getting ready for the first time…"
     case .ready, .starting, .listening, .processing(isSlow: false): return nil
     case .processing(isSlow: true): return "Taking longer than usual…"
     case .canUndo: return "Go back to the words as heard?"
@@ -162,6 +165,7 @@ struct DictationStateMachine {
   /// What only VoiceOver says: on screen the Done button and the dots show it.
   var spoken: String? {
     switch state {
+    case .ready where isGettingReady, .processing where isGettingReady: return message
     case .starting: return "Starting…"
     case .listening: return "Listening…"
     case .processing(isSlow: false): return "Processing…"

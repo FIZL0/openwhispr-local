@@ -1,0 +1,43 @@
+import AVFoundation
+
+/// A wav in place of the microphone, for the device tests (`TestInput.keyboardWav`). It takes the time the sound takes.
+@MainActor
+final class KeyboardTestCapture: TakeCapture {
+  var onEvent: ((TakeEvent) -> Void)?
+  private let wav: URL
+  private var playing: Task<Void, Never>?
+
+  init(wav: URL) { self.wav = wav }
+
+  func start() {
+    playing = Task { [weak self, wav] in
+      guard let sound = try? TestInput.buffers(of: wav), let file = try? AVAudioFile(forReading: wav) else {
+        self?.onEvent?(.failed("the test wav can't be read"))
+        return
+      }
+      self?.onEvent?(.started(sampleRate: file.processingFormat.sampleRate))
+      for await buffer in sound {
+        guard !Task.isCancelled, let samples = buffer.floatChannelData?[0] else { return }
+        let whole = (0..<Int(buffer.frameLength)).map { Int16(max(-1, min(1, samples[$0])) * 32767) }
+        self?.onEvent?(.samples(whole.withUnsafeBytes { Data($0) }))
+      }
+      // Silence after its end, as a room gives it.
+      while !Task.isCancelled {
+        self?.onEvent?(.samples(Data(count: 2048)))
+        try? await Task.sleep(nanoseconds: 64_000_000)
+      }
+    }
+  }
+
+  func stop() {
+    playing?.cancel()
+    playing = nil
+    onEvent?(.stopped)
+  }
+
+  func close() {
+    onEvent = nil
+    playing?.cancel()
+    playing = nil
+  }
+}

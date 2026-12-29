@@ -11,7 +11,7 @@ struct SpikeApp: App {
 
   init() {
     TestInput.resetIfAsked()
-    TestInput.letKeyboardRecordIfAsked()
+    TestInput.keepKeyboardInputIfAsked()
     TestInput.damageRibbonIfAsked()
     TestMemory.fillIfAsked()  // before Ribbon 1 gets ready
     _ = DictationSession.shared  // answers the keyboard from here on

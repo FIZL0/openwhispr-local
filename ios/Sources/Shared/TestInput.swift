@@ -44,13 +44,19 @@ enum TestInput {
     }
   }
 
-  /// `-testKeyboardRecords` (test builds only) lets the dictation keyboard record by itself while it cannot turn that into
-  /// text (`KeyboardDictation.canTranscribe`), until the next `-testReset`.
-  static var keyboardRecords: Bool { isTestBuild && AppGroup.defaults?.bool(forKey: keyboardRecordsKey) == true }
-  private static let keyboardRecordsKey = AppGroup.keyPrefix + "test.keyboardRecords"
-  static func letKeyboardRecordIfAsked() {
-    guard isTestBuild, ProcessInfo.processInfo.arguments.contains("-testKeyboardRecords") else { return }
-    AppGroup.defaults?.set(true, forKey: keyboardRecordsKey)
+  /// `-testKeyboardInput NAME` (test builds only), a wav in the app bundle: the dictation keyboard records that in place
+  /// of its microphone, until the next `-testReset` or an empty NAME. The keyboard gets no launch arguments, so it goes
+  /// over the App Group.
+  static func keepKeyboardInputIfAsked() {
+    let args = ProcessInfo.processInfo.arguments
+    guard isTestBuild, let i = args.firstIndex(of: "-testKeyboardInput"), i + 1 < args.count else { return }
+    AppGroup.defaults?.set(args[i + 1], forKey: keyboardInputKey)
+  }
+  private static let keyboardInputKey = AppGroup.keyPrefix + "test.keyboardInput"
+  /// For the keyboard, whose bundle is in the app's: App.app/PlugIns/X.appex.
+  static var keyboardWav: URL? {
+    guard isTestBuild, let name = AppGroup.defaults?.string(forKey: keyboardInputKey), !name.isEmpty else { return nil }
+    return Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(name)
   }
 
   /// `-testDamageRibbon` (test builds only) deletes one file of the downloaded Ribbon 1 at launch, its encoder's weights:

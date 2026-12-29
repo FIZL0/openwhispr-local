@@ -1,0 +1,62 @@
+# tools/device-test.sh --keep --no-build --then THIS: Ribbon 1 in the dictation keyboard, with the app closed (F39).
+# Build first with a wav of 4.5 min: OWL_TEST_WAV=long.wav ios/build.sh --device
+. "$root/journal/2026-12-28-F38-keyboard-records/helpers.sh"
+udid=${IFIZBOX_15_UDID:-00008130-0018450C3661001C}
+heard='Diff means comparing what is net new'
+note_text() { wda text "type == 'XCUIElementTypeTextView'"; }
+speech() { { grep -aE 'OpenWhisprLocal.*speech' "$out/syslog.log" || true; } | tail -"${1:-3}"; }
+wav() { open_app -testKeyboardInput "$1"; sleep 1; wda stop $app; sleep 7; }  # the keyboard's microphone from here on
+raw() { wda seen 'Mode: Raw' 2 2>/dev/null || { wda key 'Mode: Polished'; sleep 1; wda key Raw; sleep 1; }; }
+clean_note() { notes; wda tap "label == 'New note'" 3 2>/dev/null || true; sleep 2; focus; use_keyboard "${1:-Raw}"; }
+in_place() { app_closed; [ "$(front)" = com.apple.mobilenotes ] || fail "Notes is not in front"; }
+
+say "Ribbon 1 and the microphone"
+wda launch "$app"; wda tap "name == 'setupLater'" 5 2>/dev/null || true
+open_app; wda tap "name == 'openSettings'"; sleep 1; wda tap "label BEGINSWITH 'Models'"; sleep 1
+if wda wait "label == 'Download Ribbon 1'" 4 2>/dev/null; then
+  wda tap "label == 'Download Ribbon 1'"
+  wda wait "name == 'status ribbon-1' AND (label CONTAINS 'downloaded' OR label CONTAINS 'in use')" 900
+fi
+open_app; wda tap "label == 'Debug'"; wda tap "label == 'Start session'"
+wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 4 2>/dev/null || true
+sleep 2; wav "$input"
+pymobiledevice3 syslog live --udid "$udid" -pn OpenWhisprLocalKeyboard --label --out "$out/syslog.log" >/dev/null 2>"$out/syslog-err.log" &
+syslog=$!
+
+say "the first load, and a take that waits for it"
+clean_note Polished; app_closed; raw; shot 10-getting-ready
+wda key Dictate; wda seen Discard 5; sleep 3; wda key Done; sleep 0.5; shot 11-waits
+sleep 14; shot 12-first; say "first: $(note_text)"; speech 5; in_place
+
+say "a whole take, Ribbon 1 loaded"
+clean_note; wda key Dictate; wda seen Discard 5; sleep 18; wda key Done; sleep 1.5; shot 20-text; in_place
+text=$(note_text); say "text: $text"; speech
+case $text in *"$heard"*) ;; *) fail "the text is not in the field" ;; esac
+[ -z "$(files)" ] || fail "the recording is still there"
+
+say "Home in the middle, back at once: the text comes"
+clean_note; wda key Dictate; wda seen Discard 5; sleep 6; ui home; sleep 4
+notes; focus; sleep 3; shot 30-back; text=$(note_text); say "text: $text"
+case $text in *"Diff means"*) ;; *) fail "the text of the recording that was cut short is not in the field" ;; esac
+
+say "Home in the middle, back after a minute: the text is in Recent"
+clean_note; wda key Dictate; wda seen Discard 5; sleep 6; ui home; sleep 60
+clean_note; sleep 2; shot 40-late; text=$(note_text); case $text in *"Diff means"*) fail "inserted late: $text" ;; esac
+[ -z "$(files)" ] || fail "the recording is still there"
+open_app; wda tap "name == 'openRecent'"; sleep 1; shot 41-recent; wda wait "label CONTAINS 'Diff means'" 5
+wda stop $app; sleep 7
+
+say "4.5 minutes"
+wav test-input.wav; clean_note; wda key Dictate; wda seen Discard 5; sleep 275; wda key Done; sleep 12; shot 50-long
+in_place; text=$(note_text); say "long: ${#text} characters"; speech
+[ ${#text} -gt 2000 ] || fail "too little text"
+
+say "the real microphone"
+wav ''; clean_note; wda key Dictate; wda seen Discard 5; sleep 4; wda key Done; sleep 1.5; shot 60-microphone; in_place; speech
+
+say "Polished still opens the app"
+clean_note; wda key 'Mode: Raw'; sleep 1; wda key Polished; sleep 1; wda key Dictate; tap_if Open; sleep 4; shot 70-polished
+ios15 ps 2>/dev/null | grep -q '"OpenWhisprLocal"' || fail "the app was not opened"
+kill $syslog 2>/dev/null || true
+wait $syslog 2>/dev/null || true
+grep -aE 'OpenWhisprLocal.*speech' "$out/syslog.log" > "$out/speech.log"; cat "$out/speech.log"

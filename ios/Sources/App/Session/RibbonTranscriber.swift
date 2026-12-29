@@ -1,5 +1,5 @@
-// Loading follows OpenWhispr, openwhispr-mobile/modules/parakeet-asr/ios/ParakeetASRModule.swift (commit 41454d8):
-// `prepare`, `transcribe` and `loadModelsOffline`. MIT License, Copyright (c) 2026 Gizmo Labs Inc. See NOTICE.
+// Follows OpenWhispr, openwhispr-mobile/modules/parakeet-asr/ios/ParakeetASRModule.swift (commit 41454d8):
+// `prepare` and `transcribe` (its loading is in RibbonLoader.swift). MIT License, Copyright (c) 2026 Gizmo Labs Inc. See NOTICE.
 import CoreML
 import FluidAudio
 import Foundation
@@ -146,14 +146,7 @@ actor RibbonTranscriber: LocalTranscriber {
     if let loading { return try await loading.value }
     guard ModelFiles.hasRibbon, ModelFiles.checkRibbon() else { throw NoSpeechModel() }
     let task = Task.detached(priority: .userInitiated) {
-      let models = try Self.loadOffline(from: ModelFiles.ribbon)
-      // Ribbon 1 is a v3 model with a vocabulary of its own; its blank ID comes right after it.
-      let blank = (models.vocabulary.keys.max() ?? -1) + 1
-      let manager = AsrManager(config: ASRConfig(
-        // One stretch of a long recording at a time: FluidAudio's four at once take more memory.
-        tdtConfig: TdtConfig(blankId: blank), parallelChunkConcurrency: 1))
-      try await manager.loadModels(models)
-      return manager
+      try await RibbonLoader.manager(from: ModelFiles.ribbon)
     }
     loading = task
     do {
@@ -183,26 +176,6 @@ actor RibbonTranscriber: LocalTranscriber {
     }
     voice = task
     return await task.value
-  }
-
-  private static func loadOffline(from folder: URL) throws -> AsrModels {
-    func load(_ name: String, _ units: MLComputeUnits) throws -> MLModel {
-      let configuration = AsrModels.defaultConfiguration()
-      configuration.computeUnits = units
-      return try MLModel(contentsOf: folder.appendingPathComponent(name), configuration: configuration)
-    }
-    let units: MLComputeUnits = RibbonUnits.current == .cpuOnly ? .cpuOnly : .cpuAndNeuralEngine
-    let json = try JSONSerialization.jsonObject(
-      with: Data(contentsOf: folder.appendingPathComponent(ModelNames.ASR.vocabularyFile)))
-    guard let words = json as? [String: String] else { throw CocoaError(.fileReadCorruptFile) }
-    var vocabulary: [Int: String] = [:]
-    for (id, word) in words { if let id = Int(id) { vocabulary[id] = word } }
-    return AsrModels(
-      encoder: try load(ModelNames.ASR.encoderFile, units),
-      preprocessor: try load(ModelNames.ASR.preprocessorFile, .cpuOnly),
-      decoder: try load(ModelNames.ASR.decoderFile, units),
-      joint: try load(ModelNames.ASR.jointV3File, units),
-      configuration: AsrModels.defaultConfiguration(), vocabulary: vocabulary, version: .v3)
   }
 }
 

@@ -4,7 +4,7 @@ import Foundation
 /// It is a kept recording from the start, as `KeptRecordings.audio(of:)` reads them.
 final class KeyboardTake {
   private let recordings: KeptRecordings
-  private var recording: KeptRecording
+  private(set) var recording: KeptRecording
   private let file: FileHandle
   private var bytes = 0
   private var isOpen = true
@@ -41,15 +41,16 @@ final class KeyboardTake {
     }
   }
 
-  /// False when it was too short to be more than an accidental tap: then nothing is kept.
-  func finish(waitsForKeyboard: Bool) -> Bool {
+  /// False when it was too short to be more than an accidental tap: then nothing is kept. It goes on waiting for a
+  /// keyboard, until its text is there. `isWhole`: the person ended it.
+  func finish(isWhole: Bool) -> Bool {
     guard seconds >= SpeechGate.shortestTake else {
       delete()
       return false
     }
     close()
     recording.seconds = seconds
-    recording.waitsForKeyboard = waitsForKeyboard ? true : nil
+    recording.isWhole = isWhole ? true : nil
     // When this fails, the note from the last second stays.
     try? recordings.note(recording)
     return true
