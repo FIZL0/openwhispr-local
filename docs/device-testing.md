@@ -58,6 +58,7 @@ Functions:
   keyboard the mode is `wda key 'Mode: Polished'` (the name shows the mode it has now), which opens its tray; then
   `wda key Raw` picks Raw.
   `wda swipe QUERY` swipes a row to the left, to show its Delete button.
+  `wda path X,Y X,Y …` slides one finger through those points, in points (not pixels), such as a word typed by swipe.
   `wda set QUERY VALUE` gives a picker wheel a value, as the wheel shows it, such as `'8 sec'`.
   `wda look light|dark` sets the iPhone's appearance, and `wda look '?'` prints it. Put it back to what it was.
   `wda keyat NAME` and `wda where QUERY` print the middle of a key or an element, in points.

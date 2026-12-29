@@ -43,6 +43,7 @@ pick_keyboard 'OpenWhispr Local'; ours; sleep 12
 say "before: the mode is Raw, and two takes"
 ui swipe 1090 1647 800 1647 || true; sleep 1; shot 10-pickers
 wda seen 'Mode: Raw' 2 2>/dev/null || { wda key 'Mode: Polished'; sleep 1; wda key Raw; sleep 1; }
+type_keys ' '; sleep 1; ours  # typing puts the suggestions and Dictate back
 take 8 11-take-before; take 8 12-take-before
 type_keys ' '; sleep 1
 say "three swiped words"

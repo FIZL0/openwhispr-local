@@ -124,6 +124,8 @@ Layout:
   - `HostMemory.swift`: the apps the keyboards have been in, by process ID.
   - `HostArbiter.c`: switches UIKit's keyboard arbiter on while the keyboard is loaded.
     `build.sh` compiles it with clang.
+- `Sources/FullKeyboard`: our files for the full keyboard's framework, beside Hex's. `FullKeyboardView+Swipe.swift`
+  switches swipe typing on and off (see "The full keyboard's framework" below).
 - `Sources/LiveActivity`: the Live Activity of a meeting. Its top files are compiled into the app and the extension,
   and `Widget/` only into the extension.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
@@ -499,8 +501,11 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 
 - Getting it: `build.sh` downloads Hex at `hex_rev` once, into the deps cache, and checks the tarball's sha256. It
   extracts into `ios/build/deps/` the files that `hex-files.txt` lists, and the English word lists (`en.hextm`,
-  `en.names`, `en.spellings`, `en.valid` and `never-suggest.tsv`, the `hex_words` array). The extraction is redone when the patch, `hex-files.txt`
-  or the list of words changes; the key is written to `.owl-patched`.
+  `en.hxkg`, `en.names`, `en.spellings`, `en.valid` and `never-suggest.tsv`, the `hex_words` array). The extraction is
+  redone when the patch, `hex-files.txt` or the list of words changes; the key is written to `.owl-patched`.
+- Swipe typing: Hex's `SwipeTyping`, in English only. `Sources/FullKeyboard/FullKeyboardView+Swipe.swift` switches it on
+  with `syncSwipeTyping()`, each time the keyboard appears, and off with VoiceOver. Its `en.hxkg` (608 bytes, where a
+  swiping finger passes each key) is in the `hex_words` list and bundled in `FullKeyboard.framework`.
 - `hex-files.txt`: one path per line, from the root of Hex's repository, with `#` lines as comments. Left out on purpose:
   typing logs, clipboard history, learning how a person types, the downloaded typing model, Hex's own top view, logo and
   recording bar.

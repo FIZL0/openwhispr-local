@@ -73,9 +73,9 @@ source.
 ## Non-goals
 
 - Letter keys, autocorrect, swipe typing and emoji are not in the default keyboard, the dictate bar only. The full
-  keyboard, a choice, has Hex's letters, autocorrect and suggestions (see "The full keyboard"); its emoji, swipe typing
-  and languages other than English are follow-up tasks. A trackpad beyond the space bar, which slides the cursor as in
-  Hex.
+  keyboard, a choice, has Hex's letters, autocorrect, suggestions and swipe typing in English (see "The full
+  keyboard"); its emoji and languages other than English are follow-up tasks. A trackpad beyond the space bar, which
+  slides the cursor as in Hex.
 - Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles,
   tones, translation, snippets.
 - Android. iPad layout polish.
@@ -142,18 +142,23 @@ A setting, "Full keyboard", in the app's Settings. It is off by default, for new
 dictation keyboard is the dictate bar of Goals until the person turns it on. The person chose to offer it; the default
 stays the dictate bar only.
 
-On, the dictation keyboard shows Hex's letter keys, autocorrect and suggestions, with a Dictate key at the right end of
-the suggestions. That key drives our dictation: a tap, or a hold that is lifted, and a slide off it opens the language
-and the mode. During a dictation one row, the dictation strip, takes the place of the suggestions, with the dictation's
-dots, messages, language and mode.
+On, the dictation keyboard shows Hex's letter keys, autocorrect, suggestions and swipe typing, with a Dictate key at
+the right end of the suggestions. That key drives our dictation: a tap, or a hold that is lifted, and a slide off
+it opens the language and the mode. During a dictation one row, the dictation strip, takes the place of the
+suggestions, with the dictation's dots, messages, language and mode.
 
 The keys are Hex for iPhone's (MIT, credited to Hex). They are not copied into the app: `ios/build.sh` downloads Hex at
 a pinned commit, checks its sha256, and compiles the files that `ios/hex-files.txt` lists, with small patches, into
 `FullKeyboard.framework` inside the app. The dictation keyboard opens that framework by name, with `dlopen`, only when
 the setting is on. With it off, none of its code or word lists load. It is English only for now.
 
+Swipe typing is Hex's, in English only. A person slides one finger over the letters of a word and lifts it, and the
+word is typed; other readings of the slide are among the suggestions. It is switched on each time the keyboard appears,
+and it is off with VoiceOver.
+
 Left out of Hex: its typing logs, clipboard history, learning how a person types, the downloaded typing model, and its
-name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored. Not there yet, as follow-up tasks: emoji, swipe typing, and the other languages.
+name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored. Not
+there yet, as follow-up tasks: emoji and the other languages.
 
 ## Calls made after review (Claude's, not the user's — the user can overturn them)
 
