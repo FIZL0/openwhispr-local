@@ -44,6 +44,11 @@ Norwegian 104 and 102 MB. English was 106 to 108 MB in F36a1.
 - The same check again on the final code, without the probe; it took the app off the iPhone again.
 - `tests/KeysLanguagesTests.swift`, in `tools/check.sh`.
 
+## Tried and failed
+
+- The second run stopped at "the quick": the dictated text before it ended in a full stop, so the keyboard rightly wrote
+  "The quick". The check now takes both. The third run, on the same build, passed.
+
 ## Not verified
 
 - Typing in Spanish, French, Italian, Polish and Portuguese on the iPhone: no sentence was typed in them.

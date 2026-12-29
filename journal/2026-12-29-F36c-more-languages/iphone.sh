@@ -62,7 +62,7 @@ type_keys 'viellei'; sleep 1; shot 22-de-suggestions; type_keys ' '
 take 23-de-take; take 24-de-take; sleep 5
 say "a slide on the space bar: English, and back"
 slide 230 130; shot 30-slide; keys=en
-type_keys ' teh quick '; sleep 1; has 'the quick'; sleep 5
+type_keys ' teh quick '; sleep 1; has 'he quick'; sleep 5
 slide 130 230; keys=de; shot 31-slide-back
 type_keys 'schön '; sleep 1; has 'schön'
 ui swipe 1090 1647 800 1647 || true; sleep 1; shot 32-dictation-follows; wda seen 'Language: German' 3 || fail "dictation did not follow"
