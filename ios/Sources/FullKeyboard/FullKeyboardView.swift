@@ -3,7 +3,7 @@
 // is in NOTICE.
 // Hex's keys, suggestions and pop-ups, put together for this keyboard: our Dictate key, and the dictation strip is the
 // dictation keyboard's own. Left out: typing logs, the clipboard, learning how a person types, live words, themes and
-// Hex's experiments. Not here yet: languages other than English.
+// Hex's experiments.
 import UIKit
 
 @MainActor
@@ -18,7 +18,9 @@ final class FullKeyboardView: UIView {
   private let globe = UIButton(type: .custom)
   private let globeTouch = InputModeListTouch()
   private weak var controller: UIInputViewController?
+  var inputController: UIInputViewController? { controller }
   weak var host: FullKeyboardHost?
+  var languages: KeysLanguages?
 
   private let settings = FullKeyboardSettings()
   var palette: FullKeyboardPalette?
@@ -64,6 +66,7 @@ final class FullKeyboardView: UIView {
     }
     engine.onEmojiKey = { [weak self] in self?.emojiKeyTapped() }
     emoji.target.onSearchReturn = { [weak self] in self?.endEmojiSearch() }
+    engine.onLanguageSwipe = { [weak self] in self?.switchLanguage(by: $0) }
     engine.onDismissKey = { [weak self] in self?.controller?.dismissKeyboard() }
 
     engine.performBatchUpdates {
@@ -73,9 +76,7 @@ final class FullKeyboardView: UIView {
       engine.showsKeyPopups = settings.keyPopups
       engine.periodPunctuation = settings.periodPunctuation
       engine.trackpadSelectionState.enabled = false
-      let words = settings.typingModel(for: engine.language)
-      engine.letterOdds = words
-      if settings.spatialAutocorrect { engine.autocorrect.decoder = words.map { TypingDecoder(model: $0) } }
+      syncLanguage()
     }
     registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitVerticalSizeClass.self]) { (view: FullKeyboardView, _) in
       view.applyAppearance()
@@ -103,6 +104,7 @@ final class FullKeyboardView: UIView {
     closeEmojiPanel()
     if engine.autocorrect.vocabulary != words { engine.autocorrect.setVocabulary(words) }
     plane.cancelAllTouches()
+    syncLanguage()
     syncSwipeTyping()
     engine.configureForField()
     refreshEmojiKey()

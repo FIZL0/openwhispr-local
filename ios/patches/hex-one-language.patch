@@ -1,0 +1,39 @@
+--- a/ios/HEXShared/FullKeyboard/GermanCapitals.swift
++++ b/ios/HEXShared/FullKeyboard/GermanCapitals.swift
+@@ -42,6 +42,12 @@
+     @MainActor private static var loaded: GermanCapitals?
+     @MainActor private static var didRead = false
+ 
++    /// The keys type another language now: the list is not kept.
++    @MainActor static func forget() {
++        loaded = nil
++        didRead = false
++    }
++
+     /// The list memory-mapped and searched in place (`HexWordList`), as every language's
+     /// `.capitals` is: no table of its 55,000 words in memory.
+     init?(url: URL) {
+--- a/ios/HEXShared/FullKeyboard/TypingDecoder.swift
++++ b/ios/HEXShared/FullKeyboard/TypingDecoder.swift
+@@ -411,6 +411,9 @@
+     }
+ 
+     @MainActor private static var loaded: [String: TypingDecoderModel?] = [:]
++
++    /// The keys type `language` now: the other languages' models are not kept.
++    @MainActor static func keepOnly(_ language: String) { loaded = loaded.filter { $0.key == language } }
+ }
+ 
+ /// Experiment (Spatial autocorrect): a noisy-channel word decoder. Each tap is scored against
+--- a/ios/HEXShared/Spelling/HexWordList.swift
++++ b/ios/HEXShared/Spelling/HexWordList.swift
+@@ -109,6 +109,9 @@
+     }
+ 
+     @MainActor private static var loaded: [String: HexWordList?] = [:]
++
++    /// The keys type `language` now: the other languages' lists are not kept.
++    @MainActor static func keepOnly(_ language: String) { loaded = loaded.filter { $0.key.hasPrefix(language + ".") } }
+ }
+ 
+ /// A language's own words: its typing model's and its `HexWordList`'s. Where Hex has both, they

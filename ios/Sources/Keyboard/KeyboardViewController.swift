@@ -75,9 +75,9 @@ final class KeyboardViewController: UIInputViewController {
     super.viewWillAppear(animated)
     hostFinder.keyboardAppears()
     // The app may have changed them meanwhile.
+    languages.reload()
     if settings.usesFullKeyboard != (full != nil) { showSurface() }
     full?.appear(words: settings.wordList)
-    languages.reload()
     refreshPickers()
     followField()
     model.isOnScreen = true
@@ -314,6 +314,7 @@ final class KeyboardViewController: UIInputViewController {
     model.dictationLanguage = languages.current
     model.languageChoices = languages.choices
     model.moreLanguages = languages.more
+    full?.part.languagesChanged()
   }
 
   private func connectSurface() {
@@ -402,6 +403,13 @@ extension KeyboardViewController: FullKeyboardHost {
   func fullKeyboardStopsDictating() { tapStop() }
   func fullKeyboardShowsPickers() { if model.canPick { model.showsPickers = true } }
   func fullKeyboardHeightChanged() { full?.followHeight() }
+  var fullKeyboardDictationLanguage: String { settings.language }
+  var fullKeyboardLanguageChoices: [String] { languages.choices }
+
+  func fullKeyboardPicked(language: String) {
+    languages.pick(language)
+    refreshPickers()
+  }
 
   func fullKeyboardTyped() {
     model.showsPickers = false

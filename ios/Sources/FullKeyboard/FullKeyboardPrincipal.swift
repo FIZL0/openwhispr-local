@@ -22,5 +22,6 @@ extension Bundle {
   func textDidChange() { keys?.textDidChange() }
   func dictationChangedText() { keys?.dictationChangedText() }
   func setStripHidden(_ hidden: Bool) { keys?.setStripHidden(hidden) }
+  func languagesChanged() { keys?.syncLanguage() }
   func memoryWarning() { keys?.memoryWarning() }
 }

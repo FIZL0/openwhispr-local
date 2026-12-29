@@ -13,6 +13,7 @@ final class FullKeyboardEmoji {
   lazy var usage = EmojiUsageStore()
   /// The names and keywords, read from the framework on the first use, and given back on a memory warning.
   var library: EmojiLibrary?
+  var libraryLanguage: KeyboardLanguage?
   var panel: EmojiPanelView?
   var searchField: EmojiSearchField?
   var results: EmojiRowView?
@@ -48,7 +49,9 @@ extension FullKeyboardView {
   }
 
   func loadEmojiLibrary() -> EmojiLibrary? {
-    if emoji.library == nil {
+    // The panel keeps the names it was opened with; after a switch of language the next one has the new names.
+    if emoji.library == nil || (emoji.panel == nil && emoji.libraryLanguage != engine.language) {
+      emoji.libraryLanguage = engine.language
       emoji.library = EmojiLibrary.bundled(language: engine.language.rawValue, bundle: .fullKeyboard)
     }
     return emoji.library

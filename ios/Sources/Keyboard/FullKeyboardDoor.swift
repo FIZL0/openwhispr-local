@@ -16,6 +16,8 @@ import UIKit
   func dictationChangedText()
   /// The dictation strip takes the place of the suggestions and the Dictate key, or gives it back.
   func setStripHidden(_ hidden: Bool)
+  /// The dictation language, or the ones offered beside it.
+  func languagesChanged()
   func memoryWarning()
 }
 
@@ -29,6 +31,11 @@ import UIKit
   func fullKeyboardShowsPickers()
   func fullKeyboardTyped()
   func fullKeyboardHeightChanged()
+  /// `DictationLanguage` codes: the one set now, "auto" to detect it, and the ones offered beside it.
+  var fullKeyboardDictationLanguage: String { get }
+  var fullKeyboardLanguageChoices: [String] { get }
+  /// A slide on the space bar went to this language.
+  func fullKeyboardPicked(language: String)
 }
 
 enum FullKeyboardDoor {

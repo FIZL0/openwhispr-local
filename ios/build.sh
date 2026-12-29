@@ -126,9 +126,12 @@ fi
 hex_tar=$(fetch "https://github.com/anomalyco/hex/archive/$hex_rev.tar.gz" "hex-$hex_rev.tar.gz" "$hex_sha")
 hex=$deps/hex-$hex_rev
 mapfile -t hex_files < <(grep -v '^#' hex-files.txt)
-# What English needs. The other languages have theirs beside these.
-hex_words=(ios/HEXKeyboard/TypingModel/en.{hextm,hxkg,names,spellings,valid} ios/HEXShared/FullKeyboard/never-suggest.tsv
-  ios/HEXShared/FullKeyboard/Emoji/emoji-index-en.txt)
+# Each language has its own files; the keys map only the ones of the language in use (KeysLanguages.swift). Hex has emoji
+# names in four of the languages: the others search in English.
+hex_words=(ios/HEXKeyboard/TypingModel/{en.{hextm,hxkg,names,spellings,valid},de.{hextm,capitals},es.hextm}
+  ios/HEXKeyboard/TypingModel/{fr.{hextm,capitals,valid},it.{hextm,capitals,valid},nb.{hextm,valid}}
+  ios/HEXKeyboard/TypingModel/{pl.{hextm,capitals,validb},pt.{hextm,capitals,valid}}
+  ios/HEXShared/FullKeyboard/never-suggest.tsv ios/HEXShared/FullKeyboard/Emoji/emoji-index-{en,de,es,nb}.txt)
 hex_patches=$({ cat patches/hex-*.patch hex-files.txt; echo "${hex_words[@]}"; } | sha256sum | cut -d' ' -f1)
 if [ "$(cat "$hex/.owl-patched" 2>/dev/null)" != "$hex_patches" ]; then
   rm -rf "$hex"

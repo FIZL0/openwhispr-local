@@ -1,0 +1,50 @@
+// Only for the check, never in the app: copied to ios/Sources/FullKeyboard/MappedFiles.swift for one test build, and
+// started with `MappedFiles.start()` at the end of FullKeyboardView.init. It asks the kernel, not our own code, which
+// of the framework's files this process has mapped, and how much memory it uses, and writes both to the log.
+import Foundation
+import os
+
+@MainActor enum MappedFiles {
+  private static let log = Logger(subsystem: "OpenWhisprLocal", category: "full-keyboard")
+  private static var timer: Timer?
+  private typealias RegionFile = @convention(c) (Int32, UInt64, UnsafeMutableRawPointer, UInt32) -> Int32
+
+  static func start() {
+    guard timer == nil else { return }
+    timer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { _ in MainActor.assumeIsolated { say() } }
+  }
+
+  private static func say() {
+    guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "proc_regionfilename") else {
+      return log.notice("mapped: no proc_regionfilename")
+    }
+    let regionFile = unsafeBitCast(symbol, to: RegionFile.self)
+    var names = Set<String>(), regions = 0, address: vm_address_t = 0, size: vm_size_t = 0
+    while true {
+      var info = vm_region_basic_info_data_64_t(), object: mach_port_t = 0
+      var count = mach_msg_type_number_t(MemoryLayout<vm_region_basic_info_data_64_t>.size / 4)
+      let result = withUnsafeMutablePointer(to: &info) {
+        $0.withMemoryRebound(to: Int32.self, capacity: Int(count)) {
+          vm_region_64(mach_task_self_, &address, &size, VM_REGION_BASIC_INFO_64, $0, &count, &object)
+        }
+      }
+      guard result == KERN_SUCCESS else { break }
+      regions += 1
+      var path = [UInt8](repeating: 0, count: 1024)
+      let length = regionFile(getpid(), UInt64(address), &path, 1024)
+      if length > 0 {
+        let name = String(decoding: path.prefix(Int(length)), as: UTF8.self)
+        if name.contains("FullKeyboard.framework/") { names.insert((name as NSString).lastPathComponent) }
+      }
+      address += size
+    }
+    var vm = task_vm_info_data_t(), count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / 4)
+    _ = withUnsafeMutablePointer(to: &vm) {
+      $0.withMemoryRebound(to: Int32.self, capacity: Int(count)) {
+        task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+      }
+    }
+    let list = names.sorted().joined(separator: " ")
+    log.notice("mapped: \(list, privacy: .public); \(regions) regions, memory \(vm.phys_footprint / 1_048_576) MB")
+  }
+}
