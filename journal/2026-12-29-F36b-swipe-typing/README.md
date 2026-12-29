@@ -29,6 +29,7 @@ The swipe reader is already there in the "before" numbers. F36 measured 102 to 1
 
 - `iphone.sh` is the check, with `tools/device-test.sh --then`. `states.png`: after "Hello", after "world", after the
   last dictation.
+- `tools/check.sh` passed. The standard `tools/device-test.sh` passed too, and took the app off the iPhone again.
 
 ## Tried and failed
 
