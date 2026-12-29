@@ -86,6 +86,8 @@ Layout:
   - `KeyboardViewController.swift`: the keyboard's controller. It hosts the SwiftUI surface. Its letter keys come from
     the full keyboard's framework, and only when the person turns "Full keyboard" on (see "The full keyboard's
     framework" below).
+  - `KeyboardInputView.swift`: the keyboard's root view, which adopts `UIInputViewAudioFeedback` so that iOS can play
+    the full keyboard's key clicks (see "The full keyboard's framework" below). After Hex's file of the same name.
   - `KeyboardSurface.swift`: the keyboard's screen: the top row, the strip with the dots and the buttons, and the keys.
     Copied with changes from Hex (MIT, commit 00ff25e). `KeyboardSurface+ViewModel.swift` beside it is its model, after
     Hex's, over `DictationStateMachine`.
@@ -506,6 +508,11 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 - Swipe typing: Hex's `SwipeTyping`, in English only. `Sources/FullKeyboard/FullKeyboardView+Swipe.swift` switches it on
   with `syncSwipeTyping()`, each time the keyboard appears, and off with VoiceOver. Its `en.hxkg` (608 bytes, where a
   swiping finger passes each key) is in the `hex_words` list and bundled in `FullKeyboard.framework`.
+- Key clicks: `FullKeyboardView.keyFeedback()` calls `UIDevice.current.playInputClick()` on every key, beside the
+  haptic tick. UIKit plays the click only when the keyboard's root view adopts `UIInputViewAudioFeedback`, so
+  `Sources/Keyboard/KeyboardInputView.swift` is that root view, put in place by `KeyboardViewController.loadView`
+  (the dictate bar's keys never ask, so it stays silent). iOS decides whether it is heard: Keyboard Feedback > Sound,
+  and silent mode.
 - `hex-files.txt`: one path per line, from the root of Hex's repository, with `#` lines as comments. Left out on purpose:
   typing logs, clipboard history, learning how a person types, the downloaded typing model, Hex's own top view, logo and
   recording bar.

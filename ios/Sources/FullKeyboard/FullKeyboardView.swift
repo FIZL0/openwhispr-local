@@ -311,7 +311,9 @@ final class FullKeyboardView: UIView {
 
   private var allowsHaptics: Bool { controller?.hasFullAccess == true && settings.haptics }
 
+  /// A click and a tick, on every key. The click is iOS's to play or not (KeyboardInputView.swift).
   private func keyFeedback() {
+    UIDevice.current.playInputClick()
     if allowsHaptics { ticks?.tick(strength: settings.hapticStrength) }
   }
 

@@ -156,6 +156,10 @@ Swipe typing is Hex's, in English only. A person slides one finger over the lett
 word is typed; other readings of the slide are among the suggestions. It is switched on each time the keyboard appears,
 and it is off with VoiceOver.
 
+Each key also asks iOS for its key click, beside the haptic tick. iOS plays it or not, by its Keyboard Feedback
+setting and silent mode; the keyboard's root view, `KeyboardInputView`, adopts `UIInputViewAudioFeedback` for that,
+and the dictate bar asks for none.
+
 Left out of Hex: its typing logs, clipboard history, learning how a person types, the downloaded typing model, and its
 name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored. Not
 there yet, as follow-up tasks: emoji and the other languages.
