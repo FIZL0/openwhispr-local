@@ -21,6 +21,14 @@ Points on a screen 852 high, each stroke twice, from Settings back to Notes.
 - From our own app, on both screens, in 0.35 s and in 0.9 s (as long as in the picture, at an even pace): back to Notes 8 times of 8.
 - The old text (flat along the bottom edge) was not wrong. The new one is what the person asked to see.
 
+## Looked at, on the Test iPhone (`iphone-pictures.sh`)
+
+- `loop.jpg`: 4 moments of the loop, in light and dark.
+- `others.jpg`: "Your text is ready", the Back button, the largest text in light and dark, and Reduce Motion twice, 0.7 s
+  apart: the same picture.
+- The Simulator was too slow for these, so they were taken on the iPhone. Its light/dark and Reduce Motion are as they
+  were, and the app is off it.
+
 ## Tried and wrong
 
 - The first drawn stroke began at 843 and did nothing.
