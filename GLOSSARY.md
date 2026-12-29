@@ -143,10 +143,10 @@ _In code_: ReturnToHost, HostFinder, AppSettings.returnsToHost
 _Avoid_: auto-return, handoff
 
 **Swipe screen**:
-What the app shows when it cannot go back by itself: that the microphone is on, and to swipe right along the bottom edge.
+What the app shows when it cannot go back by itself: that the microphone is on, and to swipe up from the home bar and to the right, with a drawn iPhone that shows it.
 _Said_: the swipe back screen
 _On screen_: The microphone is on
-_In code_: SwipeBackView
+_In code_: SwipeBackView, SwipeBackPicture
 _Avoid_: overlay, handoff screen
 
 **Free memory after**:

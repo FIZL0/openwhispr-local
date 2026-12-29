@@ -211,6 +211,7 @@ Other apps signed with the same profile can have the same group, so these rules 
   `downloading`, `ready`, `failed`, `microphone-on`, `recording`, `writing`, `meeting` or `meeting-paused`. It skips the
   first-run setup. In the simulator, `x86sim`'s `launch --terminate-running-process BUNDLE -testHome NAME` gives a
   picture of each state. `ios/README.md`, "The home screen".
+- `-testTrip NAME` (a launch argument, test builds only) shows what covers the app while the keyboard has it open, for pictures: `starting`, `cleaning`, `text-ready`, `returning`, `swipe-back`, `swipe-back-host` or `failed`. `-testTripMoment SECONDS` holds the go-back picture (`SwipeBackPicture`) still at that time in its 4 s loop.
 - `-testMeetings NAME` and `-testRecent NAME` (launch arguments, test builds only) show the Meetings and Recent screens
   in one state, for pictures: `empty`, `problem`, `recording`, `paused` or `list` for Meetings, and `empty`,
   `dictations`, `recordings` or `working` for Recent. Give either with `-testHome ready`, which skips the setup. Then

@@ -313,6 +313,7 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
 - `ReturnTarget.swift`: the apps it can go back to, with the link that opens each (`HostAppCatalog`).
 - `HostAppObserver.swift`: the second way to learn the app, from UIKit in this app.
 - `SwipeBackView.swift`: the Swipe screen.
+- `SwipeBackPicture.swift`: the drawn iPhone on the Swipe screen, on a 4 s loop, still with Reduce Motion.
 - `Microphone.swift`: the microphone. It is on from `open` to `close`, which keeps the app alive in the background, and
   keeps sound only from `begin` to `finish`. A test build with the test input option plays a wav instead.
 - `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again

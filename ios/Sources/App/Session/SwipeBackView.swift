@@ -5,7 +5,6 @@ import UIKit
 /// can't do that itself. It looks like a page of the setup: what is going on in the middle, the buttons below.
 struct SwipeBackView: View {
   let screen: ReturnToHost.Screen
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 44
 
@@ -14,21 +13,23 @@ struct SwipeBackView: View {
       // An iPhone with a Home button has no edge to swipe along; iOS shows the way back at the top left there too.
       let hasHomeButton = space.safeAreaInsets.bottom == 0
       VStack(spacing: 0) {
-        GeometryReader { middle in
-          ScrollView {
-            VStack(spacing: 24) {
-              message(hasHomeButton: hasHomeButton).multilineTextAlignment(.center)
-              if dynamicTypeSize.isAccessibilitySize { VStack(spacing: 10) { buttons } }
+        // The drawn iPhone takes the room that is left. When that is too little for it, the page scrolls.
+        if screen.isWayBack, !hasHomeButton, !dynamicTypeSize.isAccessibilitySize {
+          ViewThatFits(in: .vertical) {
+            VStack(spacing: 20) {
+              message(hasHomeButton: false)
+              picture.frame(minHeight: 300, idealHeight: 300, maxHeight: 640)
             }
             .padding(.vertical, 16)
-            .frame(maxWidth: .infinity, minHeight: middle.size.height)
+            .frame(maxHeight: .infinity)
+            page(hasHomeButton: false)
           }
-          .scrollBounceBehavior(.basedOnSize)
+        } else {
+          page(hasHomeButton: hasHomeButton)
         }
         VStack(spacing: 10) {
           // Below the largest texts there is no room left for what they are about: they scroll with it then.
           if !dynamicTypeSize.isAccessibilitySize { buttons }
-          if screen.isWayBack, !hasHomeButton { swipe }
         }
         .padding(.top, 8)
         .padding(.bottom, 12)
@@ -48,24 +49,59 @@ struct SwipeBackView: View {
 
   private func tellVoiceOver() { UIAccessibility.post(notification: .screenChanged, argument: nil) }
 
-  private func message(hasHomeButton: Bool) -> some View {
-    VStack(spacing: 10) {
-      Group {
-        switch screen {
-        case .starting, .cleaning, .returning: ProgressView().controlSize(.large).tint(AppColors.textMuted)
-        case .swipeBack: Image(systemName: "mic.fill").foregroundStyle(AppColors.microphone)
-        case .textReady: Image(systemName: "checkmark.circle.fill").foregroundStyle(AppColors.done)
-        case .failed: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(AppColors.recording)
+  private func page(hasHomeButton: Bool) -> some View {
+    GeometryReader { middle in
+      ScrollView {
+        VStack(spacing: 24) {
+          // First, so that the largest texts don't push it off the screen.
+          if screen.isWayBack, !hasHomeButton { picture.frame(height: min(max(middle.size.height * 0.5, 300), 420)) }
+          message(hasHomeButton: hasHomeButton)
+          if dynamicTypeSize.isAccessibilitySize { VStack(spacing: 10) { buttons } }
         }
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, minHeight: middle.size.height)
       }
-      .font(.system(size: min(iconSize, 64)))
-      .padding(.bottom, 10)
-      .accessibilityHidden(true)
-      Text(title).font(.title.weight(.semibold)).tracking(-0.4).foregroundStyle(AppColors.text)
-        .accessibilityAddTraits(.isHeader)
-      if let text = text(hasHomeButton: hasHomeButton) { Text(text).font(.body).foregroundStyle(AppColors.textMuted) }
+      .scrollBounceBehavior(.basedOnSize)
     }
   }
+
+  private var picture: some View { SwipeBackPicture(symbol: symbol.name, symbolColor: symbol.color) }
+
+  private var symbol: (name: String, color: Color) {
+    switch screen {
+    case .textReady: return ("checkmark.circle.fill", AppColors.done)
+    case .failed: return ("exclamationmark.circle.fill", AppColors.recording)
+    case .starting, .cleaning, .returning, .swipeBack: return ("mic.fill", AppColors.microphone)
+    }
+  }
+
+  private func message(hasHomeButton: Bool) -> some View {
+    VStack(spacing: 10) {
+      // The drawn iPhone has the symbol on its screen.
+      if !screen.isWayBack || hasHomeButton {
+        Group {
+          switch screen {
+          case .starting, .cleaning, .returning: ProgressView().controlSize(.large).tint(AppColors.textMuted)
+          case .swipeBack, .textReady, .failed: Image(systemName: symbol.name).foregroundStyle(symbol.color)
+          }
+        }
+        .font(.system(size: min(iconSize, 64)))
+        .padding(.bottom, 10)
+        .accessibilityHidden(true)
+      }
+      Text(title).font(.title.weight(.semibold)).tracking(-0.4).foregroundStyle(AppColors.text)
+        .accessibilityAddTraits(.isHeader)
+      if let text = text(hasHomeButton: hasHomeButton) {
+        Text(text).font(.body).foregroundStyle(AppColors.textMuted)
+          // VoiceOver has no picture to go with it.
+          .accessibilityLabel(screen.isWayBack && !hasHomeButton ? Self.strokeInWords : text)
+      }
+    }
+    .multilineTextAlignment(.center)
+  }
+
+  private static let strokeInWords =
+    "To go back to your app, swipe up a little from the bottom edge of the screen, then right, in one stroke."
 
   private var title: String {
     switch screen {
@@ -84,7 +120,7 @@ struct SwipeBackView: View {
     case .swipeBack, .textReady:
       return hasHomeButton
         ? "Tap the name of your app at the top left of the screen to go back to it."
-        : "Swipe right along the bottom edge of the screen to go back to your app."
+        : "To go back, swipe the bar up, then right."
     case .failed(let message): return message
     }
   }
@@ -98,23 +134,6 @@ struct SwipeBackView: View {
       SetupQuietButton(title: "Stay in OpenWhispr Local") { ReturnToHost.shared.close() }
     case .failed: Button("Continue in OpenWhispr Local") { ReturnToHost.shared.close() }.buttonStyle(CardPrimaryButtonStyle())
     }
-  }
-
-  /// A hand that goes along the bottom edge, to the right.
-  private var swipe: some View {
-    TimelineView(.animation(paused: reduceMotion)) { time in
-      let part = reduceMotion ? 0.5 : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.8) / 1.8
-      HStack(spacing: 6) {
-        Image(systemName: "hand.point.up.left.fill")
-        Image(systemName: "arrow.right")
-      }
-      .font(.system(size: 28))  // a picture: it does not grow with the text
-      .foregroundStyle(AppColors.textMuted)
-      .offset(x: (min(part * 1.4, 1) - 0.5) * 180)
-      .opacity(reduceMotion || part < 0.8 ? 1 : 0)
-    }
-    .frame(height: 44)
-    .accessibilityHidden(true)
   }
 }
 

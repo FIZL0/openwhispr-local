@@ -9,6 +9,12 @@ enum TripFixture {
     return screens[name]
   }()
 
+  /// `-testTripMoment SECONDS`: the go-back picture stands still at this time in its loop.
+  static let moment: TimeInterval? = {
+    guard TestInput.isTestBuild, let moment = UserDefaults.standard.string(forKey: "testTripMoment") else { return nil }
+    return TimeInterval(moment)
+  }()
+
   private static let screens: [String: ReturnToHost.Screen] = [
     "starting": .starting,
     "cleaning": .cleaning,
