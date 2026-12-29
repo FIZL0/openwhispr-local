@@ -10,6 +10,9 @@ lists the problems, worst first, and what was done about each. The last sections
 - [iphone.sh](iphone.sh): the `--then` file for `tools/device-test.sh`.
 - [before-after-light.jpg](before-after-light.jpg), [before-after-dark-small.jpg](before-after-dark-small.jpg),
   [before-after-largest-text.jpg](before-after-largest-text.jpg): the top half is before, below it is after.
+- [simulator-keyboard.sh](simulator-keyboard.sh): adds the dictation keyboard in the Simulator and takes its pictures.
+- [keyboard-small-and-large.jpg](keyboard-small-and-large.jpg): the keyboard after the changes, on an iPhone SE (upper
+  two rows) and an iPhone 18 Pro, in light, dark and with the largest text.
 - [keyboard-on-iphone.jpg](keyboard-on-iphone.jpg): the first two pictures are More languages before; the rest are after.
 
 ## Problems
@@ -18,12 +21,12 @@ lists the problems, worst first, and what was done about each. The last sections
 |---|---|
 | 1 Swipe screen (SwipeBackView): VoiceOver could reach only its last button, neither the text nor "Back to Messages" | Now a container. The audit's snapshot lists the heading, the text and both buttons. VoiceOver's escape gesture closes it, and VoiceOver is told when the screen changes. |
 | 2 Same screen, largest text: instructions cut off ("Swipe right along the bot…") | The text scrolls. With accessibility text sizes, the buttons scroll with it. |
-| 3 Same screen: old blue system look, "Stay in OpenWhispr Local" 20 pt high, no main action on failure | The look of the setup, one filled button, 44 pt high. |
+| 3 Same screen: old blue system look, "Stay in OpenWhispr Local" 20 pt high, no main action on failure | The look of the setup, one filled button, 44 pt high. After a failure the button says "Continue in OpenWhispr Local", as there is nothing to go back to. On an iPhone with a Home button, where no swipe along the edge exists, the text points to the app's name at the top left. |
 | 4 Home, first run: Continue setup looked like the three rows it covers | It is the one filled button. |
 | 5 Home, a dictation that did not start looked the same as the resting state | The title "Dictation did not start" and a red mark. |
 | 6 Home when Ready: slashed microphone read as a fault. The note "Your first dictation opens this app to turn it on" is not true where the keyboard records itself | A plain microphone, and "It turns on when you dictate." The same claim is removed from Settings > Go back by itself. |
 | 7 Four text fields with no VoiceOver label (setup try-it, Keyboard page, meeting title, cleanup prompt) | Labels added. |
-| 8 Tap areas under 44 pt: server fields, new word, Keyboard page field, meeting title, setup field, Raw/Polished in Settings | The whole row or box opens the field. Raw/Polished reach 7 pt further up and down. |
+| 8 Tap areas under 44 pt: server fields, new word, Keyboard page field, meeting title, setup field, Raw/Polished in Settings | The whole row or box opens the field. Raw/Polished reach 7 pt further up and down. They reached into each other at first; the review found that, and taps at the edges now pick the right one. |
 | 9 Setup with the largest text: Set up later and the download indicator took about a third of an iPhone SE | They stop growing at the first accessibility size, as iOS's own navigation controls do. |
 | 10 Placeholders in light grey, too faint to read | The app's muted text colour. New words keep them from looking like filled-in values: "Like http://desk:1234", "Its name". |
 | 11 Test on a server page is dimmed with no reason | "Fill in the address to test it." |
@@ -71,7 +74,9 @@ ehmo/platform-design-skills "ios" (Apple's Human Interface Guidelines as rules),
 
 - `tools/check.sh` passed. It runs again when the task is done.
 - Simulator: an iPhone 18 Pro in light and an iPhone SE in dark, and both with the largest text (18 Pro in dark, SE in
-  light). The accessibility audit ran at normal text size.
+  light). The accessibility audit ran at normal text size. After the changes also the 18 Pro in dark and the SE in light.
+- The keyboard in the Simulator, after the changes: at rest, mode, language and More languages, on both sizes, in light,
+  dark and with the largest text. Its text does not grow, like the system keyboard's.
 - Test iPhone (iPhone 15 Pro) with `tools/device-test.sh`: every Strip state, the full keyboard, no Full Access, light
   and dark, and a dictation from Notes that opens the app and goes back.
 - `tools/device-test.sh` passed before and after the changes.
@@ -86,5 +91,7 @@ ehmo/platform-design-skills "ios" (Apple's Human Interface Guidelines as rules),
   placeholders were seen in the Simulator only, not on the Test iPhone.
 - The Live Activity was not looked at and not changed. It did not show in the Simulator.
 - The largest text on an iPhone SE: the server pages, About and Notices were not reached by the script.
-- The wider tap area of Raw/Polished was not tapped at its edge.
+- A dictation on the keyboard on a small iPhone or an iPhone 18 Pro: the Simulator has no models. It was seen on the Test
+  iPhone.
+- The keyboard on a small iPhone before the changes: no pictures. The longer message time has a unit test, no picture.
 - Not run on a real iPhone 18 Pro.
