@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// What the screens put in and around a `SettingsCard` beside rows: buttons, small print, a problem, an empty list.
+/// What the screens put in and around a `SettingsCard` beside rows: buttons, small print, a problem, an empty list. The
+/// buttons and the small print are the only ones of their kind: a screen with no card takes them from here too.
 
 /// The one filled button of a screen.
 struct CardPrimaryButtonStyle: ButtonStyle {
@@ -25,20 +26,26 @@ struct CardPrimaryButtonStyle: ButtonStyle {
   private static let ending = Color(red: 0xC9 / 255, green: 0x37 / 255, blue: 0x2C / 255)
 }
 
-/// A button among others in a card, such as Copy and Delete.
+/// A small button among others in a card, such as Copy and Delete, or at the end of a row, such as a model's Download.
 struct CardSmallButtonStyle: ButtonStyle {
+  /// At the end of a row: a little lower, and its title on one line.
+  var isInRow = false
+  /// For a button on a pill that warns without the destructive role, which has no pill.
+  var color = AppColors.text
   @ScaledMetric(relativeTo: .subheadline) private var height: CGFloat = 32
+  @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 30
   @Environment(\.isEnabled) private var isEnabled
 
   func makeBody(configuration: Configuration) -> some View {
     let isDestructive = configuration.role == .destructive
     configuration.label
       .font(.subheadline.weight(.medium))
-      .foregroundStyle(isDestructive ? AppColors.recording : AppColors.text)
+      .lineLimit(isInRow ? 1 : nil)
+      .foregroundStyle(isDestructive ? AppColors.recording : color)
       .padding(.horizontal, isDestructive ? 4 : 12)
-      .frame(minHeight: height)
+      .frame(minHeight: isInRow ? rowHeight : height)
       .background(isDestructive ? Color.clear : AppColors.pill, in: Capsule())
-      .contentShape(Rectangle().inset(by: -6))  // a finger needs 44 pt
+      .contentShape(Rectangle().inset(by: isInRow ? -7 : -6))  // a finger needs 44 pt
       .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.45)
   }
 }

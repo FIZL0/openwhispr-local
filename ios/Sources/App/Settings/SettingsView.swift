@@ -76,7 +76,7 @@ struct SettingsView: View {
         SettingsDivider()
         link("Word list", form.settings.wordList.isEmpty ? "Empty" : "\(form.settings.wordList.count)") { WordListView() }
       }
-      SettingsNote("The keyboard can change the language and the mode too.")
+      CardNote("The keyboard can change the language and the mode too.")
 
       SettingsSectionHeader(title: "Microphone")
       SettingsCard {
@@ -113,7 +113,7 @@ struct SettingsView: View {
           ServerView(kind: .transcription)
         }
       }
-      SettingsNote("Optional. With none set up, everything you dictate stays on this iPhone.")
+      CardNote("Optional. With none set up, everything you dictate stays on this iPhone.")
 
       SettingsCard {
         Button { Setup.shared.open() } label: {

@@ -32,7 +32,7 @@ struct ServerView: View {
           kind == .cleanup ? \.remoteCleanupModel : \.remoteTranscriptionModel)
           .accessibilityIdentifier("serverModel")
       }
-      SettingsNote(about)
+      CardNote(about)
       SettingsCard {
         Button { test() } label: {
           HStack(spacing: 0) {
@@ -56,8 +56,8 @@ struct ServerView: View {
           .accessibilityIdentifier("testOutcome")
         }
       }
-      if let server { SettingsNote("Requests go to \(server.base)") }
-      else if !address.isEmpty { SettingsNote("This is not a web address.") }
+      if let server { CardNote("Requests go to \(server.base)") }
+      else if !address.isEmpty { CardNote("This is not a web address.") }
     }
     .onDisappear { testing?.cancel() }
   }

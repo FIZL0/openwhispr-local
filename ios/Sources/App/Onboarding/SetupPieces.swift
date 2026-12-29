@@ -320,24 +320,6 @@ struct SetupMark: View {
   }
 }
 
-/// The one filled button of a page.
-struct SetupPrimaryButton: View {
-  let title: String
-  let action: () -> Void
-
-  var body: some View {
-    Button(action: action) {
-      Text(title).font(.headline).foregroundStyle(AppColors.page).multilineTextAlignment(.center)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .background(AppColors.text, in: Capsule())
-        .contentShape(Capsule())
-    }
-    .buttonStyle(SetupPressStyle())
-  }
-}
-
 /// Text alone, for the second choice on a page.
 struct SetupQuietButton: View {
   let title: String

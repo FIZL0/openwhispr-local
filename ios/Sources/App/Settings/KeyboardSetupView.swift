@@ -47,7 +47,7 @@ struct KeyboardSetupView: View {
         Button(action: KeyboardSetup.openSettings) { SettingsLinkLabel(title: "Open Settings", trailingIcon: "arrow.up.right") }
           .buttonStyle(.plain)
       }
-      SettingsNote("No Keyboards there? Go to Settings › General › Keyboard › Keyboards › Add New Keyboard › OpenWhispr Local. Then tap it in that list to allow Full Access.")
+      CardNote("No Keyboards there? Go to Settings › General › Keyboard › Keyboards › Add New Keyboard › OpenWhispr Local. Then tap it in that list to allow Full Access.")
 
       SettingsSectionHeader(title: "Try it")
       SettingsCard {
@@ -60,10 +60,10 @@ struct KeyboardSetupView: View {
           .padding([.horizontal, .bottom], 16)
           .accessibilityIdentifier("setupTryField")
       }
-      SettingsNote(state)
+      CardNote(state)
 
       SettingsSectionHeader(title: "Why Full Access?")
-      SettingsNote("iOS lets a keyboard talk to its own app only with Full Access. The keyboard uses it to start and stop dictation and to get the text back. It keeps nothing you type and sends nothing anywhere.")
+      CardNote("iOS lets a keyboard talk to its own app only with Full Access. The keyboard uses it to start and stop dictation and to get the text back. It keeps nothing you type and sends nothing anywhere.")
     }
     .task {
       // Neither the keyboard list nor the keyboard tells the app when something changed.

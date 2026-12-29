@@ -88,7 +88,7 @@ struct SetupPage<Content: View>: View {
       }
       VStack(spacing: 10) {
         if showsProblem, !dynamicTypeSize.isAccessibilitySize { SetupDownloadProblem() }
-        if let button { SetupPrimaryButton(title: button, action: action).accessibilityIdentifier("setupNext") }
+        if let button { Button(button, action: action).buttonStyle(CardPrimaryButtonStyle()).accessibilityIdentifier("setupNext") }
         if let other { SetupQuietButton(title: other, action: otherAction).accessibilityIdentifier("setupOther") }
       }
       .padding(.top, 8)
