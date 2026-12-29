@@ -29,7 +29,7 @@ final class Setup: ObservableObject {
   private var watching: AnyCancellable?
 
   /// Whether a dictation has landed in the try-it field, now or on an earlier run.
-  var isDone: Bool { defaults.bool(forKey: Self.doneKey) }
+  var isDone: Bool { SetupFixture.current?.tryIt == .landed || defaults.bool(forKey: Self.doneKey) }
 
   private init() {
     if let fixture = SetupFixture.current {

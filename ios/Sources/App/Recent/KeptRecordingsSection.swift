@@ -21,10 +21,14 @@ struct KeptRecordingsSection: View {
             CardProgress(text: "Working…").frame(minHeight: 32)
           } else {
             Button { tryAgain(recording) } label: { Label("Try again", systemImage: "arrow.clockwise") }
+              .accessibilityLabel("Try again, \(recording.recordedAt.recentName)")
+              .accessibilityInputLabels(["Try again"])
               .accessibilityIdentifier("retryRecording")
               .frame(maxWidth: .infinity, alignment: .leading)
           }
           Button(role: .destructive) { deleting = recording } label: { Label("Delete", systemImage: "trash") }
+            .accessibilityLabel("Delete, \(recording.recordedAt.recentName)")
+            .accessibilityInputLabels(["Delete"])
             .accessibilityIdentifier("deleteRecording")
         }
         .disabled((trying ?? RecentFixture.trying) != nil)

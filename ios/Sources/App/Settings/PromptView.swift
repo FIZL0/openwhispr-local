@@ -14,6 +14,7 @@ struct PromptView: View {
           .scrollContentBackground(.hidden)
           .frame(height: 340)
           .focused($editing)
+          .accessibilityLabel("Cleanup prompt")
           .accessibilityIdentifier("promptEditor")
           .padding(.horizontal, 11)
           .padding(.vertical, 8)

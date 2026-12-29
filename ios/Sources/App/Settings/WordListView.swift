@@ -13,7 +13,7 @@ struct WordListView: View {
       SettingsCard {
         LazyVStack(alignment: .leading, spacing: 10) {
           entry {
-            TextField("Name or term", text: $word)
+            TextField("Name or term", text: $word, prompt: Text("Name or term").foregroundStyle(AppColors.textMuted))
               .font(.body)
               .foregroundStyle(AppColors.text)
               .autocorrectionDisabled()
@@ -24,6 +24,8 @@ struct WordListView: View {
               .accessibilityIdentifier("newWord")
               .frame(minHeight: 44)
               .settingsInputBox()
+              .contentShape(Rectangle())
+              .onTapGesture { typing = true }  // the field itself is one line high
             Button("Add", action: add)
               .buttonStyle(CardSmallButtonStyle(isInRow: true))
               .disabled(trimmed.isEmpty)

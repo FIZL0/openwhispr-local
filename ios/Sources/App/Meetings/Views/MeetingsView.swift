@@ -172,7 +172,7 @@ extension Meeting {
   /// When it was, unless the title says so, how long it is, and whether it was cut off.
   var facts: String {
     let date = Self.title(for: startedAt)
-    return [title == date ? nil : date, meetingClock(duration), wasCutOff ? "recovered" : nil]
+    return [title == date ? nil : date, meetingClock(duration), wasCutOff ? "cut off" : nil]
       .compactMap { $0 }.joined(separator: " · ")
   }
 }

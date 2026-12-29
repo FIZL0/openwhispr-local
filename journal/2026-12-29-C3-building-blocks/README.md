@@ -15,6 +15,10 @@ The look of the screens is meant to stay the same.
 - The Card names were kept rather than renamed, to keep the diff small for other tasks working at the same time.
 - `Onboarding/` and `Settings/` changed to use the set; Meetings and Recent already did.
 
+Main moved on before the task closed: it changed a note in `ServerView.swift` (merged, as a `CardNote`) and added two
+filled buttons in `Session/SwipeBackView.swift`, which now use `CardPrimaryButtonStyle` too. The pictures below were
+taken before that merge; after it `tools/check.sh` was run, and no new pictures.
+
 ## Checked in the Simulator
 
 Pictures were taken in the iOS Simulator (iOS 27.2, light, default text size) with `simulator.sh` in this folder, on the
@@ -37,4 +41,6 @@ The app was uninstalled from the Simulator and the Simulator was shut down.
 
 - The dark look and the largest text sizes were not pictured. The styles' colours and fonts are unchanged.
 - How a button looks while pressed. It was not pictured.
+- The two buttons of the swipe-back screen (added on main meanwhile): compiled, not pictured. Their style is the one
+  the setup pages use.
 - The Test iPhone was not used. This is a layout check only, and the Simulator shows it.

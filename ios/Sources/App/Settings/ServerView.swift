@@ -9,6 +9,8 @@ struct ServerView: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ViewState private var testing: Task<Void, Never>?
   @ViewState private var outcome: ServerTest.Outcome?
+  /// The title of the row that is typed in.
+  @FocusState private var typing: String?
 
   private var server: RemoteServer? {
     kind == .cleanup ? form.settings.remoteCleanup : form.settings.remoteTranscription
@@ -17,18 +19,20 @@ struct ServerView: View {
   var body: some View {
     SettingsPageScaffold(title: kind == .cleanup ? "Cleanup server" : "Transcription server") {
       SettingsCard {
-        field("Address", "http://desk:1234", kind == .cleanup ? \.remoteCleanupURL : \.remoteTranscriptionURL)
+        field("Address", "Like http://desk:1234", kind == .cleanup ? \.remoteCleanupURL : \.remoteTranscriptionURL)
           .keyboardType(.URL)
           .accessibilityIdentifier("serverAddress")
         SettingsDivider()
         row("API key") {
-          SecureField("None", text: edited(kind == .cleanup ? \.remoteCleanupKey : \.remoteTranscriptionKey))
+          SecureField(
+            "", text: edited(kind == .cleanup ? \.remoteCleanupKey : \.remoteTranscriptionKey),
+            prompt: Text("None").foregroundStyle(AppColors.textMuted))
             .textContentType(.oneTimeCode)  // else iOS offers to save the key as a password
         }
         .accessibilityIdentifier("serverKey")
         SettingsDivider()
         field(
-          "Model", kind == .cleanup ? "Name" : RemoteClient.defaultTranscriptionModel,
+          "Model", kind == .cleanup ? "Its name" : RemoteClient.defaultTranscriptionModel,
           kind == .cleanup ? \.remoteCleanupModel : \.remoteTranscriptionModel)
           .accessibilityIdentifier("serverModel")
       }
@@ -57,7 +61,7 @@ struct ServerView: View {
         }
       }
       if let server { CardNote("Requests go to \(server.base)") }
-      else if !address.isEmpty { CardNote("This is not a web address.") }
+      else { CardNote(address.isEmpty ? "Fill in the address to test it." : "This is not a web address.") }
     }
     .onDisappear { testing?.cancel() }
   }
@@ -75,7 +79,7 @@ struct ServerView: View {
 
   private func field(_ title: String, _ prompt: String, _ key: ReferenceWritableKeyPath<AppSettings, String>) -> some View {
     row(title) {
-      TextField(prompt, text: edited(key))
+      TextField("", text: edited(key), prompt: Text(verbatim: prompt).foregroundStyle(AppColors.textMuted))
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
     }
@@ -89,11 +93,15 @@ struct ServerView: View {
     return layout {
       Text(title).foregroundStyle(AppColors.text).fixedSize().accessibilityHidden(true)
       field().foregroundStyle(AppColors.text).multilineTextAlignment(isLarge ? .leading : .trailing).accessibilityLabel(title)
+        .focused($typing, equals: title)
     }
     .font(.body)
     .padding(.horizontal, 16)
     .padding(.vertical, 10)
     .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+    // The field itself is one line high: the whole row opens it.
+    .contentShape(Rectangle())
+    .onTapGesture { typing = title }
   }
 
   /// A changed setting makes the last test's outcome old.
