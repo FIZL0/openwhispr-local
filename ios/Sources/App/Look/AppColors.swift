@@ -17,6 +17,8 @@ enum AppColors {
   /// The dots for recording and for a microphone that is on.
   static let recording = pair(HexTheme.danger, light: 0xC9372C)
   static let microphone = pair(HexTheme.warmMic, light: 0xB35C00)
+  /// The tick of a setup step that is done.
+  static let done = pair(HexTheme.success, light: 0x1F7A3A)
   /// Switches only.
   static let success = HexTheme.success
 
