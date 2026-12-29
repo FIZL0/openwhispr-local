@@ -9,11 +9,10 @@ enum KeyboardColor {
     light: UIColor(red: 0.769, green: 0.765, blue: 0.784, alpha: 1), dark: UIColor(white: 1, alpha: 0.25))
   /// A mark's key while its balloon is above it.
   static let markPressed = pair(light: UIColor(white: 0.89, alpha: 1), dark: UIColor(white: 1, alpha: 0.2))
-  /// Not see-through, as the strip lies below it. Before iOS 26 a dark one is lighter on a light iPhone, where the
-  /// background of a dark keyboard is too: as light as Apple's in both.
-  static func balloon(onLightIPhone isLight: Bool) -> UIColor {
-    pair(light: .white, dark: UIColor(white: KeyboardShape.isGlass ? 0.345 : isLight ? 0.58 : 0.42, alpha: 1))
-  }
+  /// Before iOS 26 a dark one is see-through, as the background of a dark keyboard is much lighter on a light iPhone,
+  /// and a keyboard's process never hears that the iPhone's look changed. This is as light as Apple's on both.
+  static let balloon = pair(
+    light: .white, dark: KeyboardShape.isGlass ? UIColor(white: 0.345, alpha: 1) : UIColor(white: 1, alpha: 0.3))
 
   /// The capsule with the dots and its buttons, a little lighter than the background.
   static let strip = pair(light: UIColor(white: 1, alpha: 0.5), dark: UIColor(white: 1, alpha: 0.05))
@@ -100,7 +99,7 @@ final class KeyboardKey: UIButton {
   private func showBalloon(_ isPressed: Bool) {
     if isPressed, let balloonHost {
       balloon?.removeFromSuperview()
-      balloon = KeyBalloon(currentTitle ?? "", above: convert(bounds, to: balloonHost), in: balloonHost)
+      balloon = KeyBalloon(currentTitle ?? "", above: self, in: balloonHost)
     } else if let balloon {
       self.balloon = nil
       balloon.fadeAway()
@@ -166,7 +165,11 @@ private final class KeyBalloon: UIView {
 
   override class var layerClass: AnyClass { CAShapeLayer.self }
 
-  init(_ mark: String, above key: CGRect, in host: UIView) {
+  /// Behind a see-through balloon: what lies there is hidden, or it would show through.
+  private var hole: BalloonHole?
+
+  init(_ mark: String, above keyView: UIView, in host: UIView) {
+    let key = keyView.convert(keyView.bounds, to: host)
     let width = key.width + Self.widerThanKey
     let x = min(max(key.midX - width / 2, 2), host.bounds.width - width - 2)
     let glass = CGRect(x: x, y: max(0, key.minY - Self.above - Self.height), width: width, height: Self.height)
@@ -175,17 +178,25 @@ private final class KeyBalloon: UIView {
     super.init(frame: KeyboardShape.isGlass ? glass : joined)
     isUserInteractionEnabled = false
     accessibilityElementsHidden = true
-    // The screen has the iPhone's look; the window has what the field asks for.
-    let color = KeyboardColor.balloon(onLightIPhone: UIScreen.main.traitCollection.userInterfaceStyle != .dark)
     if KeyboardShape.isGlass {
-      backgroundColor = color
+      backgroundColor = KeyboardColor.balloon
       layer.cornerRadius = 14
       layer.cornerCurve = .continuous
     } else if let shape = layer as? CAShapeLayer {
-      shape.path = Self.outline(width: width, key: key.offsetBy(dx: -x, dy: -top))
-      shape.fillColor = color.resolvedColor(with: host.traitCollection).cgColor
+      let outline = Self.outline(width: width, key: key.offsetBy(dx: -x, dy: -top))
+      let color = KeyboardColor.balloon.resolvedColor(with: host.traitCollection).cgColor
+      shape.path = outline
+      shape.fillColor = color
+      if color.alpha < 1 {
+        // One at a time: two would add up where they overlap, and there is one mask.
+        for case let other as KeyBalloon in host.subviews { other.removeFromSuperview() }
+        var panel = keyView
+        while let parent = panel.superview, parent !== host { panel = parent }
+        hole = BalloonHole(outline, at: host.convert(joined.origin, to: panel), in: panel)
+      }
     }
-    layer.shadowOpacity = KeyboardShape.isGlass ? 0.15 : 0.3
+    // A shadow would show through too.
+    layer.shadowOpacity = KeyboardShape.isGlass ? 0.15 : hole == nil ? 0.3 : 0
     layer.shadowRadius = KeyboardShape.isGlass ? 8 : 0.7
     layer.shadowOffset = CGSize(width: 0, height: KeyboardShape.isGlass ? 2 : 0)
     let label = UILabel(frame: KeyboardShape.isGlass ? bounds : CGRect(x: 0, y: 3, width: width, height: Self.head))
@@ -195,6 +206,11 @@ private final class KeyBalloon: UIView {
     label.textAlignment = .center
     addSubview(label)
     host.addSubview(self)
+  }
+
+  override func didMoveToSuperview() {
+    super.didMoveToSuperview()
+    if superview == nil { hole?.close() }
   }
 
   @available(*, unavailable)
@@ -221,6 +237,45 @@ private final class KeyBalloon: UIView {
 
   /// Not at once, so that a quick tap shows it too.
   func fadeAway() {
-    UIView.animate(withDuration: 0.1, delay: 0.05) { self.alpha = 0 } completion: { _ in self.removeFromSuperview() }
+    let duration = 0.1, delay = 0.05
+    hole?.fill(duration: duration, delay: delay)
+    UIView.animate(withDuration: duration, delay: delay) { self.alpha = 0 } completion: { _ in self.removeFromSuperview() }
+  }
+}
+
+/// A hole in the keyboard's rows, in the shape of a balloon: the keyboard's background shows there, and nothing else.
+private final class BalloonHole {
+  private weak var panel: UIView?
+  private let mask = CAShapeLayer()
+  private let filling = CAShapeLayer()
+
+  init(_ outline: CGPath, at origin: CGPoint, in panel: UIView) {
+    self.panel = panel
+    var move = CGAffineTransform(translationX: origin.x, y: origin.y)
+    let around = CGMutablePath()
+    around.addRect(panel.bounds.insetBy(dx: -100, dy: -100))
+    around.addPath(outline, transform: move)
+    mask.path = around
+    mask.fillRule = .evenOdd
+    filling.path = outline.copy(using: &move)
+    filling.opacity = 0
+    mask.addSublayer(filling)
+    panel.layer.mask = mask
+  }
+
+  /// What was hidden comes back as the balloon fades.
+  func fill(duration: TimeInterval, delay: TimeInterval) {
+    let fade = CABasicAnimation(keyPath: "opacity")
+    fade.fromValue = 0
+    fade.toValue = 1
+    fade.beginTime = filling.convertTime(CACurrentMediaTime(), from: nil) + delay
+    fade.duration = duration
+    fade.fillMode = .forwards
+    fade.isRemovedOnCompletion = false
+    filling.add(fade, forKey: "fill")
+  }
+
+  func close() {
+    if panel?.layer.mask === mask { panel?.layer.mask = nil }
   }
 }
