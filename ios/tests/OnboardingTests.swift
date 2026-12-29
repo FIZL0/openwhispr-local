@@ -129,6 +129,27 @@ struct OnboardingTests {
       expectEqual(TryItStage.cameUnpolished(mode: .polished, notes: [DictationNote.remoteCleanupFailed.message]), false)
       expectEqual(TryItStage.cameUnpolished(mode: .raw, notes: [DictationNote.cleanupFailed.message]), false)
     }
+    await Harness.test("the same for a text that the keyboard cleaned up itself") {
+      let defaults = UserDefaults(suiteName: "OnboardingTests-\(UUID().uuidString)")!
+      let id = UUID()
+      func unpolished(_ mode: DictationMode, _ notes: [DictationNote]) -> Bool {
+        KeyboardOutcomeNote(dictation: id, mode: mode, notes: notes).save(in: defaults)
+        return TryItStage.cameUnpolished(take(mode), KeyboardOutcomeNote.about(id, in: defaults))
+      }
+      func take(_ mode: DictationMode) -> KeptRecording {
+        KeptRecording(dictation: id, language: "en", mode: mode, recordedAt: Date(), seconds: 3)
+      }
+      expectEqual(TryItStage.cameUnpolished(take(.raw), nil), false)
+      expectEqual(TryItStage.cameUnpolished(take(.polished), nil), true)
+      expectEqual(unpolished(.polished, [.appleModelNotReady]), true)
+      expectEqual(unpolished(.polished, []), false)
+      expectEqual(unpolished(.polished, [.cleanupFailed]), true)
+      expectEqual(unpolished(.polished, [.cleanupTimedOut]), true)
+      expectEqual(KeyboardOutcomeNote.about(UUID(), in: defaults), nil)
+      // Trying again would not help, so the person is not held up.
+      expectEqual(unpolished(.polished, [.noAppleIntelligence]), false)
+      expectEqual(unpolished(.polished, [.languageNotCleanedUp]), false)
+    }
     Harness.finish("OnboardingTests")
   }
 }

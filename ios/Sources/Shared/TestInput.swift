@@ -49,10 +49,19 @@ enum TestInput {
   /// over the App Group.
   static func keepKeyboardInputIfAsked() {
     let args = ProcessInfo.processInfo.arguments
+    if isTestBuild, let i = args.firstIndex(of: "-testKeyboardCleanup"), i + 1 < args.count {
+      AppGroup.defaults?.set(args[i + 1], forKey: keyboardCleanupKey)
+    }
     guard isTestBuild, let i = args.firstIndex(of: "-testKeyboardInput"), i + 1 < args.count else { return }
     AppGroup.defaults?.set(args[i + 1], forKey: keyboardInputKey)
   }
   private static let keyboardInputKey = AppGroup.keyPrefix + "test.keyboardInput"
+  /// `-testKeyboardCleanup fails` (test builds only): each cleanup in the dictation keyboard fails, until the next
+  /// `-testReset` or another word.
+  private static let keyboardCleanupKey = AppGroup.keyPrefix + "test.keyboardCleanup"
+  static var keyboardCleanupFails: Bool {
+    isTestBuild && AppGroup.defaults?.string(forKey: keyboardCleanupKey) == "fails"
+  }
   /// For the keyboard, whose bundle is in the app's: App.app/PlugIns/X.appex.
   static var keyboardWav: URL? {
     guard isTestBuild, let name = AppGroup.defaults?.string(forKey: keyboardInputKey), !name.isEmpty else { return nil }

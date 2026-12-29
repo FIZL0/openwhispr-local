@@ -188,13 +188,15 @@ app_srcs+=(Sources/Keyboard/{AppGlyph,HexTheme}.swift)
 
 # The keyboard extension: it records and runs Ribbon 1 itself, so it links FluidAudio and takes the files about Ribbon 1
 # from the app; llama.cpp does not fit in a keyboard.
+# FoundationModels (KeyboardCleanup.swift) is there from iOS 26 on: linked weakly, so that the keyboard still opens before.
 # An appex starts in Foundation's NSExtensionMain, not in main. HostArbiter.c has to run while the keyboard is loaded.
 clang "${c_flags[@]}" -c Sources/Keyboard/HostArbiter.c -o "$out/HostArbiter.o"
 kb_from_app=(Sources/App/MemoryProbe.swift Sources/App/Session/{RibbonFiles,RibbonFirstLoad,RibbonLoader}.swift)
 "$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension "${fa_cmods[@]}" -I "$fa_out" \
   -module-name "$kb_name" -c Sources/Keyboard/*.swift "${kb_from_app[@]}" "${shared[@]}" -o "$out/$kb_name.o"
 "${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/HostArbiter.o" "$out/availability.o" \
-  "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" "$fa_out/MachTaskSelf.o" -lc++ -lobjc -o "$out/$kb_name"
+  "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" "$fa_out/MachTaskSelf.o" -lc++ -lobjc \
+  -weak_framework FoundationModels -o "$out/$kb_name"
 
 # The full keyboard: a framework that the keyboard opens by name, and only when the setting is on (FullKeyboard.swift).
 fk_name=FullKeyboard

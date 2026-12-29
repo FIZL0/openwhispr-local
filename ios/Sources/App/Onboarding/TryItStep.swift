@@ -57,7 +57,7 @@ private struct TryItField: View {
   @ViewState private var keyboard = SetupFixture.current?.keyboard ?? .current
   /// A dictation that the keyboard does without the app, and when it was last there.
   @ViewState private var take: KeptRecording?
-  @ViewState private var lastTake: UUID?
+  @ViewState private var lastTake: KeptRecording?
   @ViewState private var takeSeen = Date.distantPast
   @FocusState private var isFocused: Bool
 
@@ -117,7 +117,7 @@ private struct TryItField: View {
         keyboard = .current
         keyboardOpened = AppGroup.defaults?.double(forKey: AppGroup.keyboardSeenKey) ?? 0 >= began.timeIntervalSince1970
         take = TryItStage.keyboardTake(in: KeptRecordings.shared.list(), since: began)
-        if let take { (lastTake, takeSeen) = (take.dictation, Date()) }
+        if let take { (lastTake, takeSeen) = (take, Date()) }
         try? await Task.sleep(for: .seconds(0.5))
       }
     }
@@ -142,13 +142,16 @@ private struct TryItField: View {
     guard !hasLanded else { return }
     let last = session.timings.first.flatMap { $0.date >= began ? $0 : nil }
     // The keyboard's own text comes just before its recording goes. One that was cancelled stays, and waits no longer.
-    let wasGivenUp = KeptRecordings.shared.list().contains { $0.dictation == lastTake && $0.waitsForKeyboard != true }
+    let wasGivenUp = KeptRecordings.shared.list().contains { $0.dictation == lastTake?.dictation && $0.waitsForKeyboard != true }
     let isFromKeyboard = Date().timeIntervalSince(takeSeen) < 2 && !wasGivenUp
     guard TryItStage.isDictation(from: old, to: new, hasSentDictation: last != nil || isFromKeyboard) else { return }
-    if let last, !isFromKeyboard {
+    if isFromKeyboard, let lastTake {
+      cameUnpolished = TryItStage.cameUnpolished(
+        lastTake, KeyboardOutcomeNote.about(lastTake.dictation, in: AppGroup.defaults ?? .standard))
+    } else if let last {
       cameUnpolished = TryItStage.cameUnpolished(mode: last.mode, notes: last.notes)
-      guard !cameUnpolished else { return }
     }
+    guard !cameUnpolished else { return }
     hasLanded = true
     Setup.shared.dictated()
   }

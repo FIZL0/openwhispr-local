@@ -121,6 +121,10 @@ Layout:
   - `KeyboardTake.swift`: the wav of a running recording, written to the App Group as it comes.
   - `KeyboardTranscriber.swift`: Ribbon 1 in the keyboard's own process. It is loaded when the keyboard appears, and it
     transcribes the takes. Follows Hex's `KeyboardParakeet.swift`, rewritten.
+  - `KeyboardCleanup.swift`: Polished in the keyboard. It cleans a take up with Apple's Foundation Models, with the app's
+    prompt and guards. Follows upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` (MIT, commit 2de8469), with
+    changes (`NOTICE`). Without its model part it holds nothing of Apple's, so `tests/KeyboardCleanupTests.swift` runs
+    it on Linux.
   - `RibbonKillGuard.swift`: the record of loads and transcriptions that ended the keyboard, and the memory budget for
     Ribbon 1 there. Copied with changes from Hex (MIT, commit 0b15838).
   - `KeyboardWebCapture.swift`: the hidden web view that records with `getUserMedia`. Copied with changes from Hex
@@ -155,6 +159,8 @@ Layout:
   - `DictationLanguage.swift`: the languages from upstream's registry, and the line each adds to the prompt.
   - `DictationPipeline.swift`: one dictation from audio to inserted text, falling back to the raw transcript.
   - `IPC.swift`: the messages between the keyboard and the app.
+  - `KeyboardOutcomeNote.swift`: what became of the newest Polished take that the keyboard cleaned up without the app
+    (`owl.keyboard.outcome` in the App Group), for the setup's try-it step. It never holds the text.
   - `PendingResult.swift`: the dictations kept until the keyboard confirms inserting them, one file each.
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
   - `SessionLink.swift`: the link the keyboard opens when no session is live. Only the app, in front, may turn the
@@ -272,7 +278,11 @@ with changes, and its parts come from `Sources/App/Look`.
   `docs/device-testing.md`, section 5, has the list.
 
 In the try-it step, a dictation the keyboard makes without the app is not sent to the app, which sees only the kept
-recording (`KeptRecordings`, `waitsForKeyboard`). So the step polls for that recording.
+recording (`KeptRecordings`, `waitsForKeyboard`). So the step polls for that recording. Before it inserts the text of a
+Polished take that it cleaned up, the keyboard notes what became of it in the App Group (`KeyboardOutcomeNote`), since
+the text alone does not say. A cleanup that failed or timed out, or one while iOS is still getting Apple's model, does not end the setup: the step offers "Try once
+more". No Apple Intelligence, or a language Apple's model does not support, does end it, since trying again would not
+help.
 
 ## The dictation session
 
@@ -515,12 +525,26 @@ the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes
 Ribbon 1 is at work, inserts nothing and keeps the take in Recent. The take is deleted once its text is in the field. If
 transcribing fails, it stays in Recent to try again, and the keyboard says so.
 
-Ribbon 1 turns a Raw take into text inside the keyboard, with the app closed. The keyboard links FluidAudio, not
-llama.cpp. The speech gate is the app's, with the voice detector. Polished still opens the app, which cleans up, until
-F40 adds cleanup to the keyboard.
+Ribbon 1 turns a take into text inside the keyboard, with the app closed. The keyboard links FluidAudio, not
+llama.cpp. The speech gate is the app's, with the voice detector.
 
-Ribbon 1 is loaded when the keyboard appears, or when the person picks Raw, if the keyboard can record: iOS 26 and
-later, Full Access, microphone allowed, Raw, Ribbon 1 downloaded and whole, an A14 chip or later, enough free memory
+In Polished, the keyboard then cleans the text up with Apple's on-device model (Foundation Models, Apple Intelligence).
+It gets the app's cleanup prompt for a general model, with the language line, the word list and the person's own
+prompt, at temperature 0. The text pass goes first. A long take is cut into parts of at most 150 words: of 600 words
+Apple's model left out a fifth. A 3.4-minute take needs about 20 s. The model is warmed when the take starts, and that session answers the first
+part. The replies pass the app's cleanup guards, and the guardrails are Apple's `permissiveContentTransformations`,
+meant for changing a given text. If cleanup fails, reaches a time limit (`CleanupPrompt.timeout`, 12 s or more), Apple
+Intelligence is not available, or the language is one Apple's model does not support, the raw text after the text pass
+is inserted, with a hint that says why (`DictationNote`: `noAppleIntelligence`, `appleModelNotReady`, `languageNotCleanedUp`). Cancel, or
+hiding the keyboard while it is being cleaned up, stops the cleanup: Cancel leaves the take in Recent, and after a hide
+the next keyboard cleans it again. In a test build the keyboard also logs how long each part's cleanup took (characters,
+never the text).
+
+When the person has set their own cleanup server, Polished still opens the app, since only the app asks the server. A
+live session still records and cleans up in the app, with Text Edit.
+
+Ribbon 1 is loaded when the keyboard appears, or when the person picks Raw or Polished, if the keyboard can record: iOS
+26 and later, Full Access, microphone allowed, Ribbon 1 downloaded and whole, an A14 chip or later, enough free memory
 (`KeyboardRibbonBudget`), and not set aside by the kill guard. If one of these is missing, a tap on Dictate opens the
 app as before. It stays loaded for the life of the keyboard's process, or until a memory warning; then it is not loaded
 early for 5 min.

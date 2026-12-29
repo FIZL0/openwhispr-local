@@ -205,8 +205,8 @@ links. The look makes no new network call.
   cleaned by Apple's Foundation Models with the app's cleanup prompt. The audio is written to the App Group as it
   comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A take that
   a closed keyboard ended is inserted by the next keyboard if that comes within 30 s of the take's end; later it goes to
-  Recent, and after 24 h it stays there as a kept recording. Until F40, Polished still opens the app. A live
-  session still records and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25,
+  Recent, and after 24 h it stays there as a kept recording. With the person's own cleanup server set, Polished opens
+  the app. A live session still records and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25,
   without the microphone permission, or when there is too little memory. If cleanup fails or is unavailable, the raw
   transcript is inserted with a hint. A session starts when the keyboard opens the app, the orange mic indicator
   shows, and it ends after an idle timeout (setting, default 5 min) or from the app.

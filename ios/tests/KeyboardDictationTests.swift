@@ -9,6 +9,7 @@ struct KeyboardDictationTests {
     await recording()
     await endings()
     await texts()
+    await polished()
     Harness.finish("KeyboardDictationTests")
   }
 
@@ -48,12 +49,30 @@ struct KeyboardDictationTests {
     }
   }
 
+  final class FakeCleaner: TakeCleaner {
+    /// What it makes of the text; nil: it fails.
+    var makes: String? = "Hello there."
+    var note = DictationNote.cleanupFailed
+    var isHeld = false
+    var log: [String] = []
+    var wasCancelled = false
+    func warm(language: String) { log.append("warm \(language)") }
+    func clean(_ text: String, language: String) async -> (text: String?, notes: [DictationNote]) {
+      log.append("clean \(language) \(text)")
+      while isHeld, !Task.isCancelled { try? await Task.sleep(nanoseconds: 1_000_000) }
+      wasCancelled = Task.isCancelled
+      return makes.map { ($0, []) } ?? (nil, [note])
+    }
+  }
+
   @MainActor
   final class Rig {
     let folder: URL
     let recordings: KeptRecordings
     let results: PendingResultStore
     let transcriber = FakeTranscriber()
+    let cleaner = FakeCleaner()
+    var outcomes: [KeyboardOutcomeNote] = []
     var inserted: [PendingResult] = []
 
     init() {
@@ -70,7 +89,8 @@ struct KeyboardDictationTests {
     deinit { try? FileManager.default.removeItem(at: folder) }
 
     @MainActor func keyboard() -> KeyboardDictation {
-      let keyboard = KeyboardDictation(recordings: recordings, results: results, transcriber: transcriber)
+      let keyboard = KeyboardDictation(recordings: recordings, results: results, transcriber: transcriber, cleaner: cleaner)
+      keyboard.onCleaned = { [unowned self] in outcomes.append($0) }
       keyboard.now = { [unowned self] in clock }
       keyboard.onHint = { [unowned self] in hints.append($0) }
       keyboard.onLevels = { [unowned self] in levels += $0 }
@@ -87,9 +107,9 @@ struct KeyboardDictationTests {
     }
 
     /// A keyboard that has recorded this much.
-    @MainActor func recording(_ seconds: Double) -> KeyboardDictation {
+    @MainActor func recording(_ seconds: Double, mode: DictationMode = .raw) -> KeyboardDictation {
       let keyboard = keyboard()
-      keyboard.start(language: "de", mode: .raw)
+      keyboard.start(language: "de", mode: mode)
       captures.last!.open()
       captures.last!.hear(seconds: seconds)
       return keyboard
@@ -112,7 +132,8 @@ struct KeyboardDictationTests {
   static func choosing() async {
     await Harness.test("when the keyboard records and when the app is opened") {
       let good = KeyboardDictation.Conditions(
-        iOS: 26, hasFullAccess: true, isMicrophoneAllowed: true, mode: .raw, canTranscribe: true, freeMemory: 160 * 1_048_576)
+        iOS: 26, hasFullAccess: true, isMicrophoneAllowed: true, mode: .raw, hasCleanupServer: false, canTranscribe: true,
+        freeMemory: 160 * 1_048_576)
       func with(_ change: (inout KeyboardDictation.Conditions) -> Void) -> Bool {
         var conditions = good
         change(&conditions)
@@ -125,7 +146,9 @@ struct KeyboardDictationTests {
       expect(!with { $0.hasFullAccess = false })
       expect(!with { $0.isMicrophoneAllowed = false })
       expect(!with { $0.freeMemory = 31 * 1_048_576 })
-      expect(!with { $0.mode = .polished }, "the app cleans up")
+      expect(with { $0.mode = .polished })
+      expect(with { $0.hasCleanupServer = true }, "Raw needs no server")
+      expect(!with { ($0.mode, $0.hasCleanupServer) = (.polished, true) }, "the app asks the person's server")
       expect(!with { $0.canTranscribe = false })
     }
     await Harness.test("a microphone that does not open hands over to the app") {
@@ -424,6 +447,101 @@ struct KeyboardDictationTests {
       expectEqual(rig.inserted.count, 1)
       keyboard.memoryWarning()
       expectEqual(rig.transcriber.log.last, "warning")
+    }
+  }
+
+  static func polished() async {
+    /// Until the take is being cleaned up.
+    @MainActor func cleaning(_ rig: Rig, _ keyboard: KeyboardDictation) async throws {
+      rig.cleaner.isHeld = true
+      keyboard.stop()
+      rig.captures.last!.say(.stopped)
+      let end = Date().addingTimeInterval(20)
+      while !rig.cleaner.log.contains(where: { $0.hasPrefix("clean") }), Date() < end {
+        try await Task.sleep(nanoseconds: 1_000_000)
+      }
+      guard case .cleaning = keyboard.phase else { return expect(false, "cleaning up") }
+    }
+    await Harness.test("Polished is cleaned up before it is inserted, by a model warmed when the take starts") {
+      let rig = Rig(), keyboard = rig.keyboard()
+      expectEqual(rig.cleaner.log, [])
+      keyboard.start(language: "en", mode: .polished)
+      expectEqual(rig.cleaner.log, ["warm en"])
+      rig.captures[0].open()
+      rig.captures[0].hear(seconds: 1)
+      rig.transcriber.hears = "um hello hallo new line there"
+      try await cleaning(rig, keyboard)
+      expectEqual(rig.recordings.list().count, 1)
+      rig.cleaner.isHeld = false
+      await rig.settle(keyboard)
+      expectEqual(rig.cleaner.log.last, "clean en hello Hallo new line there")
+      expectEqual(rig.inserted.map(\.text), ["Hello there."])
+      expectEqual(rig.inserted.map(\.raw), ["um hello hallo new line there"])
+      expectEqual(rig.outcomes, [KeyboardOutcomeNote(dictation: rig.inserted[0].dictation, mode: .polished, notes: [])])
+      expectEqual(rig.hints, [])
+      expectEqual(rig.files(), 0)
+    }
+    await Harness.test("Raw asks no cleanup") {
+      let rig = Rig(), keyboard = rig.recording(1)
+      keyboard.stop()
+      rig.captures[0].say(.stopped)
+      await rig.settle(keyboard)
+      expectEqual(rig.cleaner.log, [])
+      expectEqual(rig.outcomes, [])
+      expectEqual(rig.inserted.count, 1)
+    }
+    await Harness.test("a failed cleanup inserts the raw text and says why") {
+      let rig = Rig(), keyboard = rig.recording(1, mode: .polished)
+      rig.cleaner.makes = nil
+      rig.transcriber.hears = "hello there new line bye"
+      keyboard.stop()
+      rig.captures[0].say(.stopped)
+      await rig.settle(keyboard)
+      expectEqual(rig.inserted.map(\.text), [TextPass(language: "de").apply("hello there new line bye")])
+      expectEqual(rig.hints, [DictationNote.cleanupFailed.message])
+      expectEqual(rig.outcomes.map(\.notes), [[.cleanupFailed]])
+      expectEqual(rig.files(), 0)
+    }
+    await Harness.test("a lost microphone and a failed cleanup are both said") {
+      let rig = Rig(), keyboard = rig.recording(1, mode: .polished)
+      rig.cleaner.makes = nil
+      rig.captures[0].say(.lost("mute"))
+      await rig.settle(keyboard)
+      expectEqual(rig.hints.count, 1)
+      expect(rig.hints[0].hasPrefix("The microphone was taken away"))
+      expect(rig.hints[0].hasSuffix(DictationNote.cleanupFailed.message))
+    }
+    await Harness.test("a cancel while it is cleaned up inserts nothing, and the recording stays") {
+      let rig = Rig(), keyboard = rig.recording(1, mode: .polished)
+      try await cleaning(rig, keyboard)
+      keyboard.cancel()
+      expectEqual(keyboard.phase, .resting)
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expect(rig.cleaner.wasCancelled)
+      expectEqual(rig.inserted.count, 0)
+      expectEqual(rig.recordings.list().map(\.waitsForKeyboard), [nil])
+    }
+    await Harness.test("hidden while it is cleaned up: the next keyboard does it again") {
+      let rig = Rig(), keyboard = rig.recording(1, mode: .polished)
+      try await cleaning(rig, keyboard)
+      keyboard.disappear()
+      expectEqual(keyboard.phase, .resting)
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expect(rig.cleaner.wasCancelled)
+      expectEqual(rig.inserted.count, 0)
+      rig.cleaner.isHeld = false
+      await rig.settle(rig.keyboard())
+      expectEqual(rig.inserted.map(\.text), ["Hello there."])
+      expectEqual(rig.files(), 0)
+    }
+    await Harness.test("too late for the field, the cleaned text goes to Recent") {
+      let rig = Rig()
+      rig.recording(1, mode: .polished).disappear()
+      rig.clock += 60
+      await rig.settle(rig.keyboard())
+      expectEqual(rig.inserted.count, 0)
+      expectEqual(rig.results.recent(now: rig.clock).map(\.text), ["Hello there."])
+      expectEqual(rig.files(), 0)
     }
   }
 }

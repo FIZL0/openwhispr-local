@@ -41,6 +41,11 @@ enum DictationNote: Codable, Equatable, Sendable {
   case noCleanupModel
   case cleanupTimedOut
   case cleanupFailed
+  // Only from the keyboard's own cleanup.
+  /// iOS is still getting Apple's model: later it works.
+  case appleModelNotReady
+  case noAppleIntelligence
+  case languageNotCleanedUp
 
   var message: String {
     switch self {
@@ -50,6 +55,9 @@ enum DictationNote: Codable, Equatable, Sendable {
     case .noCleanupModel: return "No cleanup model on this iPhone. Inserted the raw text."
     case .cleanupTimedOut: return "Cleanup took too long. Inserted the raw text."
     case .cleanupFailed: return "Cleanup failed. Inserted the raw text."
+    case .appleModelNotReady: return "Apple Intelligence is not ready yet. Inserted the raw text."
+    case .noAppleIntelligence: return "Apple Intelligence is not available. Inserted the raw text."
+    case .languageNotCleanedUp: return "Apple Intelligence can't clean up this language. Inserted the raw text."
     }
   }
 }
