@@ -80,9 +80,9 @@ Functions:
 Variables: `$app` (the app's bundle ID), `$input` (the test input: `ribbon-sample.wav`, or `test-input.wav` with
 `--wav`), `$out` (the output folder), `$device` (`iphone` or `sim`), and `$group` (the App Group the app reported).
 
-On the simulator only `ui` and `shot` work. There is no WebDriverAgent there, so no `wda` and no `ios15`. On an iPhone SE
-(3rd generation) the app crashes when it reads free memory, so Contacts is kept open there; do not terminate it, or iOS
-refuses to link the keyboard's old process and Apple's keyboard stays.
+On the simulator only `ui` and `shot` work. There is no WebDriverAgent there, so no `wda` and no `ios15`. The
+simulator has no number for free memory, so the app's log says "0 MB free" there. When testing the keyboard in Contacts,
+do not terminate Contacts, or iOS refuses to link the keyboard's old process and Apple's keyboard stays.
 
 An example. It opens the app with the test input, focuses the field, switches to the keyboard, types, and waits for
 the log:

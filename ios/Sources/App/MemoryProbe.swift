@@ -27,8 +27,9 @@ enum MemoryProbe {
 
   /// Headroom in bytes before THIS process hits its Jetsam limit (iOS 13+).
   /// Complements footprint: lets us express "peaked at X MB, with Y MB of headroom left".
+  /// 0 also when there is no number: the Simulator answers -1, which UInt64 cannot hold (a crash; our change).
   static func availableBytes() -> UInt64 {
-    UInt64(os_proc_available_memory())
+    UInt64(max(0, os_proc_available_memory()))
   }
 }
 
