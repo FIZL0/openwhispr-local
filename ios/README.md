@@ -162,8 +162,8 @@ The settings and the model downloads are in `Sources/App/Settings`.
 - `PartStore`: the unfinished download on disk, in `Models/.partial/<id>/`. Files come in 16 MB parts, joined in
   order as they land. The disk is the whole state. A pause or a failure leaves a file `stopped` in that folder.
   Without it, an unfinished download goes on by itself at the next launch. iOS cancels all the app's downloads when
-  it closes the app because one of its switches changed in Settings (the microphone, Full Access). It probably does
-  the same when the person closes the app in the app switcher, which is not tested here.
+  it closes the app because one of its switches changed in Settings (the microphone, Full Access). When the person
+  closes the app in the app switcher, a download closed there went on by itself at the next launch (tested in the Simulator, T16).
 - `ModelDownloads`: a background URLSession. While the app is open it runs 4 parts at a time. When the app goes to
   the background, all its parts are handed to iOS, because a suspended app cannot start the next one. On a pause iOS
   holds the parts under way (`suspend`), also over a restart. If it drops one, Resume fetches that part again. Each
