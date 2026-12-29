@@ -77,21 +77,6 @@ struct SettingsActionLabel: View {
   }
 }
 
-/// Small print under a card, or in one.
-struct SettingsNote: View {
-  let text: String
-  init(_ text: String) { self.text = text }
-
-  var body: some View {
-    Text(text)
-      .font(.footnote)
-      .foregroundStyle(AppColors.textMuted)
-      .fixedSize(horizontal: false, vertical: true)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.horizontal, 16)
-  }
-}
-
 /// A numbered step.
 struct SettingsStep: View {
   let number: Int
@@ -106,23 +91,6 @@ struct SettingsStep: View {
     .font(.body)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
-  }
-}
-
-/// A small button in a row, such as a model's Download.
-struct SettingsPillButtonStyle: ButtonStyle {
-  @ScaledMetric(relativeTo: .subheadline) private var height: CGFloat = 30
-  @Environment(\.isEnabled) private var isEnabled
-
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .font(.subheadline.weight(.medium))
-      .lineLimit(1)
-      .padding(.horizontal, 12)
-      .frame(minHeight: height)
-      .background(AppColors.pill, in: Capsule())
-      .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.45)
-      .contentShape(Rectangle().inset(by: -7))  // a finger needs 44 pt
   }
 }
 

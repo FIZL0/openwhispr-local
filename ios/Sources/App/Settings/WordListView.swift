@@ -27,15 +27,14 @@ struct WordListView: View {
               .contentShape(Rectangle())
               .onTapGesture { typing = true }  // the field itself is one line high
             Button("Add", action: add)
-              .buttonStyle(SettingsPillButtonStyle())
-              .foregroundStyle(AppColors.text)
+              .buttonStyle(CardSmallButtonStyle(isInRow: true))
               .disabled(trimmed.isEmpty)
           }
           ForEach(form.settings.wordList, id: \.self, content: row)
         }
         .padding(16)
       }
-      SettingsNote("Names and terms, spelled the way you want them. Dictation then writes them like that. Cleanup on this iPhone takes in the first 100.")
+      CardNote("Names and terms, spelled the way you want them. Dictation then writes them like that. Cleanup on this iPhone takes in the first 100.")
     }
   }
 

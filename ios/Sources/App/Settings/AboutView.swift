@@ -17,7 +17,7 @@ struct AboutView: View {
         SettingsDivider()
         link("Source code", "https://github.com/FIZL0/openwhispr-local")
       }
-      SettingsNote("OpenWhispr Local is an unofficial fork of OpenWhispr's iPhone app. It is not affiliated with OpenWhispr / Gizmo Labs.")
+      CardNote("OpenWhispr Local is an unofficial fork of OpenWhispr's iPhone app. It is not affiliated with OpenWhispr / Gizmo Labs.")
       SettingsSectionHeader(title: "Privacy")
       SettingsCard {
         text("No account, no tracking, no ads. The app uses the network for two things only: downloading a model from Hugging Face when you tap Download, and reaching your own servers if you set one up.")
@@ -28,7 +28,7 @@ struct AboutView: View {
         SettingsDivider()
         link("Hex on GitHub", "https://github.com/anomalyco/hex")
       }
-      SettingsNote("OpenWhispr Local is not affiliated with Hex either.")
+      CardNote("OpenWhispr Local is not affiliated with Hex either.")
       SettingsSectionHeader(title: "Licenses")
       SettingsCard {
         NavigationLink { LicenseView(title: "Notices", file: "NOTICE") } label: { SettingsLinkLabel(title: "Notices") }

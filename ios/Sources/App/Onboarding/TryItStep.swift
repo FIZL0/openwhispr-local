@@ -103,7 +103,7 @@ private struct TryItField: View {
       }
       .scrollBounceBehavior(.basedOnSize)
       if hasLanded {
-        SetupPrimaryButton(title: "Done", action: finish).accessibilityIdentifier("setupNext")
+        Button("Done", action: finish).buttonStyle(CardPrimaryButtonStyle()).accessibilityIdentifier("setupNext")
           .padding(.top, 8)
           .padding(.bottom, 12)
           .transition(.opacity)

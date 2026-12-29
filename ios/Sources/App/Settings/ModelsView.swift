@@ -46,11 +46,11 @@ struct ModelsView: View {
             isUsed: model == cleanupInUse, use: { form.binding(\.cleanupModel).wrappedValue = model })
         }
       }
-      SettingsNote("For Polished. With none, or while it can't run, you get the words as they were heard.")
+      CardNote("For Polished. With none, or while it can't run, you get the words as they were heard.")
 
       SettingsSectionHeader(title: "Meeting speakers")
       SettingsCard { ModelRow(item: .speakers, notes: ["Shows who said what in a meeting"]) }
-      SettingsNote("Optional. Without it, a meeting's transcript does not say who spoke.")
+      CardNote("Optional. Without it, a meeting's transcript does not say who spoke.")
 
       SettingsSectionHeader(title: "Meeting summaries")
       SettingsCard {
@@ -63,9 +63,9 @@ struct ModelsView: View {
             isUsed: model == summaryInUse, use: { form.binding(\.summaryModel).wrappedValue = model })
         }
       }
-      SettingsNote("Optional. Without one, a meeting has a transcript only, unless you set up a cleanup server.")
+      CardNote("Optional. Without one, a meeting has a transcript only, unless you set up a cleanup server.")
 
-      SettingsNote("Models come from Hugging Face when you tap Download, and from nowhere else. A download goes on while you use other apps.")
+      CardNote("Models come from Hugging Face when you tap Download, and from nowhere else. A download goes on while you use other apps.")
         .padding(.top, 12)
     }
   }
@@ -166,15 +166,13 @@ private struct ModelRow: View {
 
   private var delete: some View {
     Button { asking = true } label: { Image(systemName: "trash") }
-      .buttonStyle(SettingsPillButtonStyle())
-      .foregroundStyle(AppColors.recording)
+      .buttonStyle(CardSmallButtonStyle(isInRow: true, color: AppColors.recording))
       .accessibilityLabel("Delete \(item.title)")
   }
 
   private func button(_ title: String, action: @escaping () -> Void) -> some View {
     Button(title, action: action)
-      .buttonStyle(SettingsPillButtonStyle())
-      .foregroundStyle(AppColors.text)
+      .buttonStyle(CardSmallButtonStyle(isInRow: true))
       .accessibilityLabel("\(title) \(item.title)")
   }
 

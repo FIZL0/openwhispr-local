@@ -94,9 +94,9 @@ struct SwipeBackView: View {
     switch screen {
     case .starting, .cleaning, .returning: EmptyView()
     case .swipeBack(let host), .textReady(let host):
-      if let host { SetupPrimaryButton(title: "Back to \(host.name)") { ReturnToHost.shared.open(host) } }
+      if let host { Button("Back to \(host.name)") { ReturnToHost.shared.open(host) }.buttonStyle(CardPrimaryButtonStyle()) }
       SetupQuietButton(title: "Stay in OpenWhispr Local") { ReturnToHost.shared.close() }
-    case .failed: SetupPrimaryButton(title: "Continue in OpenWhispr Local") { ReturnToHost.shared.close() }
+    case .failed: Button("Continue in OpenWhispr Local") { ReturnToHost.shared.close() }.buttonStyle(CardPrimaryButtonStyle())
     }
   }
 
