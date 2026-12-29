@@ -1,7 +1,7 @@
 # The X stays while the keyboard is processing, as Cancel
 
-The code, the Linux tests and the docs are done. It has not been seen on an iPhone: that is F34a, with `cancel.sh` in
-this folder, which has never been run.
+The code, the Linux tests and the docs are done. F34a ran `cancel.sh` on the test iPhone (iPhone 15 Pro) on 2026-12-29,
+and it works; no app code had to change. See "On the iPhone (F34a)" below.
 
 ## What it does
 
@@ -31,9 +31,30 @@ this folder, which has never been run.
 "a stretch that hung during the recording is let go before the whole recording is run" now expects the transcriber to be
 let go of twice: the first stretch, cancelled at once, still hung when it was looked at again.
 
+## On the iPhone (F34a)
+
+- `cancel.sh` passed twice: first as F34 wrote it, then with stricter checks. The checks read which step the cancel hit
+  from the app's log; Recent has the raw words, and Try again turns the kept recording into text. The second run also
+  cleaned the iPhone up. Command: `tools/device-test.sh --wav journal/2026-12-26-F15a-keyboard-on-iphone/filler.wav
+  --then journal/2026-12-29-F34-cancel-while-processing/cancel.sh`
+- The X is in the same place while listening and while processing: screenshot pixel 111 2097 both times. While
+  processing, the source has label="Cancel".
+- Hung transcription (`-testSpeechHangs`): the app log goes transcribing -> ready on Cancel. The keyboard is at rest and
+  nothing is inserted. The next dictation was inserted, begun about 3 s after the cancel in the first run and 6 s in the
+  second, about 1 s after its Done. Recent had the recording (0:08), and Try again turned it into text.
+- Real Polished dictation: the task expected a tap on X right after Done to land in transcribing. It landed in cleaning
+  both times. Transcription takes under 0.2 s, the app acted on the cancel about 0.5 s after Done, and cleanup takes about
+  0.9 s. Nothing was inserted 8 s later, and the next dictation was inserted. Recent had the words as heard: "Um, so I
+  think we should, uh, meet on Tuesday, no wait, on Wednesday at 3. ..."
+- The log says "the voice detector took too long" after cancelling the hung one. That is only the log line for letting go
+  of the voice detector, which Cancel does on purpose; nothing had timed out.
+- Pictures, from the second run: [the hung one](hang.jpg): listening, processing, processing after some seconds,
+  cancelled, next dictation inserted. [the real one](real.jpg): cancelled; 8 s later, still empty; the next
+  dictation inserted; Recent; Recent after Try again.
+
 ## Not verified
 
-- Anything on the iPhone 15 Pro: the picture of processing and a real cancel. Left for F34a, as this session's context
-  had grown past the runner's limit.
+- A cancel during a real (not hung) transcription: at under 0.2 s it is too short to hit with a tap.
+- Speech from the real microphone: the input was filler.wav.
 - VoiceOver by ear, and the iPhone 18 Pro.
 - A hang inside Core ML itself. The tests use a stand-in that never returns.
