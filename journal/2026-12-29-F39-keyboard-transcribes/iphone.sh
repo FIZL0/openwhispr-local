@@ -4,7 +4,7 @@
 udid=${IFIZBOX_15_UDID:-00008130-0018450C3661001C}
 heard='Diff means comparing what is net new'
 note_text() { wda text "type == 'XCUIElementTypeTextView'"; }
-count() { note_text | grep -o 'Diff means' | wc -l; }  # Notes opens the same note again: count the texts in it
+count() { { note_text | grep -o 'Diff means' || true; } | wc -l; }  # Notes opens the same note again: count the texts in it
 grew() { [ "$(count)" -gt "$before" ] || fail "no new text in the field"; }
 speech() { { grep -aE 'OpenWhisprLocal.*speech' "$out/syslog.log" || true; } | tail -"${1:-3}"; }
 wav() { open_app -testKeyboardInput "$1"; sleep 1; wda stop $app; sleep 7; }  # the keyboard's microphone from here on
@@ -33,7 +33,9 @@ syslog=$!
 
 if [ -n "${ONLY_CANCEL:-}" ]; then  # with F34's Cancel: ONLY_CANCEL=1
   say "Cancel while the text waits for the first load"
-  clean_note Polished; raw; before=$(count); wda key Dictate; wda seen Discard 5; wda key Done; wda key Cancel; sleep 1; shot 80-cancelled
+  clean_note Polished; before=$(count); wda key 'Mode: Polished'; sleep 1; wda key Raw
+  # By position: WebDriverAgent takes longer to find them than the load takes. Dictate, Done, the X.
+  ui tap 978 2097; sleep 1.5; ui tap 1035 2097; sleep 0.3; shot 79-waits; ui tap 96 2097; shot 80-cancelled
   sleep 14; [ "$(count)" = "$before" ] || fail "inserted after Cancel"
   [ "$(files | grep -c .)" = 1 ] || fail "the recording is not kept"
   say "the next take"

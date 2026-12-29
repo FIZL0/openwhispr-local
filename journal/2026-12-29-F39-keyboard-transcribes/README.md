@@ -42,7 +42,7 @@ quiet room saying No speech was heard, and Polished recorded by the app.
   the long one. The limit is 177 MB.
 - Dictating during the first load: the text comes when the load ends.
 - Recording files are gone after insertion.
-- `tools/check.sh` passed: 18 KeyboardDictationTests, 7 RibbonKillGuardTests, 16 KeyboardStateTests.
+- `tools/check.sh` passed: 20 KeyboardDictationTests, 7 RibbonKillGuardTests, 16 KeyboardStateTests.
 
 ## Tried and failed, and what was learned
 
@@ -57,6 +57,12 @@ quiet room saying No speech was heard, and Polished recorded by the app.
 The kill guard could keep a mark after a refused transcription, or set one while the keyboard was hidden. Either would
 set Ribbon 1 aside for nothing. Both are fixed. Linux tests cannot reach these two paths, because KeyboardTranscriber
 needs FluidAudio.
+
+## Merged with F34 (Cancel)
+
+F34 landed meanwhile. Its Cancel ended the take like Done, which here would have inserted the text. Now Cancel inserts
+nothing, and the kept recording stays in Recent. Checked on the Test iPhone during the first load (`ONLY_CANCEL=1`,
+`cancel.png`): nothing inserted, the recording kept, the next take inserted.
 
 ## Known
 
