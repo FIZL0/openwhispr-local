@@ -4,6 +4,14 @@ report-plain	corrected	Pick me up from Walmart at 2 PM. Let's do Target at 3 PM.
 report-comma	corrected	Pick me up from Walmart at two PM, actually, let's do Target at three PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|actually
 report-apple	corrected	Pick me up from Walmart at 2 p.m. Actually let's do Target at 3 p.m.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|actually
 report-no-wait	corrected	Pick me up from Walmart at 2 PM. No wait, let's do Target at 3 PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|no wait
+said-ribbon-actually	corrected	Pick me up from Walmart at 2 PM, actually, let's do target at 3 PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|actually
+said-ribbon-plain	corrected	Pick me up from Walmart at 2 PM, let's do target at 3 PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2
+said-ribbon-no-wait	corrected	Pick me up from Walmart at 2 PM, no wait, let's do target at 3 PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|no|wait
+said-ribbon-i-mean	corrected	Send the report to Maria, I mean, to Daniel.	Send the report to Daniel.	send the report|daniel	maria|i mean
+said-apple-actually	corrected	Pick me up from Walmart at 2 p.m. Actually, let's do Target at 3 p.m.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|actually
+said-apple-plain	corrected	Pick me up from Walmart at 2 p.m. Let's do Target at 3 pm.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2
+said-apple-no-wait	corrected	Pick me up from Walmart at 2 p.m. No, wait. Let's do Target at 3 p.m.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|no|wait
+said-apple-i-mean	corrected	Send the report to Maria. I mean, to Daniel.	Send the report to Daniel.	send the report|daniel	maria|i mean
 time-no-wait	corrected	So I think we should meet on Tuesday, no wait, on Wednesday at three.	I think we should meet on Wednesday at 3.	meet|wednesday|3	tuesday|no
 time-actually	corrected	The call is at 10 AM. Actually, 11 AM.	The call is at 11 AM.	call|11	10|actually
 time-i-mean	corrected	Dinner is on Friday, I mean Saturday, at seven.	Dinner is on Saturday at 7.	dinner|saturday|7	friday|i mean
