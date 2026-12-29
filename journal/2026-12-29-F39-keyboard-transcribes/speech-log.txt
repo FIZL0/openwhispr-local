@@ -1,0 +1,8 @@
+2026-12-29 00:55:04.781817 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3748] <NOTICE>: Ribbon 1 loaded in 12.07 s, memory 88 MB, free 89 MB [OpenWhisprLocal][speech]
+2026-12-29 00:55:12.462877 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3748] <NOTICE>: transcribed 12.2 s in 0.42 s, after 0.00 s for the load, memory 98 MB, free 79 MB [OpenWhisprLocal][speech]
+2026-12-29 00:56:24.070509 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3748] <NOTICE>: transcribed 26.8 s in 0.36 s, after 0.00 s for the load, memory 96 MB, free 81 MB [OpenWhisprLocal][speech]
+2026-12-29 00:57:08.841393 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3748] <NOTICE>: transcribed 9.7 s in 0.17 s, after 0.00 s for the load, memory 100 MB, free 77 MB [OpenWhisprLocal][speech]
+2026-12-29 00:58:48.881942 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3748] <NOTICE>: transcribed 9.9 s in 0.14 s, after 0.00 s for the load, memory 105 MB, free 72 MB [OpenWhisprLocal][speech]
+2026-12-29 00:59:20.766706 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3764] <NOTICE>: Ribbon 1 loaded in 0.20 s, memory 50 MB, free 127 MB [OpenWhisprLocal][speech]
+2026-12-29 01:04:20.316864 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3764] <NOTICE>: transcribed 274.6 s in 2.77 s, after 0.00 s for the load, memory 117 MB, free 60 MB [OpenWhisprLocal][speech]
+2026-12-29 01:04:47.563958 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[3773] <NOTICE>: Ribbon 1 loaded in 0.39 s, memory 54 MB, free 123 MB [OpenWhisprLocal][speech]

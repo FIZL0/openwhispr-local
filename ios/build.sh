@@ -162,12 +162,15 @@ mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
 "${link[@]}" "$out/$name.o" "$out/availability.o" "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" \
   "$fa_out/MachTaskSelf.o" -F "$llama" -framework llama -lc++ -Wl,-rpath,@executable_path/Frameworks -o "$out/$name"
 
-# The keyboard extension: a remote control for the app (spec, "Session model"), so it links neither library.
+# The keyboard extension: it records and runs Ribbon 1 itself, so it links FluidAudio and takes the files about Ribbon 1
+# from the app; llama.cpp does not fit in a keyboard.
 # An appex starts in Foundation's NSExtensionMain, not in main. HostArbiter.c has to run while the keyboard is loaded.
 clang "${c_flags[@]}" -c Sources/Keyboard/HostArbiter.c -o "$out/HostArbiter.o"
-"$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension \
-  -module-name "$kb_name" -c Sources/Keyboard/*.swift "${shared[@]}" -o "$out/$kb_name.o"
-"${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/HostArbiter.o" "$out/availability.o" -lobjc -o "$out/$kb_name"
+kb_from_app=(Sources/App/MemoryProbe.swift Sources/App/Session/{RibbonFiles,RibbonFirstLoad,RibbonLoader}.swift)
+"$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension "${fa_cmods[@]}" -I "$fa_out" \
+  -module-name "$kb_name" -c Sources/Keyboard/*.swift "${kb_from_app[@]}" "${shared[@]}" -o "$out/$kb_name.o"
+"${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/HostArbiter.o" "$out/availability.o" \
+  "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" "$fa_out/MachTaskSelf.o" -lc++ -lobjc -o "$out/$kb_name"
 
 # The Live Activity of a meeting: a WidgetKit extension. NSExtensionMain finds its @main type; started in main itself,
 # it crashes in ExtensionFoundation.

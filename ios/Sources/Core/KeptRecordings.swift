@@ -8,8 +8,10 @@ struct KeptRecording: Codable, Equatable, Sendable {
   /// When it was said.
   let recordedAt: Date
   var seconds: TimeInterval
-  /// The dictation keyboard that made it is gone, and the next one still has to say so.
+  /// The dictation keyboard has not turned it into text yet. When that one is gone, the next one does.
   var waitsForKeyboard: Bool?
+  /// In the dictation keyboard: the person ended it, not the keyboard closing.
+  var isWhole: Bool?
 }
 
 /// The kept recordings, each a wav and a small file about it, until one gives its text or the person deletes it.

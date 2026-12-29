@@ -14,7 +14,8 @@ final class KeyboardViewController: UIInputViewController {
     defaults: AppGroup.defaults ?? .standard, settings: settings, results: .shared)
 
   /// Records here, when no session is live in the app.
-  private let own = KeyboardDictation(recordings: .shared)
+  private let transcriber = KeyboardTranscriber.shared
+  private lazy var own = KeyboardDictation(recordings: .shared, results: .shared, transcriber: transcriber)
 
   private let model = KeyboardViewModel()
   private lazy var languages = KeyboardLanguages(settings: settings, defaults: AppGroup.defaults ?? .standard)
@@ -51,7 +52,12 @@ final class KeyboardViewController: UIInputViewController {
     own.onLevels = { [weak self] in self?.show(levels: $0) }
     own.onHint = { [weak self] in self?.show(hint: $0) }
     own.onCannotRecord = { [weak self] in self?.remote.tapDictate() }
-    own.makeCapture = { [weak self] in self.map { KeyboardWebCapture(host: $0.view) } }
+    own.makeCapture = { [weak self] in
+      if let wav = TestInput.keyboardWav { return KeyboardTestCapture(wav: wav) }
+      return self.map { KeyboardWebCapture(host: $0.view) }
+    }
+    own.insert = { [weak self] in self?.insert([$0]) }
+    own.words = { [settings] in settings.wordList }
   }
 
   override func viewWillAppear(_ animated: Bool) {
@@ -70,6 +76,7 @@ final class KeyboardViewController: UIInputViewController {
     super.viewDidAppear(animated)
     // Not before: a waiting text needs the text in front of the cursor, which arrives with the keyboard.
     remote.appear()
+    transcriber.onChange = { [weak self] in self?.refresh() }  // the newest keyboard of this process shows it
     own.appear()
     if canRecord { own.prepare() }
     hostFinder.look()
@@ -123,11 +130,10 @@ final class KeyboardViewController: UIInputViewController {
   }
 
   private var canRecord: Bool {
-    guard KeyboardDictation.canTranscribe || TestInput.keyboardRecords else { return false }
-    return KeyboardDictation.Conditions(
+    KeyboardDictation.Conditions(
       iOS: ProcessInfo.processInfo.operatingSystemVersion.majorVersion, hasFullAccess: hasFullAccess,
-      isMicrophoneAllowed: AVAudioApplication.shared.recordPermission == .granted,
-      freeMemory: Int(os_proc_available_memory())).canRecord
+      isMicrophoneAllowed: AVAudioApplication.shared.recordPermission == .granted, mode: settings.mode,
+      canTranscribe: transcriber.canTranscribe, freeMemory: Int(os_proc_available_memory())).canRecord
   }
 
   private func tapDictate() {
@@ -246,6 +252,7 @@ final class KeyboardViewController: UIInputViewController {
 
   private func refresh(animated: Bool = true) {
     machine.hasFullAccess = hasFullAccess
+    machine.isGettingReady = transcriber.isGettingReady
     model.follow(machine, now: Date(), animated: animated)
     sayAloud(machine.spoken)
 
@@ -300,6 +307,7 @@ final class KeyboardViewController: UIInputViewController {
     model.onStyleSelected = { [weak self] in
       self?.settings.mode = $0
       self?.refreshPickers()
+      if self?.canRecord == true { self?.own.prepare() }
     }
     model.onLanguageSelected = { [weak self] in
       self?.languages.pick($0)

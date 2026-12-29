@@ -147,6 +147,26 @@ struct KeyboardStateTests {
 
   static func undoing() async {
     let cleaned = Machine.Insertion(text: " Hello there.", raw: " um hello there")
+    await Harness.test("the first load of Ribbon 1 is said, at rest and while the text waits for it") {
+      var machine = DictationStateMachine()
+      let id = UUID(), now = Date()
+      expect(machine.message == nil)
+      machine.isGettingReady = true
+      expect(machine.message?.contains("Getting ready") == true)
+      expectEqual(machine.spoken, machine.message)
+      expectEqual(machine.mainButton, .dictate)
+      machine.follow(.recording(id), now: now)
+      expect(machine.message == nil, "not over a recording")
+      machine.follow(.transcribing(id), now: now)
+      machine.advance(to: now.addingTimeInterval(5))
+      expect(machine.message?.contains("Getting ready") == true)
+      machine.isGettingReady = false
+      expect(machine.message?.contains("Getting ready") == false)
+      machine.follow(.resting, now: now)
+      machine.show(hint: "x", now: now)
+      machine.isGettingReady = true
+      expectEqual(machine.message, "x")
+    }
     await Harness.test("a cleaned text can be undone for 10 s") {
       var machine = Machine()
       machine.follow(.cleaning(UUID()), now: at(0))
