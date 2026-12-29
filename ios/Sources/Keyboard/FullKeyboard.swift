@@ -42,15 +42,10 @@ final class FullKeyboard {
     NSLayoutConstraint.activate([keys.bottomAnchor.constraint(equalTo: view.bottomAnchor), height, stripHeight])
     // objectWillChange comes before the change.
     changes = model.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.showStrip() }
-    model.onUndoLeftCursor = { [weak self] in
-      self?.cursorGoesToDictate = true
-      self?.showStrip()
-    }
     showStrip()
   }
 
   func remove() {
-    model.onUndoLeftCursor = nil
     changes = nil
     height.isActive = false
     strip.willMove(toParent: nil)
@@ -75,8 +70,6 @@ final class FullKeyboard {
 
   private static let stripHeight: CGFloat = 44
   private var stripHeight: NSLayoutConstraint!
-  /// VoiceOver's cursor was on Undo when that went: it moves to Dictate as soon as the strip is off it.
-  private var cursorGoesToDictate = false
 
   private func showStrip() {
     let shows = model.coversSuggestions
@@ -86,11 +79,6 @@ final class FullKeyboard {
     stripHeight.constant = coversKeys ? part.preferredHeight : Self.stripHeight
     keys.isHidden = coversKeys
     part.setStripHidden(shows)
-    if cursorGoesToDictate, !shows {
-      cursorGoesToDictate = false
-      let dictate = keys.subviews.first { $0.accessibilityIdentifier == "fullKeyboardDictate" }
-      UIAccessibility.post(notification: .layoutChanged, argument: dictate)
-    }
   }
 
   // MARK: - The framework

@@ -486,9 +486,6 @@ struct KeyboardSurfaceView: View {
     @ViewState private var removeTookPress = false
     /// The space bar slides the cursor: the keys' glyphs blank out, as on the full keyboard.
     @ViewState private var isTrackpadActive = false
-    /// Where VoiceOver's cursor is, of the buttons it is moved between.
-    @AccessibilityFocusState private var cursor: CursorStop?
-    private enum CursorStop { case undo, dictate }
 
     private static let wellHeight: CGFloat = 44
     private static let controlHeight: CGFloat = 34
@@ -506,14 +503,7 @@ struct KeyboardSurfaceView: View {
     }
 
     var body: some View {
-        Group {
-            if isStrip { dictationStrip } else { dictationBar }
-        }
-        .onChange(of: model.sideButton) { old, _ in
-            // Else VoiceOver's cursor jumps into the app behind the keyboard.
-            guard old == .undo, cursor == .undo else { return }
-            if isStrip { model.onUndoLeftCursor?() } else { cursor = .dictate }
-        }
+        if isStrip { dictationStrip } else { dictationBar }
     }
 
     // MARK: - The full keyboard's dictation strip (ours, not Hex's)
@@ -673,7 +663,6 @@ struct KeyboardSurfaceView: View {
         .buttonStyle(TopBarChipButtonStyle())
         .layoutPriority(1)
         .accessibilityHint(model.undoHint ?? "")
-        .accessibilityFocused($cursor, equals: .undo)
     }
 
     private func styleTrayBar(palette p: KeyboardChromePalette) -> some View {
@@ -1111,7 +1100,6 @@ struct KeyboardSurfaceView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(spec.title)
-            .accessibilityFocused($cursor, equals: .dictate)
             .hexControlReveal(
                 showIdleTrigger,
                 reduceMotion: reduceMotion,

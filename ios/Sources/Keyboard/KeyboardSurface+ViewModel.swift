@@ -88,8 +88,6 @@ final class KeyboardViewModel: ObservableObject {
     var onStopTap: (() -> Void)?
     var onCancelTap: (() -> Void)?
     var onUndoTap: (() -> Void)?
-    /// The full keyboard: Undo went away under VoiceOver's cursor.
-    var onUndoLeftCursor: (() -> Void)?
     /// The full keyboard: back to its suggestions.
     var onCloseStrip: (() -> Void)?
     /// Whether a dictation starts without leaving the app one is in.

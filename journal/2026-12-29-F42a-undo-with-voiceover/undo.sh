@@ -17,6 +17,8 @@ expire() {  # expire NAME: dictate, wait for the text, put the cursor on Undo an
   shot "$1-gone"
   during "$1-double-tap" 6 twice  # on Dictate it starts a dictation
   shot "$1-after"
+  # While it listens: its own Undo, by a double tap, and where the cursor is then.
+  sleep 4; twice; sleep 12; ui tap "$2" "$3"; sleep 1.5; during "$1-undone" 6 twice; shot "$1-undone"
 }
 ways=${WAYS:-expire full t23}
 captions on
@@ -30,7 +32,7 @@ case $ways in *full*)
   ui tap "$X" "$Y"; sleep 2; twice; sleep 8; shot full-listening
   # The cursor is on Done or elsewhere: put it on Done, at the strip's right end.
   ui tap 1080 "$Y"; sleep 1.5
-  expire full 385 "$Y"
+  expire full 300 "$Y"
   quiet; full off ;;
 esac
 case $ways in *t23*) PARTS=undo; . "$t23" ;; esac
