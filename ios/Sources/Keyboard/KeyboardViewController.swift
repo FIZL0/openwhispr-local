@@ -32,6 +32,13 @@ final class KeyboardViewController: UIInputViewController {
 
   // MARK: - Coming and going
 
+  override func loadView() {
+    super.loadView()
+    let root = KeyboardInputView(replacing: inputView)
+    inputView = root
+    if viewIfLoaded !== root { view = root }
+  }
+
   override func viewDidLoad() {
     super.viewDidLoad()
     AppGroup.defaults?.set(Date().timeIntervalSince1970, forKey: AppGroup.keyboardSeenKey)

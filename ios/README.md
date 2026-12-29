@@ -86,6 +86,8 @@ Layout:
   - `KeyboardViewController.swift`: the keyboard's controller. It hosts the SwiftUI surface. Its letter keys come from
     the full keyboard's framework, and only when the person turns "Full keyboard" on (see "The full keyboard's
     framework" below).
+  - `KeyboardInputView.swift`: the keyboard's root view, which adopts `UIInputViewAudioFeedback` so that iOS can play
+    the full keyboard's key clicks (see "The full keyboard's framework" below). After Hex's file of the same name.
   - `KeyboardSurface.swift`: the keyboard's screen: the top row, the strip with the dots and the buttons, and the keys.
     Copied with changes from Hex (MIT, commit 00ff25e). `KeyboardSurface+ViewModel.swift` beside it is its model, after
     Hex's, over `DictationStateMachine`.
@@ -125,7 +127,8 @@ Layout:
   - `HostArbiter.c`: switches UIKit's keyboard arbiter on while the keyboard is loaded.
     `build.sh` compiles it with clang.
 - `Sources/FullKeyboard`: our files for the full keyboard's framework, beside Hex's. `FullKeyboardView+Swipe.swift`
-  switches swipe typing on and off (see "The full keyboard's framework" below).
+  switches swipe typing on and off (see "The full keyboard's framework" below). `FullKeyboardView+Emoji.swift` is the
+  emoji panel, after Hex's file of the same name (see "Emoji" there).
 - `Sources/LiveActivity`: the Live Activity of a meeting. Its top files are compiled into the app and the extension,
   and `Widget/` only into the extension.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
@@ -506,6 +509,20 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 - Swipe typing: Hex's `SwipeTyping`, in English only. `Sources/FullKeyboard/FullKeyboardView+Swipe.swift` switches it on
   with `syncSwipeTyping()`, each time the keyboard appears, and off with VoiceOver. Its `en.hxkg` (608 bytes, where a
   swiping finger passes each key) is in the `hex_words` list and bundled in `FullKeyboard.framework`.
+- Key clicks: `FullKeyboardView.keyFeedback()` calls `UIDevice.current.playInputClick()` on every key, beside the
+  haptic tick. UIKit plays the click only when the keyboard's root view adopts `UIInputViewAudioFeedback`, so
+  `Sources/Keyboard/KeyboardInputView.swift` is that root view, put in place by `KeyboardViewController.loadView`
+  (the dictate bar's keys never ask, so it stays silent). iOS decides whether it is heard: Keyboard Feedback > Sound,
+  and silent mode.
+- Emoji: the emoji key beside 123 shows where a field takes any text, not a web address, email or ASCII-only field. It
+  opens the panel in `FullKeyboardView+Emoji.swift`, ours, after Hex's file of the same name, which uses Hex's
+  `EmojiPanelView`, `EmojiLibrary`, `EmojiSuggester` and `EmojiUsageStore`. Hex's experiments are left out: shortcodes
+  such as `:pizza`, and ABC under the emoji key. The index `emoji-index-en.txt` (360 KB: Unicode emoji-test.txt 18.0 and
+  CLDR 49, under Unicode License v3, and Hex's chat words) is in the `hex_words` array. It is memory-mapped on first use
+  and given back on a memory warning. English only. The search lifts the keyboard by one strip height (`searchLift`).
+  While a dictation runs, its strip closes the panel, and the emoji key does nothing. The emoji and skin tones the
+  person picks are counted in the keyboard's own settings on the phone (counts only, no words), never in the App Group,
+  never sent.
 - `hex-files.txt`: one path per line, from the root of Hex's repository, with `#` lines as comments. Left out on purpose:
   typing logs, clipboard history, learning how a person types, the downloaded typing model, Hex's own top view, logo and
   recording bar.

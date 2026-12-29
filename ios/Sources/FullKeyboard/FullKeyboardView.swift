@@ -3,34 +3,36 @@
 // is in NOTICE.
 // Hex's keys, suggestions and pop-ups, put together for this keyboard: our Dictate key, and the dictation strip is the
 // dictation keyboard's own. Left out: typing logs, the clipboard, learning how a person types, live words, themes and
-// Hex's experiments. Not here yet: the emoji key, languages other than English.
+// Hex's experiments. Not here yet: languages other than English.
 import UIKit
 
 @MainActor
 final class FullKeyboardView: UIView {
   let engine: FullKeyboardEngine
   let plane: KeyboardKeyPlaneView
-  private let strip = KeyboardStripView()
-  private let callout = KeyCalloutView()
-  private let accentCallout = AccentCalloutView()
-  private let dictateKey = DictateKey()
+  let emoji: FullKeyboardEmoji
+  let strip = KeyboardStripView()
+  let callout = KeyCalloutView()
+  let accentCallout = AccentCalloutView()
+  let dictateKey = DictateKey()
   private let globe = UIButton(type: .custom)
   private let globeTouch = InputModeListTouch()
   private weak var controller: UIInputViewController?
-  private weak var host: FullKeyboardHost?
+  weak var host: FullKeyboardHost?
 
   private let settings = FullKeyboardSettings()
-  private var palette: FullKeyboardPalette?
+  var palette: FullKeyboardPalette?
   private var padOrientation: KeyboardOrientation?
   private var ticks: CoreHapticsKeyTickDriver?
   private let selectionTick = UISelectionFeedbackGenerator()
   private var hasWarmedUp = false
-  private var isStripHidden = false
+  var isStripHidden = false
 
   init(controller: UIInputViewController, host: FullKeyboardHost) {
     self.controller = controller
     self.host = host
-    engine = FullKeyboardEngine(target: DocumentProxyTextTarget { [weak controller] in controller?.textDocumentProxy })
+    emoji = FullKeyboardEmoji(field: DocumentProxyTextTarget { [weak controller] in controller?.textDocumentProxy })
+    engine = FullKeyboardEngine(target: emoji.target)
     plane = KeyboardKeyPlaneView(engine: engine)
     super.init(frame: .zero)
     backgroundColor = .clear
@@ -39,6 +41,7 @@ final class FullKeyboardView: UIView {
 
     strip.onSelectSuggestion = { [weak self] in
       self?.keyFeedback()
+      if $0.kind == .emoji { self?.recordEmojiUse($0.replacement) }
       self?.engine.acceptSuggestion($0)
     }
     dictateKey.onDictate = { [weak self] in self?.host?.fullKeyboardDictates() }
@@ -53,10 +56,14 @@ final class FullKeyboardView: UIView {
     engine.onSelectionStep = { [weak self] in self?.selectionFeedback() }
     engine.onChange = { [weak self] in self?.engineChanged() }
     engine.onEdit = { [weak self] in
-      self?.refreshReturnKey()
-      self?.refreshStrip()
-      self?.host?.fullKeyboardTyped()
+      guard let self else { return }
+      if self.emoji.isSearching { return self.refreshEmojiSearch() }
+      self.refreshReturnKey()
+      self.refreshStrip()
+      self.host?.fullKeyboardTyped()
     }
+    engine.onEmojiKey = { [weak self] in self?.emojiKeyTapped() }
+    emoji.target.onSearchReturn = { [weak self] in self?.endEmojiSearch() }
     engine.onDismissKey = { [weak self] in self?.controller?.dismissKeyboard() }
 
     engine.performBatchUpdates {
@@ -93,10 +100,12 @@ final class FullKeyboardView: UIView {
 
   func appear(words: [String]) {
     strip.appearing = true
+    closeEmojiPanel()
     if engine.autocorrect.vocabulary != words { engine.autocorrect.setVocabulary(words) }
     plane.cancelAllTouches()
     syncSwipeTyping()
     engine.configureForField()
+    refreshEmojiKey()
     applyAppearance()
     refreshReturnKey()
     refreshStrip()
@@ -119,6 +128,7 @@ final class FullKeyboardView: UIView {
   }
 
   func disappear() {
+    closeEmojiPanel()
     plane.cancelAllTouches()
     hidePopup()
     ticks?.tearDown()
@@ -127,6 +137,7 @@ final class FullKeyboardView: UIView {
 
   func memoryWarning() {
     KeyboardKeyPlaneView.purgeCaches()
+    forgetEmojiLibrary()
     ticks?.tearDown()
     ticks = nil
   }
@@ -134,9 +145,12 @@ final class FullKeyboardView: UIView {
   /// The field or its text changed, by these keys or not.
   func textDidChange() {
     applyAppearance()
+    // The keys type into the search, whatever happens in the field.
+    if emoji.isSearching { return }
     if engine.didSwitchField {
       plane.cancelAllTouches()
       engine.configureForField()
+      refreshEmojiKey()
     } else {
       engine.textDidChange()
     }
@@ -154,6 +168,7 @@ final class FullKeyboardView: UIView {
   /// Not `isHidden`: the finger that holds Dictate is still on the key.
   func setStripHidden(_ hidden: Bool) {
     isStripHidden = hidden
+    if hidden { closeEmojiPanel() }  // a dictation's strip would lie over it
     for view in [strip, dictateKey] as [UIView] {
       view.alpha = hidden ? 0 : 1
       view.accessibilityElementsHidden = hidden
@@ -176,10 +191,19 @@ final class FullKeyboardView: UIView {
     padOrientation ?? (traitCollection.verticalSizeClass == .compact ? .landscape : .portrait)
   }
 
-  var preferredHeight: CGFloat {
+  var preferredHeight: CGFloat { keysHeight + emoji.searchLift }
+
+  /// Without the room that the emoji search takes above the keys.
+  var keysHeight: CGFloat {
     KeyboardLayout.height(
       for: orientation, posture: engine.posture, phoneSize: engine.phoneSize, pad: engine.pad, numberRow: engine.hasNumberRow)
   }
+
+  /// How much of the emoji search's room the view has so far: iOS gives it a moment later.
+  private var lift: CGFloat { max(0, min(emoji.searchLift, bounds.height - keysHeight)) }
+
+  /// The emoji panel has none; its search, which has the letter keys, does.
+  private var showsGlobe: Bool { engine.layout.key(.globe) != nil && (emoji.panel == nil || emoji.isSearching) }
 
   /// Which iPhone, and how it is held, from the keyboard's window.
   private func followScreen() {
@@ -207,15 +231,21 @@ final class FullKeyboardView: UIView {
       engine.orientation = orientation
       engine.horizontalInset = orientation == .landscape ? max(safeAreaInsets.left, safeAreaInsets.right) : 0
       engine.width = bounds.width
-      engine.availableHeight = bounds.height
+      engine.availableHeight = bounds.height - self.lift
     }
+    let lift = self.lift
     let layout = engine.layout
     let metrics = layout.metrics
-    for view in [plane, callout, accentCallout] as [UIView] { view.frame = bounds }
+    if emoji.isSearching, emoji.searchLift != metrics.stripHeight {  // the iPhone was turned
+      emoji.searchLift = metrics.stripHeight
+      host?.fullKeyboardHeightChanged()
+    }
+    let content = CGRect(x: 0, y: lift, width: bounds.width, height: bounds.height - lift)
+    for view in [plane, callout, accentCallout] as [UIView] { view.frame = content }
 
     let origin = layout.stripFrame.origin
     func inStrip(_ frame: CGRect) -> CGRect { frame.offsetBy(dx: -origin.x, dy: -origin.y) }
-    strip.frame = layout.stripFrame
+    strip.frame = layout.stripFrame.offsetBy(dx: 0, dy: lift)
     strip.slotFrames = layout.stripSlotFrames.map(inStrip)
     strip.pillInset = metrics.stripInset
     strip.textCenterY = metrics.stripTextCenter
@@ -225,12 +255,12 @@ final class FullKeyboardView: UIView {
     strip.barMidX = layout.stripBarFrame.midX - origin.x
 
     if let key = layout.key(.hex) {
-      dictateKey.frame = key.hitFrame
+      dictateKey.frame = key.hitFrame.offsetBy(dx: 0, dy: lift)
       dictateKey.centerY = metrics.stripTop + metrics.stripTextCenter - key.hitFrame.minY
     }
-    let globeKey = layout.key(.globe)
-    globe.isHidden = globeKey == nil
-    if let globeKey { globe.frame = globeKey.hitFrame }
+    globe.isHidden = !showsGlobe
+    if let key = layout.key(.globe) { globe.frame = key.hitFrame.offsetBy(dx: 0, dy: lift) }
+    layoutEmoji(lift: lift)
     plane.setNeedsDisplay()
     updatePopup()
   }
@@ -247,17 +277,18 @@ final class FullKeyboardView: UIView {
     callout.setNeedsDisplay()
     accentCallout.palette = next
     dictateKey.palette = next
+    paintEmoji(next)
   }
 
-  private func refreshReturnKey() {
+  func refreshReturnKey() {
     plane.returnStyle = ReturnKeyStyle(engine.target.returnKeyType)
     plane.returnIsEnabled = ReturnKeyStyle.isEnabled(
       automatically: engine.target.enablesReturnKeyAutomatically, hasText: engine.target.hasText)
   }
 
-  private func refreshStrip() {
+  func refreshStrip() {
     strip.update(
-      suggestions: engine.suggestions, showsUndo: false, statusText: nil, clipboard: nil, fullAccessHint: false,
+      suggestions: withEmoji(engine.suggestions), showsUndo: false, statusText: nil, clipboard: nil, fullAccessHint: false,
       notice: nil, showsClipboardHistory: false)
   }
 
@@ -265,7 +296,7 @@ final class FullKeyboardView: UIView {
     plane.invalidateChanges()
     updatePopup()
     refreshStrip()
-    if globe.isHidden == (engine.layout.key(.globe) != nil) || dictateKey.frame != engine.layout.key(.hex)?.hitFrame {
+    if globe.isHidden == showsGlobe || dictateKey.frame != engine.layout.key(.hex)?.hitFrame.offsetBy(dx: 0, dy: lift) {
       setNeedsLayout()
     }
   }
@@ -299,7 +330,7 @@ final class FullKeyboardView: UIView {
     }
   }
 
-  private func hidePopup() {
+  func hidePopup() {
     popupLinger?.cancel()
     popupLinger = nil
     popupKey = nil
@@ -311,11 +342,13 @@ final class FullKeyboardView: UIView {
 
   private var allowsHaptics: Bool { controller?.hasFullAccess == true && settings.haptics }
 
-  private func keyFeedback() {
+  /// A click and a tick, on every key. The click is iOS's to play or not (KeyboardInputView.swift).
+  func keyFeedback() {
+    UIDevice.current.playInputClick()
     if allowsHaptics { ticks?.tick(strength: settings.hapticStrength) }
   }
 
-  private func selectionFeedback() {
+  func selectionFeedback() {
     if allowsHaptics { selectionTick.selectionChanged() }
   }
 

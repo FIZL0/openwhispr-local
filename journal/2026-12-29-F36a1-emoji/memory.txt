@@ -1,0 +1,6 @@
+<NOTICE>: full keyboard loaded in 24 ms, memory 7 MB [OpenWhisprLocal][full-keyboard]
+<NOTICE>: Ribbon 1 loaded in 11.64 s, memory 98 MB, free 79 MB [OpenWhisprLocal][speech]
+<NOTICE>: transcribed 14.3 s in 0.38 s, after 0.00 s for the load, memory 108 MB, free 69 MB [OpenWhisprLocal][speech]
+<NOTICE>: transcribed 14.7 s in 0.15 s, after 0.00 s for the load, memory 106 MB, free 71 MB [OpenWhisprLocal][speech]
+<NOTICE>: transcribed 14.1 s in 0.15 s, after 0.00 s for the load, memory 107 MB, free 70 MB [OpenWhisprLocal][speech]
+<NOTICE>: transcribed 14.4 s in 0.15 s, after 0.00 s for the load, memory 107 MB, free 70 MB [OpenWhisprLocal][speech]

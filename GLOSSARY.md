@@ -240,3 +240,17 @@ Typing a word in the full keyboard by sliding one finger over its letters and li
 _Said_: sliding over the letters
 _In code_: SwipeTyping, syncSwipeTyping
 _Avoid_: glide typing, QuickPath, gesture typing
+
+**Emoji panel**:
+The emoji that take the place of the full keyboard's letters after a tap on its emoji key
+_Said_: the emoji screen
+_On screen_: the emoji key
+_In code_: EmojiPanelView, openEmojiPanel
+_Avoid_: emoji picker, emoji keyboard
+
+**Emoji search**:
+Typing with the full keyboard's letters to find an emoji, with the results above them; nothing goes into the text field until an emoji is tapped
+_Said_: searching for an emoji
+_On screen_: Search emoji
+_In code_: EmojiRoutedTarget, beginEmojiSearch
+_Avoid_: emoji filter

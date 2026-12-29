@@ -104,9 +104,13 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/FullKeyboard/PanelKeyButton.swift and StripMotion.swift: copied from Hex (https://github.com/anomalyco/hex),
   ios/HEXShared/FullKeyboard/HexKeyViews.swift (commit d4d2827), the second with changes. FullKeyboardView.swift beside
   them follows Hex's ios/HEXShared/FullKeyboard/View/FullKeyboardView.swift and FullKeyboardView+Settings.swift (commit
-  d4d2827), put together for this keyboard, and so does FullKeyboardView+Swipe.swift. HexNames.swift and NotIncluded.swift stand in for the Hex types that Hex's
+  d4d2827), put together for this keyboard, and so does FullKeyboardView+Swipe.swift. FullKeyboardView+Emoji.swift is
+  Hex's file of that name, copied with changes. HexNames.swift and NotIncluded.swift stand in for the Hex types that Hex's
   files name and this build leaves out (the file headers say which). MIT License, Copyright (c) 2026 Christopher
   Langton. The terms are those of the notice above.
+- ios/Sources/Keyboard/KeyboardInputView.swift: copied, with changes, from Hex (https://github.com/anomalyco/hex),
+  ios/HEXKeyboard/KeyboardInputView.swift and loadView in KeyboardViewController.swift (commit d4d2827). MIT License,
+  Copyright (c) 2026 Christopher Langton. The terms are those of the notice above.
 - ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
   (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m
   (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.
@@ -163,8 +167,8 @@ Third-party code that the build downloads and bundles (not in this repo):
   downloads them at that commit and checks their sha256, patches them with ios/patches/hex-*.patch (the word
   lists are found in the framework, words kept over autocorrect are not stored, and messages do not name Hex), and compiles them into FullKeyboard.framework, which the app bundles.
   Hex's typing logs, clipboard history, downloaded typing model and logo are not in it. The word lists the
-  English keyboard uses are bundled too: en.hextm, en.hxkg, en.names, en.valid, en.spellings and never-suggest.tsv. Their
-  credits, from Hex's own acknowledgements:
+  English keyboard uses are bundled too: en.hextm, en.hxkg, en.names, en.valid, en.spellings, never-suggest.tsv and
+  emoji-index-en.txt. Their credits, from Hex's own acknowledgements:
   - Google Books Ngram data: English word and word-pair frequencies (en.hextm) and English capitalization shares
     (en.names) come from Google Books Ngram Viewer, version 3 (2020-02-17), by Google and the Google Books Ngram
     contributors (https://storage.googleapis.com/books/ngrams/books/datasetsv3.html), licensed under Creative Commons
@@ -185,6 +189,9 @@ Third-party code that the build downloads and bundles (not in this repo):
     How-We-Swipe Shape-writing Dataset (MobileHCI 2021; https://osf.io/sj67f/). MIT License, Copyright (c) 2025 FUTO,
     Copyright (c) 2021 L. A. Leiva, S. Kim, W. Cui, X. Bi, A. Oulasvirta. The terms are those of the notice above. Hex
     converts touch coordinates, fits per-key Gaussian distributions and quantizes them; no one's own swipes are in it.
+  - Unicode: the emoji, their names and their search words (emoji-index-en.txt) are built from Unicode's emoji-test.txt
+    18.0 and CLDR 49, Copyright © 1991-2026 Unicode, Inc., Unicode License v3, given in full at the end of this file.
+    The chat words in it are Hex's own.
   - LDNOOBW: never-suggest.tsv is built from the List of Dirty, Naughty, Obscene, and Otherwise Bad Words
     (https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/tree/5faf2ba42d7b1c0977169ec3611df25a3c08eb13),
     © 2012–2020 Shutterstock, Inc., and contributors, licensed under Creative Commons Attribution 4.0 International
@@ -209,3 +216,45 @@ WordNet 1.6, the notice that the full keyboard's SCOWL word lists ask for (the i
   DATABASE OR DOCUMENTATION WILL NOT INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
   The name of Princeton University or Princeton may not be used in advertising or publicity pertaining to
   distribution of the software and/or database.
+
+Unicode License v3, for the emoji index of the full keyboard (emoji-index-en.txt):
+
+  UNICODE LICENSE V3
+
+  COPYRIGHT AND PERMISSION NOTICE
+
+  Copyright © 1991-2026 Unicode, Inc.
+
+  NOTICE TO USER: Carefully read the following legal agreement. BY
+  DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+  SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+  TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+  DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+  Permission is hereby granted, free of charge, to any person obtaining a
+  copy of data files and any associated documentation (the "Data Files") or
+  software and any associated documentation (the "Software") to deal in the
+  Data Files or Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, and/or sell
+  copies of the Data Files or Software, and to permit persons to whom the
+  Data Files or Software are furnished to do so, provided that either (a)
+  this copyright and permission notice appear with all copies of the Data
+  Files or Software, or (b) this copyright and permission notice appear in
+  associated Documentation.
+
+  THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+  KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+  THIRD PARTY RIGHTS.
+
+  IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+  BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+  OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+  WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+  ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+  FILES OR SOFTWARE.
+
+  Except as contained in this notice, the name of a copyright holder shall
+  not be used in advertising or otherwise to promote the sale, use or other
+  dealings in these Data Files or Software without prior written
+  authorization of the copyright holder.

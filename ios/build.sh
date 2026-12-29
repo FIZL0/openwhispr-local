@@ -127,7 +127,8 @@ hex_tar=$(fetch "https://github.com/anomalyco/hex/archive/$hex_rev.tar.gz" "hex-
 hex=$deps/hex-$hex_rev
 mapfile -t hex_files < <(grep -v '^#' hex-files.txt)
 # What English needs. The other languages have theirs beside these.
-hex_words=(ios/HEXKeyboard/TypingModel/en.{hextm,hxkg,names,spellings,valid} ios/HEXShared/FullKeyboard/never-suggest.tsv)
+hex_words=(ios/HEXKeyboard/TypingModel/en.{hextm,hxkg,names,spellings,valid} ios/HEXShared/FullKeyboard/never-suggest.tsv
+  ios/HEXShared/FullKeyboard/Emoji/emoji-index-en.txt)
 hex_patches=$({ cat patches/hex-*.patch hex-files.txt; echo "${hex_words[@]}"; } | sha256sum | cut -d' ' -f1)
 if [ "$(cat "$hex/.owl-patched" 2>/dev/null)" != "$hex_patches" ]; then
   rm -rf "$hex"
