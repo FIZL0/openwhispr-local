@@ -280,7 +280,8 @@ The flow of one dictation:
 2. The app opens the microphone, and the session is ready. A link alone records nothing: only a fresh start message
    from the keyboard begins a recording.
 3. The microphone records. `StopDictation` ends the recording. A recording also stops by itself after 5 minutes. A stop
-   with `isDiscarded` (Discard) throws the recording away: it is not transcribed, and it is not kept in Recent.
+   with `isDiscarded` (Discard) throws the recording away: it is not transcribed, and it is not kept in Recent. A stop
+   with `isCancelled` (Cancel, while processing) is covered under Cancel, below.
 4. The speech gate drops a recording that holds no speech, and cuts its long pauses. Then Ribbon 1 transcribes it.
 5. The text pass applies the fixed rules to the transcript. Raw inserts that text. Polished runs cleanup with the Text
    Edit model. When cleanup fails, it inserts that same text.
@@ -293,9 +294,11 @@ Each step has a limit (`SpeechLimits.swift`), so a model that hangs in Core ML c
 voice detector gets 10 s plus a tenth of the recording; then the speech gate goes by loudness. Ribbon 1 gets 20 s plus
 half the recording, and 60 s more when it is not loaded yet. A model that does not return is let go of
 (`LocalTranscriber.giveUp`, `RibbonTranscriber.giveUp`), and the next dictation loads a fresh one. The next session waits
-at most 5 s for the last one's models to be dropped. A transcription cancelled after 5 s while Ribbon 1 is loaded counts
-as hung too. Behind all of them, a whole dictation ends at 240 s plus 3 times the recording's length
-(`SessionController.endWorkThatHangs`), and inserts the raw transcript if there is one.
+at most 5 s for the last one's models to be dropped. A cancelled Ribbon 1 transcription that has not returned 5 s
+after it began (30 s when it was not loaded yet) is let go of too. The next dictation records at once, and its
+transcription waits for that, so that it does not hang with it. The voice
+detector is let go of at once when a dictation is cancelled. Behind all of them, a whole dictation ends at 240 s plus 3
+times the recording's length (`SessionController.endWorkThatHangs`), and inserts the raw transcript if there is one.
 
 When a recording gives no text (a limit reached, or transcription failed), it is kept: a wav and a json in `Recordings/`
 (`KeptRecordings.swift`). The keyboard then says "Turning speech into text took too long. The recording is in Recent."
@@ -352,7 +355,8 @@ below). It starts and stops a dictation in the app, and it inserts the text the 
   (Auto-detect, then up to five: the one set, the recent ones and the iPhone's own, and More languages… for the rest).
   Undo is in this row for 10 s after a changed insertion;
 - the strip: a 44 pt capsule with the dots and the large button (see the states below). Dictate is 104 pt wide, and the
-  whole strip takes its tap. Done is there from the tap on; the X (Discard) only once the app records;
+  whole strip takes its tap. Done is there from the tap on; the X (Discard) only once the app records, and the same X
+  is Cancel, in the same place at 44 pt, while the app processes;
 - the keys, 42 pt: Comma, Period, Question mark, Exclamation mark, Apostrophe, Quotation mark, Space, Delete and Return,
   and the globe key when iOS asks for one. @ and # show where there is room, and narrow iPhones show fewer marks.
   Space slides the cursor when it is held or slid. Return is blue for Send, Go, Search and the like, as Apple's.
@@ -375,7 +379,7 @@ springs of 0.28 s with fades. With Reduce Motion they are fades only.
 | Ready | Nothing else applies. | Dictate | none |
 | Starting… | From the tap until the first levels arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. | "Starting…"; the X once the app records |
 | Listening… | The microphone is really recording. A haptic tap comes. | Done | a red dot with the running time; the X (Discard) |
-| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. | none; only the dots | after 3 s, "Taking longer than usual…" |
+| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. | none; the dots, and the round X as Cancel | after 3 s, "Taking longer than usual…" |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | the Undo pill |
 | Microphone not allowed | The app's message. | Open Settings | the message, with a red dot |
 | Microphone busy | Another app has the microphone, or it gave no sound. | Retry | the message, with a red dot |
@@ -411,6 +415,15 @@ During a dictation the language and mode pickers look the same but take no taps.
 Discard ends the recording and throws it away. It is not transcribed, and nothing of it is kept, not in Recent either.
 Its ID goes in `owl.keyboard.inserted`, so a text that comes all the same is dropped.
 
+Cancel is for a dictation that is being processed, and throws nothing away. A tap returns the keyboard to rest at once, also when the
+app hangs or does not answer. The app stops or abandons the work (`StopDictation.isCancelled`,
+`SessionController.endCancelledWork`), and the next dictation can start straight away. The text of that dictation is
+never inserted: `DictationRemote.cancel` puts its ID in `owl.keyboard.inserted`, and in `owl.keyboard.cancelled`, so a
+text that comes late is left in Recent instead of deleted. Nothing said is lost: the words already heard (the raw
+transcript, tidied by the text pass) go to Recent, and when there are no words yet, the recording is kept in Recent
+with Try again. When the keyboard records by itself, Cancel after Done stops waiting for the last samples and keeps
+the recording in Recent.
+
 Undo puts back the exact raw transcript, and only while the text before the cursor still ends with what was inserted. When iOS gives only a part of
 that text, the part must be at least 20 characters.
 Typing on the keyboard, Delete or a new dictation ends it.
@@ -441,8 +454,9 @@ inserted; later, up to 24 h, it goes to Recent, since the field may be another o
 in Recent.
 
 If the microphone does not open within 3 s, or fails, the app is opened as before. A live session still records in
-the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes it. The take is deleted once its text
-is in the field. If transcribing fails, it stays in Recent to try again, and the keyboard says so.
+the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes it. Cancel after Done, also while
+Ribbon 1 is at work, inserts nothing and keeps the take in Recent. The take is deleted once its text is in the field. If
+transcribing fails, it stays in Recent to try again, and the keyboard says so.
 
 Ribbon 1 turns a Raw take into text inside the keyboard, with the app closed. The keyboard links FluidAudio, not
 llama.cpp. The speech gate is the app's, with the voice detector. Polished still opens the app, which cleans up, until

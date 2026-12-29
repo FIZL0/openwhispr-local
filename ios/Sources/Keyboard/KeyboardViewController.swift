@@ -157,13 +157,14 @@ final class KeyboardViewController: UIInputViewController {
       machine.clearMessages()
       tapDictate()
       refresh()
-    case .discard, .undo, nil: break
+    case .discard, .cancel, .undo, nil: break
     }
   }
 
   private func tapSide() {
     switch machine.sideButton {
     case .discard: if own.phase == .resting { remote.discard() } else { own.discard() }
+    case .cancel: if own.phase == .resting { remote.cancel() } else { own.cancel() }
     case .undo: undo()
     default: break
     }

@@ -31,6 +31,8 @@ struct StopDictation: IPCMessage {
   let dictation: UUID
   /// The person threw the recording away: it is not transcribed.
   var isDiscarded = false
+  /// The person no longer waits for the text: the work on it stops, and what was said stays in Recent.
+  var isCancelled = false
 }
 
 struct SessionState: IPCMessage {

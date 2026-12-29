@@ -214,3 +214,10 @@ The capsule under the top row, with the dots and the large button: Dictate, Done
 _Said_: strip
 _In code_: KeyboardSurface.swift primaryStage
 _Avoid_: well, stage
+
+**Cancel**:
+Stops waiting for a dictation that is being processed: nothing is inserted, and what was said stays in Recent.
+_Said_: cancel
+_On screen_: Cancel
+_In code_: DictationRemote.cancel, StopDictation.isCancelled
+_Avoid_: discard, abort

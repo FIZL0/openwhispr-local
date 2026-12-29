@@ -208,6 +208,19 @@ struct KeyboardDictationTests {
       await rig.settle(keyboard)
       expectEqual(rig.inserted.count, 1)
     }
+    await Harness.test("a cancel after the stop rests at once, and the recording stays") {
+      let rig = Rig(), keyboard = rig.recording(1)
+      keyboard.stop()
+      let late = rig.captures[0].onEvent
+      keyboard.cancel()
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.recordings.list().count, 1)
+      keyboard.start(language: "en", mode: .raw)
+      rig.captures.last!.open()
+      late?(.stopped)
+      guard case .recording = keyboard.phase else { return expect(false, "the next take goes on") }
+      expectEqual(rig.transcriber.seconds, [])
+    }
     await Harness.test("discarded, taken back and accidental taps leave nothing") {
       for how in 0..<3 {
         let rig = Rig()
@@ -378,6 +391,26 @@ struct KeyboardDictationTests {
       expectEqual(rig.inserted.count, 1)
       expectEqual(rig.hints, [])  // the person had ended it, so nothing is missing
       expectEqual(rig.files(), 0)
+    }
+    await Harness.test("a cancel while the text is made: it is not inserted, now or later, and the next take is") {
+      let rig = Rig(), keyboard = rig.recording(2)
+      rig.transcriber.isHeld = true
+      keyboard.stop()
+      rig.captures[0].say(.stopped)
+      while rig.transcriber.seconds.isEmpty { try await Task.sleep(nanoseconds: 1_000_000) }
+      keyboard.cancel()
+      expectEqual(keyboard.phase, .resting)
+      rig.transcriber.isHeld = false
+      try await Task.sleep(nanoseconds: 50_000_000)
+      await rig.settle(rig.keyboard())
+      expectEqual(rig.inserted.count, 0)
+      expectEqual(rig.recordings.list().count, 1)
+      let next = rig.recording(1)
+      next.stop()
+      rig.captures.last!.say(.stopped)
+      await rig.settle(next)
+      expectEqual(rig.inserted.count, 1)
+      expectEqual(rig.recordings.list().count, 1)
     }
     await Harness.test("a page that ends while the text is made changes nothing") {
       let rig = Rig(), keyboard = rig.recording(2)

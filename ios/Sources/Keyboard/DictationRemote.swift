@@ -29,6 +29,7 @@ final class DictationRemote {
   /// The app takes a start message for this long, so there is nothing to wait for after it.
   static let startWait = TimeInterval(DarwinStartRequest.maxAgeMs) / 1000
   static let insertedKey = "owl.keyboard.inserted"
+  static let cancelledKey = "owl.keyboard.cancelled"
   private static let maxInserted = 20
 
   private(set) var phase = Phase.resting {
@@ -144,6 +145,20 @@ final class DictationRemote {
     phase = .resting
   }
 
+  /// Stops waiting for the text, whether or not the app answers. It is never inserted; what was said stays in Recent.
+  func cancel() {
+    switch phase {
+    case .resting, .starting, .recording: return
+    case .transcribing(let id), .cleaning(let id):
+      // First: the text can come at any moment.
+      add([id], to: Self.cancelledKey)
+      markDone([id])
+      stopped = id
+      phase = .resting
+      send(StopDictation(dictation: id, isCancelled: true))
+    }
+  }
+
   /// The person does something about the last error.
   func forgetError() { channel.clear(DictationError.self) }
 
@@ -244,25 +259,31 @@ final class DictationRemote {
 
   // MARK: - The text
 
-  /// Every keyboard shares this list, so a text goes into one field only. A discarded dictation is in it too.
-  private var inserted: [UUID] {
-    (defaults.stringArray(forKey: Self.insertedKey) ?? []).compactMap(UUID.init)
-  }
+  /// Every keyboard shares this list, so a text goes into one field only. A discarded or cancelled dictation is in it
+  /// too.
+  private var inserted: [UUID] { list(Self.insertedKey) }
+  /// Those whose text stays in Recent.
+  private var cancelled: [UUID] { list(Self.cancelledKey) }
 
-  private func markDone(_ ids: [UUID]) {
-    defaults.set((inserted + ids).suffix(Self.maxInserted).map(\.uuidString), forKey: Self.insertedKey)
+  private func markDone(_ ids: [UUID]) { add(ids, to: Self.insertedKey) }
+
+  private func list(_ key: String) -> [UUID] { (defaults.stringArray(forKey: key) ?? []).compactMap(UUID.init) }
+
+  private func add(_ ids: [UUID], to key: String) {
+    defaults.set((list(key) + ids).suffix(Self.maxInserted).map(\.uuidString), forKey: key)
     defaults.synchronize()
   }
 
   /// Inserts what has not been inserted yet; true when that put any text in the field.
   @discardableResult
   private func deliver(_ pending: [PendingResult]) -> Bool {
-    let done = inserted
+    let done = inserted, cancelled = self.cancelled
     var new: [PendingResult] = []
     for result in pending {
       let id = result.dictation
       if done.contains(id) {
-        try? results.confirm(id)  // discarded, or confirming it failed the first time
+        // Discarded, or confirming it failed the first time.
+        if !cancelled.contains(id) { try? results.confirm(id) }
       } else if result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         // Not confirmed, so what was heard stays in Recent.
         if phase.dictation == id { onHint?("No words to insert.") }

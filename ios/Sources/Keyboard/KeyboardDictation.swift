@@ -100,6 +100,8 @@ final class KeyboardDictation {
   private let transcriber: TakeTranscriber
   /// The work on a text that still counts. Hiding the keyboard ends that: the next one does it again.
   private var work: UUID?
+  /// What that work is still to give the text of.
+  private var jobs: [Job] = []
   private var capture: TakeCapture?
   private var take: KeyboardTake?
   private var recording: KeptRecording?
@@ -147,6 +149,7 @@ final class KeyboardDictation {
     end(.keyboardHid)
     if work != nil {
       work = nil  // its recording still waits for a keyboard
+      jobs = []
       phase = .resting
     }
     dropCapture()
@@ -198,6 +201,23 @@ final class KeyboardDictation {
 
   func discard() {
     if case .recording = phase { forget() }
+  }
+
+  /// Waits no longer for the last samples or the text, which is never inserted. What was recorded stays in Recent.
+  func cancel() {
+    guard case .transcribing = phase else { return }
+    work = nil
+    var given = jobs.map(\.recording)
+    jobs = []
+    if let take {
+      dropCapture()  // so that a late answer to the stop does not end the next take
+      self.take = nil
+      recording = nil
+      if take.finish(isWhole: true) { given.append(take.recording) }
+    }
+    given.forEach(stopWaiting)
+    phase = .resting
+    prepare()
   }
 
   // MARK: - The capture
@@ -289,6 +309,7 @@ final class KeyboardDictation {
 
   /// One after the other. `hint` is said once all are done.
   private func turnIntoText(_ jobs: [Job], hint: String? = nil) {
+    self.jobs = jobs
     guard let job = jobs.first else {
       phase = .resting
       if let hint { onHint?(hint) }

@@ -20,7 +20,7 @@ struct DictationStateMachine {
     case microphoneBusy(String)
   }
 
-  enum Button: Equatable { case dictate, stop, discard, undo, openSettings, retry }
+  enum Button: Equatable { case dictate, stop, discard, cancel, undo, openSettings, retry }
 
   /// What was put in the field, and what was heard.
   struct Insertion: Equatable {
@@ -202,9 +202,12 @@ struct DictationStateMachine {
     }
   }
 
-  /// The other button: Discard at the strip's left end, or Undo in the top row.
+  /// The other button: the X at the strip's left end (Discard, then Cancel), or Undo in the top row.
   var sideButton: Button? {
-    if case .recording = phase { return .discard }
-    return state == .canUndo ? .undo : nil
+    switch phase {
+    case .recording: return .discard
+    case .transcribing, .cleaning: return .cancel
+    case .starting, .resting: return state == .canUndo ? .undo : nil
+    }
   }
 }

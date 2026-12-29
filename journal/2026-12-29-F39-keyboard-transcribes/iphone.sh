@@ -31,6 +31,18 @@ sleep 2; wav "$input"; had=$(sessions)
 pymobiledevice3 syslog live --udid "$udid" -pn OpenWhisprLocalKeyboard --label --out "$out/syslog.log" >/dev/null 2>"$out/syslog-err.log" &
 syslog=$!
 
+if [ -n "${ONLY_CANCEL:-}" ]; then  # with F34's Cancel: ONLY_CANCEL=1
+  say "Cancel while the text waits for the first load"
+  clean_note Polished; raw; before=$(count); wda key Dictate; wda seen Discard 5; wda key Done; wda key Cancel; sleep 1; shot 80-cancelled
+  sleep 14; [ "$(count)" = "$before" ] || fail "inserted after Cancel"
+  [ "$(files | grep -c .)" = 1 ] || fail "the recording is not kept"
+  say "the next take"
+  wda key Dictate; wda seen Discard 5; sleep 5; wda key Done; sleep 2; shot 81-next; in_place; grew; speech 5
+  [ "$(files | grep -c .)" = 1 ] || fail "not just the cancelled recording is left"
+  kill $syslog 2>/dev/null || true; wait $syslog 2>/dev/null || true
+  return 0
+fi
+
 say "the first load, and a take that waits for it"
 clean_note Polished; app_closed; raw; shot 10-getting-ready
 wda key Dictate; wda seen Discard 5; sleep 3; wda key Done; sleep 0.5; shot 11-waits
