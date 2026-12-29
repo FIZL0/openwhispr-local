@@ -99,6 +99,11 @@ Layout:
     and no dots show.
   - `DictationDots.swift`: the dots in the strip. It maps our states to Hex's phases, tells how much the buttons
     cover, and logs in test builds.
+  - `KeyboardDictation.swift`: the keyboard's own recording. It starts and ends a take and says what became of it. It
+    holds no UIKit or WebKit, so `tests/KeyboardDictationTests.swift` runs it on Linux.
+  - `KeyboardTake.swift`: the wav of a running recording, written to the App Group as it comes.
+  - `KeyboardWebCapture.swift`: the hidden web view that records with `getUserMedia`. Copied with changes from Hex
+    (MIT, commit 0b15838). It only records.
   - `HeardLoudness.swift`: the loudness at any moment, from the app's messages. It holds no UIKit, so
     `tests/HeardLoudnessTests.swift` runs it on Linux.
   - `KeyboardKey.swift`: the keyboard's greys and the shape of its keys (10 pt corners), and one key of the bottom
@@ -334,8 +339,8 @@ The Debug screen and `Documents/app-log.txt` show times and steps, never the dic
 
 ## The dictation keyboard
 
-The dictation keyboard is a remote control for the app. It does not record. It starts and stops a dictation in the
-app, and it inserts the text the app sends back. From the top:
+The dictation keyboard is a remote control for the app, except where it records itself (see "Recording in the keyboard"
+below). It starts and stops a dictation in the app, and it inserts the text the app sends back. From the top:
 
 - the top row: the app's icon (tap it to open the app), the language picker, and the Raw or Polished picker;
 - the strip: the dots, or a message in their place (up to three lines), the large button (see the states below), and
@@ -415,6 +420,21 @@ with the error got lost, the keyboard reads it as soon as it sees the session is
 
 When it opens, it stamps the time in the App Group defaults. The test page shows that time, and the device test checks
 it (`docs/device-testing.md`, section 1).
+
+### Recording in the keyboard
+
+On iOS 26 and later, with Full Access, the microphone allowed and at least 32 MB free, the keyboard records by itself
+with the app closed. A hidden web view with `getUserMedia` records (Hex's method). The sound goes to the App Group as
+it comes, among the kept recordings, so it is in Recent whatever happens. Hiding the keyboard, or a lost microphone
+(muted, track ended, audio context not running, or 2 s without samples), ends the take and keeps it. The keyboard says
+so at once, or, when it was hidden, the next keyboard says it once, within 24 h.
+
+If the microphone does not open within 3 s, or fails, the app is opened as before. A live session still records in
+the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes it.
+
+Until F39 the keyboard cannot turn a recording into text (`KeyboardDictation.canTranscribe` is false), so builds for
+people still open the app. A test app opened once with `-testKeyboardRecords` records in the keyboard, until the next
+`-testReset` (`docs/device-testing.md`, section 5).
 
 ## Going back to the app
 

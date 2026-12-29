@@ -196,3 +196,9 @@ _Said_: the recording
 _On screen_: Not turned into text yet
 _In code_: KeptRecordings, KeptRecordingsSection, SessionController.retry
 _Avoid_: failed dictation, audio backup
+
+**Take**:
+One recording of a dictation, from the tap on Dictate until it ends.
+_Said_: the recording
+_In code_: KeyboardDictation, KeyboardTake
+_Avoid_: clip, capture

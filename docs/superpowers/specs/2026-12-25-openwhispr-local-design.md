@@ -71,7 +71,7 @@ source.
 ## Non-goals
 
 - Letter keys, autocorrect, swipe typing, emoji, trackpad (all in the upstream keyboard; drop them).
-- Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles, Apple Foundation Models cleanup,
+- Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles,
   tones, translation, snippets.
 - Android. iPad layout polish.
 
@@ -111,30 +111,34 @@ source.
 
 ## How it works
 
-**Capture.** The Hex/upstream host-app session (see "Calls made after review"): keyboard opens the app via URL
-scheme, the app starts a background audio session and records, the user returns to their app; the keyboard drives
-start/stop over the App Group + Darwin notifications. Upstream code to reuse: `modules/app-group-storage/ios/`
-(`KeyboardRecordingStartupGate`, `HostAppObserver`, `ReturnTargetResolver`, `CaptureLeasePolicy`).
+**Capture.** Either the keyboard records itself (keyboard dictation, see "Calls made after review"), or the Hex/upstream
+host-app session: keyboard opens the app via URL scheme, the app starts a background audio session and records, the user
+returns to their app; the keyboard drives start/stop over the App Group + Darwin notifications. Upstream code to reuse:
+`modules/app-group-storage/ios/` (`KeyboardRecordingStartupGate`, `HostAppObserver`, `ReturnTargetResolver`,
+`CaptureLeasePolicy`).
 
-**Transcription.** In the main app: remote transcription server if set and reachable; else Ribbon 1 via FluidAudio
-(upstream `modules/parakeet-asr/ios/`, `SharedSpeechModels.swift`).
+**Transcription.** Keyboard dictation: Ribbon 1 in the keyboard. In the main app: remote transcription server if set and
+reachable; else Ribbon 1 via FluidAudio (upstream `modules/parakeet-asr/ios/`, `SharedSpeechModels.swift`).
 
-**Cleanup.** In the main app. Raw mode returns the transcript. Polished: remote cleanup server if set and reachable;
-else the local Text Edit model. Keep it loaded and the system-prompt prefix prefilled for the session (upstream
-`prewarmLocalCleanup.ts`). If cleanup fails, return the raw transcript and tell the keyboard, which shows a short
-hint — never lose the dictation. With no text at all (a step ran out of time, or transcription failed), the recording
-is kept in Recent to try again, and never inserted by itself.
+**Cleanup.** Keyboard dictation: Polished is cleaned by Apple's Foundation Models with the app's cleanup prompt; if that
+fails or is unavailable, the raw transcript is inserted with a hint. In the main app: raw mode returns the transcript.
+Polished: remote cleanup server if set and reachable; else the local Text Edit model. Keep it loaded and the
+system-prompt prefix prefilled for the session (upstream `prewarmLocalCleanup.ts`). If cleanup fails, return the raw
+transcript and tell the keyboard, which shows a short hint — never lose the dictation. With no text at all (a step ran
+out of time, or transcription failed), the recording is kept in Recent to try again, and never inserted by itself.
 
 **Insertion.** `textDocumentProxy.insertText`, with a leading space when the text before the cursor needs one.
 
 ## Calls made after review (Claude's, not the user's — the user can overturn them)
 
-- **Session model (Hex-style).** Dictate's first tap in a session hands off to the main app, which starts a
-  background audio session and stays alive while it lasts (the orange mic indicator shows; the user knows this from
-  Hex). The app records and runs Ribbon + cleanup; the keyboard is a remote control (start/stop/state/waveform levels
-  and the result over App Group + Darwin notifications) and inserts the text. The session ends after an idle timeout
-  (setting, default 5 min) or from the app. In-keyboard WebKit capture (upstream `WebAudioCapture`) is **not** the
-  main path: it would leave Polished with no live process to clean up in. It may come later for Raw-only use.
+- **Keyboard dictation (Hex-style).** On iOS 26 and later, with the microphone allowed, the keyboard dictates by
+  itself with the app closed: a hidden `WKWebView` records, Ribbon 1 transcribes in the keyboard, and Polished is
+  cleaned by Apple's Foundation Models with the app's cleanup prompt. The audio is written to the App Group as it
+  comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A live
+  session still records and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25,
+  without the microphone permission, or when there is too little memory. If cleanup fails or is unavailable, the raw
+  transcript is inserted with a hint. A session starts when the keyboard opens the app, the orange mic indicator
+  shows, and it ends after an idle timeout (setting, default 5 min) or from the app.
 - **Cleanup model, chosen per device.** Text Edit 2B (the desktop's) is recommended on phones with ≥ 7.2 GiB RAM,
   the same threshold upstream uses; below that, **Text Edit 0.8B Q8** (`localCleanupCatalog.ts` URL) is recommended.
   The download screen offers both (and 4B Q4_K_M on ≥ 11 GiB phones, as an option) with the recommended one marked;

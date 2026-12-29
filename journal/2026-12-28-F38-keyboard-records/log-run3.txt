@@ -1,0 +1,23 @@
+device-test: waiting: iPhone 15 UI is locked by owl-F38-219183 (touched 22:42); try again later
+device-test: installing
+installed OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/28/26, 10:43:25 PM
+device-test: running iphone.sh
+device-test: without the microphone permission the app is opened
+device-test: a take in Notes with the app closed
+device-test: take: pcm_s16le,16000,1 15.744000  {"seconds":15.744,"dictation":"476434AC-D65D-4015-97EE-0A1FC6C4ADAD","mode":"polished","recordedAt":820208753.786073,"language":"auto"}
+device-test: Home in the middle of a take
+device-test: home: pcm_s16le,16000,1 7.808000  {"mode":"polished","language":"auto","dictation":"175E50AE-855A-4D0E-84D8-A3FF3187FA2D","seconds":7.808,"recordedAt":820208780.339099,"waitsForKeyboard":true}
+device-test: home-later: pcm_s16le,16000,1 7.808000  {"mode":"polished","language":"auto","dictation":"175E50AE-855A-4D0E-84D8-A3FF3187FA2D","seconds":7.808,"recordedAt":820208780.339099,"waitsForKeyboard":true}
+device-test: home-back: pcm_s16le,16000,1 7.808000  {"dictation":"175E50AE-855A-4D0E-84D8-A3FF3187FA2D","recordedAt":820208780.339099,"language":"auto","mode":"polished","seconds":7.808}
+device-test: another app in the middle of a take
+device-test: switch: pcm_s16le,16000,1 8.064000  {"mode":"polished","waitsForKeyboard":true,"recordedAt":820208834.157446,"dictation":"F2D56260-E930-43B7-BE54-AB394AB3515F","seconds":8.064,"language":"auto"}
+device-test: switch-back: pcm_s16le,16000,1 8.064000  {"mode":"polished","language":"auto","dictation":"F2D56260-E930-43B7-BE54-AB394AB3515F","seconds":8.064,"recordedAt":820208834.157446}
+device-test: Discard leaves nothing, and the next take works
+device-test: again: pcm_s16le,16000,1 12.288000  {"recordedAt":820208903.783145,"dictation":"B902F520-EF9B-4587-8286-20C04528EA07","seconds":12.288,"mode":"polished","language":"auto"}
+device-test: Recent in the app has them, and a live session still records in the app
+recordings: 4
+exit 0

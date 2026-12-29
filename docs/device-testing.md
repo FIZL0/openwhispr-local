@@ -202,6 +202,10 @@ Other apps signed with the same profile can have the same group, so these rules 
 - `-testFinishHangs` (a launch argument, test builds only) makes the first search for a meeting's speakers after the
   launch, and the first request to the Summary model, never return, to see the limits let them go (`ios/README.md`,
   "Meeting mode").
+- `-testKeyboardRecords` (a launch argument, test builds only) lets the dictation keyboard record by itself while it
+  cannot turn that into text (`KeyboardDictation.canTranscribe` is false until F39). Open the app once with it: the flag
+  is the App Group key `owl.test.keyboardRecords`, read by `TestInput.keyboardRecords`, and it lasts until the next
+  `-testReset`. `ios/README.md`, "Recording in the keyboard".
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
