@@ -17,7 +17,8 @@ source.
 
 - A dictation keyboard with Hex's own layout and look, credited to Hex (MIT): compact, no letter keys, on the system's
   background, light and dark after the text field and the system, the same on every iOS version. Greys and the text's
-  colour; the red and orange status dots, the blue return key and the warm dots are the only colours. No green anywhere:
+  colour; the red and orange status dots, a red Remove (a language), the blue return key, and the warm dots and glyph
+  are the only colours. No green anywhere:
   - top row: app glyph (opens the app), **language** and **mode** (Raw / Polished) as words, with **Undo** after a
     changed insertion;
   - a strip: the dots and a grey **Dictate** capsule (microphone); while recording, **Done** and a round X

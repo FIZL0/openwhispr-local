@@ -79,7 +79,9 @@ Functions:
 Variables: `$app` (the app's bundle ID), `$input` (the test input: `ribbon-sample.wav`, or `test-input.wav` with
 `--wav`), `$out` (the output folder), `$device` (`iphone` or `sim`), and `$group` (the App Group the app reported).
 
-On the simulator only `ui` and `shot` work. There is no WebDriverAgent there, so no `wda` and no `ios15`.
+On the simulator only `ui` and `shot` work. There is no WebDriverAgent there, so no `wda` and no `ios15`. On an iPhone SE
+(3rd generation) the app crashes when it reads free memory, so Contacts is kept open there; do not terminate it, or iOS
+refuses to link the keyboard's old process and Apple's keyboard stays.
 
 An example. It opens the app with the test input, focuses the field, switches to the keyboard, types, and waits for
 the log:
@@ -269,6 +271,8 @@ Other apps signed with the same profile can have the same group, so these rules 
 - A haptic can be checked without a hand, from the phone's system log. Use the real microphone, not the test
   input. Look for `muteHaptics: [doMute: 1`, since iOS logs `played feedback` for a muted haptic too. The example
   script is `journal/2026-12-28-T8-haptic-on-iphone/haptic-test.sh`.
+- To see "Taking longer than usual…" over the dictation keyboard, pause the app (SIGSTOP) before Done. The message shows
+  in the top row, not over the dots.
 - iOS's question about the microphone stays on the screen when a run stops at it, also over a new install. Before it
   installs, the script runs `wda dismiss`, which closes any question of iOS left on the screen (it answers Don't Allow
   or Cancel). Then it uninstalls the app, because the answer counts for the next install until the app is removed.

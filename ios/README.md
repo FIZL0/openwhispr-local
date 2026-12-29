@@ -368,7 +368,7 @@ springs of 0.28 s with fades. With Reduce Motion they are fades only.
 | State | When | Large button | Top row, and beside it |
 |---|---|---|---|
 | Ready | Nothing else applies. | Dictate | none |
-| Starting… | From the tap until the first levels arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. | "Starting…"; no X yet |
+| Starting… | From the tap until the first levels arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. | "Starting…"; the X once the app records |
 | Listening… | The microphone is really recording. A haptic tap comes. | Done | a red dot with the running time; the X (Discard) |
 | Processing… | From the stop until the text is ready, counted over transcribing and cleaning. | none; only the dots | after 3 s, "Taking longer than usual…" |
 | Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | the Undo pill |
@@ -378,15 +378,17 @@ springs of 0.28 s with fades. With Reduce Motion they are fades only.
 | Other errors | A hint for 4 s, then the state goes back. | Dictate | the hint |
 
 Starting… and the running time are in the top row. VoiceOver also reads Starting… or Listening… as the Done button's
-value, and announces Processing….
+value, and announces Processing…. On iOS 27, `accessibilityHidden` on a single button or text does not keep VoiceOver
+off it, so a control that does not show is taken out of the view instead.
 
-The dots are Hex's. At rest they are a still SwiftUI drawing (`KeyboardRestingDotBar`), with no Metal, so an idle
-keyboard uses no GPU. Hex's live dots (`DotScopeView`, drawn with Metal) run only during a dictation, and only on a
+The dots are Hex's. At rest they are Hex's dots standing still, drawn on the CPU by a UIKit view
+(`KeyboardRestingDotBar`), with no Metal, so an idle keyboard uses no GPU. Hex's live dots (`DotScopeView`, drawn with Metal) run only during a dictation, and only on a
 keyboard that is on screen. They lie across the strip, 44 pt high, in 11 rows, under the buttons, and fade out before
 they reach the buttons. When a button changes width, the dots glide to the new edge by themselves. Starting… keeps them
 dim until sound comes in, so the microphone never looks on too early. Listening… has two traces that follow the voice.
 Processing… has a cooler light running through the dots. The colours are Hex's own: warm white on dark, brown-grey on
-light, cooler while processing.
+light, cooler while processing. The keyboard sets no look of its own: iOS gives it, since a look set there stayed when the
+iPhone turned dark with the keyboard open.
 
 The app sends `AudioLevels` ten times a second, with the two or three new levels: the average power over 0.05 s each, in
 decibels as Hex feeds its dots, with 0 the loudest. The keyboard gives them out one after the other, so the dots see every
@@ -600,6 +602,9 @@ After real hangs that is until the app is started again.
 - GPU work from the background fails with `Insufficient Permission (to submit GPU work from background)`. The app was
   not killed on iOS 27, but `llama_decode` returned -3, and the GPU backend stays broken after it. So cleanup stays on
   the CPU (`LlamaEngine.Settings.gpu` is false).
+- A SwiftUI `Canvas` needs the GPU too. In the dictation keyboard, just after a switch from another app to Safari, the
+  Canvas stayed empty (iOS's log: RenderBox may not draw, as the keyboard process counted as in the background). Draw
+  with a plain view or an image there.
 - `VadManager()` without a model downloads one by itself. Use only `VadManager(vadModel:)`, as `RibbonTranscriber` does.
 - The first time the dictation keyboard opens the app from another app, iOS asks "Open in OpenWhispr Local?". A start
   message is good for 10 s (`DarwinStartRequest.maxAgeMs`). A slower answer opens the session without starting the
