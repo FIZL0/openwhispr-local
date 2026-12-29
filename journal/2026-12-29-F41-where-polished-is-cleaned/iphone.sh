@@ -55,6 +55,14 @@ if part keyboard; then
   [ "$(handovers)" = "$before" ] || fail "the app cleaned it up"
 fi
 
+if part missing; then
+  say "nothing picked, as without Apple Intelligence: the app is opened"
+  open_app -testKeyboardCleanup missing; sleep 1; wda stop "$app"; sleep 7
+  clean_note; no_app; before=$(handovers); take 10; watch_front missing 40; cleaned "without Apple Intelligence"
+  [ "$(handovers)" = $((before + 1)) ] || fail "the app did not clean it up"
+  open_app -testKeyboardCleanup works; sleep 1; wda stop "$app"; sleep 7
+fi
+
 if part app; then
   pick 'Open the app'
   for run in 1 2; do
