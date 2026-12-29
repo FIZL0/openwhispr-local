@@ -52,7 +52,14 @@ struct SetupTitle: View {
       }
       Text(title).font(.title.weight(.semibold)).tracking(-0.4).foregroundStyle(AppColors.text)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityValue(place)
     }
+  }
+
+  /// For VoiceOver, which can't see how far along the pages are.
+  private var place: String {
+    guard case .step(let step) = Setup.shared.screen, let index = SetupStep.allCases.firstIndex(of: step) else { return "" }
+    return "Step \(index + 1) of \(SetupStep.allCases.count)"
   }
 }
 
@@ -110,6 +117,7 @@ struct WithDownloadStatus<Content: View>: View {
 
 /// The top row: how far the download is in the middle, and the way out at the right.
 struct SetupTopBar: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let showsDownload: Bool
   let leaveTitle: String
   let leave: () -> Void
@@ -152,7 +160,22 @@ struct SetupTopBar: View {
   private var pill: some View {
     if showsDownload {
       WithDownloadStatus { status in
-        if status.kind == .running || status.kind == .gettingReady { SetupProgressPill(status: status).fixedSize() }
+        if status.kind == .running || status.kind == .gettingReady {
+          SetupProgressPill(status: status).fixedSize()
+        } else if status.kind == .problem, dynamicTypeSize.isAccessibilitySize {
+          // The card that says what is wrong is further down the page then.
+          HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(AppColors.microphone)
+            Text("Models").foregroundStyle(AppColors.text)
+          }
+          .font(.subheadline.weight(.medium))
+          .padding(.horizontal, 11)
+          .padding(.vertical, 4)
+          .background(AppColors.card, in: Capsule())
+          .fixedSize()
+          .accessibilityElement()
+          .accessibilityLabel(status.text)
+        }
       }
     }
   }
