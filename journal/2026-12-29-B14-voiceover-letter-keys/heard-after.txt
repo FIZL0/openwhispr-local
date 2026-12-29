@@ -1,4 +1,7 @@
-# keys: a double tap types (first build; the order was not fixed yet)
+# keys: a double tap types (final build)
+caption-check 00000 ms: —— 
+caption-check 00000 ms: Facebook, 16 new items 
+caption-check 01238 ms: Facebook, 16 new items, Double tap to open. 
 a 00000 ms: - Alpha 
 after a double tap on A: the field has 'A'
 b 00000 ms: b, Bravo 
@@ -18,8 +21,7 @@ delete 00000 ms: Delete
 after delete: the field has 'AbL '
 return 00000 ms: Return 
 after return: the field has 'AbL '
-emoji 00000 ms: AbL , Text field, Double tap to edit. 
-# more: the marks, the emoji key, German (same build)
+# more: the marks, the emoji key, German (an earlier build; the order was not fixed yet)
 N 00000 ms: November 
 end 1: e Mike 
 end 2: Delete 
