@@ -156,6 +156,7 @@ final class KeyboardWebCapture: NSObject, TakeCapture, WKNavigationDelegate, WKU
         track.onended = () => check("ended");
         c.onstatechange = () => check("statechange");
         post({ type: "started", rate: ctx.sampleRate });
+        check("start");  // lost before anything listened
       } catch (error) {
         if (stale()) return release(s, c);
         running = false;

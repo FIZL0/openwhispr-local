@@ -16,9 +16,14 @@ final class KeyboardTake {
     self.recording = recording
     try recordings.makeFolder()
     let url = recordings.wav(of: recording.dictation)
-    try DictationAudio(samples: []).wav().write(to: url)
-    file = try FileHandle(forUpdating: url)
-    try recordings.note(recording)
+    do {
+      try DictationAudio(samples: []).wav().write(to: url)
+      file = try FileHandle(forUpdating: url)
+      try recordings.note(recording)
+    } catch {
+      try? recordings.delete(recording.dictation)  // a wav without its note would never show in Recent
+      throw error
+    }
   }
 
   func append(_ samples: Data) throws {

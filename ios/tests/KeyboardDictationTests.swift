@@ -228,8 +228,10 @@ struct KeyboardDictationTests {
         expectEqual(rig.hints.count, 1)
         expectEqual(try rig.kept()?.1.duration, 1)
         expect(try rig.kept()?.0.waitsForKeyboard == nil)
+        expectEqual(rig.captures.count, 2)  // a new page, ready for the next tap
         keyboard.start(language: "en", mode: .raw)
-        expectEqual(rig.captures.count, 2)  // a new page
+        expectEqual(rig.captures.count, 2)
+        expectEqual(rig.captures[1].log, ["start"])
       }
     }
     await Harness.test("a page that ends at rest is made again") {

@@ -211,6 +211,7 @@ final class KeyboardDictation {
     if end != .done { dropCapture() }
     let isKept = take.finish(waitsForKeyboard: end == .keyboardHid)
     phase = .resting
+    if end != .keyboardHid { prepare() }
     let place = isKept ? " It is in Recent in OpenWhispr Local." : " Try again."
     switch end {
     case .done: if isKept { onHint?("Recorded." + place) }
