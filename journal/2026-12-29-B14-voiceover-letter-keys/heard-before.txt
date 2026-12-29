@@ -1,0 +1,22 @@
+# main's code, the walk and the three touches of T23
+full 1: App Group: group.com.ryha.sideload.5 
+full 2: Keyboard last opened: , 12/29/26, , 12:09:55 PM 
+full 3: Meetings, Button 
+full 4: Recent, Button 
+full 5: Settings, Button 
+full 6: Debug, Button 
+full 7: b Night Sky 
+full 8: The, Button 
+full 9: I'm, Button 
+full 10: Dictate, Button, Actions available 
+full 11: d, then drag up to select another keyboard 
+full 12: Dictate, Double-tap to start dictation. Double-tap with two fin 
+full 13: Dictate, Double-tap to start dictation. Double-tap with two fin 
+letter at 126 1950 00000 ms: le-tap to start dictation. Double-tap with two fingers when finis 
+letter at 126 1950 00411 ms: -tap to start dictation. Double-tap with two fingers when finish 
+letter at 126 1950 00773 ms: -tap to start dictation. Double-tap with two fingers when finishe 
+letter at 126 1950 01107 ms: -ap to start dictation. Double-tap with two fingers when finishe« 
+letter at 126 1950 01479 ms: 1p to start dictation. Double-tap with two fingers when finished 
+letter at 126 1950 01852 ms: ) to start dictation. Double-tap with two fingers when finished. 
+letter at 560 2109 00000 ms: Dictate, Double-tap to start dictation. Double-tap with two fin 
+letter at 1090 1950 00000 ms: Dictate, Double-tap to start dictation. Double-tap with two fin 

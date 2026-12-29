@@ -1,0 +1,11 @@
+--- a/ios/HEXShared/FullKeyboard/KeyboardStripView.swift
++++ b/ios/HEXShared/FullKeyboard/KeyboardStripView.swift
+@@ -838,7 +838,7 @@
+             self.palette = palette
+             isAccessibilityElement = suggestion != nil
+             isUserInteractionEnabled = suggestion != nil
+-            accessibilityLabel = suggestion?.displayText
++            accessibilityLabel = suggestion.map { KeyNames.suggestion($0.displayText) }
+             accessibilityHint = suggestion?.kind == .revert ? String(localized: "Undoes the autocorrection") : nil
+             label.text = suggestion?.displayText
+             label.isHidden = suggestion == nil

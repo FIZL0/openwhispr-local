@@ -1,0 +1,147 @@
+# keys: a double tap types (final build)
+caption-check 00000 ms: —— 
+caption-check 00000 ms: Facebook, 16 new items 
+caption-check 01238 ms: Facebook, 16 new items, Double tap to open. 
+a 00000 ms: - Alpha 
+after a double tap on A: the field has 'A'
+b 00000 ms: b, Bravo 
+after a double tap on B: the field has 'Ab'
+shift 00000 ms: Shift 
+L with shift 00000 ms: b Lima 
+after shift and L: the field has 'AbL'
+space 00000 ms: Space 
+after space: the field has 'AbL '
+123 00000 ms: Numbers 
+after 123 00000 ms: Letters 
+where Q was 00000 ms: 1 
+after the 1 key: the field has 'AbL 1'
+ABC 00000 ms: Letters 
+after ABC 00000 ms: Numbers 
+delete 00000 ms: Delete 
+after delete: the field has 'AbL '
+return 00000 ms: Return 
+after return: the field has 'AbL '
+# more: the marks, the emoji key, German (an earlier build; the order was not fixed yet)
+N 00000 ms: November 
+end 1: e Mike 
+end 2: Delete 
+end 3: Numbers 
+end 4: Emoiji 
+end 5: Space 
+end 6: Return 
+end 7: The, Button 
+end 8: I'm, Button 
+end 9: Dictate, Button, Actions available 
+end 10: d, then drag up to select another keyboard 
+end 11: Dictate, Double-tap to start dictation. Double-tap with two fin 
+end 12: Dictate, Double-tap to start dictation. Double-tap with two fin 
+123 00000 ms: Numbers 
+hyphen 00000 ms: Hyphen F 
+marks 1: Slash r 
+marks 2: Colon 
+marks 3: Semicolon 
+marks 4: Left parenthesis 
+marks 5: Right parenthesis 
+marks 6: Dollar sign 
+marks 7: Ampersand 
+marks 8: At sign 
+marks 9: Quotation mark 
+marks 10: Symbols 
+marks 11: Period 
+marks 12: Comma 
+marks 13: Question mark 
+marks 14: Exclamation mark 
+marks 15: Apostrophe 
+marks 16: Delete 
+marks 17: Letters 
+marks 18: Emoiji 
+comma 00000 ms: Comma 
+after the comma key: the field has ','
+#+= 00000 ms: Symbols 
+after #+= 00000 ms: Numbers 
+left bracket 00000 ms: Left bracket 
+symbols 1: Right bracket 
+symbols 2: Left brace 
+symbols 3: Right brace 
+symbols 4: Number sign 
+symbols 5: Percent sign 
+symbols 6: Caret 
+symbols 7: Asterisk 
+symbols 8: Plus sign 
+symbols 9: Equals sign 
+symbols 10: Underscore 
+symbols 11: Backslash 
+symbols 12: Vertical bar 
+symbols 13: e Tilde 
+symbols 14: Less-than sign 
+symbols 15: Greater-than sign 
+symbols 16: Euro sign 
+symbols 17: Pound sign 
+symbols 18: Yen sign 
+symbols 19: Bullet 
+symbols 20: Numbers 
+ABC 00000 ms: Letters 
+emoji 00000 ms: Emoiji 
+after emoji 00000 ms: selected, Frequently used, Button 
+German Z 00000 ms: Zacharias 
+German Ü 00000 ms: U, Ubermut 
+after Z and Ü: the field has 'Zü'
+# t23 and panel (final build)
+caption-check 00000 ms: Facebook, 16 new items 
+caption-check 01867 ms: Facebook, 16 new items, Double tap to open. 
+the first suggestion 00000 ms: |, suggestion, Button 
+full 1: The, Button 
+full 2: I'm, Button 
+full 3: Dictate, Button, Actions available 
+full 4: Quebec 
+full 5: - Whiskey 
+full 6: Echo 
+full 7: Romeo 
+full 8: Tango 
+full 9: Yankee 
+full 10: Uniform 
+full 11: e India 
+full 12: Oscar 
+full 13: b Papa 
+full 14: - Alpha 
+full 15: Sierra 
+full 16: Delta 
+full 17: Fox trot 
+full 18: Golf r 
+full 19: Hotel 
+full 20: Juliet 
+full 21: e Kilo 
+full 22: b Lima 
+full 23: selected, Shift 
+full 24: Zulu 
+full 25: b X-ray 
+full 26: Charlie r 
+full 27: Victor 
+full 28: Bravo 
+full 29: November 
+full 30: e Mike 
+full 31: Delete 
+full 32: Numbers 
+full 33: Emoiji 
+full 34: Space 
+full 35: Return 
+full 36: d, then drag up to select another keyboard 
+full 37: Dictate, Double-tap to start dictation. Double-tap with two fin 
+full 38: Dictate, Double-tap to start dictation. Double-tap with two fin 
+letter at 126 1950 00000 ms: - Alpha 
+letter at 560 2109 00000 ms: Victor 
+letter at 1090 1950 00000 ms: b Lima 
+emoji 00000 ms: Emoiji 
+after emoji 00000 ms: Search emoji, Button 
+panel 1: face with tears of joy, 1 
+panel 2: red heart, 2 
+panel 3: thumbs up, 3 
+panel 4: smiling face with smiling eyes, 4 
+panel 5: folded hands, 5 
+panel 6: smiling face with heart-eyes, 6 
+C in the search 00000 ms: c, Charlie ey 
+A in the search 00000 ms: a, Alpha 
+search 1: s, Sierra 
+search 2: d, Delta 
+search 3: fREox trot 
+search 4: g, Golf ey 

@@ -617,6 +617,14 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
   `Sources/Keyboard/KeyboardInputView.swift` is that root view, put in place by `KeyboardViewController.loadView`
   (the dictate bar's keys never ask, so it stays silent). iOS decides whether it is heard: Keyboard Feedback > Sound,
   and silent mode.
+- VoiceOver: Hex draws all keys in one view (KeyboardKeyPlaneView) with nothing for VoiceOver to find, so
+  `Sources/FullKeyboard/KeyElements.swift`, ours, gives each key an accessibility element with its name, frame and
+  the keyboard-key trait; Hex's file is unchanged. An element reads its name and state from the engine when
+  VoiceOver asks; the list is only rebuilt when the keys change (page, language, size), and a key that stays keeps
+  its element. A double tap presses the middle of the key through Hex's own touch path, so it clicks, autocorrects
+  and so on as a finger does. After a page change the cursor goes to the key in the same place (Letters where
+  Numbers was). `KeyNames.swift` spells out the punctuation marks ("Comma"); `tests/KeyNamesTests.swift` runs it on
+  Linux. Dictate and the globe are controls of their own.
 - Emoji: the emoji key beside 123 shows where a field takes any text, not a web address, email or ASCII-only field. It
   opens the panel in `FullKeyboardView+Emoji.swift`, ours, after Hex's file of the same name, which uses Hex's
   `EmojiPanelView`, `EmojiLibrary`, `EmojiSuggester` and `EmojiUsageStore`. Hex's experiments are left out: shortcodes
@@ -641,6 +649,8 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 - `patches/hex-turned-emoji.patch`: when the iPhone is turned with the emoji panel open, the grid is drawn again in the
   new emoji size, and the same emoji stays at its left edge. Without it iOS scrolled the first column out of view and
   emoji of two sizes were mixed.
+- `patches/hex-suggestion-names.patch`: a suggestion of a single letter ("I") or emoji is named "I, suggestion"; with
+  one letter as its name, VoiceOver described the button as a picture ("Night Sky").
 - Compiling: `build.sh` compiles Hex's listed files with `Sources/FullKeyboard/*.swift` into one module, with Swift 6,
   `-application-extension`, and links it as a dynamic library with the install name
   `@rpath/FullKeyboard.framework/FullKeyboard`. `Bundle/FullKeyboard-Info.plist` is its `Info.plist`. Where Hex's files
