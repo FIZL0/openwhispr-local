@@ -99,7 +99,7 @@ struct SettingsView: View {
         if #available(iOS 26.0, *) {
           SettingsMenuRow(
             title: "With the app closed",
-            detail: "Apple Intelligence does it in the keyboard. Opening this app keeps more of your words, but you leave your app and go back.",
+            detail: "Opening this app keeps more of your words, but you leave your app and go back.",
             choices: PolishedCleanup.allCases, name: \.settingsName, selection: form.binding(\.polishedCleanup))
             .accessibilityIdentifier("polishedCleanup")
           SettingsDivider()

@@ -143,7 +143,8 @@ Layout:
 - `Sources/LiveActivity`: the Live Activity of a meeting. Its top files are compiled into the app and the extension,
   and `Widget/` only into the extension.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
-  test builds only.
+  test builds only. `AppleModel.swift` asks whether Apple's model is on, for the app and the keyboard alike, and gives
+  `AppSettings.polishedCleanup`, the person's pick of "With the app closed".
 - `Sources/Core`: compiled into both targets. It is the shared core, tested on Linux. It imports only Foundation,
   with no UIKit or SwiftUI.
   - `AppSettings.swift`: the settings the app and keyboard share, kept in the App Group's defaults.
@@ -159,9 +160,11 @@ Layout:
   - `DictationLanguage.swift`: the languages from upstream's registry, and the line each adds to the prompt.
   - `DictationPipeline.swift`: one dictation from audio to inserted text, falling back to the raw transcript.
   - `IPC.swift`: the messages between the keyboard and the app.
-  - `KeyboardOutcomeNote.swift`: what became of the newest Polished take that the keyboard cleaned up without the app
-    (`owl.keyboard.outcome` in the App Group), for the setup's try-it step. It never holds the text.
+  - `KeyboardOutcomeNote.swift`: what became of the newest Polished take that the keyboard recorded itself, cleaned up in
+    the keyboard or by the app (`owl.keyboard.outcome` in the App Group), for the setup's try-it step. It never holds the text.
   - `PendingResult.swift`: the dictations kept until the keyboard confirms inserting them, one file each.
+  - `PolishedCleanup.swift`: where a Polished take that the keyboard recorded with the app closed is cleaned up, in the
+    keyboard (Apple's model, the default) or in the app (Text Edit). `standard` says which until the person picks.
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
   - `SessionLink.swift`: the link the keyboard opens when no session is live. Only the app, in front, may turn the
     microphone on, so the first dictation of a session goes through it.
@@ -185,8 +188,9 @@ The settings and the model downloads are in `Sources/App/Settings`.
   picks up downloads iOS kept going.
 - `SettingsView`: one page of cards. The first card has Keyboard (setup), Full keyboard and Models. Then "Dictation"
   (Language, Mode Raw/Polished, Clean up while I talk, Word list), "Microphone" (Stop listening after, Go back by
-  itself), "Cleanup" (Cleanup prompt, Free memory after), "Your own servers" (Cleanup server, Transcription server), and
-  a last card with Go through setup again and About.
+  itself), "Cleanup" (With the app closed, Cleanup prompt, Free memory after), "Your own servers" (Cleanup server,
+  Transcription server), and a last card with Go through setup again and About. "With the app closed" picks "In the
+  keyboard" (the default) or "Open the app", and is shown on iOS 26 and later only.
 - `LanguageView`, `WordListView` and `PromptView`: the pages behind Language, Word list and Cleanup prompt, each in a
   file of its own. A word is removed with the x beside it.
 - `SettingsRows.swift`: the rows that only Settings needs, beside those in `../Look`: a link with its value, a menu, an
@@ -280,7 +284,7 @@ with changes, and its parts come from `Sources/App/Look`.
 In the try-it step, a dictation the keyboard makes without the app is not sent to the app, which sees only the kept
 recording (`KeptRecordings`, `waitsForKeyboard`). So the step polls for that recording. Before it inserts the text of a
 Polished take that it cleaned up, the keyboard notes what became of it in the App Group (`KeyboardOutcomeNote`), since
-the text alone does not say. A cleanup that failed or timed out, or one while iOS is still getting Apple's model, does not end the setup: the step offers "Try once
+the text alone does not say. The app writes that note too, for a take it cleaned up with Text Edit. A cleanup that failed or timed out, or one while iOS is still getting Apple's model, does not end the setup: the step offers "Try once
 more". No Apple Intelligence, or a language Apple's model does not support, does end it, since trying again would not
 help.
 
@@ -528,7 +532,7 @@ transcribing fails, it stays in Recent to try again, and the keyboard says so.
 Ribbon 1 turns a take into text inside the keyboard, with the app closed. The keyboard links FluidAudio, not
 llama.cpp. The speech gate is the app's, with the voice detector.
 
-In Polished, the keyboard then cleans the text up with Apple's on-device model (Foundation Models, Apple Intelligence).
+In Polished, by default the keyboard then cleans the text up with Apple's on-device model (Foundation Models, Apple Intelligence).
 It gets the app's cleanup prompt for a general model, with the language line, the word list and the person's own
 prompt, at temperature 0. The text pass goes first. A long take is cut into parts of at most 150 words: of 600 words
 Apple's model left out a fifth. A 3.4-minute take needs about 20 s. The model is warmed when the take starts, and that session answers the first
@@ -540,8 +544,19 @@ hiding the keyboard while it is being cleaned up, stops the cleanup: Cancel leav
 the next keyboard cleans it again. In a test build the keyboard also logs how long each part's cleanup took (characters,
 never the text).
 
-When the person has set their own cleanup server, Polished still opens the app, since only the app asks the server. A
-live session still records and cleans up in the app, with Text Edit.
+With "Open the app" under Settings > Cleanup > "With the app closed", the keyboard records and transcribes as above,
+saves the raw transcript (`PendingResultStore.saveRaw`), and sends the start message with the transcript in its `heard`
+field. It then opens `openwhisprlocal://dictate?...&for=cleanup`. The app cleans the text with Text Edit without turning
+the microphone on, shows "Cleaning up your text…", and puts the text back through the results store. It goes back to the
+person's app by itself when "Go back by itself" is on; otherwise it says "Your text is ready" and how to go back. If the
+app cannot be asked or opened, does not answer within 10 s, or its cleanup fails, the raw text is inserted with a hint.
+The app comes up only for a take the person just ended with Done (or the 5 minute limit). A take that an earlier closed
+keyboard left, or one a lost microphone ended, is cleaned in the keyboard. Until the person picks, an iPhone without
+Apple Intelligence (or with it off) that has a Text Edit model downloaded uses "Open the app" (`PolishedCleanup.standard`).
+The row is shown on iOS 26 and later only; before that every dictation opens the app.
+
+When the person has set their own cleanup server, Polished opens the app for the whole dictation, whatever the setting.
+A live session still records and cleans up in the app, with Text Edit.
 
 Ribbon 1 is loaded when the keyboard appears, or when the person picks Raw or Polished, if the keyboard can record: iOS
 26 and later, Full Access, microphone allowed, Ribbon 1 downloaded and whole, an A14 chip or later, enough free memory

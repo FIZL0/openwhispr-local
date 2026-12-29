@@ -100,8 +100,10 @@ back, as today. The return trip was not timed here.
 ### Recommendation
 
 Clean with Apple's model in the keyboard. Raw only when it fails or is unavailable (no Apple Intelligence, language
-not supported), as the hard rule says. The other choice (open the app for Text Edit) is a real trade-off and was
-the person's to make: they picked both, with Apple's model as the default (F40) and the other as a setting (F41).
+not supported), as the hard rule says. The other choice (open the app for Text Edit) is a real trade-off, so the
+person decides: a setting, "With the app closed" in Settings > Cleanup, with Apple's model in the keyboard as the
+default (F40) and "Open the app" as the other choice (F41). Until the person picks, an iPhone without Apple
+Intelligence uses "Open the app" when a Text Edit model is downloaded, since the keyboard could only insert raw text there.
 
 ## Never lose a dictation
 
@@ -127,11 +129,16 @@ In "Calls made after review", replace the **Session model** bullet with:
 
 > **Keyboard dictation (Hex-style).** On iOS 26 and later, with the microphone allowed, the keyboard dictates by
 > itself with the app closed: a hidden `WKWebView` records, Ribbon 1 transcribes in the keyboard, and Polished is
-> cleaned by Apple's Foundation Models with the app's cleanup prompt. The audio is written to the App Group as it
-> comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A live
-> session still records and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25,
-> without the microphone permission, or when there is too little memory. If cleanup fails or is unavailable, the raw
-> transcript is inserted with a hint.
+> cleaned by Apple's Foundation Models with the app's cleanup prompt, the default. The audio is written to the App Group as
+> it comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A take
+> that a closed keyboard ended is inserted by the next keyboard if that comes within 30 s of the take's end; later it goes
+> to Recent, and after 24 h it stays there as a kept recording. With "Open the app" picked (Settings > Cleanup > "With the
+> app closed"), the keyboard saves the raw transcript and opens the app for a take the person just ended with Done (or the
+> 5 minute limit), and the app cleans it with Text Edit; other takes are cleaned in the keyboard. With the person's own
+> cleanup server set, Polished opens the app for the whole dictation, whatever that setting. A live session still records
+> and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25, without the microphone
+> permission, or when there is too little memory. If cleanup fails or is unavailable, the raw transcript is inserted with
+> a hint.
 
 The speed target (Polished adds at most ~2 s) holds for a warm Apple model at 1.3–1.6 s a sentence; a first call
 is over it, unless warmed early.
@@ -148,7 +155,7 @@ is over it, unless warmed early.
 
 ## Build tasks
 
-Built: F38 recording (with the spec lines above), F39 Ribbon 1 in the keyboard, F40 cleanup with Apple's model. Queued:
-F41, a setting to open the app for Text Edit instead. R4a1, the wider speech comparison, is done: see Speech to text inside the keyboard. Copy from Hex with its MIT header and a `NOTICE` line: `KeyboardWebCapture.swift`,
+Built: F38 recording (with the spec lines above), F39 Ribbon 1 in the keyboard, F40 cleanup with Apple's model, F41 the
+setting "With the app closed" to open the app for Text Edit instead (built; not yet run on the iPhone). R4a1, the wider speech comparison, is done: see Speech to text inside the keyboard. Copy from Hex with its MIT header and a `NOTICE` line: `KeyboardWebCapture.swift`,
 `KeyboardLocalDictation.swift` (parts), `KeyboardInterruptedRecording.swift`, `KeyboardParakeetKillGuard.swift`,
 `KeyboardParakeetSettings.swift`; upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` for the model call.

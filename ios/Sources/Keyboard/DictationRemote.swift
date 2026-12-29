@@ -107,12 +107,12 @@ final class DictationRemote {
       }
       if waited > Self.answerWait, !hasOpenedApp { return open(for: id) }
     }
+    catchUp()
+    // Still no word from the app about the transcript it was given.
     if let id = handedOver {
       let waited = now().timeIntervalSince(startedAt)
-      if waited > Self.startWait { return takeBack(id) }
-      if waited > Self.answerWait, !hasOpenedApp { return open(for: id, .cleanUp) }
+      if waited > Self.startWait { takeBack(id) } else if waited > Self.answerWait, !hasOpenedApp { open(for: id, .cleanUp) }
     }
-    catchUp()
   }
 
   var isAppAlive: Bool { SessionHeartbeat.route(in: defaults, now: now()) == .notifyApp }
@@ -213,8 +213,9 @@ final class DictationRemote {
     guard isVisible, handedOver == id else { return }
     send(StopDictation(dictation: id))
     handedOver = nil
-    deliver(results.toRedeliver(appIsAlive: false, now: now()))
+    let hasInserted = deliver(results.toRedeliver(appIsAlive: false, now: now()))
     phase = .resting
+    if !hasInserted { onHint?("Your text is in Recent in OpenWhispr Local.") }
   }
 
   private func open(for id: UUID, _ purpose: SessionLink.Purpose = .dictate) {
@@ -286,6 +287,11 @@ final class DictationRemote {
     let error = received.message
     guard isVisible, isRecent(received.sentAt) else { return }
     if let id = error.dictation, let running = phase.dictation, id != running { return }
+    if let id = handedOver {
+      // The app could not take it: the words are here all the same.
+      forgetError()
+      return takeBack(id)
+    }
     // The next keyboard must not say it again, unless this one went away before anyone could read it.
     // iOS can open the keyboard twice in a row, so a microphone that is not allowed is said until the person acts on it.
     if !isLeaving, error.code != .microphoneDenied { forgetError() }

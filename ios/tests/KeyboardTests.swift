@@ -405,6 +405,26 @@ struct KeyboardTests {
         expectEqual(rig.waiting(), 0)
       }
     }
+    await Harness.test("an app that answers with an error: the raw text is inserted") {
+      let rig = Rig()
+      let keyboard = rig.keyboard(), id = UUID()
+      _ = keyboard.handOver(raw, dictation: id, language: "de")
+      try rig.app.send(DictationError(dictation: id, code: .microphoneBusy, message: "Busy"), at: rig.clock)
+      expectEqual(rig.inserted, ["Raw words"])
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.hints, [DictationNote.cleanupFailed.message])
+    }
+    await Harness.test("a keyboard that was paused looks at the app before it gives up on it") {
+      let rig = Rig()
+      let keyboard = rig.keyboard(), id = UUID()
+      _ = keyboard.handOver(raw, dictation: id, language: "de")
+      rig.notifier.isDeaf = true
+      rig.clock += 11
+      try rig.say(.cleaning, id)
+      keyboard.tick()
+      expectEqual(keyboard.phase, .cleaning(id))
+      expectEqual(rig.inserted, [])
+    }
     await Harness.test("a session that has begun meanwhile cleans up in place; one that does not answer is opened") {
       let rig = Rig()
       try rig.say(.ready)

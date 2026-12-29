@@ -124,8 +124,13 @@ returns to their app; the keyboard drives start/stop over the App Group + Darwin
 **Transcription.** Keyboard dictation: Ribbon 1 in the keyboard. In the main app: remote transcription server if set and
 reachable; else Ribbon 1 via FluidAudio (upstream `modules/parakeet-asr/ios/`, `SharedSpeechModels.swift`).
 
-**Cleanup.** Keyboard dictation: Polished is cleaned by Apple's Foundation Models with the app's cleanup prompt; if that
-fails or is unavailable, the raw transcript is inserted with a hint. In the main app: raw mode returns the transcript.
+**Cleanup.** Keyboard dictation: Polished is cleaned by Apple's Foundation Models with the app's cleanup prompt, the default.
+Settings > Cleanup > "With the app closed" has a second choice, "Open the app": the keyboard saves the raw transcript and
+opens the app, which cleans it with Text Edit and hands the text back. The app comes up only for a take the person just
+ended with Done (or the 5 minute limit); other takes are cleaned in the keyboard. Until the person picks, an iPhone
+without Apple Intelligence (or with it off) that has a Text Edit model downloaded uses "Open the app". If the cleanup
+fails or is unavailable, the raw transcript is inserted with a hint; for "Open the app" that includes the app not being
+asked, not opening, or not answering within 10 s. In the main app: raw mode returns the transcript.
 Polished: remote cleanup server if set and reachable; else the local Text Edit model. Keep it loaded and the
 system-prompt prefix prefilled for the session (upstream `prewarmLocalCleanup.ts`). If cleanup fails, return the raw
 transcript and tell the keyboard, which shows a short hint — never lose the dictation. With no text at all (a step ran
@@ -204,13 +209,16 @@ links. The look makes no new network call.
 
 - **Keyboard dictation (Hex-style).** On iOS 26 and later, with the microphone allowed, the keyboard dictates by
   itself with the app closed: a hidden `WKWebView` records, Ribbon 1 transcribes in the keyboard, and Polished is
-  cleaned by Apple's Foundation Models with the app's cleanup prompt. The audio is written to the App Group as it
-  comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A take that
-  a closed keyboard ended is inserted by the next keyboard if that comes within 30 s of the take's end; later it goes to
-  Recent, and after 24 h it stays there as a kept recording. With the person's own cleanup server set, Polished opens
-  the app. A live session still records and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25,
-  without the microphone permission, or when there is too little memory. If cleanup fails or is unavailable, the raw
-  transcript is inserted with a hint. A session starts when the keyboard opens the app, the orange mic indicator
+  cleaned by Apple's Foundation Models with the app's cleanup prompt, the default. The audio is written to the App Group as
+  it comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A take
+  that a closed keyboard ended is inserted by the next keyboard if that comes within 30 s of the take's end; later it goes
+  to Recent, and after 24 h it stays there as a kept recording. With "Open the app" picked (Settings > Cleanup > "With the
+  app closed"), the keyboard saves the raw transcript and opens the app for a take the person just ended with Done (or the
+  5 minute limit), and the app cleans it with Text Edit; other takes are cleaned in the keyboard. With the person's own
+  cleanup server set, Polished opens the app for the whole dictation, whatever that setting. A live session still records
+  and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25, without the microphone
+  permission, or when there is too little memory. If cleanup fails or is unavailable, the raw transcript is inserted with
+  a hint. A session starts when the keyboard opens the app, the orange mic indicator
   shows, and it ends after an idle timeout (setting, default 5 min) or from the app.
 - **Cleanup model, chosen per device.** Text Edit 2B (the desktop's) is recommended on phones with ≥ 7.2 GiB RAM,
   the same threshold upstream uses; below that, **Text Edit 0.8B Q8** (`localCleanupCatalog.ts` URL) is recommended.

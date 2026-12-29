@@ -224,9 +224,10 @@ Other apps signed with the same profile can have the same group, so these rules 
   the app bundle in place of its microphone. Open the app once with it: the name is the App Group key
   `owl.test.keyboardInput`, read by `TestInput`, and it lasts until the next `-testReset` or an empty NAME.
   `ios/README.md`, "Recording in the keyboard".
-- `-testKeyboardCleanup fails` (a launch argument, test builds only) makes each cleanup in the dictation keyboard fail,
-  to see the raw text and the hint. It lasts until the next `-testReset`, or until the app is opened with another word
-  in place of `fails`.
+- `-testKeyboardCleanup fails` or `missing` (a launch argument, test builds only). `fails` makes each cleanup in the
+  dictation keyboard fail, to see the raw text and the hint. `missing` acts as an iPhone without Apple Intelligence: until
+  the person picks, and with a Text Edit model downloaded, Polished opens the app (`PolishedCleanup.standard`). It lasts
+  until the next `-testReset`, or until the app is opened with another word in place of these.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
