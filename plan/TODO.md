@@ -1,7 +1,6 @@
 # TODO — open tasks, in order
 
 ### Next
-- [ ] **F24** UX/UI polish pass over the whole app and keyboard, before the finished-app check (the person asked for UX/UI skills to make the app better). Look for a well-regarded iOS/SwiftUI design skill with the find-skills skill; read it before use, keep it in the scratchpad as reference only (install nothing globally, run none of its scripts, commit none of it), and if none is good use Apple's Human Interface Guidelines. Take screenshots of every screen and keyboard state in the simulator (light, dark, largest Dynamic Type, small and large iPhone) and on the iPhone 15 Pro with tools/device-test.sh. List the problems worst first: first-run clarity, hierarchy, spacing, touch targets of at least 44 pt (keyboard keys may follow the system keyboard), contrast, VoiceOver labels, empty/loading/error states, wording, motion and Reduce Motion. Fix them with native SwiftUI components; keep the Hex-style keyboard of the spec and add no features. Check: before/after screenshots and the problem list in the journal, every listed problem fixed or its reason given, tools/check.sh passes. | files: ios/Sources/App/**, ios/Sources/Keyboard/** | after: F2, F3, F4, F5, F6, F8, F13, F14, F15, F16, F18, F20, F23, F26, F28, F29, F32, F33 — reopened: F2, F3, F4, F5, F6, F8, F13, F14, F15, F16, F18, F20, F23, F26, F28, F29, F32, F33, F34, F35, F37 landed
 
 ### Follow-ups
 
