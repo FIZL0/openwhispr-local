@@ -16,13 +16,8 @@ enum ModelFiles {
 
   static func cleanup(_ model: CleanupModel) -> URL { folder.appendingPathComponent(model.fileName) }
 
-  /// The cleanup models that are here whole. A download is moved here only once it is checked, so its size will do.
-  static func downloadedCleanupModels() -> Set<CleanupModel> {
-    Set(CleanupModel.allCases.filter { model in
-      let attributes = try? FileManager.default.attributesOfItem(atPath: cleanup(model).path)
-      return (attributes?[.size] as? NSNumber)?.int64Value == model.sizeBytes
-    })
-  }
+  /// The cleanup models that are here whole.
+  static func downloadedCleanupModels() -> Set<CleanupModel> { CleanupModel.downloaded(in: folder) }
 
   /// Ribbon 1's unpacked Core ML files.
   static var ribbon: URL { folder.appendingPathComponent("openwhispr-ribbon-1", isDirectory: true) }

@@ -129,6 +129,13 @@ final class Rig {
     try! channel.send(StartDictation(dictation: id, language: "en", mode: mode), at: clock)
     return id
   }
+  /// As the keyboard hands over what it heard itself.
+  @discardableResult
+  func handOver(_ heard: String) -> UUID {
+    let id = UUID()
+    try! channel.send(StartDictation(dictation: id, language: "en", mode: .polished, heard: heard), at: clock)
+    return id
+  }
   func stop(_ id: UUID) { try! channel.send(StopDictation(dictation: id), at: clock) }
   func cancel(_ id: UUID) { try! channel.send(StopDictation(dictation: id, isCancelled: true), at: clock) }
 
@@ -177,6 +184,76 @@ struct SessionControllerTests {
       await rig.session.open()
       expectEqual(rig.session.phase, .ready)
       expectEqual(rig.capture.begun, 0)
+    }
+
+    await Harness.test("a transcript of the keyboard's own is cleaned up with the microphone off, then the session is off") {
+      let rig = Rig()
+      let id = rig.handOver("um hello there my friend")
+      let found = await rig.session.openForCleanup()
+      expect(found)
+      expect(rig.isAlive, "a heartbeat, or the keyboard would insert the raw text")
+      await rig.wait(for: .off)
+      expectEqual(rig.states, [.cleaning, .off])
+      expectEqual(rig.capture.opens, 0)
+      expectEqual(rig.speech.calls, 0)
+      expectEqual(rig.texts.map(\.dictation), [id])
+      expectEqual(rig.texts.map(\.text), ["Hello there, my friend."])
+      expectEqual(rig.texts.map(\.raw), ["um hello there my friend"])
+      expectEqual(KeyboardOutcomeNote.about(id, in: rig.defaults)?.notes, [])
+      expectEqual(rig.timings.count, 1)
+      expectEqual(rig.awake, 0)
+      expect(!rig.isAlive)
+      let again = await rig.session.openForCleanup()
+      expect(!again, "each is cleaned up once")
+      rig.start()
+      await rig.session.open()
+      expectEqual(rig.session.phase, .recording)
+    }
+
+    await Harness.test("a handed over transcript whose cleanup fails comes back raw, with a note") {
+      let rig = Rig()
+      rig.cleaner.reply = nil
+      rig.handOver("hello there my friend")
+      _ = await rig.session.openForCleanup()
+      await rig.wait(for: .off)
+      expectEqual(rig.texts.map(\.text), ["hello there my friend"])
+      expectEqual(rig.texts.map(\.notes), [[.cleanupFailed]])
+    }
+
+    await Harness.test("a live session cleans it up too, and goes on") {
+      let rig = Rig()
+      await rig.session.open()
+      rig.handOver("hello there my friend")
+      expectEqual(rig.session.phase, .cleaning)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.text), ["Hello there, my friend."])
+      expectEqual(rig.capture.begun, 0)
+      expect(rig.capture.isOpen)
+    }
+
+    await Harness.test("a link for a cleanup with nothing to clean up, or one taken back, does nothing") {
+      for isStopped in [false, true] {
+        let rig = Rig()
+        if isStopped { rig.stop(rig.handOver("hello")) }
+        let found = await rig.session.openForCleanup()
+        expect(!found)
+        expectEqual(rig.session.phase, .off)
+        expectEqual(rig.capture.opens, 0)
+        expectEqual(rig.texts, [])
+      }
+    }
+
+    await Harness.test("a cancel of a handed over transcript leaves its words in Recent") {
+      let rig = Rig()
+      let id = rig.handOver("hello there my friend")
+      rig.cleaner.before = { try? await Task.sleep(nanoseconds: 200_000_000) }
+      _ = await rig.session.openForCleanup()
+      rig.cancel(id)
+      expectEqual(rig.session.phase, .off)
+      try await Task.sleep(nanoseconds: 300_000_000)
+      expectEqual(rig.texts, [])
+      expectEqual(rig.results.recent(now: rig.clock).map(\.raw), ["hello there my friend"])
+      expectEqual(rig.awake, 0)
     }
 
     await Harness.test("an old start message starts nothing") {
@@ -966,6 +1043,13 @@ struct SessionControllerTests {
       expect(SessionLink.matches(link))
       expectEqual(SessionLink.app(in: link), "com.apple.mobilenotes")
       expectEqual(SessionLink.url(from: nil), SessionLink.url)
+      expectEqual(SessionLink.purpose(of: link), .dictate)
+      for app in [nil, "com.apple.mobilenotes"] {
+        let link = SessionLink.url(from: app, for: .cleanUp)
+        expect(SessionLink.matches(link))
+        expectEqual(SessionLink.purpose(of: link), .cleanUp)
+        expectEqual(SessionLink.app(in: link), app)
+      }
       expectEqual(SessionLink.app(in: SessionLink.url), nil)
     }
 

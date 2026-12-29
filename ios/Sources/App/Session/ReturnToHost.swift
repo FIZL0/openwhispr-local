@@ -1,7 +1,7 @@
 import UIKit
 
 /// Sends the person back to the app they were dictating in, after the dictation keyboard opened this one to turn the
-/// microphone on. When it can't, `SwipeBackView` tells them how to go back themselves.
+/// microphone on, or to have a text cleaned up. When it can't, `SwipeBackView` tells them how to go back themselves.
 @MainActor
 final class ReturnToHost: ObservableObject {
   static let shared = ReturnToHost()
@@ -9,9 +9,13 @@ final class ReturnToHost: ObservableObject {
   enum Screen: Equatable {
     /// The microphone is being turned on.
     case starting
+    /// A text the keyboard heard itself is being cleaned up.
+    case cleaning
     case returning(HostApp?)
     /// The person goes back themselves; the app gets a button when it is known.
     case swipeBack(HostApp?)
+    /// The same, once a text is cleaned up.
+    case textReady(HostApp?)
     /// Nothing is recording, so there is nothing to go back for yet.
     case failed(String)
   }
@@ -26,6 +30,7 @@ final class ReturnToHost: ObservableObject {
   /// nil when the keyboard did not open the app.
   @Published private(set) var screen: Screen?
 
+  private var purpose = SessionLink.Purpose.dictate
   private var linkAt = Date.distantPast
   private var keyboardApp: String?
   private var activeSince: Date?
@@ -43,15 +48,24 @@ final class ReturnToHost: ObservableObject {
   }
 
   /// The keyboard's link opened the app. `app` is the bundle ID of the app the keyboard is in, when it could tell.
-  func linkOpened(from app: String?, sessionIsOn: Bool) {
+  func linkOpened(from app: String?, for purpose: SessionLink.Purpose, sessionIsOn: Bool) {
     // The keyboard was used in this app itself, which was on screen already.
     if let activeSince, Date().timeIntervalSince(activeSince) > 1 { return }
     close()
     linkAt = Date()
     keyboardApp = app
-    screen = .starting
+    self.purpose = purpose
+    screen = purpose == .cleanUp ? .cleaning : .starting
     if sessionIsOn { self.sessionIsOn() }
   }
+
+  /// The text is where the keyboard finds it when it is back.
+  func textIsReady() {
+    guard screen == .cleaning, trip == nil else { return }
+    trip = Task { await goBack() }
+  }
+
+  func nothingToCleanUp() { if screen == .cleaning { close() } }
 
   /// The microphone is on, and stays on when the app leaves the screen.
   func sessionIsOn() {
@@ -81,11 +95,11 @@ final class ReturnToHost: ObservableObject {
   private func goBack() async {
     let isAutomatic = AppSettings.shared.returnsToHost
     guard !Task.isCancelled else { return }
-    screen = isAutomatic ? .returning(nil) : .swipeBack(nil)
+    screen = isAutomatic ? .returning(nil) : wayBack(to: nil)
     let host = await findHost()
     guard !Task.isCancelled else { return }
     guard isAutomatic, let host else {
-      screen = .swipeBack(host)
+      screen = wayBack(to: host)
       return
     }
     // iOS can refuse to open another app while this one is still coming up.
@@ -121,8 +135,10 @@ final class ReturnToHost: ObservableObject {
     await wait(Self.openWait) { didOpen != nil }
     AppLog.shared.add("return: \(host.name) " + (didOpen.map { $0 ? "opened" : "refused" } ?? "not answered"))
     guard !Task.isCancelled, didOpen != true else { return }
-    screen = .swipeBack(host)
+    screen = wayBack(to: host)
   }
+
+  private func wayBack(to host: HostApp?) -> Screen { purpose == .cleanUp ? .textReady(host) : .swipeBack(host) }
 
   private func wait(_ seconds: TimeInterval, until isDone: () -> Bool) async {
     let end = Date().addingTimeInterval(seconds)

@@ -1,7 +1,8 @@
 import Foundation
 
 /// The dictation keyboard's side of a dictation: it asks the app to start and stop, follows what the app says, and hands
-/// over the text to insert. The app does the recording and the rest.
+/// over the text to insert. The app does the recording and the rest, or only the cleanup of what the keyboard heard itself
+/// (`handOver`).
 ///
 /// iOS makes a new keyboard after every trip to the app, so which dictation is running comes from the app's own
 /// `SessionState`, never from memory alone. It holds no UIKit, so ios/tests/KeyboardTests.swift runs it on Linux.
@@ -33,7 +34,10 @@ final class DictationRemote {
   private static let maxInserted = 20
 
   private(set) var phase = Phase.resting {
-    didSet { if phase != oldValue { onChange?() } }
+    didSet {
+      if phase == .resting { handedOver = nil }
+      if phase != oldValue { onChange?() }
+    }
   }
   /// The newest levels of the running recording, oldest first.
   private(set) var levels: [Float] = [] {
@@ -49,7 +53,7 @@ final class DictationRemote {
   /// Puts the texts of these in the field, in this order.
   var insert: (([PendingResult]) -> Void)?
   /// Opens the app at `SessionLink.url`, then says whether iOS did.
-  var openApp: ((@escaping (Bool) -> Void) -> Void)?
+  var openApp: ((SessionLink.Purpose, @escaping (Bool) -> Void) -> Void)?
   var now: () -> Date = Date.init
 
   private let channel: IPCChannel
@@ -63,6 +67,8 @@ final class DictationRemote {
   private var hasOpenedApp = false
   /// The app is being opened over this keyboard, so the person no longer reads what it says.
   private var isLeaving = false
+  /// The transcript the app was given to clean up, until it says that it is at it.
+  private var handedOver: UUID?
   /// Asked to stop: a late "recording" about it no longer counts.
   private var stopped: UUID?
 
@@ -101,6 +107,11 @@ final class DictationRemote {
       }
       if waited > Self.answerWait, !hasOpenedApp { return open(for: id) }
     }
+    if let id = handedOver {
+      let waited = now().timeIntervalSince(startedAt)
+      if waited > Self.startWait { return takeBack(id) }
+      if waited > Self.answerWait, !hasOpenedApp { return open(for: id, .cleanUp) }
+    }
     catchUp()
   }
 
@@ -110,8 +121,9 @@ final class DictationRemote {
   private func catchUp() {
     let isAlive = isAppAlive
     if isAlive, let state = channel.latest(SessionState.self) { follow(state.message) }
-    let hasInserted = deliver(results.toRedeliver(appIsAlive: isAlive, now: now()))
-    if isAlive || phase == .resting { return }
+    // An app that is still being opened counts as alive: the raw text must not come before its answer.
+    let hasInserted = deliver(results.toRedeliver(appIsAlive: isAlive || handedOver != nil, now: now()))
+    if isAlive || handedOver != nil || phase == .resting { return }
     if case .starting = phase { return }
     phase = .resting
     if !hasInserted { onHint?("OpenWhispr Local was closed. Tap Dictate to start again.") }
@@ -175,11 +187,42 @@ final class DictationRemote {
     if !isAlive { open(for: id) }
   }
 
-  private func open(for id: UUID) {
+  /// The keyboard recorded and transcribed this one itself; the app cleans it up, and is opened for that when no session
+  /// is live. False when the app can't be asked: then nothing is left behind.
+  func handOver(_ outcome: DictationOutcome, dictation id: UUID, language: String) -> Bool {
+    guard phase == .resting else { return false }
+    forgetError()
+    let isAlive = isAppAlive
+    // First: from here on the words are there, whatever becomes of the app and this keyboard.
+    do { try results.saveRaw(outcome.raw, text: outcome.text, dictation: id, now: now()) } catch { return false }
+    guard send(StartDictation(dictation: id, language: language, mode: .polished, heard: outcome.raw)) else {
+      try? results.confirm(id)
+      return false
+    }
+    startedAt = now()
+    hasOpenedApp = false
+    isLeaving = false
+    handedOver = id
+    phase = .cleaning(id)
+    if !isAlive { open(for: id, .cleanUp) }
+    return true
+  }
+
+  /// The app did not come: the raw text is inserted.
+  private func takeBack(_ id: UUID) {
+    guard isVisible, handedOver == id else { return }
+    send(StopDictation(dictation: id))
+    handedOver = nil
+    deliver(results.toRedeliver(appIsAlive: false, now: now()))
+    phase = .resting
+  }
+
+  private func open(for id: UUID, _ purpose: SessionLink.Purpose = .dictate) {
     hasOpenedApp = true
     isLeaving = true
-    openApp? { [weak self] didOpen in
+    openApp?(purpose) { [weak self] didOpen in
       if !didOpen { self?.isLeaving = false }
+      if !didOpen, purpose == .cleanUp { self?.takeBack(id) }
       guard let self, !didOpen, self.phase == .starting(id) else { return }
       // Taken back: the app must not record when the person opens it by hand.
       self.send(StopDictation(dictation: id))
@@ -203,6 +246,11 @@ final class DictationRemote {
 
   private func follow(_ state: SessionState) {
     guard isVisible else { return }
+    if let id = handedOver {
+      // What it said before it had this one.
+      guard state.dictation == id else { return }
+      handedOver = nil
+    }
     let isStarting: Bool
     if case .starting = phase { isStarting = true } else { isStarting = false }
     guard let id = state.dictation, state.phase != .off, state.phase != .ready else {

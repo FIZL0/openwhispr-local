@@ -34,9 +34,10 @@ struct PendingResultStore: Sendable {
   let directory: URL
 
   /// The transcript is there and cleanup starts: from here on the dictation outlives the app.
-  func saveRaw(_ raw: String, dictation: UUID, now: Date = Date()) throws {
+  /// `text`: what to insert when nothing better comes, if that is not `raw`.
+  func saveRaw(_ raw: String, text: String? = nil, dictation: UUID, now: Date = Date()) throws {
     try save(PendingResult(
-      dictation: dictation, text: raw, raw: raw, notes: [.cleanupFailed], isCleaning: true, savedAt: now))
+      dictation: dictation, text: text ?? raw, raw: raw, notes: [.cleanupFailed], isCleaning: true, savedAt: now))
   }
 
   /// Saves the result, then tells the keyboard. A result that cannot be saved is sent all the same; false says so.

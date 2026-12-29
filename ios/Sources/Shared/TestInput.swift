@@ -57,10 +57,13 @@ enum TestInput {
   }
   private static let keyboardInputKey = AppGroup.keyPrefix + "test.keyboardInput"
   /// `-testKeyboardCleanup fails` (test builds only): each cleanup in the dictation keyboard fails, until the next
-  /// `-testReset` or another word.
+  /// `-testReset` or another word. With `missing` it is as on an iPhone without Apple Intelligence.
   private static let keyboardCleanupKey = AppGroup.keyPrefix + "test.keyboardCleanup"
   static var keyboardCleanupFails: Bool {
     isTestBuild && AppGroup.defaults?.string(forKey: keyboardCleanupKey) == "fails"
+  }
+  static var keyboardCleanupIsMissing: Bool {
+    isTestBuild && AppGroup.defaults?.string(forKey: keyboardCleanupKey) == "missing"
   }
   /// For the keyboard, whose bundle is in the app's: App.app/PlugIns/X.appex.
   static var keyboardWav: URL? {

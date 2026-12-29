@@ -28,7 +28,7 @@ struct SwipeBackView: View {
         VStack(spacing: 10) {
           // Below the largest texts there is no room left for what they are about: they scroll with it then.
           if !dynamicTypeSize.isAccessibilitySize { buttons }
-          if case .swipeBack = screen, !hasHomeButton { swipe }
+          if screen.isWayBack, !hasHomeButton { swipe }
         }
         .padding(.top, 8)
         .padding(.bottom, 12)
@@ -52,8 +52,9 @@ struct SwipeBackView: View {
     VStack(spacing: 10) {
       Group {
         switch screen {
-        case .starting, .returning: ProgressView().controlSize(.large).tint(AppColors.textMuted)
+        case .starting, .cleaning, .returning: ProgressView().controlSize(.large).tint(AppColors.textMuted)
         case .swipeBack: Image(systemName: "mic.fill").foregroundStyle(AppColors.microphone)
+        case .textReady: Image(systemName: "checkmark.circle.fill").foregroundStyle(AppColors.done)
         case .failed: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(AppColors.recording)
         }
       }
@@ -69,16 +70,18 @@ struct SwipeBackView: View {
   private var title: String {
     switch screen {
     case .starting: return "Turning the microphone on…"
+    case .cleaning: return "Cleaning up your text…"
     case .returning(let host): return host.map { "Going back to \($0.name)…" } ?? "Going back…"
     case .swipeBack: return "The microphone is on"
+    case .textReady: return "Your text is ready"
     case .failed: return "Dictation did not start"
     }
   }
 
   private func text(hasHomeButton: Bool) -> String? {
     switch screen {
-    case .starting, .returning: return nil
-    case .swipeBack:
+    case .starting, .cleaning, .returning: return nil
+    case .swipeBack, .textReady:
       return hasHomeButton
         ? "Tap the name of your app at the top left of the screen to go back to it."
         : "Swipe right along the bottom edge of the screen to go back to your app."
@@ -89,8 +92,8 @@ struct SwipeBackView: View {
   @ViewBuilder
   private var buttons: some View {
     switch screen {
-    case .starting, .returning: EmptyView()
-    case .swipeBack(let host):
+    case .starting, .cleaning, .returning: EmptyView()
+    case .swipeBack(let host), .textReady(let host):
       if let host { SetupPrimaryButton(title: "Back to \(host.name)") { ReturnToHost.shared.open(host) } }
       SetupQuietButton(title: "Stay in OpenWhispr Local") { ReturnToHost.shared.close() }
     case .failed: SetupPrimaryButton(title: "Continue in OpenWhispr Local") { ReturnToHost.shared.close() }
@@ -112,6 +115,15 @@ struct SwipeBackView: View {
     }
     .frame(height: 44)
     .accessibilityHidden(true)
+  }
+}
+
+private extension ReturnToHost.Screen {
+  var isWayBack: Bool {
+    switch self {
+    case .swipeBack, .textReady: return true
+    case .starting, .cleaning, .returning, .failed: return false
+    }
   }
 }
 

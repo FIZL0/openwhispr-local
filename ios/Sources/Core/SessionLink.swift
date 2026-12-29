@@ -8,16 +8,25 @@ import Foundation
 enum SessionLink {
   static let url = URL(string: "openwhisprlocal://dictate")!
 
+  enum Purpose { case dictate, cleanUp }
+
   static func matches(_ url: URL) -> Bool {
     url.scheme?.lowercased() == Self.url.scheme && url.host?.lowercased() == Self.url.host
   }
 
   /// The link that also says which app (a bundle ID) the keyboard is in, for the way back.
-  static func url(from app: String?) -> URL {
-    app.map { url.appending(queryItems: [URLQueryItem(name: "from", value: $0)]) } ?? url
+  static func url(from app: String?, for purpose: Purpose = .dictate) -> URL {
+    var items = app.map { [URLQueryItem(name: "from", value: $0)] } ?? []
+    if purpose == .cleanUp { items.append(URLQueryItem(name: "for", value: "cleanup")) }
+    return items.isEmpty ? url : url.appending(queryItems: items)
   }
 
-  static func app(in url: URL) -> String? {
-    URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "from" }?.value
+  /// `.cleanUp`: the keyboard has the words already, so the microphone stays off.
+  static func purpose(of url: URL) -> Purpose { item("for", in: url) == "cleanup" ? .cleanUp : .dictate }
+
+  static func app(in url: URL) -> String? { item("from", in: url) }
+
+  private static func item(_ name: String, in url: URL) -> String? {
+    URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == name }?.value
   }
 }

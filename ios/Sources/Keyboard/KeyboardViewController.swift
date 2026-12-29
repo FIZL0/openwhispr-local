@@ -54,9 +54,9 @@ final class KeyboardViewController: UIInputViewController {
       UIAccessibility.post(notification: .announcement, argument: error.message)
     }
     remote.insert = { [weak self] in self?.insert($0) }
-    remote.openApp = { [weak self] done in
+    remote.openApp = { [weak self] purpose, done in
       guard let self else { return }
-      self.open(SessionLink.url(from: self.hostFinder.host(of: self)), then: done)
+      self.open(SessionLink.url(from: self.hostFinder.host(of: self), for: purpose), then: done)
     }
 
     own.onChange = { [weak self] in self?.followDictation() }
@@ -68,6 +68,8 @@ final class KeyboardViewController: UIInputViewController {
       return self.map { KeyboardWebCapture(host: $0.view) }
     }
     own.insert = { [weak self] in self?.insert([$0]) }
+    own.cleansInApp = { [settings] in settings.polishedCleanup == .inApp }
+    own.handOver = { [weak self] in self?.remote.handOver($1, dictation: $0.dictation, language: $0.language) ?? false }
     own.words = { [settings] in settings.wordList }
     own.onCleaned = { $0.save(in: AppGroup.defaults ?? .standard) }
   }

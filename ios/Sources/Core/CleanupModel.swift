@@ -53,6 +53,14 @@ enum CleanupModel: String, Codable, CaseIterable, Sendable {
     }
   }
 
+  /// The ones that are whole in this folder. A download is moved there only once it is checked, so its size will do.
+  static func downloaded(in folder: URL) -> Set<CleanupModel> {
+    Set(allCases.filter { model in
+      let attributes = try? FileManager.default.attributesOfItem(atPath: folder.appendingPathComponent(model.fileName).path)
+      return (attributes?[.size] as? NSNumber)?.int64Value == model.sizeBytes
+    })
+  }
+
   /// The memory a phone needs for it, in GiB. An 8 GB iPhone reports 7.5 to 7.7, a 12 GB one a little over 11.
   var minMemoryGiB: Double {
     switch self {

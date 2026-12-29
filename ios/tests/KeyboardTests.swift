@@ -9,6 +9,7 @@ struct KeyboardTests {
     await cancelling()
     await trouble()
     await delivery()
+    await handingOver()
     Harness.finish("KeyboardTests")
   }
 
@@ -33,6 +34,7 @@ struct KeyboardTests {
     var hints: [String] = []
     var opened = 0
     var opens = true
+    var purpose: SessionLink.Purpose?
 
     init() {
       defaults = UserDefaults(suiteName: suite)!
@@ -53,7 +55,7 @@ struct KeyboardTests {
       remote.insert = { [unowned self] in inserted += $0.map(\.text) }
       remote.onHint = { [unowned self] in hints.append($0) }
       remote.onError = { [unowned self] in hints.append($0.message) }
-      remote.openApp = { [unowned self] in opened += 1; $0(opens) }
+      remote.openApp = { [unowned self] in opened += 1; purpose = $0; $1(opens) }
       if appears { remote.appear() }
       return remote
     }
@@ -335,6 +337,100 @@ struct KeyboardTests {
       try rig.say(.ready)
       expectEqual(keyboard.phase, .resting)
       expectEqual(rig.hints, [])
+    }
+  }
+
+  static func handingOver() async {
+    let raw = DictationOutcome(text: "Raw words", raw: "um raw words", notes: [])
+    await Harness.test("a transcript of the keyboard's own: the app is opened for it, and its text is inserted once") {
+      let rig = Rig()
+      let before = rig.keyboard(), id = UUID()
+      expect(before.handOver(raw, dictation: id, language: "de"))
+      expectEqual(rig.opened, 1)
+      expectEqual(rig.purpose, .cleanUp)
+      expectEqual(before.phase, .cleaning(id))
+      expectEqual(
+        rig.app.latest(StartDictation.self)?.message,
+        StartDictation(dictation: id, language: "de", mode: .polished, heard: "um raw words"))
+      rig.clock += 1
+      before.tick()  // the app is still coming up
+      expectEqual(rig.inserted, [])
+      before.disappear()
+      try rig.say(.cleaning, id)
+      let after = rig.keyboard()  // the person went back early
+      expectEqual(after.phase, .cleaning(id))
+      expectEqual(rig.inserted, [])
+      try rig.deliver("Clean words.", id)
+      try rig.say(.off)
+      expectEqual(rig.inserted, ["Clean words."])
+      expectEqual(after.phase, .resting)
+      after.disappear()
+      _ = rig.keyboard()
+      expectEqual(rig.inserted, ["Clean words."])
+      expectEqual(rig.hints, [])
+      expectEqual(rig.waiting(), 0)
+    }
+    await Harness.test("the same keyboard or a new one is back after the app is done") {
+      for isSame in [true, false] {
+        let rig = Rig()
+        let before = rig.keyboard(), id = UUID()
+        _ = before.handOver(raw, dictation: id, language: "de")
+        before.disappear()
+        try rig.deliver("Clean words.", id)
+        try rig.app.send(SessionState(phase: .off, dictation: nil), at: rig.clock)
+        SessionHeartbeat.stop(in: rig.defaults)
+        let after = isSame ? before : rig.keyboard(appears: false)
+        after.appear()
+        expectEqual(rig.inserted, ["Clean words."])
+        expectEqual(after.phase, .resting)
+      }
+    }
+    await Harness.test("an app that can't be opened or never answers: the raw text is inserted, once") {
+      for opens in [false, true] {
+        let rig = Rig()
+        rig.opens = opens
+        let keyboard = rig.keyboard(), id = UUID()
+        _ = keyboard.handOver(raw, dictation: id, language: "de")
+        if opens {
+          expectEqual(rig.inserted, [])
+          rig.clock += 11
+          keyboard.tick()
+        }
+        expectEqual(rig.inserted, ["Raw words"])
+        expectEqual(keyboard.phase, .resting)
+        expectEqual(rig.hints, [DictationNote.cleanupFailed.message])
+        expectEqual(rig.app.latest(StopDictation.self)?.message.dictation, id)
+        try rig.deliver("Late.", id)
+        expectEqual(rig.inserted, ["Raw words"])
+        expectEqual(rig.waiting(), 0)
+      }
+    }
+    await Harness.test("a session that has begun meanwhile cleans up in place; one that does not answer is opened") {
+      let rig = Rig()
+      try rig.say(.ready)
+      let keyboard = rig.keyboard(), id = UUID()
+      _ = keyboard.handOver(raw, dictation: id, language: "de")
+      keyboard.tick()  // the app still says ready
+      expectEqual(keyboard.phase, .cleaning(id))
+      expectEqual(rig.opened, 0)
+      rig.clock += 3
+      keyboard.tick()
+      expectEqual(rig.opened, 1)
+      try rig.say(.cleaning, id)
+      try rig.deliver("Clean words.", id)
+      expectEqual(rig.inserted, ["Clean words."])
+      expectEqual(keyboard.phase, .resting)
+    }
+    await Harness.test("a cancel while the app is asked: nothing is inserted, and the words are in Recent") {
+      let rig = Rig()
+      let keyboard = rig.keyboard(), id = UUID()
+      _ = keyboard.handOver(raw, dictation: id, language: "de")
+      keyboard.cancel()
+      expectEqual(keyboard.phase, .resting)
+      rig.clock += 11
+      _ = rig.keyboard()
+      expectEqual(rig.inserted, [])
+      expectEqual(rig.results.recent(now: rig.clock + 60).map(\.text), ["Raw words"])
     }
   }
 

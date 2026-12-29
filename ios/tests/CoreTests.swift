@@ -116,6 +116,7 @@ func pipeline(_ cleaner: FakeCleaner, heard: String? = "um hello there", transpo
 struct CoreTests {
   static func main() async {
     await settings()
+    await polishedCleanup()
     await prompts()
     await chunks()
     await models()
@@ -139,6 +140,7 @@ struct CoreTests {
       expectEqual(s.wordList, [])
       expect(s.returnsToHost)
       expect(!s.cleansWhileTalking)
+      expect(s.pickedPolishedCleanup == nil)
       expect(!s.usesFullKeyboard, "the dictate bar only, until the person turns the full keyboard on")
       expect(s.cleanupModel == nil && s.remoteCleanup == nil && s.remoteTranscription == nil)
       expectEqual(s.cleanupPrompt, CleanupPrompt.upstreamDefault)
@@ -154,6 +156,7 @@ struct CoreTests {
       app.returnsToHost = false
       app.cleansWhileTalking = true
       app.usesFullKeyboard = true
+      app.pickedPolishedCleanup = .inApp
       app.cleanupModel = .textEdit08B
       app.remoteCleanupURL = "desk:1234"
       app.remoteCleanupKey = "secret"
@@ -173,6 +176,10 @@ struct CoreTests {
       expect(!keyboard.returnsToHost)
       expect(keyboard.cleansWhileTalking)
       expect(keyboard.usesFullKeyboard)
+      expectEqual(keyboard.pickedPolishedCleanup, .inApp)
+      expectEqual(defaults.string(forKey: "owl.settings.polishedCleanup"), "inApp")
+      app.pickedPolishedCleanup = .inKeyboard
+      expectEqual(keyboard.pickedPolishedCleanup, .inKeyboard)
     }
     await Harness.test("the cleanup prompt resets to upstream's default") {
       let (defaults, suite) = freshDefaults()
@@ -186,6 +193,28 @@ struct CoreTests {
       expect(s.customCleanupPrompt == nil, "the unedited default is no custom prompt")
       s.cleanupPrompt = "  \n"
       expectEqual(s.cleanupPrompt, CleanupPrompt.upstreamDefault)
+    }
+  }
+
+  static func polishedCleanup() async {
+    await Harness.test("Polished is cleaned up in the keyboard, unless only the app can do it") {
+      expectEqual(PolishedCleanup.standard(hasAppleModel: true, hasTextEdit: true), .inKeyboard)
+      expectEqual(PolishedCleanup.standard(hasAppleModel: true, hasTextEdit: false), .inKeyboard)
+      expectEqual(PolishedCleanup.standard(hasAppleModel: false, hasTextEdit: true), .inApp)
+      expectEqual(PolishedCleanup.standard(hasAppleModel: false, hasTextEdit: false), .inKeyboard)
+    }
+    await Harness.test("a cleanup model counts as downloaded once it is whole") {
+      let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      defer { try? FileManager.default.removeItem(at: folder) }
+      expectEqual(CleanupModel.downloaded(in: folder), [])
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let file = folder.appendingPathComponent(CleanupModel.textEdit08B.fileName)
+      try Data("part".utf8).write(to: file)
+      expectEqual(CleanupModel.downloaded(in: folder), [])
+      let handle = try FileHandle(forWritingTo: file)
+      try handle.truncate(atOffset: UInt64(CleanupModel.textEdit08B.sizeBytes))  // sparse: it takes no space
+      try handle.close()
+      expectEqual(CleanupModel.downloaded(in: folder), [.textEdit08B])
     }
   }
 
@@ -578,6 +607,7 @@ struct CoreTests {
         expectEqual(got, [message])
       }
       try check(StartDictation(dictation: id, language: "de", mode: .polished))
+      try check(StartDictation(dictation: id, language: "de", mode: .polished, heard: "um hello"))
       try check(StopDictation(dictation: id))
       try check(SessionState(phase: .cleaning, dictation: id))
       try check(SessionState(phase: .off, dictation: nil))

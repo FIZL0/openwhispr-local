@@ -160,6 +160,32 @@ final class SessionController {
     await openMicrophone()
   }
 
+  /// The keyboard opened the app to have a transcript cleaned up, for which the microphone stays off. False when there is
+  /// none: any app or page can open the link.
+  func openForCleanup() async -> Bool {
+    // The last session's end would take the cleanup model away again.
+    if let teardown { try? await withDeadline(parts.limits.teardown) { await teardown.value } }
+    for check in 0...DarwinStartRequest.maxRechecks {
+      // The link can come before the message.
+      if check > 0 { try? await Task.sleep(nanoseconds: UInt64(DarwinStartRequest.recheckIntervalMs) * 1_000_000) }
+      _ = takeStart()
+      if phase == .ready {
+        startPending()
+      } else if phase == .off, !opening, let start = pendingStart, isFresh(start), let heard = start.message.heard {
+        pendingStart = nil
+        guard gate.release(
+          currentJobId: start.message.dictation.uuidString, stopRequested: isStopped(start.message.dictation),
+          cancelled: false)
+        else { return false }
+        closesWhenDone = true
+        SessionHeartbeat.beat(in: parts.defaults, now: now())
+        cleanUp(start.message, heard: heard)
+      }
+      if take?.start.heard != nil { return true }
+    }
+    return false
+  }
+
   /// `byItself`: after an interruption, with nobody waiting for it.
   private func openMicrophone(byItself: Bool = false) async {
     guard !opening else { return }
@@ -355,6 +381,7 @@ final class SessionController {
     guard gate.release(
       currentJobId: start.dictation.uuidString, stopRequested: isStopped(start.dictation), cancelled: false)
     else { return }
+    if let heard = start.heard { return cleanUp(start, heard: heard) }
     // Said before the person speaks, not after.
     guard parts.canTranscribe() else { return report(.noSpeechModel, for: start.dictation, Self.noModelMessage) }
     var options = parts.settings.dictationOptions
@@ -400,6 +427,37 @@ final class SessionController {
     guard phase == .recording, let take else { return }
     if let live = take.live { live.hear(parts.capture.sound(from: live.heard)) }
     try? parts.channel.send(AudioLevels(dictation: take.start.dictation, levels: levels), at: now())
+  }
+
+  // MARK: - What the keyboard heard itself
+
+  private func cleanUp(_ start: StartDictation, heard: String) {
+    var options = parts.settings.dictationOptions
+    options.language = start.language
+    options.mode = start.mode
+    let take = Take(start: start, options: options, began: now(), audio: DictationAudio(samples: []), raw: heard)
+    self.take = take
+    let id = start.dictation, clock = StepClock()
+    work = Work(dictation: id, began: now(), release: parts.stayAwake())
+    parts.residency.useBegan()
+    phase = .cleaning
+    tell(.cleaning)
+    let task = Task { [options] in
+      let outcome = await parts.pipeline.cleanUp(heard: heard, options: options)
+      clock.mark(.cleaned)
+      guard isWorking(on: id), let work = self.work else { return }
+      // For the setup's try-it step, before the text is in the field.
+      KeyboardOutcomeNote(dictation: id, mode: start.mode, notes: outcome.notes).save(in: parts.defaults)
+      // When this fails, the raw text the keyboard saved is inserted.
+      try? deliver(
+        outcome, of: take, audio: DictationAudio(samples: []), speechSeconds: 0, usedVoiceModel: false, clock)
+      self.work = nil
+      if parts.residency.useEnded() {
+        try? await withDeadline(parts.limits.teardown) { await self.dropCleanupModel() }
+      }
+      endTake(work)
+    }
+    work?.task = task
   }
 
   // MARK: - One recording
@@ -695,7 +753,8 @@ final class SessionController {
       date: now(), mode: take.options.mode, audioSeconds: audio.duration, speechSeconds: speechSeconds,
       words: outcome.text.split(whereSeparator: \.isWhitespace).count, usedVoiceModel: usedVoiceModel,
       gateSeconds: clock.seconds(.gate), transcribeSeconds: clock.seconds(.transcribed),
-      cleanSeconds: clock.seconds(.cleaned), notes: outcome.notes.map(\.message), live: take.live?.note))
+      cleanSeconds: clock.seconds(.cleaned), notes: outcome.notes.map(\.message),
+      live: take.start.heard == nil ? take.live?.note : "heard by the keyboard"))
   }
 
   private func startedCleaning(_ id: UUID, raw: String) {

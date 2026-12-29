@@ -24,6 +24,8 @@ struct StartDictation: IPCMessage {
   let dictation: UUID
   let language: String
   let mode: DictationMode
+  /// The keyboard has recorded and transcribed it itself: the app only cleans up this transcript, without its microphone.
+  var heard: String?
 }
 
 struct StopDictation: IPCMessage {

@@ -87,8 +87,14 @@ final class DictationSession: ObservableObject {
   @discardableResult
   func open(_ url: URL) -> Bool {
     guard SessionLink.matches(url) else { return false }
-    ReturnToHost.shared.linkOpened(from: SessionLink.app(in: url), sessionIsOn: phase == .ready || phase == .recording)
-    start()
+    let purpose = SessionLink.purpose(of: url)
+    ReturnToHost.shared.linkOpened(
+      from: SessionLink.app(in: url), for: purpose, sessionIsOn: phase == .ready || phase == .recording)
+    guard purpose == .cleanUp else {
+      start()
+      return true
+    }
+    Task { if await !controller.openForCleanup() { ReturnToHost.shared.nothingToCleanUp() } }
     return true
   }
 
@@ -114,8 +120,10 @@ final class DictationSession: ObservableObject {
       }
     }
     guard phase != controller.phase else { return }
+    let wasCleaning = phase == .cleaning
     phase = controller.phase
     AppLog.shared.add("session \(phase.rawValue)")
+    if wasCleaning { ReturnToHost.shared.textIsReady() }
     if phase == .ready || phase == .recording { ReturnToHost.shared.sessionIsOn() }
     if phase == .recording, AppSettings.shared.remoteTranscription == nil {
       // A memory warning may have dropped it since the session opened. While the person speaks there is time.

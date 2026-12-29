@@ -177,14 +177,16 @@ clang "${c_flags[@]}" -c Sources/Shared/availability.c -o "$out/availability.o"
 link=(clang -target "$target" -isysroot "$sdk" -fuse-ld=lld --ld-path="$lld" -L "$sdk/usr/lib/swift"
   -Wl,-rpath,/usr/lib/swift -Wl,-dead_strip -Wl,-adhoc_codesign)
 
-# The app: links FluidAudio (static) and llama.framework (embedded in Frameworks/).
+# The app: links FluidAudio (static) and llama.framework (embedded in Frameworks/). FoundationModels, only to ask whether
+# Apple Intelligence is on (AppleModel.swift), weakly as in the keyboard below.
 mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
 # Hex's colours and motion, and our glyph, which the keyboard has too.
 app_srcs+=(Sources/Keyboard/{AppGlyph,HexTheme}.swift)
 "$swiftc" "${swift_flags[@]}" -swift-version 5 "${fa_cmods[@]}" -I "$fa_out" -F "$llama" \
   -module-name "$name" -c "${app_srcs[@]}" Sources/LiveActivity/*.swift "${shared[@]}" -o "$out/$name.o"
 "${link[@]}" "$out/$name.o" "$out/availability.o" "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" \
-  "$fa_out/MachTaskSelf.o" -F "$llama" -framework llama -lc++ -Wl,-rpath,@executable_path/Frameworks -o "$out/$name"
+  "$fa_out/MachTaskSelf.o" -F "$llama" -framework llama -lc++ -Wl,-rpath,@executable_path/Frameworks \
+  -weak_framework FoundationModels -o "$out/$name"
 
 # The keyboard extension: it records and runs Ribbon 1 itself, so it links FluidAudio and takes the files about Ribbon 1
 # from the app; llama.cpp does not fit in a keyboard.

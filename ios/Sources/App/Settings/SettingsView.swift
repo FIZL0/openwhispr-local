@@ -95,6 +95,15 @@ struct SettingsView: View {
 
       SettingsSectionHeader(title: "Cleanup")
       SettingsCard {
+        // Before iOS 26 every dictation opens the app.
+        if #available(iOS 26.0, *) {
+          SettingsMenuRow(
+            title: "With the app closed",
+            detail: "Apple Intelligence does it in the keyboard. Opening this app keeps more of your words, but you leave your app and go back.",
+            choices: PolishedCleanup.allCases, name: \.settingsName, selection: form.binding(\.polishedCleanup))
+            .accessibilityIdentifier("polishedCleanup")
+          SettingsDivider()
+        }
         link("Cleanup prompt", form.settings.customCleanupPrompt == nil ? "Default" : "Your own") { PromptView() }
         SettingsDivider()
         SettingsMenuRow(
@@ -160,6 +169,10 @@ struct SettingsView: View {
     let minutes = seconds / 60
     return minutes == 1 ? "1 minute" : "\(minutes.formatted()) minutes"
   }
+}
+
+extension PolishedCleanup {
+  fileprivate var settingsName: String { self == .inKeyboard ? "In the keyboard" : "Open the app" }
 }
 
 extension DictationMode {

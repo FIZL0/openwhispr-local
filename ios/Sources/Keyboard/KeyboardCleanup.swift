@@ -100,6 +100,7 @@ final class AppleCleanupModel: KeyboardCleanupModel {
   private let log = TestInput.isTestBuild ? Logger(subsystem: "OpenWhisprLocal", category: "speech") : nil
 
   func problem(language: String) -> DictationNote? {
+    if TestInput.keyboardCleanupIsMissing { return .noAppleIntelligence }
     guard model.isAvailable else {
       log?.notice("Apple's model: \(String(describing: self.model.availability), privacy: .public)")
       return model.availability == .unavailable(.modelNotReady) ? .appleModelNotReady : .noAppleIntelligence

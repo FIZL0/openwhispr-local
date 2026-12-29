@@ -1,6 +1,6 @@
 import Foundation
 
-/// What became of the newest dictation that the keyboard cleaned up without the app. The setup's try-it step reads it:
+/// What became of the newest dictation that the keyboard recorded itself in Polished, cleaned up there or by the app. The setup's try-it step reads it:
 /// the text it sees come in does not say whether it was cleaned up. It never holds the text.
 struct KeyboardOutcomeNote: Codable, Equatable, Sendable {
   let dictation: UUID

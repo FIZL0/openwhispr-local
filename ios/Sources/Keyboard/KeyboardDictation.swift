@@ -103,6 +103,10 @@ final class KeyboardDictation {
   var insert: ((PendingResult) -> Void)?
   /// Hears what became of a take in Polished, before its text goes in the field.
   var onCleaned: ((KeyboardOutcomeNote) -> Void)?
+  /// The person wants Polished text cleaned up by the app (`PolishedCleanup`).
+  var cleansInApp: () -> Bool = { false }
+  /// Gives the app a transcript to clean up, with the raw text to insert if that fails. False when it can't be asked.
+  var handOver: ((KeptRecording, DictationOutcome) -> Bool)?
   /// The word list, for the text pass.
   var words: () -> [String] = { [] }
   var now: () -> Date = Date.init
@@ -202,7 +206,7 @@ final class KeyboardDictation {
     lastSign = now()
     phase = .starting(id)
     capture.start()
-    if mode == .polished { cleaner.warm(language: language) }
+    if mode == .polished, !cleansInApp() { cleaner.warm(language: language) }
   }
 
   /// Before any sound has come it takes the tap back.
@@ -311,7 +315,7 @@ final class KeyboardDictation {
     // It waits for a keyboard until its text is there: this one may be closed or ended before.
     let isKept = take.finish(isWhole: end == .done)
     if isKept, end != .keyboardHid {
-      turnIntoText([Job(recording: take.recording, end: end, inserts: true)])
+      turnIntoText([Job(recording: take.recording, end: end, inserts: true, mayOpenApp: end == .done)])
     } else {
       phase = .resting
     }
@@ -327,6 +331,8 @@ final class KeyboardDictation {
     let end: End
     /// Else its text goes to Recent.
     let inserts: Bool
+    /// The person ended it just now. The app must not come up by itself for what an earlier keyboard left.
+    var mayOpenApp = false
   }
 
   /// One after the other. `hint` is said once all are done.
@@ -346,12 +352,31 @@ final class KeyboardDictation {
         heard = try? await transcriber.text(of: audio, language: job.recording.language)
       }
       guard let self, self.work == mine else { return }
-      let outcome = await self.outcome(of: job.recording, heard: heard)
+      let outcome: DictationOutcome?
+      if job.mayOpenApp, let raw = self.forApp(job.recording, heard: heard) {
+        if self.handOver?(job.recording, raw) == true {
+          // The words are safe with the results by now.
+          self.work = nil
+          try? recordings.delete(id)
+          return self.turnIntoText(Array(jobs.dropFirst()), hint: hint)
+        }
+        outcome = DictationOutcome(text: raw.text, raw: raw.raw, notes: [.cleanupFailed])
+      } else {
+        outcome = await self.outcome(of: job.recording, heard: heard)
+      }
       guard self.work == mine else { return }
       self.work = nil
       let said = self.finish(job, outcome)
       self.turnIntoText(Array(jobs.dropFirst()), hint: said ?? hint)
     }
+  }
+
+  /// The raw text, when the app is to clean it up.
+  private func forApp(_ recording: KeptRecording, heard: String?) -> DictationOutcome? {
+    guard recording.mode == .polished, let heard, cleansInApp() else { return nil }
+    let text = TextPass(language: recording.language, words: words()).apply(heard)
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+    return DictationOutcome(text: text, raw: heard, notes: [])
   }
 
   /// Nil: there is no transcript. In Polished whatever goes wrong with the cleanup leaves the raw text.

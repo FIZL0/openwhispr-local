@@ -10,6 +10,7 @@ struct KeyboardDictationTests {
     await endings()
     await texts()
     await polished()
+    await cleanedInApp()
     Harness.finish("KeyboardDictationTests")
   }
 
@@ -85,6 +86,10 @@ struct KeyboardDictationTests {
     var hints: [String] = []
     var levels: [Float] = []
     var handedOver = 0
+    var cleansInApp = false
+    /// The app takes what it is given to clean up.
+    var takes = true
+    var given: [DictationOutcome] = []
 
     deinit { try? FileManager.default.removeItem(at: folder) }
 
@@ -97,6 +102,8 @@ struct KeyboardDictationTests {
       keyboard.onCannotRecord = { [unowned self] in handedOver += 1 }
       keyboard.insert = { [unowned self] in inserted.append($0) }
       keyboard.words = { ["Hallo"] }
+      keyboard.cleansInApp = { [unowned self] in cleansInApp }
+      keyboard.handOver = { [unowned self] in given.append($1); return takes }
       keyboard.makeCapture = { [unowned self] in
         captures.append(FakeCapture())
         return captures.last!
@@ -447,6 +454,62 @@ struct KeyboardDictationTests {
       expectEqual(rig.inserted.count, 1)
       keyboard.memoryWarning()
       expectEqual(rig.transcriber.log.last, "warning")
+    }
+  }
+
+  static func cleanedInApp() async {
+    @MainActor func stop(_ rig: Rig, _ keyboard: KeyboardDictation) async {
+      keyboard.stop()
+      rig.captures.last!.say(.stopped)
+      await rig.settle(keyboard)
+    }
+    await Harness.test("with 'Open the app' the raw transcript goes to the app, and the keyboard cleans nothing") {
+      let rig = Rig()
+      rig.cleansInApp = true
+      rig.transcriber.hears = "um hello hallo new line there"
+      let keyboard = rig.recording(1, mode: .polished)
+      await stop(rig, keyboard)
+      expectEqual(rig.given, [DictationOutcome(
+        text: TextPass(language: "de", words: ["Hallo"]).apply("um hello hallo new line there"),
+        raw: "um hello hallo new line there", notes: [])])
+      expectEqual(rig.cleaner.log, [])
+      expectEqual(rig.inserted.count, 0)
+      expectEqual(rig.outcomes, [])
+      expectEqual(rig.hints, [])
+      expectEqual(rig.files(), 0)
+    }
+    await Harness.test("an app that can't be asked: the raw text is inserted, with a hint") {
+      let rig = Rig()
+      (rig.cleansInApp, rig.takes) = (true, false)
+      let keyboard = rig.recording(1, mode: .polished)
+      await stop(rig, keyboard)
+      expectEqual(rig.inserted.map(\.raw), ["um hello there"])
+      expectEqual(rig.hints, [DictationNote.cleanupFailed.message])
+      expectEqual(rig.cleaner.log, [])
+      expectEqual(rig.files(), 0)
+    }
+    await Harness.test("the app is not asked for Raw, for silence, or when the keyboard is set to clean up") {
+      for how in 0..<3 {
+        let rig = Rig()
+        rig.cleansInApp = how != 2
+        if how == 1 { rig.transcriber.hears = " " }
+        let keyboard = rig.recording(1, mode: how == 0 ? .raw : .polished)
+        await stop(rig, keyboard)
+        expectEqual(rig.given, [])
+        expectEqual(rig.inserted.count, how == 1 ? 0 : 1)
+      }
+    }
+    await Harness.test("the app does not come up by itself for what an earlier keyboard left, or after a lost microphone") {
+      let rig = Rig()
+      rig.cleansInApp = true
+      rig.recording(1, mode: .polished).disappear()
+      await rig.settle(rig.keyboard())
+      expectEqual(rig.inserted.map(\.text), ["Hello there."])
+      let keyboard = rig.recording(1, mode: .polished)
+      rig.captures.last!.say(.lost("mute"))
+      await rig.settle(keyboard)
+      expectEqual(rig.inserted.map(\.text), ["Hello there.", "Hello there."])
+      expectEqual(rig.given, [])
     }
   }
 

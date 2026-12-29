@@ -173,9 +173,16 @@ actor DictationPipeline {
       return DictationOutcome(text: text, raw: raw, notes: notes)
     }
     onStep(.cleaning(raw: raw))
-    // Text Edit joins lines that are already broken, but breaks them itself where it reads "new line".
-    let cleaned = await clean(pass.apply(raw, readsMarks: false), fallback: text, options: options)
+    let cleaned = await cleanUp(heard: raw, options: options)
     return DictationOutcome(text: cleaned.text, raw: raw, notes: notes + cleaned.notes)
+  }
+
+  /// The text pass and cleanup, for a transcript as it was heard.
+  func cleanUp(heard raw: String, options: DictationOptions) async -> DictationOutcome {
+    let pass = TextPass(language: options.language, words: options.words)
+    // Text Edit joins lines that are already broken, but breaks them itself where it reads "new line".
+    let cleaned = await clean(pass.apply(raw, readsMarks: false), fallback: pass.apply(raw), options: options)
+    return DictationOutcome(text: cleaned.text, raw: raw, notes: cleaned.notes)
   }
 
   /// Ribbon 1, for a limited time. One that hangs is let go, so that it is not in the way of the next dictation.

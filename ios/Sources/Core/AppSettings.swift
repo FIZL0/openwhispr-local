@@ -20,7 +20,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   private enum Key: String {
     case summaryModel, remoteTranscriptionModel
     case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupIdleTimeout, cleanupModel, returnsToHost
-    case cleansWhileTalking, usesFullKeyboard
+    case cleansWhileTalking, usesFullKeyboard, polishedCleanup
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
     var name: String { "owl.settings." + rawValue }
@@ -87,6 +87,12 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   var usesFullKeyboard: Bool {
     get { defaults.bool(forKey: Key.usesFullKeyboard.name) }
     set { set(newValue, .usesFullKeyboard) }
+  }
+
+  /// Where Polished text is cleaned up with the app closed, once the person picked; nil: `PolishedCleanup.standard`.
+  var pickedPolishedCleanup: PolishedCleanup? {
+    get { PolishedCleanup(rawValue: string(.polishedCleanup)) }
+    set { set(newValue?.rawValue, .polishedCleanup) }
   }
 
   /// Whether the app sends the person back to the app they were in, once the keyboard has opened it.

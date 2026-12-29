@@ -11,6 +11,8 @@ enum TripFixture {
 
   private static let screens: [String: ReturnToHost.Screen] = [
     "starting": .starting,
+    "cleaning": .cleaning,
+    "text-ready": .textReady(HostAppCatalog.lookup("com.apple.MobileSMS")),
     "returning": .returning(HostAppCatalog.lookup("com.apple.MobileSMS")),
     "swipe-back": .swipeBack(nil),
     "swipe-back-host": .swipeBack(HostAppCatalog.lookup("com.apple.MobileSMS")),
