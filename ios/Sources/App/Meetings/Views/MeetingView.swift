@@ -92,12 +92,17 @@ struct MeetingView: View {
     SettingsCard {
       VStack(alignment: .leading, spacing: 4) {
         HStack(spacing: 12) {
-          TextField("Title", text: $title)
+          TextField("Title", text: $title, axis: .vertical)
             .font(.title3.weight(.semibold))
             .foregroundStyle(AppColors.text)
             .submitLabel(.done)
             .focused($editsTitle)
-            .onSubmit(saveTitle)
+            // A field that grows takes Return as a new line.
+            .onChange(of: title) {
+              guard title.contains("\n") else { return }
+              title.removeAll { $0 == "\n" }
+              editsTitle = false
+            }
             .onChange(of: editsTitle) { if !editsTitle { saveTitle() } }
             .accessibilityIdentifier("meetingTitle")
           if !editsTitle, !dynamicTypeSize.isAccessibilitySize { pencil }

@@ -130,13 +130,14 @@ private struct RecordingCard: View {
 }
 
 private struct MeetingRow: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let meeting: Meeting
   let step: MeetingFinisher.Step?
 
   var body: some View {
     HStack(spacing: 12) {
       VStack(alignment: .leading, spacing: 3) {
-        Text(meeting.title).font(.body).foregroundStyle(AppColors.text).lineLimit(2)
+        Text(meeting.title).font(.body).foregroundStyle(AppColors.text).lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
         Text(meeting.facts).font(.footnote).monospacedDigit().foregroundStyle(AppColors.textMuted)
         status.padding(.top, 2)
       }

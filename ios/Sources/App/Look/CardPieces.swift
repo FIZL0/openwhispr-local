@@ -60,13 +60,17 @@ struct CardNote: View {
 
 /// Something went wrong, or with an `icon` of its own, waits for the person.
 struct CardProblem: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let text: String
   var icon: String?
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 8) {
-      Image(systemName: icon ?? "exclamationmark.circle.fill")
-        .foregroundStyle(icon == nil ? AppColors.recording : AppColors.textMuted).accessibilityHidden(true)
+      // The largest texts need the width, or words are broken in two.
+      if !dynamicTypeSize.isAccessibilitySize {
+        Image(systemName: icon ?? "exclamationmark.circle.fill")
+          .foregroundStyle(icon == nil ? AppColors.recording : AppColors.textMuted).accessibilityHidden(true)
+      }
       Text(text).foregroundStyle(AppColors.text).fixedSize(horizontal: false, vertical: true)
     }
     .font(.subheadline)
@@ -76,11 +80,12 @@ struct CardProblem: View {
 
 /// Something is being done.
 struct CardProgress: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let text: String
 
   var body: some View {
     HStack(spacing: 8) {
-      ProgressView().controlSize(.small).tint(AppColors.textMuted)
+      if !dynamicTypeSize.isAccessibilitySize { ProgressView().controlSize(.small).tint(AppColors.textMuted) }
       Text(text).font(.subheadline).foregroundStyle(AppColors.textMuted)
     }
     .frame(maxWidth: .infinity, alignment: .leading)

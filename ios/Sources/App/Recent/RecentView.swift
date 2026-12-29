@@ -116,7 +116,7 @@ private struct RecentEntryView: View {
     } buttons: {
       Button(action: copy) { Label(isCopied ? "Copied" : "Copy", systemImage: isCopied ? "checkmark" : "doc.on.doc") }
         .accessibilityIdentifier("copyRecent")
-      Spacer(minLength: 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
       Button(role: .destructive) { asking = true } label: { Label("Delete", systemImage: "trash") }
         .accessibilityIdentifier("deleteRecent")
         // On the button: iOS points the question at the view it is attached to.
@@ -129,18 +129,22 @@ private struct RecentEntryView: View {
   }
 }
 
-/// One dictation or recording: when it was, what there is of it, and its buttons.
+/// One dictation or recording: when it was, what there is of it, and its two buttons.
 struct RecentCard<Content: View, Buttons: View>: View {
   let date: Date
   @ViewBuilder let content: Content
   @ViewBuilder let buttons: Buttons
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     SettingsCard {
       VStack(alignment: .leading, spacing: 10) {
         Text(date.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(AppColors.textMuted)
         content
-        HStack(spacing: 8) { buttons }.buttonStyle(CardSmallButtonStyle()).padding(.top, 2)
+        // The largest texts have no room for both on one line.
+        let layout = dynamicTypeSize.isAccessibilitySize
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 8))
+        layout { buttons }.buttonStyle(CardSmallButtonStyle()).padding(.top, 2)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(16)

@@ -18,12 +18,12 @@ struct KeptRecordingsSection: View {
             .font(.body).monospacedDigit().foregroundStyle(AppColors.text)
         } buttons: {
           if (trying ?? RecentFixture.trying) == recording.dictation {
-            CardProgress(text: "Working…").fixedSize()
+            CardProgress(text: "Working…").frame(minHeight: 32)
           } else {
             Button { tryAgain(recording) } label: { Label("Try again", systemImage: "arrow.clockwise") }
               .accessibilityIdentifier("retryRecording")
+              .frame(maxWidth: .infinity, alignment: .leading)
           }
-          Spacer(minLength: 8)
           Button(role: .destructive) { deleting = recording } label: { Label("Delete", systemImage: "trash") }
             .accessibilityIdentifier("deleteRecording")
         }
