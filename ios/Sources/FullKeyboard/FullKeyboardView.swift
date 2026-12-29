@@ -10,6 +10,7 @@ import UIKit
 final class FullKeyboardView: UIView {
   let engine: FullKeyboardEngine
   let plane: KeyboardKeyPlaneView
+  private let keyElements: KeyElements
   let emoji: FullKeyboardEmoji
   let strip = KeyboardStripView()
   let callout = KeyCalloutView()
@@ -36,6 +37,7 @@ final class FullKeyboardView: UIView {
     emoji = FullKeyboardEmoji(field: DocumentProxyTextTarget { [weak controller] in controller?.textDocumentProxy })
     engine = FullKeyboardEngine(target: emoji.target)
     plane = KeyboardKeyPlaneView(engine: engine)
+    keyElements = KeyElements(plane: plane)
     super.init(frame: .zero)
     backgroundColor = .clear
     for view in [strip, plane, dictateKey, globe, callout, accentCallout] as [UIView] { addSubview(view) }
@@ -178,6 +180,16 @@ final class FullKeyboardView: UIView {
     dictateKey.isAccessibilityElement = !hidden
   }
 
+  /// VoiceOver's order. By place it would go from the first suggestion to the letters and come back for the others: the
+  /// view of the keys lies over the suggestions too.
+  override var accessibilityElements: [Any]? {
+    get {
+      let views: [UIView?] = [strip, dictateKey, emoji.searchField, emoji.results, emoji.panel, plane, globe]
+      return views.compactMap { $0 }.filter { !$0.isHidden && !$0.accessibilityElementsHidden }
+    }
+    set {}
+  }
+
   // MARK: - Size
 
   /// The iPhone Duo. `InputModeListTouch` and `KeyboardPosture` ask for it here.
@@ -265,6 +277,7 @@ final class FullKeyboardView: UIView {
     if let key = layout.key(.globe) { globe.frame = key.hitFrame.offsetBy(dx: 0, dy: lift) }
     layoutEmoji(lift: lift)
     plane.setNeedsDisplay()
+    keyElements.sync()
     updatePopup()
   }
 
@@ -297,6 +310,7 @@ final class FullKeyboardView: UIView {
 
   private func engineChanged() {
     plane.invalidateChanges()
+    keyElements.sync()
     updatePopup()
     refreshStrip()
     if globe.isHidden == showsGlobe || dictateKey.frame != engine.layout.key(.hex)?.hitFrame.offsetBy(dx: 0, dy: lift) {
