@@ -228,6 +228,10 @@ Other apps signed with the same profile can have the same group, so these rules 
   dictation keyboard fail, to see the raw text and the hint. `missing` acts as an iPhone without Apple Intelligence: until
   the person picks, and with a Text Edit model downloaded, Polished opens the app (`PolishedCleanup.standard`). It lasts
   until the next `-testReset`, or until the app is opened with another word in place of these.
+- `-testKeyboardSpeech apple` (a launch argument, test builds only). Ribbon 1 loads 10 minutes later in the dictation
+  keyboard, so Apple's speech recognition gets the takes that end before it (`KeyboardAppleSpeech.swift`). It lasts until
+  the next `-testReset`, or until the app is opened with another word in place of `apple`. Used by
+  `journal/2026-12-29-B13a-apple-speech-while-loading/iphone.sh`.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings

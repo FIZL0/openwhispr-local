@@ -1,0 +1,42 @@
+device-test: waiting: iPhone 15 UI is locked by owl-B14-2196391 (touched 12:12); try again later
+device-test: installing
+installed ios/build/OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/29/26, 12:15:22 PM
+device-test: running journal/2026-12-29-B13a-apple-speech-while-loading/iphone.sh
+device-test: Raw, while there is no Ribbon 1 yet
+device-test: Ribbon 1 and the microphone
+device-test: a take during the first load
+12:17:57.215528714 keyboard picked
+12:18:02.435603541 Done
+12:18:03.404308984 first picture
+12:18:03.844119415 second picture
+device-test: after Done: 'The train leaves at 745 from platform 12.'
+12:18:04.404511479 field read
+device-test: later: 'The train leaves at 745 from platform 12.'
+2026-12-29 12:18:02.551594 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: Apple transcribed 3.9 s in 0.34 s, sure: 0.97, Ribbon 1 loaded: false, memory 101 MB, free 76 MB [OpenWhisprLocal][speech]
+2026-12-29 12:18:08.910556 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: Ribbon 1 loaded in 11.49 s, memory 62 MB, free 115 MB [OpenWhisprLocal][speech]
+device-test: the next take
+device-test: text: 'The train leaves at 745 from platform 12. The train leaves at 7.45 from platform twelve. I talked to Maria about the garden project and it costs 3,000 dollars.'
+2026-12-29 12:18:02.551594 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: Apple transcribed 3.9 s in 0.34 s, sure: 0.97, Ribbon 1 loaded: false, memory 101 MB, free 76 MB [OpenWhisprLocal][speech]
+2026-12-29 12:18:08.910556 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: Ribbon 1 loaded in 11.49 s, memory 62 MB, free 115 MB [OpenWhisprLocal][speech]
+2026-12-29 12:18:40.912465 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: transcribed 11.8 s in 0.39 s, after 0.00 s for the load, memory 105 MB, free 72 MB [OpenWhisprLocal][speech]
+device-test: Apple's transcripts, Ribbon 1 held back
+device-test: Raw: 'The train leaves at 745 from platform 12. I talk to Maria about them. Garden project, and it costs $3000. Um, so I think we should. Ah, meet on Tuesday, no wait, on Wednesday at 3. And, um, please bring the the final report with you.'
+2026-12-29 12:18:08.910556 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: Ribbon 1 loaded in 11.49 s, memory 62 MB, free 115 MB [OpenWhisprLocal][speech]
+2026-12-29 12:18:40.912465 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: transcribed 11.8 s in 0.39 s, after 0.00 s for the load, memory 105 MB, free 72 MB [OpenWhisprLocal][speech]
+2026-12-29 12:19:52.043429 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10409] <NOTICE>: Apple transcribed 29.0 s in 0.43 s, sure: 0.84, Ribbon 1 loaded: false, memory 57 MB, free 120 MB [OpenWhisprLocal][speech]
+device-test: Polished: 'The train leaves at 7:45 from platform 12. I talk to Maria about the garden project, and it costs $3,000. I think we should meet on Tuesday, no, on Wednesday at 3. Please bring the final report with you.'
+2026-12-29 12:18:40.912465 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: transcribed 11.8 s in 0.39 s, after 0.00 s for the load, memory 105 MB, free 72 MB [OpenWhisprLocal][speech]
+2026-12-29 12:19:52.043429 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10409] <NOTICE>: Apple transcribed 29.0 s in 0.43 s, sure: 0.84, Ribbon 1 loaded: false, memory 57 MB, free 120 MB [OpenWhisprLocal][speech]
+2026-12-29 12:21:06.117134 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10409] <NOTICE>: Apple transcribed 28.6 s in 0.44 s, sure: 0.84, Ribbon 1 loaded: false, memory 58 MB, free 119 MB [OpenWhisprLocal][speech]
+2026-12-29 12:21:07.408382 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10409] <NOTICE>: cleaned 233 characters to 203 in 1.28 s, warmed: true [OpenWhisprLocal][speech]
+2026-12-29 12:18:02.551594 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: Apple transcribed 3.9 s in 0.34 s, sure: 0.97, Ribbon 1 loaded: false, memory 101 MB, free 76 MB [OpenWhisprLocal][speech]
+2026-12-29 12:18:08.910556 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: Ribbon 1 loaded in 11.49 s, memory 62 MB, free 115 MB [OpenWhisprLocal][speech]
+2026-12-29 12:18:40.912465 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10398] <NOTICE>: transcribed 11.8 s in 0.39 s, after 0.00 s for the load, memory 105 MB, free 72 MB [OpenWhisprLocal][speech]
+2026-12-29 12:19:52.043429 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10409] <NOTICE>: Apple transcribed 29.0 s in 0.43 s, sure: 0.84, Ribbon 1 loaded: false, memory 57 MB, free 120 MB [OpenWhisprLocal][speech]
+2026-12-29 12:21:06.117134 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10409] <NOTICE>: Apple transcribed 28.6 s in 0.44 s, sure: 0.84, Ribbon 1 loaded: false, memory 58 MB, free 119 MB [OpenWhisprLocal][speech]
+2026-12-29 12:21:07.408382 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[10409] <NOTICE>: cleaned 233 characters to 203 in 1.28 s, warmed: true [OpenWhisprLocal][speech]
+exit 0

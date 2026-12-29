@@ -7,7 +7,8 @@ import Foundation
 import os
 
 /// Ribbon 1 in the dictation keyboard's own process, so that the app can stay closed. It is loaded from the files the app
-/// downloaded, when the keyboard appears, and stays until the process ends or iOS warns about memory.
+/// downloaded, when the keyboard appears, and stays until the process ends or iOS warns about memory. Its first load after
+/// each update takes about 12 s: Apple's speech recognition gets the takes that end before it is done.
 @MainActor
 final class KeyboardTranscriber: TakeTranscriber {
   /// iOS makes a new view controller for each field in one process: the model outlives them.
@@ -18,6 +19,8 @@ final class KeyboardTranscriber: TakeTranscriber {
 
   /// After a memory warning it is not loaded ahead of its use for this long.
   private static let coolDown: TimeInterval = 5 * 60
+  /// Every load but the first is done in 0.4 s, so a take waits this long for one before Apple's speech recognition gets it.
+  private static let shortLoad: TimeInterval = 1
 
   var onChange: (() -> Void)?
 
@@ -27,6 +30,8 @@ final class KeyboardTranscriber: TakeTranscriber {
   private var voice: Task<VadManager?, Never>?
   private var isLoaded = false
   private var isFirstLoad = false
+  /// Whether Apple's speech recognition can stand in for Ribbon 1 while that loads; nil until it is known.
+  private var hasStandIn: Bool?
   /// It did not load, or hung, in this process.
   private var hasFailed = false
   private var isTranscribing = false
@@ -88,9 +93,11 @@ final class KeyboardTranscriber: TakeTranscriber {
     return loading != nil || (Date().timeIntervalSince(warnedAt) >= Self.coolDown && hasRoom)
   }
 
-  var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad }
+  /// The person has to wait for the first load.
+  var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad && hasStandIn == false }
 
   func load() {
+    if loading != nil, !isLoaded { lookForStandIn() }  // the language may have changed
     guard loading == nil, canTranscribe else { return }
     beginLoad()
   }
@@ -101,8 +108,12 @@ final class KeyboardTranscriber: TakeTranscriber {
     isFirstLoad = Self.firstLoad?.isDone == false
     if isOnScreen { loads.begin() }
     let start = Date()
-    let task = Task.detached(priority: .userInitiated) { try await RibbonLoader.manager(from: folder) }
+    let task = Task.detached(priority: .userInitiated) {
+      if TestInput.keyboardRibbonIsSlow { try await Task.sleep(nanoseconds: 600_000_000_000) }
+      return try await RibbonLoader.manager(from: folder)
+    }
     loading = task
+    lookForStandIn()
     onChange?()
     Task {
       let result = await task.result
@@ -126,6 +137,40 @@ final class KeyboardTranscriber: TakeTranscriber {
       onChange?()
     }
     return task
+  }
+
+  // MARK: - Apple's speech recognition, while Ribbon 1 loads
+
+  private func lookForStandIn() {
+    Task {
+      var has = false
+      if #available(iOS 26.0, *) { has = await KeyboardAppleSpeech.locale(for: AppSettings.shared.language) != nil }
+      guard has != hasStandIn else { return }
+      hasStandIn = has
+      onChange?()
+    }
+  }
+
+  /// The words as Apple's speech recognition hears them; nil when Ribbon 1 has to do it.
+  private func standInText(of audio: DictationAudio, language: String) async -> String? {
+    guard #available(iOS 26.0, *), let locale = await KeyboardAppleSpeech.locale(for: language) else { return nil }
+    let start = Date()
+    do {
+      let heard = try await withDeadline(SpeechLimits().voice(for: audio), step: 1) {
+        try await KeyboardAppleSpeech.transcript(of: audio, in: locale)
+      }
+      note(String(
+        format: "Apple transcribed %.1f s in %.2f s, sure: %.2f, Ribbon 1 loaded: ", audio.duration,
+        -start.timeIntervalSinceNow, heard.confidence ?? -1) + "\(isLoaded)")
+      // Whether nobody spoke is for Ribbon 1 and its voice detector to say, and so is speech in another language.
+      if !heard.text.isEmpty, (heard.confidence ?? 1) >= KeyboardAppleSpeech.sureEnough { return heard.text }
+      hasStandIn = false  // so the keyboard says what the person waits for
+      onChange?()
+      return nil
+    } catch {
+      note("no text from Apple: \(error)")
+      return nil
+    }
   }
 
   /// FluidAudio's voice detector, about 1 MB, for the speech gate. Without it the sound level decides.
@@ -154,6 +199,12 @@ final class KeyboardTranscriber: TakeTranscriber {
     defer {
       isTranscribing = false
       if dropsWhenDone { drop() }
+    }
+    if !isLoaded {
+      let load = loading ?? (mayUse && hasRoom ? beginLoad() : nil)
+      var isReady = false
+      if let load, !isFirstLoad { isReady = (try? await withDeadline(Self.shortLoad) { try await load.value }) != nil }
+      if !isReady, let text = await standInText(of: audio, language: language) { return text }
     }
     // Someone waits for it now, so a memory warning from before does not count, only the room there is.
     guard mayUse, loading != nil || hasRoom, let task = loading ?? beginLoad() else { throw Unavailable() }

@@ -104,6 +104,10 @@ Copied and patched code (in this repo, under ios/):
   0b15838). MIT License, Copyright (c) 2026 Christopher Langton. The terms are those of the notice above.
   KeyboardTranscriber.swift beside it follows ios/HEXKeyboard/KeyboardParakeet.swift, rewritten.
   ios/tests/RibbonKillGuardTests.swift takes cases from ios/HEXMobileTests/KeyboardParakeetKillGuardTests.swift.
+- ios/Sources/Keyboard/KeyboardAppleSpeech.swift: the call to Apple's speech recognition follows Hex
+  (https://github.com/anomalyco/hex), ios/HEXKeyboard/KeyboardSpeech.swift (commit 8467933), with changes: it never
+  downloads, and it says how sure Apple is. MIT License, Copyright (c) 2026 Christopher Langton. The terms are those of
+  the notice above.
 - ios/Sources/FullKeyboard/PanelKeyButton.swift and StripMotion.swift: copied from Hex (https://github.com/anomalyco/hex),
   ios/HEXShared/FullKeyboard/HexKeyViews.swift (commit d4d2827), the second with changes. FullKeyboardView.swift beside
   them follows Hex's ios/HEXShared/FullKeyboard/View/FullKeyboardView.swift and FullKeyboardView+Settings.swift (commit
