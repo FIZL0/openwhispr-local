@@ -75,8 +75,9 @@ final class FullKeyboardView: UIView {
       view.setNeedsLayout()
     }
     applyAppearance()
-    controller.requestSupplementaryLexicon { [weak self] lexicon in
-      // The person's text replacements and the names in their contacts, from iOS.
+    // The person's text replacements and the names in their contacts. iOS calls back on a thread of its own: without
+    // @Sendable, Swift takes this for main-thread code and ends the keyboard.
+    controller.requestSupplementaryLexicon { @Sendable [weak self] lexicon in
       nonisolated(unsafe) let lexicon = lexicon
       DispatchQueue.main.async {
         self?.engine.autocorrect.loadLexicon(lexicon)

@@ -46,7 +46,8 @@ address; use_keyboard; take 5 12-off-safari; safari_has comparing
 ! grep -a 'full keyboard loaded' "$out/syslog.log" || fail "the framework was loaded with the setting off"
 
 say "on: typing"
-full on; new; pick_keyboard 'OpenWhispr Local'; sleep 12; shot 20-on
+ours() { wda wait "name == 'fullKeyboardDictate'" 8 || fail "the full keyboard is not there"; }
+full on; new; pick_keyboard 'OpenWhispr Local'; ours; sleep 12; shot 20-on; ours
 type_keys ' teh quick brown fox jumpd over '; sleep 1; shot 21-typed; say "typed: $(note_text | tail -c 60)"
 note_text | grep -q 'quick brown fox jumped over' || fail "autocorrect did not put the word right"
 grep -a 'full keyboard loaded' "$out/syslog.log" || fail "the framework was not loaded"
@@ -57,7 +58,7 @@ before=$(count); for i in 1 2 3; do take 8 "23-on-$i"; done
 type_keys 'and typing again '; sleep 1; shot 24-typed-after
 say "the pickers"
 ui swipe 1090 1647 800 1647 || true; sleep 1; shot 25-pickers
-address; pick_keyboard 'OpenWhispr Local' || true; sleep 2; type_keys 'hello '; shot 26-safari; safari_has ello; take 5 27-on-safari; safari_has comparing
+address; wda wait "name == 'fullKeyboardDictate'" 4 2>/dev/null || pick_keyboard 'OpenWhispr Local'; ours; sleep 2; type_keys 'hello '; shot 26-safari; safari_has ello; take 5 27-on-safari; safari_has comparing
 log_lines 30 >"$out/memory.txt"; cat "$out/memory.txt"
 say "off again"
 full off; new; use_keyboard; shot 30-off-again
