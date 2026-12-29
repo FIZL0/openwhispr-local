@@ -30,6 +30,10 @@ final class KeyboardTranscriber: TakeTranscriber {
   /// It did not load, or hung, in this process.
   private var hasFailed = false
   private var isTranscribing = false
+  /// Ribbon 1 itself is at work on a take, not only waited for.
+  private var isRunning = false
+  /// Only what runs in a keyboard on screen is marked for the kill guard.
+  private var isOnScreen = false
   private var dropsWhenDone = false
   private var warnedAt = Date.distantPast
   /// Only for a test build (docs/device-testing.md). Never the text.
@@ -95,7 +99,7 @@ final class KeyboardTranscriber: TakeTranscriber {
   private func beginLoad() -> Task<AsrManager, Error>? {
     guard let folder = Self.folder else { return nil }
     isFirstLoad = Self.firstLoad?.isDone == false
-    loads.begin()
+    if isOnScreen { loads.begin() }
     let start = Date()
     let task = Task.detached(priority: .userInitiated) { try await RibbonLoader.manager(from: folder) }
     loading = task
@@ -163,9 +167,13 @@ final class KeyboardTranscriber: TakeTranscriber {
         note(String(format: "no room for %.0f s", audio.duration))
         throw Unavailable()
       }
-      runs.begin()
+      isRunning = true
+      if isOnScreen { runs.begin() }
       var worked = false
-      defer { runs.end(worked: worked) }
+      defer {
+        isRunning = false
+        runs.end(worked: worked)
+      }
 
       let detector = await voiceDetector()
       var scores: [Float]?
@@ -222,11 +230,13 @@ final class KeyboardTranscriber: TakeTranscriber {
   }
 
   func appear() {
+    isOnScreen = true
     if loading != nil, !isLoaded { loads.begin() }
-    if isTranscribing { runs.begin() }
+    if isRunning { runs.begin() }
   }
 
   func disappear() {
+    isOnScreen = false
     loads.pause()
     runs.pause()
   }

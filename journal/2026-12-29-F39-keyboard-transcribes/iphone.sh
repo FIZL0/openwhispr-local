@@ -4,6 +4,8 @@
 udid=${IFIZBOX_15_UDID:-00008130-0018450C3661001C}
 heard='Diff means comparing what is net new'
 note_text() { wda text "type == 'XCUIElementTypeTextView'"; }
+count() { note_text | grep -o 'Diff means' | wc -l; }  # Notes opens the same note again: count the texts in it
+grew() { [ "$(count)" -gt "$before" ] || fail "no new text in the field"; }
 speech() { { grep -aE 'OpenWhisprLocal.*speech' "$out/syslog.log" || true; } | tail -"${1:-3}"; }
 wav() { open_app -testKeyboardInput "$1"; sleep 1; wda stop $app; sleep 7; }  # the keyboard's microphone from here on
 raw() { wda seen 'Mode: Raw' 2 2>/dev/null || { wda key 'Mode: Polished'; sleep 1; wda key Raw; sleep 1; }; }
@@ -29,27 +31,26 @@ wda key Dictate; wda seen Discard 5; sleep 3; wda key Done; sleep 0.5; shot 11-w
 sleep 14; shot 12-first; say "first: $(note_text)"; speech 5; in_place
 
 say "a whole take, Ribbon 1 loaded"
-clean_note; wda key Dictate; wda seen Discard 5; sleep 18; wda key Done; sleep 1.5; shot 20-text; in_place
+clean_note; before=$(count); wda key Dictate; wda seen Discard 5; sleep 18; wda key Done; sleep 1.5; shot 20-text; in_place; grew
 text=$(note_text); say "text: $text"; speech
 case $text in *"$heard"*) ;; *) fail "the text is not in the field" ;; esac
 [ -z "$(files)" ] || fail "the recording is still there"
 
 say "Home in the middle, back at once: the text comes"
-clean_note; wda key Dictate; wda seen Discard 5; sleep 6; ui home; sleep 4
-notes; focus; sleep 3; shot 30-back; text=$(note_text); say "text: $text"
-case $text in *"Diff means"*) ;; *) fail "the text of the recording that was cut short is not in the field" ;; esac
+clean_note; before=$(count); wda key Dictate; wda seen Discard 5; sleep 6; ui home; sleep 4
+notes; focus; sleep 1; shot 30-back; sleep 2; grew
 
 say "Home in the middle, back after a minute: the text is in Recent"
-clean_note; wda key Dictate; wda seen Discard 5; sleep 6; ui home; sleep 60
-clean_note; sleep 2; shot 40-late; text=$(note_text); case $text in *"Diff means"*) fail "inserted late: $text" ;; esac
+clean_note; before=$(count); wda key Dictate; wda seen Discard 5; sleep 6; ui home; sleep 60
+notes; focus; sleep 1; shot 40-late; sleep 3; [ "$(count)" = "$before" ] || fail "inserted late"
 [ -z "$(files)" ] || fail "the recording is still there"
 open_app; wda tap "name == 'openRecent'"; sleep 1; shot 41-recent; wda wait "label CONTAINS 'Diff means'" 5
 wda stop $app; sleep 7
 
 say "4.5 minutes"
-wav test-input.wav; clean_note; wda key Dictate; wda seen Discard 5; sleep 275; wda key Done; sleep 12; shot 50-long
-in_place; text=$(note_text); say "long: ${#text} characters"; speech
-[ ${#text} -gt 2000 ] || fail "too little text"
+wav test-input.wav; clean_note; before=$(count); wda key Dictate; wda seen Discard 5; sleep 240; shot 50-long-recording; sleep 25; wda key Done; sleep 12; shot 51-long
+in_place; say "long: $before, then $(count)"; speech
+[ "$(count)" -ge $((before + 14)) ] || fail "too little text"
 
 say "the real microphone"
 wav ''; clean_note; wda key Dictate; wda seen Discard 5; sleep 4; wda key Done; sleep 1.5; shot 60-microphone; in_place; speech
