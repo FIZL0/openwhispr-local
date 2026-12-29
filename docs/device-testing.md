@@ -102,6 +102,15 @@ and use `open_app -testInput test-input.wav` in the `--then` file.
 The lit Lock Screen goes dark after a few seconds, and a tap there only wakes it. So press `ui lock-button`, then tap
 by position at once with `ui tap X Y`.
 
+## VoiceOver on the test iPhone
+
+`journal/2026-12-29-T23-voiceover-on-iphone/voiceover.sh` is a `--then` file that turns VoiceOver on, moves it with its own flicks and double taps, and reads what it speaks from the Caption Panel in screenshots. Its head has the commands and PARTS (`screens keyboard undo full`, and `cancel` with a minute of speech). The models must be on the phone, from a `--keep` run. Its functions, for reuse in a `--then` file: `captions on|off`, `speak`, `quiet`, `twice` (a double tap), `heard NAME SECS`, `during`, `walk` (flicks to the right) and `screen`.
+
+- It always turns VoiceOver and the Caption Panel off, also after a failure, as its exit trap does. Do the same in any file of your own.
+- Send one gesture per `wda` or `ui` call. Several in one call come out garbled.
+- The phone's log hides the spoken text ("<private>"), so the Caption Panel is the source.
+- The Caption Panel scrolls long phrases, so only a part of them is read.
+
 ## An older iOS in the simulator
 
 iOS 18.5 runs in the simulator on the desktop. iOS 17.5 needs extra fixes to start there (T15, see
