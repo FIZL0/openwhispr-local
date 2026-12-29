@@ -79,16 +79,21 @@ Layout:
 
 - `Sources/App`: the app.
 - `Sources/Keyboard`: the dictation keyboard.
-  - `KeyboardViewController.swift`: the keyboard's screen. It has no letter keys: a top row, the strip with the dots and
-    the Dictate button, and a row of keys.
+  - `KeyboardViewController.swift`: the keyboard's controller. It hosts the SwiftUI surface and has no letter keys.
+  - `KeyboardSurface.swift`: the keyboard's screen: the top row, the strip with the dots and the buttons, and the keys.
+    Copied with changes from Hex (MIT, commit 00ff25e). `KeyboardSurface+ViewModel.swift` beside it is its model, after
+    Hex's, over `DictationStateMachine`.
+  - `HexTheme.swift`: Hex's colours and motion, copied from Hex, without its mark or its Live Activity badge.
+  - `HexKeyGesture.swift` and `ReturnKeyStyle.swift`: from Hex's `FullKeyboard/`, unchanged below their headers. The
+    first is the press and hold of Dictate; the second is the return key.
+  - `AppGlyph.swift`: our icon as a one-colour glyph for the top row. It has no Hex logo.
+  - `KeyboardLanguages.swift`: the languages the picker offers, and the recent and removed ones. After the idea of Hex's
+    `DictationLanguageSwitch.swift`, rewritten. It holds no UIKit, so `tests/KeyboardLanguagesTests.swift` runs it on
+    Linux.
   - `DictationRemote.swift`: the keyboard's side of a dictation. It asks the app to start and stop, follows what the
     app says, and hands over the text to insert.
   - `DictationStateMachine.swift`: what the keyboard shows: the state, its words and its buttons. It holds no UIKit,
     so `tests/KeyboardStateTests.swift` runs it on Linux.
-  - `Fading.swift`: how the dictation keyboard changes between states. `Fade` is one short fade (0.2 s) that goes on from
-    what is on screen. `FadingStack` shows one thing at a time and cross-fades to the next. `FadingButton` is a capsule as
-    wide as what it says, and its words, symbol and colour cross-fade. Its owner sets the width, and the widths
-    glide.
   - `InsertionFormatter.swift`: how a dictation joins the text already in the field. It adds a space in front or behind
     when one is needed, and capitals as the field asks for them (sentences, words, all or none). It never makes a
     capital small. An address (URL or email field) gets the text as it is. Undo's raw words go through it too.
@@ -97,8 +102,7 @@ Layout:
     is no Metal compiler on Linux: `build.sh` puts the shader in the keyboard as source, and the phone compiles it with
     `makeLibrary(source:)`. A mistake in the shader shows only on the phone: the test app's log says "shader FAILED"
     and no dots show.
-  - `DictationDots.swift`: the dots in the strip. It maps our states to Hex's phases, tells how much the buttons
-    cover, and logs in test builds.
+  - `DictationDots.swift`: the loudness the dots draw, and their log in test builds.
   - `KeyboardDictation.swift`: the keyboard's own recording. It starts and ends a take and says what became of it. It
     holds no UIKit or WebKit, so `tests/KeyboardDictationTests.swift` runs it on Linux.
   - `KeyboardTake.swift`: the wav of a running recording, written to the App Group as it comes.
@@ -106,11 +110,6 @@ Layout:
     (MIT, commit 0b15838). It only records.
   - `HeardLoudness.swift`: the loudness at any moment, from the app's messages. It holds no UIKit, so
     `tests/HeardLoudnessTests.swift` runs it on Linux.
-  - `KeyboardKey.swift`: the keyboard's greys and the shape of its keys (10 pt corners), and one key of the bottom
-    row. A key can repeat while it is held down.
-  - `LanguageList.swift`: the languages to pick from, over the whole keyboard. iOS keeps a keyboard's menus inside the
-    keyboard, so a menu had room for one or two rows.
-  - `AppIcon.swift`: the app's icon, drawn in code for the top row, with no green.
   - `HostFinder.swift`: finds out which app the keyboard is in, for the way back.
   - `HostMemory.swift`: the apps the keyboards have been in, by process ID.
   - `HostArbiter.c`: switches UIKit's keyboard arbiter on while the keyboard is loaded.
@@ -342,14 +341,19 @@ The Debug screen and `Documents/app-log.txt` show times and steps, never the dic
 The dictation keyboard is a remote control for the app, except where it records itself (see "Recording in the keyboard"
 below). It starts and stops a dictation in the app, and it inserts the text the app sends back. From the top:
 
-- the top row: the app's icon (tap it to open the app), the language picker, and the Raw or Polished picker;
-- the strip: the dots, or a message in their place (up to three lines), the large button (see the states below), and
-  beside it Discard or Undo when one applies;
-- the bottom row: the globe key, when iOS asks for one, then Comma, Period, Question mark, Exclamation mark,
-  Apostrophe, Quotation mark, Space, Delete and Return.
+- the top row, 40 pt: the app's glyph (tap it to open the app), then the status (Starting…, a red dot with the running
+  time once the microphone is heard, or a message of up to two small lines), and at the right the language and the mode,
+  as grey words with a chevron. A tap on one shows a tray of chips in the same row: Raw or Polished, or the languages
+  (Auto-detect, then up to five: the one set, the recent ones and the iPhone's own, and More languages… for the rest).
+  Undo is in this row for 10 s after a changed insertion;
+- the strip: a 44 pt capsule with the dots and the large button (see the states below). Dictate is 104 pt wide, and the
+  whole strip takes its tap. Done is there from the tap on; the X (Discard) only once the app records;
+- the keys, 42 pt: Comma, Period, Question mark, Exclamation mark, Apostrophe, Quotation mark, Space, Delete and Return,
+  and the globe key when iOS asks for one. @ and # show where there is room, and narrow iPhones show fewer marks.
+  Space slides the cursor when it is held or slid. Return is blue for Send, Go, Search and the like, as Apple's.
 
-Ribbon 1 knows only some languages. The other languages show in the language picker only when a transcription
-server is set.
+Ribbon 1 knows only some languages. The other languages show in the language picker only when a transcription server
+is set, or when one is the language set now.
 
 iOS makes a new keyboard after each trip to the app. So the keyboard reads which dictation is running from the app's
 `SessionState` when it appears. It does not rely on what it held before.
@@ -357,34 +361,32 @@ iOS makes a new keyboard after each trip to the app. So the keyboard reads which
 Every text is inserted once. The keyboard keeps the IDs of the texts it has inserted in the shared list
 `owl.keyboard.inserted`. Only the keyboard on screen inserts, and it inserts nothing older than 30 s.
 
-The strip shows one state at a time. The message and the buttons follow from it. The strip is one capsule, 52 pt high,
-and its buttons are 44 pt high. The large button is as wide as what it says, and the dots or the message have the
-rest of the strip; the spinner's circle is 44 pt. The side button is at the left end (Discard as a round X, or Undo)
-and takes no room when there is none. Changes are fades of 0.2 s, and a tap in the middle of one goes on from there.
-The widths glide at the same time, and the side button also grows from 70 %. With Reduce Motion nothing
-glides: the strip as it was fades into the strip as it will be.
+The strip shows one state at a time, and the top row's status follows the same state. The large button is as wide as
+what it says (Dictate 104 pt, Retry 88 pt, Open Settings 144 pt), and the dots have the rest of the strip. Changes are
+springs of 0.28 s with fades. With Reduce Motion they are fades only.
 
-| State | When | Large button | Beside it |
+| State | When | Large button | Top row, and beside it |
 |---|---|---|---|
 | Ready | Nothing else applies. | Dictate | none |
-| Starting… | From the tap until the first levels arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. Grey, like Dictate. | none; then Discard |
-| Listening… | The microphone is really recording. A haptic tap comes, and the button is brighter. | Done, a little brighter grey once sound comes in | Discard |
-| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. After 3 s the words "Taking longer than usual…" show below the dots. | A spinner, which VoiceOver calls Processing… | none |
-| Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | Undo |
-| Microphone not allowed | The app's message. | Open Settings | none |
-| Microphone busy | Another app has the microphone, or it gave no sound. | Retry | none |
-| No Full Access | The keyboard cannot dictate without it. | Open Settings | none |
-| Other errors | A hint for 4 s, then the state goes back. | Dictate | none |
+| Starting… | From the tap until the first levels arrive from the app. Not merely when the app says it records. | Done, from the tap on. A tap on it before the app records takes the request back; after that, what was said is still inserted. | "Starting…"; no X yet |
+| Listening… | The microphone is really recording. A haptic tap comes. | Done | a red dot with the running time; the X (Discard) |
+| Processing… | From the stop until the text is ready, counted over transcribing and cleaning. | none; only the dots | after 3 s, "Taking longer than usual…" |
+| Undo | For 10 s after a text is inserted that differs from what was heard. | Dictate | the Undo pill |
+| Microphone not allowed | The app's message. | Open Settings | the message, with a red dot |
+| Microphone busy | Another app has the microphone, or it gave no sound. | Retry | the message, with a red dot |
+| No Full Access | The keyboard cannot dictate without it. | Open Settings | the message, with an orange dot |
+| Other errors | A hint for 4 s, then the state goes back. | Dictate | the hint |
 
-Starting…, Listening… and Processing… are not on screen. VoiceOver says them: Starting… and Listening… are the large
-button's accessibility value, and Processing… is its name while the spinner shows.
+Starting… and the running time are in the top row. VoiceOver also reads Starting… or Listening… as the Done button's
+value, and announces Processing….
 
-The dots are Hex's, drawn with Metal. They lie across the whole strip, 44 pt high, in 11 rows, under the buttons, and
-they fade out before they reach the buttons. When a button changes width, the dots glide to the new edge by themselves.
-At rest they show Hex's idle state, and the display link stops. Starting… keeps them dim until sound comes in, so the
-microphone never looks on too early. Listening… has two traces that follow the voice. Processing… has a cooler light
-running through the dots. A message in their place fades them away. The colours are Hex's own: warm white on dark,
-brown-grey on light, cooler while processing.
+The dots are Hex's. At rest they are a still SwiftUI drawing (`KeyboardRestingDotBar`), with no Metal, so an idle
+keyboard uses no GPU. Hex's live dots (`DotScopeView`, drawn with Metal) run only during a dictation, and only on a
+keyboard that is on screen. They lie across the strip, 44 pt high, in 11 rows, under the buttons, and fade out before
+they reach the buttons. When a button changes width, the dots glide to the new edge by themselves. Starting… keeps them
+dim until sound comes in, so the microphone never looks on too early. Listening… has two traces that follow the voice.
+Processing… has a cooler light running through the dots. The colours are Hex's own: warm white on dark, brown-grey on
+light, cooler while processing.
 
 The app sends `AudioLevels` ten times a second, with the two or three new levels: the average power over 0.05 s each, in
 decibels as Hex feeds its dots, with 0 the loudest. The keyboard gives them out one after the other, so the dots see every
@@ -393,9 +395,9 @@ and to the voice, so the traces swell and fall with the loudness.
 
 With Reduce Motion the traces do not travel along, and a change only fades. The loudness still moves them.
 
-A test app logs in subsystem OpenWhisprLocal, category dots: "made in … ms, shader ready, memory …" when the dots are
-made (or "shader FAILED"), "heard … dB, … ms after it was sent" for each batch of levels, and per state "N frames,
-N a second, …, memory … MB". The finished app logs nothing.
+A test app logs in subsystem OpenWhisprLocal, category dots: "heard … dB, … ms after it was sent" for each batch of
+levels, and when each phase ends, "<phase> ends: shader ready, N frames, …, memory … MB, free … MB" (or "shader FAILED"
+in place of "shader ready"). The finished app logs nothing.
 
 During a dictation the language and mode pickers look the same but take no taps. VoiceOver says they are dimmed.
 

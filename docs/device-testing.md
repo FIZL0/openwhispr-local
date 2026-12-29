@@ -54,7 +54,9 @@ Functions:
 
 - `ui ARGS`: iFizBox's own commands for the phone, such as `ui open URL` or `ui home`. Works in the simulator too.
 - `wda ARGS`: find and touch things by name, such as `wda tap "name == 'tryField'"`. Test iPhone only. The
-  commands are in `tools/wda.py`. `wda key NAME` takes the key's VoiceOver name, such as `Comma`.
+  commands are in `tools/wda.py`. `wda key NAME` takes the key's VoiceOver name, such as `Comma`. On the dictation
+  keyboard the mode is `wda key 'Mode: Polished'` (the name shows the mode it has now), which opens its tray; then
+  `wda key Raw` picks Raw.
   `wda swipe QUERY` swipes a row to the left, to show its Delete button.
   `wda set QUERY VALUE` gives a picker wheel a value, as the wheel shows it, such as `'8 sec'`.
   `wda look light|dark` sets the iPhone's appearance, and `wda look '?'` prints it. Put it back to what it was.

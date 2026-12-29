@@ -15,16 +15,15 @@ source.
 
 ## Goals
 
-- A dictation keyboard modelled on Hex's layout and look (compact, no letter keys), on the system's background, light
-  and dark after the text field and the system, the same on every iOS version. Only greys and the text's colour, no
-  green anywhere:
-  - top row: app icon (opens the app), **language** picker, **mode** picker (Raw / Polished);
-  - a strip: one full-width capsule, a little lighter than the background, with everything in it. At rest, the
-    waveform and a grey capsule **Dictate** (microphone) at the right; tap Dictate to start. While listening, a round
-    X (**Discard**) at the left, the waveform, and a grey capsule **Done** at the right; tap Done to stop. **Undo**
-    shows in the strip after inserting;
-  - a key row, round corners (10 pt), all keys the same colour: `,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`;
-  - the system globe key (next keyboard) when iOS asks for it (`needsInputModeSwitchKey`).
+- A dictation keyboard with Hex's own layout and look, credited to Hex (MIT): compact, no letter keys, on the system's
+  background, light and dark after the text field and the system, the same on every iOS version. Greys and the text's
+  colour; the red and orange status dots, the blue return key and the warm dots are the only colours. No green anywhere:
+  - top row: app glyph (opens the app), **language** and **mode** (Raw / Polished) as words, with **Undo** after a
+    changed insertion;
+  - a strip: the dots and a grey **Dictate** capsule (microphone); while recording, **Done** and a round X
+    (**Discard**);
+  - a key row (`,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`), and the system globe key when iOS asks for it
+    (`needsInputModeSwitchKey`).
 - Speech to text on the phone with **Ribbon 1** (the desktop's model), through **FluidAudio** (Core ML / Neural
   Engine) and the Core ML build OpenWhispr publishes:
   `https://huggingface.co/OpenWhispr/ribbon-1/resolve/ba14e13d579ab6c5966abcd178a82bf4487cad90/coreml/openwhispr-ribbon-1-coreml.zip`.
@@ -70,7 +69,8 @@ source.
 
 ## Non-goals
 
-- Letter keys, autocorrect, swipe typing, emoji, trackpad (all in the upstream keyboard; drop them).
+- Letter keys, autocorrect, swipe typing, emoji (all in the upstream keyboard; drop them), and a trackpad beyond the
+  space bar, which slides the cursor as in Hex.
 - Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles,
   tones, translation, snippets.
 - Android. iPad layout polish.

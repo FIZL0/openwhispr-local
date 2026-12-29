@@ -1,8 +1,8 @@
 // Copied, with changes, from Hex (https://github.com/anomalyco/hex), ios/HEXShared/KeyboardSurface.swift (commit 00ff25e).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 // Changed: our own glyph for Hex's mark, and it opens the app; our states, messages, languages and Raw/Polished; Undo where Hex
-// has Paste dictation; X only once there is a recording to discard; names for VoiceOver. Left out: haptics on the keys, the emoji
-// key, translation, notes with Open Hex, setup routes, and the look inside Hex's own app.
+// has Paste dictation; X only once there is a recording to discard; names for VoiceOver. The resting dots are drawn without the GPU.
+// Left out: haptics on the keys, the emoji key, translation, notes with Open Hex, setup routes, and the look inside Hex's own app.
 import Combine
 import SwiftUI
 import UIKit
@@ -363,9 +363,7 @@ private struct KeyboardRecordingClockText: View {
         Text(clock.recordingText)
             .font(.system(size: 13, weight: .medium))
             .monospacedDigit()
-            .contentTransition(.numericText())
             .foregroundStyle(color)
-            .animation(.easeOut(duration: 0.16), value: clock.recordingText)
     }
 }
 
@@ -387,10 +385,39 @@ extension View {
 /// `DotScopeView` keeps the keyboard extension's launch path off the GPU: no
 /// device, command queue, render pipelines, `CAMetalLayer`, display link, or
 /// idle simulation steps before the first frame.
-private struct KeyboardRestingDotBar: View {
+///
+/// Hex draws it in a SwiftUI `Canvas`, which needs the GPU after all: in a keyboard process that iOS
+/// takes to be in the background, as after a switch from another app to Safari, it stayed empty. So a
+/// view draws it here, with Hex's sums.
+private struct KeyboardRestingDotBar: UIViewRepresentable {
     let isDark: Bool
     let leadingInset: CGFloat
     let trailingInset: CGFloat
+
+    func makeUIView(context: Context) -> DotBarView {
+        let view = DotBarView()
+        view.isOpaque = false
+        view.backgroundColor = .clear
+        view.contentMode = .redraw
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        view.dots = self
+        return view
+    }
+
+    func updateUIView(_ uiView: DotBarView, context: Context) {
+        uiView.dots = self
+        uiView.setNeedsDisplay()
+    }
+
+    final class DotBarView: UIView {
+        var dots: KeyboardRestingDotBar?
+
+        override func draw(_ rect: CGRect) {
+            guard let dots, let context = UIGraphicsGetCurrentContext() else { return }
+            dots.draw(in: context, size: bounds.size)
+        }
+    }
 
     private static let pitch: CGFloat = 3.5
     private static let rows = 11
@@ -398,59 +425,46 @@ private struct KeyboardRestingDotBar: View {
     private static let braidCycles: Double = 2.1
     private static let restingAmplitude: Double = 0.9
 
-    var body: some View {
+    private func draw(in context: CGContext, size: CGSize) {
         let lead = Double(max(0, leadingInset))
         let trail = Double(max(0, trailingInset))
         let tint: (red: Double, green: Double, blue: Double) = isDark
             ? (red: 0.93, green: 0.91, blue: 0.86)
             : (red: 0.55, green: 0.46, blue: 0.33)
-        return Canvas { context, size in
-            let pitch = Double(Self.pitch)
-            let firstX = lead + 3
-            let lastX = Double(size.width) - trail - 3
-            guard lastX - firstX > pitch * 2, size.height > 8 else { return }
+        let pitch = Double(Self.pitch)
+        let firstX = lead + 3
+        let lastX = Double(size.width) - trail - 3
+        guard lastX - firstX > pitch * 2, size.height > 8 else { return }
 
-            let columns = max(3, Int(((lastX - firstX) / pitch).rounded(.down)) + 1)
-            let midY = Double(size.height) * 0.5
-            let halfRows = Double(Self.rows - 1) * 0.5
+        let columns = max(3, Int(((lastX - firstX) / pitch).rounded(.down)) + 1)
+        let midY = Double(size.height) * 0.5
+        let halfRows = Double(Self.rows - 1) * 0.5
 
-            for column in 0..<columns {
-                let x = firstX + Double(column) * pitch
-                let xn = Double(column) / Double(max(1, columns - 1))
-                let fadeIn = min(1.0, max(0.0, (x - lead) / Double(Self.fade)))
-                let fadeOut = min(1.0, max(0.0, (Double(size.width) - trail - x) / Double(Self.fade)))
-                let edge = min(fadeIn, fadeOut)
-                guard edge > 0.004 else { continue }
+        for column in 0..<columns {
+            let x = firstX + Double(column) * pitch
+            let xn = Double(column) / Double(max(1, columns - 1))
+            let fadeIn = min(1.0, max(0.0, (x - lead) / Double(Self.fade)))
+            let fadeOut = min(1.0, max(0.0, (Double(size.width) - trail - x) / Double(Self.fade)))
+            let edge = min(fadeIn, fadeOut)
+            guard edge > 0.004 else { continue }
 
-                // The live scope flattens to a faint mirrored braid at rest.
-                let wobble = sin(2.0 * .pi * Self.braidCycles * xn - 0.6) * Self.restingAmplitude
-                let upper = midY - wobble
-                let lower = midY + wobble
+            // The live scope flattens to a faint mirrored braid at rest.
+            let wobble = sin(2.0 * .pi * Self.braidCycles * xn - 0.6) * Self.restingAmplitude
+            let upper = midY - wobble
+            let lower = midY + wobble
 
-                for row in 0..<Self.rows {
-                    let y = midY + (Double(row) - halfRows) * pitch
-                    let litUpper = exp(-pow(y - upper, 2) / 2.2)
-                    let litLower = exp(-pow(y - lower, 2) / 2.2)
-                    let power = min(1.0, 1.0 - (1.0 - litUpper) * (1.0 - litLower))
-                    let alpha = (0.05 + 0.40 * power) * edge
-                    guard alpha > 0.01 else { continue }
-                    let radius = (0.16 + 0.21 * power) * pitch
-                    context.fill(
-                        Path(
-                            ellipseIn: CGRect(
-                                x: x - radius,
-                                y: y - radius,
-                                width: radius * 2,
-                                height: radius * 2
-                            )
-                        ),
-                        with: .color(Color(red: tint.red, green: tint.green, blue: tint.blue, opacity: alpha))
-                    )
-                }
+            for row in 0..<Self.rows {
+                let y = midY + (Double(row) - halfRows) * pitch
+                let litUpper = exp(-pow(y - upper, 2) / 2.2)
+                let litLower = exp(-pow(y - lower, 2) / 2.2)
+                let power = min(1.0, 1.0 - (1.0 - litUpper) * (1.0 - litLower))
+                let alpha = (0.05 + 0.40 * power) * edge
+                guard alpha > 0.01 else { continue }
+                let radius = (0.16 + 0.21 * power) * pitch
+                context.setFillColor(red: tint.red, green: tint.green, blue: tint.blue, alpha: alpha)
+                context.fillEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityHidden(true)
     }
 }
 
@@ -637,32 +651,28 @@ struct KeyboardSurfaceView: View {
                 .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(p.textMuted)
                 .lineLimit(1)
-                .hexTrayReveal(slot == .starting, reduceMotion: reduceMotion, offsetY: 2)
+                .hexStatusReveal(slot == .starting, reduceMotion: reduceMotion)
 
             HStack(spacing: 6) {
                 HexStatusDot(color: HexTheme.danger, size: 6.5)
                 KeyboardRecordingClockText(clock: model.clock, color: p.textBase)
             }
             .accessibilityElement(children: .combine)
-            .hexTrayReveal(slot == .recording, reduceMotion: reduceMotion, offsetY: 2)
+            .hexStatusReveal(slot == .recording, reduceMotion: reduceMotion)
 
-            Group {
-                if let messageSlot {
-                    HStack(spacing: 6) {
-                        if let dot = messageSlot.dot {
-                            HexStatusDot(color: dot, size: 6)
-                        }
-                        // Two smaller lines: it has to be read in full.
-                        Text(messageSlot.text)
-                            .font(.system(size: 12, weight: .regular))
-                            .foregroundStyle(p.textMuted)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
-                    }
-                    .padding(.trailing, TopBarMetrics.sideInset)
+            HStack(spacing: 6) {
+                if let dot = messageSlot?.dot {
+                    HexStatusDot(color: dot, size: 6)
                 }
+                // Two smaller lines: it has to be read in full.
+                Text(messageSlot?.text ?? "")
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(p.textMuted)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
-            .hexTrayReveal(messageSlot != nil, reduceMotion: reduceMotion, offsetY: 2)
+            .padding(.trailing, TopBarMetrics.sideInset)
+            .hexStatusReveal(messageSlot != nil, reduceMotion: reduceMotion)
         }
     }
 
@@ -897,7 +907,7 @@ struct KeyboardSurfaceView: View {
         .accessibilityLabel("Close")
     }
 
-    // MARK: - Unified 44 pt Recessed Stage Well (all controls permanently mounted)
+    // MARK: - Unified 44 pt Recessed Stage Well
 
     private var idleTriggerSpec: (icon: String, title: String, width: CGFloat, isDictate: Bool) {
         switch model.mainButton {
@@ -950,7 +960,7 @@ struct KeyboardSurfaceView: View {
                 .accessibilityHidden(true)
             }
 
-            // Recording peer controls (`✕` and `Done`), always mounted so enter/exit springs stay continuous.
+            // Recording peer controls (`✕` and `Done`).
             HStack(spacing: 8) {
                 Button {
                     model.onCancelTap?()
@@ -998,7 +1008,7 @@ struct KeyboardSurfaceView: View {
             }
             .padding(.horizontal, Self.wellInset)
 
-            // Single permanently mounted idle trigger (never swapped across 3 Button branches).
+            // Single idle trigger (never swapped across 3 Button branches).
             Button {
                 guard !holdTookPress else { return }
                 model.onDictateTap?()

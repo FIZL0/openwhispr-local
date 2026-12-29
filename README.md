@@ -9,4 +9,7 @@ you configure.
 
 **Not affiliated with OpenWhispr or Gizmo Labs.** Work in progress; see `docs/superpowers/specs/` for the design.
 
+The dictation keyboard's layout and dots come from [Hex](https://github.com/anomalyco/hex) by Christopher Langton
+(MIT License). This project is not affiliated with Hex either.
+
 License: MIT (see `LICENSE`, and `NOTICE` for upstream's).

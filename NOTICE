@@ -86,9 +86,12 @@ Copied and patched code (in this repo, under ios/):
   KnownAppSchemes.swift (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions. The terms are those of the
   notice above.
 - ios/Sources/Keyboard/DotScope.swift and DotScopeShader.metal: copied from Hex (https://github.com/anomalyco/hex),
-  ios/HEXShared/ (commit 00ff25e), the first with small changes. DictationDots.swift beside them sets them up as Hex's
-  KeyboardSurface.swift does. MIT License, Copyright (c) 2026 Christopher Langton. The terms are those of the notice
-  above.
+  ios/HEXShared/ (commit 00ff25e), the first with small changes. Also from the same commit: KeyboardSurface.swift and
+  HexTheme.swift, copied with changes; HexKeyGesture.swift and ReturnKeyStyle.swift from ios/HEXShared/FullKeyboard/,
+  unchanged below their headers; KeyboardSurface+ViewModel.swift after Hex's, rewritten over our state machine.
+  KeyboardLanguages.swift follows the idea of Hex's
+  DictationLanguageSwitch.swift, rewritten. MIT License, Copyright (c) 2026 Christopher Langton. The terms are those of
+  the notice above.
 - ios/Sources/Keyboard/KeyboardWebCapture.swift: copied, with changes, from Hex (https://github.com/anomalyco/hex),
   ios/HEXKeyboard/KeyboardWebCapture.swift (commit 0b15838). MIT License, Copyright (c) 2026 Christopher Langton. The
   terms are those of the notice above. KeyboardDictation.swift beside it follows the idea of Hex's

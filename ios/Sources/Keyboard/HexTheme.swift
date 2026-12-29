@@ -1,6 +1,6 @@
 // Copied from Hex (https://github.com/anomalyco/hex), ios/HEXShared/HexTheme.swift (commit 00ff25e).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
-// Left out: Hex's mark, and the badge for its Live Activity.
+// Left out: Hex's mark, and the badge for its Live Activity. Changed: a control or status that does not show is gone.
 import SwiftUI
 
 enum HexTheme {
@@ -76,32 +76,48 @@ enum HexMotion {
     }
 }
 
-/// Keeps a control permanently mounted and drives its visibility continuously via
-/// opacity, subtle scale (`>= 0.90`), and soft blur (`<= 4 pt`), so interrupted
-/// transitions retarget velocity smoothly and never flash in or out in one frame.
+/// Drives a control's visibility via opacity, subtle scale (`>= 0.90`), and soft blur (`<= 4 pt`).
+///
+/// Hex keeps the control mounted and hides it from VoiceOver. On iOS 27 VoiceOver could still land on a single button or
+/// text hidden that way, so here it is gone while it does not show, and a transition moves it as Hex does.
 struct HexControlReveal: ViewModifier {
     var shown: Bool
     var reduceMotion: Bool
     var scale: CGFloat = 0.92
     var blur: CGFloat = 2.5
     var anchor: UnitPoint = .center
+    var offsetY: CGFloat = 0
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        let base = content
-            .opacity(shown ? 1.0 : 0.0)
-            .scaleEffect(shown || reduceMotion ? 1.0 : scale, anchor: anchor)
-            .allowsHitTesting(shown)
-            .accessibilityHidden(!shown)
-        if blur > 0 {
-            base.blur(radius: (shown || reduceMotion) ? 0.0 : blur)
-        } else {
-            base
+        if shown {
+            content.transition(.modifier(
+                active: reduceMotion ? Shift(opacity: 0) : Shift(
+                    opacity: 0, scale: scale, blur: blur, anchor: anchor, offsetY: offsetY),
+                identity: Shift(anchor: anchor)
+            ))
+        }
+    }
+
+    private struct Shift: ViewModifier {
+        var opacity: Double = 1
+        var scale: CGFloat = 1
+        var blur: CGFloat = 0
+        var anchor: UnitPoint = .center
+        var offsetY: CGFloat = 0
+
+        func body(content: Content) -> some View {
+            content
+                .opacity(opacity)
+                .scaleEffect(scale, anchor: anchor)
+                .offset(y: offsetY)
+                .blur(radius: blur)
+                .allowsHitTesting(opacity == 1)
         }
     }
 }
 
-/// Keeps a top-bar tray or status item permanently mounted in a `ZStack` and
+/// Keeps a top-bar tray permanently mounted in a `ZStack` and
 /// reveals it smoothly without layout jumps.
 struct HexTrayReveal: ViewModifier {
     var shown: Bool
@@ -161,6 +177,11 @@ extension View {
                 anchor: anchor
             )
         )
+    }
+
+    /// A status item: it moves as a tray does, and is gone while it does not show.
+    func hexStatusReveal(_ shown: Bool, reduceMotion: Bool) -> some View {
+        modifier(HexControlReveal(shown: shown, reduceMotion: reduceMotion, scale: 1, offsetY: 2))
     }
 
     func hexTrayReveal(_ shown: Bool, reduceMotion: Bool, offsetY: CGFloat = 3.5) -> some View {

@@ -102,7 +102,7 @@ _In code_: DictationRemote.discard, StopDictation.isDiscarded
 _Avoid_: cancel, delete
 
 **Undo**:
-For 10 seconds after a dictation is inserted, puts the words exactly as they were heard in place of the inserted text.
+For 10 seconds after a dictation is inserted with words that differ from what was heard, puts the words exactly as they were heard in place of the inserted text.
 _Said_: undo
 _On screen_: Undo
 _In code_: DictationStateMachine.undo
@@ -202,3 +202,15 @@ One recording of a dictation, from the tap on Dictate until it ends.
 _Said_: the recording
 _In code_: KeyboardDictation, KeyboardTake
 _Avoid_: clip, capture
+
+**Top row**:
+The row above the strip: the app's glyph, then the status (Starting…, the running time, or a message), and at the right the language and the mode. Undo shows here too after an insertion.
+_Said_: top row
+_In code_: KeyboardSurface.swift topBar
+_Avoid_: toolbar, header
+
+**Strip**:
+The capsule under the top row, with the dots and the large button: Dictate, Done, Retry or Open Settings, and nothing but the dots while processing.
+_Said_: strip
+_In code_: KeyboardSurface.swift primaryStage
+_Avoid_: well, stage
