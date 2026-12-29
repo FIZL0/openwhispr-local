@@ -115,8 +115,15 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/Look/SettingsComponents.swift: copied, with changes, from Hex (https://github.com/anomalyco/hex),
   ios/HEXMobile/SettingsComponents.swift (commit 609addc). ios/Sources/App/Home/HomeView.swift's header, status and
   link cards follow Hex's ios/HEXMobile/ContentView.swift (commit 609addc), with changes. HexTheme.swift, above, is
-  compiled into the app too, for these colours. MIT License, Copyright (c) 2026 Christopher Langton. The terms are
+  compiled into the app too, for these colours. ios/Sources/App/Settings/ (SettingsView, SettingsRows, LanguageView,
+  WordListView, ModelsView and AboutView) follow Hex's ios/HEXMobile/Settings/, LanguageSettingsRows.swift,
+  CustomVocabularyEditor.swift, ParakeetUltraDownload.swift and AcknowledgementsView.swift (commit 609addc), with
+  changes. MIT License, Copyright (c) 2026 Christopher Langton. The terms are
   those of the notice above.
+- ios/Sources/App/Onboarding/SetupPieces.swift follows Hex (https://github.com/anomalyco/hex),
+  ios/HEXMobile/OnboardingPieces.swift, with changes, and SetupView.swift and TryItStep.swift beside it follow
+  ios/HEXMobile/Onboarding.swift, rewritten for our own steps (commit c9dc162). MIT License, Copyright (c) 2026
+  Christopher Langton. The terms are those of the notice above.
 - ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
   (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m
   (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.

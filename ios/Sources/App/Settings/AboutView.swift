@@ -1,30 +1,52 @@
+// The pages of notices follow Hex (https://github.com/anomalyco/hex), ios/HEXMobile/AcknowledgementsView.swift
+// (commit 609addc), with changes. MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 import SwiftUI
 
 struct AboutView: View {
   var body: some View {
-    List {
-      Section {
-        LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")
-        Link("Source code", destination: URL(string: "https://github.com/FIZL0/openwhispr-local")!)
-      } footer: {
-        Text("OpenWhispr Local is an unofficial fork of OpenWhispr's iPhone app. It is not affiliated with OpenWhispr / Gizmo Labs.")
+    SettingsPageScaffold(title: "About") {
+      SettingsCard {
+        SettingsAdaptiveRow(title: "Version") {
+          Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")
+            .font(.body).monospacedDigit().foregroundStyle(AppColors.textMuted)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .frame(minHeight: 54)
+        .accessibilityElement(children: .combine)
+        SettingsDivider()
+        link("Source code", "https://github.com/FIZL0/openwhispr-local")
       }
-      Section {
-        Text("The dictation keyboard's layout and dots and the look of the home screen come from Hex by Christopher Langton, under the MIT License.")
-        Link("Hex on GitHub", destination: URL(string: "https://github.com/anomalyco/hex")!)
-      } footer: {
-        Text("OpenWhispr Local is not affiliated with Hex either.")
+      SettingsNote("OpenWhispr Local is an unofficial fork of OpenWhispr's iPhone app. It is not affiliated with OpenWhispr / Gizmo Labs.")
+      SettingsSectionHeader(title: "Privacy")
+      SettingsCard {
+        text("No account, no tracking, no ads. The app uses the network for two things only: downloading a model from Hugging Face when you tap Download, and reaching your own servers if you set one up.")
       }
-      Section {
-        Text("No account, no tracking, no ads. The app uses the network for two things only: downloading a model from Hugging Face when you tap Download, and reaching your own servers if you set one up.")
-      } header: { Text("Privacy") }
-      Section("Licenses") {
-        NavigationLink("Notices") { LicenseView(title: "Notices", file: "NOTICE") }
-        NavigationLink("Apache License 2.0") { LicenseView(title: "Apache License 2.0", file: "Apache-2.0") }
+      SettingsSectionHeader(title: "Credits")
+      SettingsCard {
+        text("The dictation keyboard's layout and dots and the look of the home screen and Settings come from Hex by Christopher Langton, under the MIT License.")
+        SettingsDivider()
+        link("Hex on GitHub", "https://github.com/anomalyco/hex")
+      }
+      SettingsNote("OpenWhispr Local is not affiliated with Hex either.")
+      SettingsSectionHeader(title: "Licenses")
+      SettingsCard {
+        NavigationLink { LicenseView(title: "Notices", file: "NOTICE") } label: { SettingsLinkLabel(title: "Notices") }
+        SettingsDivider()
+        NavigationLink { LicenseView(title: "Apache License 2.0", file: "Apache-2.0") } label: {
+          SettingsLinkLabel(title: "Apache License 2.0")
+        }
       }
     }
-    .navigationTitle("About")
-    .navigationBarTitleDisplayMode(.inline)
+    .buttonStyle(.plain)
+  }
+
+  private func text(_ text: String) -> some View {
+    Text(text).font(.body).foregroundStyle(AppColors.text).frame(maxWidth: .infinity, alignment: .leading).padding(16)
+  }
+
+  private func link(_ title: String, _ address: String) -> some View {
+    Link(destination: URL(string: address)!) { SettingsLinkLabel(title: title, trailingIcon: "arrow.up.right") }
   }
 }
 
@@ -35,10 +57,20 @@ private struct LicenseView: View {
 
   var body: some View {
     ScrollView {
-      Text(text).font(.footnote).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding()
+      // Paragraph by paragraph: with the largest texts all of NOTICE in one piece was too tall for iOS to draw.
+      LazyVStack(alignment: .leading, spacing: 14) {
+        ForEach(Array(text.components(separatedBy: "\n\n").enumerated()), id: \.offset) { Text($0.element) }
+      }
+      .font(.footnote)
+      .foregroundStyle(AppColors.textMuted)
+      .textSelection(.enabled)
+      .padding(.horizontal, HexTheme.pageMargin)
+      .padding(.vertical, 20)
     }
+    .background(AppColors.page.ignoresSafeArea())
     .navigationTitle(title)
     .navigationBarTitleDisplayMode(.inline)
+    .toolbarBackground(AppColors.page, for: .navigationBar)
   }
 
   private var text: String {

@@ -1,3 +1,5 @@
+// The pages follow Hex (https://github.com/anomalyco/hex), ios/HEXMobile/Onboarding.swift (commit c9dc162), rewritten for our
+// own steps. MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 import SwiftUI
 import UIKit
 
@@ -17,126 +19,82 @@ struct FirstView: View {
 
 private struct SetupView: View {
   @ObservedObject private var setup = Setup.shared
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.horizontalSizeClass) private var sizeClass
   let step: SetupStep
 
   var body: some View {
     VStack(spacing: 0) {
-      HStack {
-        dots
-        Spacer()
-        Button(setup.isDone ? "Close" : "Set up later") { setup.leave() }.accessibilityIdentifier("setupLater")
+      SetupTopBar(
+        showsDownload: step == .microphone || step == .keyboard, leaveTitle: setup.isDone ? "Close" : "Set up later",
+        leave: setup.leave)
+      ZStack {
+        switch step {
+        case .welcome: WelcomeStep().transition(transition)
+        case .microphone: MicrophoneStep().transition(transition)
+        case .keyboard: KeyboardStep().transition(transition)
+        case .tryIt: TryItStep().transition(transition)
+        }
       }
-      .padding(.horizontal, 24)
-      .padding(.vertical, 12)
-      switch step {
-      case .welcome: WelcomeStep()
-      case .microphone: MicrophoneStep()
-      case .keyboard: KeyboardStep()
-      case .tryIt: TryItStep()
-      }
+      .frame(maxHeight: .infinity)
     }
-    .background(Color(uiColor: .systemBackground))
+    .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: step)
+    .frame(maxWidth: HexLayout.column(for: sizeClass))
+    .padding(.horizontal, HexTheme.pageMargin)
+    .frame(maxWidth: .infinity)
+    .background(AppColors.page.ignoresSafeArea())
     .onChange(of: step) { UIAccessibility.post(notification: .screenChanged, argument: nil) }
   }
 
-  private var dots: some View {
-    let steps = SetupStep.allCases, now = steps.firstIndex(of: step) ?? 0
-    return HStack(spacing: 6) {
-      ForEach(steps.indices, id: \.self) { i in
-        Capsule().fill(i <= now ? Color.accentColor : Color(uiColor: .systemFill)).frame(width: i == now ? 20 : 8, height: 8)
-      }
-    }
-    .accessibilityElement()
-    .accessibilityLabel("Step \(now + 1) of \(steps.count)")
-  }
+  private var transition: AnyTransition { SetupMotion.page(reduceMotion: reduceMotion) }
 }
 
-/// How each step looks: what it is about, which scrolls when the text is large, above its one large button.
+/// How each step looks: a title and what it is about in the middle, which scrolls when the text is large, above its one
+/// large button.
 struct SetupPage<Content: View>: View {
-  let icon: String
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  var showsGlyph = false
   let title: String
+  var isDone = false
   let text: String
   var button: String?
   var action: () -> Void = {}
-  /// A smaller button below the large one.
+  /// A quiet button below the large one.
   var other: String?
   var otherAction: () -> Void = {}
-  var showsDownload = true
+  var showsProblem = true
   @ViewBuilder let content: Content
 
   var body: some View {
-    ScrollView {
-      VStack(spacing: 16) {
-        Image(systemName: icon).font(.system(size: 52)).foregroundStyle(Color.accentColor).frame(height: 72)
-          .accessibilityHidden(true)
-        Text(title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-        Text(text).foregroundStyle(.secondary)
-        content
-      }
-      .multilineTextAlignment(.center)
-      .frame(maxWidth: .infinity)
-      .padding(.horizontal, 24)
-      .padding(.top, 24)
-      .padding(.bottom, 16)
-    }
-    .scrollBounceBehavior(.basedOnSize)
-    .safeAreaInset(edge: .bottom) {
-      VStack(spacing: 12) {
-        if showsDownload { SetupDownloadBar() }
-        if let button {
-          Button(action: action) { Text(button).font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6) }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .accessibilityIdentifier("setupNext")
-        }
-        if let other { Button(other, action: otherAction).accessibilityIdentifier("setupOther") }
-      }
-      .padding(.horizontal, 24)
-      .padding(.vertical, 12)
-      .background(Color(uiColor: .systemBackground))
-    }
-  }
-}
-
-/// How far the models are, below every step after the welcome until they are here.
-struct SetupDownloadBar: View {
-  @ObservedObject private var setup = Setup.shared
-  @ObservedObject private var downloads = ModelDownloads.shared
-  @ObservedObject private var readiness = RibbonReadiness.shared
-  @ObservedObject private var connection = Connection.shared
-
-  var body: some View {
-    let download = setup.download
-    if !download.isInstalled {
-      VStack(alignment: .leading, spacing: 6) {
-        ProgressView(value: min(1, Double(download.here) / Double(max(1, download.total))))
-        HStack(alignment: .firstTextBaseline) {
-          Text(line(download)).monospacedDigit().foregroundStyle(problem(download) == nil ? Color.secondary : Color.red)
-            .accessibilityIdentifier("setupDownload")
-          Spacer()
-          if !download.stopped.isEmpty {
-            Button("Try again") { setup.startMissing() }.fontWeight(.semibold).accessibilityIdentifier("setupTryAgain")
+    VStack(spacing: 0) {
+      GeometryReader { space in
+        ScrollView {
+          VStack(spacing: 24) {
+            VStack(spacing: 10) {
+              if showsGlyph, !dynamicTypeSize.isAccessibilitySize { AppGlyph(size: 56, color: AppColors.text).padding(.bottom, 10) }
+              SetupTitle(title: title, isDone: isDone)
+              Text(text).font(.body).foregroundStyle(AppColors.textMuted)
+            }
+            .setupStagger(0)
+            content
+            // The largest texts leave no room for it below, beside the buttons.
+            if showsProblem, dynamicTypeSize.isAccessibilitySize { SetupDownloadProblem() }
           }
+          .multilineTextAlignment(.center)
+          .padding(.vertical, 16)
+          .frame(maxWidth: .infinity, minHeight: space.size.height)
         }
+        .scrollBounceBehavior(.basedOnSize)
       }
-      .font(.footnote)
-    } else if readiness.isGettingReady {
-      HStack(spacing: 8) {
-        ProgressView()
-        Text("Getting ready…").foregroundStyle(.secondary)
+      VStack(spacing: 10) {
+        if showsProblem, !dynamicTypeSize.isAccessibilitySize { SetupDownloadProblem() }
+        if let button { SetupPrimaryButton(title: button, action: action).accessibilityIdentifier("setupNext") }
+        if let other { SetupQuietButton(title: other, action: otherAction).accessibilityIdentifier("setupOther") }
       }
-      .font(.footnote)
+      .padding(.top, 8)
+      .padding(.bottom, 12)
+      .setupStagger(4)
     }
-  }
-
-  private func problem(_ download: SetupDownload) -> String? { setup.noSpace ?? download.problem }
-
-  private func line(_ download: SetupDownload) -> String {
-    let amount = "\(ModelDownloads.size(download.here)) of \(ModelDownloads.size(download.total))"
-    if let problem = problem(download) { return problem }
-    if !download.stopped.isEmpty { return "Download stopped at \(amount)" }
-    if download.isChecking { return "Checking the download…" }
-    return connection.isOffline ? "No internet connection. The download goes on when there is one." : "Downloading: \(amount)"
   }
 }
 
@@ -148,71 +106,100 @@ private struct WelcomeStep: View {
   var body: some View {
     let download = setup.download
     SetupPage(
-      icon: "waveform", title: "Speak instead of typing",
+      showsGlyph: true, title: "Speak instead of typing",
       text: "OpenWhispr Local is a keyboard that writes down what you say, in any app, and cleans it up for you.",
-      button: "Download \(ModelDownloads.size(download.total - download.here))", action: setup.startDownload, showsDownload: false
+      button: "Download \(ModelDownloads.size(download.total - download.here))", action: setup.startDownload, showsProblem: false
     ) {
-      VStack(alignment: .leading, spacing: 14) {
+      SettingsCard {
         ForEach(download.parts, id: \.item.id) { part in
-          row(part.item == .ribbon ? "text.bubble" : "wand.and.stars", part.item.title,
-            part.item == .ribbon ? "Turns your speech into text" : "Fixes punctuation, slips and filler words")
+          if part != download.parts.first { SettingsIconDivider() }
+          model(part)
         }
-        row("lock.iphone", "On this iPhone", "Both run here, with no account. They come from Hugging Face.")
       }
-      .padding(.top, 8)
-      if let problem = setup.noSpace {
-        Text(problem + " Free some space, then try again.").foregroundStyle(.red).accessibilityIdentifier("setupProblem")
-      } else if connection.isOffline {
-        Text("This iPhone has no internet connection. The download starts when there is one.").foregroundStyle(.red)
-          .accessibilityIdentifier("setupProblem")
+      .setupStagger(1)
+      VStack(spacing: 10) {
+        if let problem = setup.noSpace {
+          self.problem(problem + " Free some space, then try again.")
+        } else if connection.isOffline, SetupFixture.current == nil {
+          self.problem("This iPhone has no internet connection. The download starts when there is one.")
+        }
+        SetupPrivacyLine(text: "They come from Hugging Face and run on this iPhone, with no account.")
+        Text("Unofficial: not affiliated with OpenWhispr or Gizmo Labs.").font(.footnote).foregroundStyle(AppColors.textMuted)
       }
-      Text("Unofficial: not affiliated with OpenWhispr or Gizmo Labs.").font(.footnote).foregroundStyle(.secondary)
-        .padding(.top, 8)
+      .setupStagger(2)
     }
   }
 
-  private func row(_ icon: String, _ title: String, _ note: String) -> some View {
-    HStack(spacing: 14) {
-      Image(systemName: icon).font(.title2).foregroundStyle(Color.accentColor).frame(width: 36).accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(title).font(.headline)
-        Text(note).font(.subheadline).foregroundStyle(.secondary)
+  private func model(_ part: SetupDownload.Part) -> some View {
+    let isSpeech = part.item == .ribbon
+    return SetupNeedRow(
+      icon: isSpeech ? "text.bubble" : "wand.and.stars", title: part.item.title,
+      detail: isSpeech ? "Turns your speech into text" : "Fixes punctuation, slips and filler words"
+    ) {
+      if part.state == .installed {
+        SetupMark(isDone: true)
+      } else {
+        Text(ModelDownloads.size(part.item.bytes)).font(.subheadline).monospacedDigit().foregroundStyle(AppColors.textMuted)
       }
-      Spacer(minLength: 0)
     }
-    .multilineTextAlignment(.leading)
-    .accessibilityElement(children: .combine)
+  }
+
+  private func problem(_ text: String) -> some View {
+    SetupNote(icon: "exclamationmark.circle.fill", isProblem: true, text: Text(text), identifier: "setupProblem")
   }
 }
 
 private struct MicrophoneStep: View {
   @ViewState private var isDenied = Setup.isMicrophoneDenied
+  @ViewState private var isAllowed = false
 
   var body: some View {
     SetupPage(
-      icon: isDenied ? "mic.slash" : "mic", title: isDenied ? "The microphone is off" : "Allow the microphone",
+      title: isDenied ? "The microphone is off" : "Allow the microphone",
       text: isDenied
         ? "OpenWhispr Local can't hear you without it. Open Settings and turn on Microphone, then come back here."
-        : "It turns on when you dictate, and off again by itself after a while. What you say stays on this iPhone.",
-      button: isDenied ? "Open Settings" : "Allow Microphone",
+        : "It turns on when you dictate, and off again by itself after a while.",
+      button: isDenied ? "Open Settings" : "Continue",
       action: { Task { await Setup.allowMicrophone(); look() } }
-    ) {}
+    ) {
+      SettingsCard {
+        SetupNeedRow(icon: isDenied ? "mic.slash" : "mic", title: "Microphone", detail: "For dictation and meetings") {
+          SetupMark(isDone: isAllowed)
+        }
+        SettingsIconDivider()
+        let isAdded = KeyboardSetup.current != .notAdded
+        SetupNeedRow(icon: "keyboard", title: "Keyboard", detail: isAdded ? "It is on" : "With Full Access, in the next step") {
+          SetupMark(isDone: isAdded)
+        }
+      }
+      .setupStagger(1)
+      SetupPrivacyLine(
+        text: Setup.staysOnThisIPhone ? "What you say stays on this iPhone." : "What you say goes only to the server you set up."
+      )
+      .setupStagger(2)
+    }
     .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in look() }
+    .task(id: isAllowed) {
+      guard isAllowed else { return }
+      try? await Task.sleep(for: .seconds(0.6))  // long enough to see the tick
+      if !Task.isCancelled { Setup.shared.advance() }
+    }
   }
 
   private func look() {
     isDenied = Setup.isMicrophoneDenied
-    if Setup.isMicrophoneAllowed { Setup.shared.advance() }
+    isAllowed = Setup.isMicrophoneAllowed
   }
 }
 
 private struct KeyboardStep: View {
-  @ViewState private var keyboard = KeyboardSetup.current
+  @ViewState private var keyboard = SetupFixture.current?.keyboard ?? .current
+  @ViewState private var showsOtherWay = false
 
   var body: some View {
     let isAdded = keyboard != .notAdded
     SetupPage(
-      icon: isAdded ? "checkmark.circle.fill" : "keyboard", title: isAdded ? "The keyboard is on" : "Add the keyboard",
+      title: isAdded ? "The keyboard is on" : "Add the keyboard", isDone: isAdded,
       text: isAdded
         ? "Is Allow Full Access on too? Without it the keyboard can't reach the app."
         : "Open Settings, tap Keyboards, and turn on both switches.",
@@ -220,11 +207,17 @@ private struct KeyboardStep: View {
       action: isAdded ? Setup.shared.advance : KeyboardSetup.openSettings,
       other: isAdded ? "Open Settings" : nil, otherAction: KeyboardSetup.openSettings
     ) {
-      KeyboardPicture(isKeyboardOn: isAdded, hasFullAccess: keyboard == .working)
+      VStack(spacing: 14) {
+        KeyboardPicture(isKeyboardOn: isAdded, hasFullAccess: keyboard == .working)
+        if !isAdded { otherWay }
+      }
+      .setupStagger(1)
       Text("Full Access lets the keyboard start the dictation and get the text back. It keeps nothing you type and sends nothing anywhere.")
-        .font(.footnote).foregroundStyle(.secondary)
+        .font(.footnote).foregroundStyle(AppColors.textMuted)
+        .setupStagger(2)
     }
     .task {
+      guard SetupFixture.current == nil else { return }
       // iOS does not tell the app when the keyboard was added.
       while !Task.isCancelled {
         let now = KeyboardSetup.current
@@ -236,54 +229,67 @@ private struct KeyboardStep: View {
       }
     }
   }
+
+  private var otherWay: some View {
+    VStack(spacing: 4) {
+      Button { withAnimation(HexMotion.reducedFade) { showsOtherWay.toggle() } } label: {
+        Text("Don't see Keyboards?").underline().frame(minHeight: 44).contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityIdentifier("setupOtherWay")
+      if showsOtherWay {
+        Text("General › Keyboard › Keyboards › Add New Keyboard › OpenWhispr Local. Then tap it in that list to allow Full Access.")
+          .transition(.opacity)
+      }
+    }
+    .font(.subheadline)
+    .foregroundStyle(AppColors.textMuted)
+  }
 }
 
-/// What to turn on in the app's page in Settings, drawn the way Settings looks. A tick takes the place of a switch once
-/// the app knows that it is on.
+/// What to turn on in the app's page in Settings, in the order it is done. A tick takes the place of a switch once the
+/// app knows that it is on.
 struct KeyboardPicture: View {
+  @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let isKeyboardOn: Bool
   let hasFullAccess: Bool
 
   var body: some View {
-    VStack(spacing: 10) {
-      card {
-        line(1, "Keyboards") { Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary) }
+    SettingsCard {
+      line(1, "Keyboards") {
+        Image(systemName: "chevron.right").font(.subheadline.weight(.medium)).foregroundStyle(AppColors.textMuted)
       }
-      Image(systemName: "arrow.down").font(.footnote.bold()).foregroundStyle(.secondary)
-      card {
-        line(2, "OpenWhispr Local") { mark(isKeyboardOn) }
-        Divider().padding(.leading, 48)
-        line(3, "Allow Full Access") { mark(hasFullAccess) }
-      }
+      SettingsIconDivider()
+      line(2, "OpenWhispr Local") { mark(isKeyboardOn) }
+      SettingsIconDivider()
+      line(3, "Allow Full Access") { mark(hasFullAccess) }
     }
-    .padding(14)
-    .background(Color(uiColor: .systemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
     .accessibilityElement()
     .accessibilityLabel("In Settings: tap Keyboards, turn on OpenWhispr Local, then turn on Allow Full Access.")
   }
 
-  private func card(@ViewBuilder _ lines: () -> some View) -> some View {
-    VStack(spacing: 0, content: lines)
-      .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-  }
-
   private func line(_ number: Int, _ title: String, @ViewBuilder _ end: () -> some View) -> some View {
-    HStack(spacing: 12) {
-      Image(systemName: "\(number).circle.fill").font(.title3).foregroundStyle(Color.accentColor)
-      Text(title)
-      Spacer()
+    // One below the other with the largest texts, or the words are broken in two.
+    let isLarge = dynamicTypeSize.isAccessibilitySize
+    let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+    return layout {
+      if !isLarge { Image(systemName: "\(number).circle").foregroundStyle(AppColors.textMuted).frame(width: iconWidth) }
+      Text(title).foregroundStyle(AppColors.text).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
       end()
     }
-    .padding(.horizontal, 14)
-    .frame(minHeight: 46)
+    .font(.body)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 10)
+    .frame(minHeight: 54)
   }
 
   @ViewBuilder
   private func mark(_ isOn: Bool) -> some View {
     if isOn {
-      Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(.green)
+      SetupMark(isDone: true)
     } else {
-      Capsule().fill(.green).frame(width: 46, height: 28)
+      Capsule().fill(AppColors.success).frame(width: 46, height: 28)
         .overlay(alignment: .trailing) { Circle().fill(.white).padding(2) }
     }
   }

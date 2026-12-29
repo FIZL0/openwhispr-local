@@ -177,15 +177,21 @@ The settings and the model downloads are in `Sources/App/Settings`.
 
 - `SettingsRow`: the row on the home screen that opens Settings. It starts `ModelDownloads.shared` at launch, which
   picks up downloads iOS kept going.
-- `SettingsView`: the first screen of Settings. It has the first things a person sets: the Dictation keyboard setup,
-  the models, the language, Raw or Polished mode, Clean up while I talk, the cleanup prompt and the Word list. Then
-  the servers and About.
+- `SettingsView`: one page of cards. The first card has Keyboard (setup), Full keyboard and Models. Then "Dictation"
+  (Language, Mode Raw/Polished, Clean up while I talk, Word list), "Microphone" (Stop listening after, Go back by
+  itself), "Cleanup" (Cleanup prompt, Free memory after), "Your own servers" (Cleanup server, Transcription server), and
+  a last card with Go through setup again and About.
+- `LanguageView`, `WordListView` and `PromptView`: the pages behind Language, Word list and Cleanup prompt, each in a
+  file of its own. A word is removed with the x beside it.
+- `SettingsRows.swift`: the rows that only Settings needs, beside those in `../Look`: a link with its value, a menu, an
+  action, small print, a numbered step, and the small round-ended button.
 - `ModelsView`: each model with its status and its Download, Pause, Resume, Use and Delete buttons. Each
   cleanup model also has a note on how it compares (`journal/2026-12-27-F28-which-cleanup-model`).
 - `ServerView` and `ServerTest`: a server's address, key and model name, and a Test button. `ServerTest` sends a small
   real request, so a wrong key shows here and not in the middle of a dictation.
 - `KeyboardSetupView`: how far the person is with adding the Dictation keyboard.
-- `AboutView`: shows NOTICE and Apache-2.0.txt. `build.sh` copies both into the app.
+- `AboutView`: shows NOTICE and Apache-2.0.txt, the credits (Hex), and that the app is not affiliated with OpenWhispr.
+  `build.sh` copies both into the app.
 - `ModelItem`: what can be downloaded: Ribbon 1, the cleanup models, the Summary models and Speaker labels (about 21 MB,
   21 files from FluidInference/speaker-diarization-coreml, in `Models/speaker-diarization/`). Each file has its URL,
   size and sha256 pinned. Ribbon 1 brings the Silero voice detector on the same tap.
@@ -250,6 +256,23 @@ setup. `docs/device-testing.md`, section 5, has the simulator command.
 allows only that much more (`docs/device-testing.md`, section 5).
 
 The app has one log: `Documents/app-log.txt` (`AppLog`). The Debug screen shows it, and the Files app can read the file.
+
+## The first-run setup
+
+`Sources/App/Onboarding` is the setup ("Setup" in `GLOSSARY.md`): four steps, one full screen each. Its look is Hex's,
+with changes, and its parts come from `Sources/App/Look`.
+
+- `SetupStep.swift`: which step is next (`SetupStep.next`) and the try-it logic (`TryItStage`). They are tested on
+  Linux in `tests/OnboardingTests.swift`.
+- `SetupDownload.swift`: both downloads as one, with their sizes and progress.
+- `Setup.swift`: what is on the screen, and when the setup is done or left ("Set up later").
+- `SetupView.swift` and `TryItStep.swift`: the pages.
+- `SetupPieces.swift`: the parts of the pages, from Hex's `ios/HEXMobile/OnboardingPieces.swift` (`NOTICE`).
+- `SetupFixture.swift` is `-testSetup NAME` (test builds only): one step in one state, for pictures.
+  `docs/device-testing.md`, section 5, has the list.
+
+In the try-it step, a dictation the keyboard makes without the app is not sent to the app, which sees only the kept
+recording (`KeptRecordings`, `waitsForKeyboard`). So the step polls for that recording.
 
 ## The dictation session
 

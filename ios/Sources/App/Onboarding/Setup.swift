@@ -32,6 +32,10 @@ final class Setup: ObservableObject {
   var isDone: Bool { defaults.bool(forKey: Self.doneKey) }
 
   private init() {
+    if let fixture = SetupFixture.current {
+      screen = .step(fixture.step)
+      return
+    }
     if TestPage.isShown || HomeFixture.state != nil || defaults.bool(forKey: Self.doneKey) || defaults.bool(forKey: Self.leftKey) {
       screen = .home
       return
@@ -90,6 +94,7 @@ final class Setup: ObservableObject {
   // MARK: - The models
 
   var download: SetupDownload {
+    if let fixture = SetupFixture.current { return fixture.download }
     let settings = AppSettings.shared
     let items = SetupDownload.items(
       hasSpeechServer: settings.remoteTranscription != nil, hasCleanupServer: settings.remoteCleanup != nil,
@@ -141,10 +146,15 @@ final class Setup: ObservableObject {
       .volumeAvailableCapacityForImportantUsage ?? .max
   }
 
+  /// Whether all the person says stays here, as neither transcription nor cleanup has a server.
+  static var staysOnThisIPhone: Bool {
+    AppSettings.shared.remoteTranscription == nil && AppSettings.shared.remoteCleanup == nil
+  }
+
   // MARK: - The microphone
 
   static var isMicrophoneAllowed: Bool { AVAudioApplication.shared.recordPermission == .granted }
-  static var isMicrophoneDenied: Bool { AVAudioApplication.shared.recordPermission == .denied }
+  static var isMicrophoneDenied: Bool { SetupFixture.current?.isMicrophoneDenied ?? (AVAudioApplication.shared.recordPermission == .denied) }
 
   /// Asks once; iOS never asks a second time, so after a no it opens Settings.
   static func allowMicrophone() async {
