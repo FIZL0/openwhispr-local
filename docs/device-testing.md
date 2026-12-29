@@ -99,10 +99,10 @@ by position at once with `ui tap X Y`.
 
 ## An older iOS in the simulator
 
-iOS 18.5 runs in the simulator on the desktop. iOS 17.5 does not start there: the simulator's own tool ends in
-launchd_sim with signal 11. Nothing of either is kept installed; the devices, runtimes and downloads are deleted after
-the check. The steps and scripts are in `journal/2026-12-28-T14-older-ios-look/` (section "How to repeat" in its
-README.md).
+iOS 18.5 runs in the simulator on the desktop. iOS 17.5 needs extra fixes to start there (T15, see
+`journal/2026-12-28-T15-ios17-look/`). Nothing of either is kept installed; the devices, runtimes and downloads are deleted
+after the check. The steps and scripts are in `journal/2026-12-28-T14-older-ios-look/` (section "How to repeat" in its
+README.md). For a look change with the keyboard open, use `journal/2026-12-28-T19-balloon-on-ios18/look-change.sh`.
 
 ## 3. Signing
 
