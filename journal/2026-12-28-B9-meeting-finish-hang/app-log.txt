@@ -1,0 +1,19 @@
+2026-12-28 15:13:23.882 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 15:14:40.380 Ribbon 1 is ready, after 11.03 s, memory 573 MB, 2803 MB free
+2026-12-28 15:16:22.800 meeting FE3A: recording
+2026-12-28 15:16:22.825 Live Activity started
+2026-12-28 15:16:36.191 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-28 15:17:02.468 meeting FE3A: ended, 39.6 s recorded
+2026-12-28 15:17:02.650 meeting FE3A: transcribed
+2026-12-28 15:17:07.002 meeting 4E33: recording
+2026-12-28 15:17:07.018 Live Activity started
+2026-12-28 15:17:36.985 meeting 4E33: ended, 29.9 s recorded
+2026-12-28 15:17:37.274 meeting 4E33: transcribed
+2026-12-28 15:19:17.910 meeting FE3A: speakers not found: DeadlineExceeded()
+2026-12-28 15:29:43.388 meeting FE3A: no summary: DeadlineExceeded()
+2026-12-28 15:29:44.582 meeting 4E33: 1 speakers in 4 turns, found in 1.2 s, memory 49 MB
+2026-12-28 15:30:03.387 summary: 305 prompt tokens in 1.2 s, 151 reply tokens in 5.5 s, memory 286 MB, 3090 MB free
+2026-12-28 15:30:03.391 meeting 4E33: summary by Qwen 3.5 2B in 18.8 s: 6 key points, 0 decisions, 0 action items
+2026-12-28 15:30:16.111 meeting FE3A: 1 speakers in 6 turns, found in 0.4 s, memory 86 MB
+2026-12-28 15:30:23.423 summary: 318 prompt tokens in 1.3 s, 154 reply tokens in 5.7 s, memory 256 MB, 3120 MB free
+2026-12-28 15:30:23.426 meeting FE3A: summary by Qwen 3.5 2B in 7.3 s: 8 key points, 0 decisions, 0 action items

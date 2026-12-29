@@ -464,6 +464,8 @@ Meeting mode records a long meeting in the background and transcribes it as it g
   the phone.
 - `Summary/SummaryWriter.swift`: runs the Summary model with `LlamaEngine` on the CPU.
 - `Summary/SummaryResidency.swift`: when the Summary model may load again after a memory warning. Tested on Linux.
+- `Summary/MeetingFinishWork.swift`: what is done for one meeting: the speakers, then the summary, each with a limit
+  (`FinishLimits`). It holds no iOS calls, so `tests/MeetingSummaryTests.swift` runs it on Linux.
 - `Summary/MeetingFinisher.swift`: the queue: the speakers, then the summary, one meeting at a time.
 - `Summary/MeetingExport.swift`: a meeting as Markdown or plain text.
 - `MeetingCapture.swift`: the microphone. It writes the sound as it comes, and goes on in the same file after an
@@ -528,6 +530,13 @@ a rename changes the summary too. A memory warning while the Summary model write
 that was cut off is asked again 60 s after the last warning (`ModelResidency.coolDown`), and that wait is not a failed
 try in `tries.json`. After 3 warnings during one request the summary stops with "Not enough free memory for the
 summary. The app tries again when you open it.", also not counted. A summary from a cleanup server is not affected.
+
+Finding the Speakers has 120 s plus a quarter of the meeting's length, and each request to the Summary model 600 s
+(`FinishLimits`), counted only while the app runs. What takes longer is let go of. Without speakers the summary still
+follows. Without a summary the meeting says "The summary could not be written.", and the person can try again. The next
+meeting goes on. A hang counts as a failed try in `tries.json`. While 2 speaker searches that were let go of
+still run, no more are started, because each may keep one of the few threads that all of the app's Swift tasks share.
+After real hangs that is until the app is started again.
 
 ## Gotchas
 
