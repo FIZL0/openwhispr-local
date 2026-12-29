@@ -47,14 +47,15 @@ enum TryItStage: Int, Equatable {
 
   /// Whether a dictation was meant to be polished and came as it was heard. The setup is not done then.
   static func cameUnpolished(mode: DictationMode, notes: [String]) -> Bool {
-    let failures: [DictationNote] = [.noCleanupModel, .cleanupTimedOut, .cleanupFailed]
+    let failures: [DictationNote] = [.noCleanupModel, .cleanupTimedOut, .cleanupFailed, .appleModelNotReady]
     return mode == .polished && failures.contains { notes.contains($0.message) }
   }
 
   /// The same for one that the keyboard cleaned up itself. An iPhone without Apple Intelligence is not kept in the setup:
   /// trying again would not help there.
-  static func cameUnpolished(_ outcome: KeyboardOutcomeNote?) -> Bool {
-    outcome.map { cameUnpolished(mode: $0.mode, notes: $0.notes.map(\.message)) } ?? false
+  static func cameUnpolished(_ take: KeptRecording, _ outcome: KeyboardOutcomeNote?) -> Bool {
+    guard let outcome else { return take.mode == .polished }  // nothing says that it was cleaned up
+    return cameUnpolished(mode: outcome.mode, notes: outcome.notes.map(\.message))
   }
 
   /// The dictation that the keyboard itself records or turns into text, since the step began. The app hears nothing of

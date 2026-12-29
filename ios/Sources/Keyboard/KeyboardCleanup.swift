@@ -102,7 +102,7 @@ final class AppleCleanupModel: KeyboardCleanupModel {
   func problem(language: String) -> DictationNote? {
     guard model.isAvailable else {
       log?.notice("Apple's model: \(String(describing: self.model.availability), privacy: .public)")
-      return .noAppleIntelligence
+      return model.availability == .unavailable(.modelNotReady) ? .appleModelNotReady : .noAppleIntelligence
     }
     if language != DictationLanguage.auto, !language.isEmpty, !model.supportsLocale(Locale(identifier: language)) {
       return .languageNotCleanedUp

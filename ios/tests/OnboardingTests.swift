@@ -134,9 +134,14 @@ struct OnboardingTests {
       let id = UUID()
       func unpolished(_ mode: DictationMode, _ notes: [DictationNote]) -> Bool {
         KeyboardOutcomeNote(dictation: id, mode: mode, notes: notes).save(in: defaults)
-        return TryItStage.cameUnpolished(KeyboardOutcomeNote.about(id, in: defaults))
+        return TryItStage.cameUnpolished(take(mode), KeyboardOutcomeNote.about(id, in: defaults))
       }
-      expectEqual(TryItStage.cameUnpolished(KeyboardOutcomeNote.about(id, in: defaults)), false)
+      func take(_ mode: DictationMode) -> KeptRecording {
+        KeptRecording(dictation: id, language: "en", mode: mode, recordedAt: Date(), seconds: 3)
+      }
+      expectEqual(TryItStage.cameUnpolished(take(.raw), nil), false)
+      expectEqual(TryItStage.cameUnpolished(take(.polished), nil), true)
+      expectEqual(unpolished(.polished, [.appleModelNotReady]), true)
       expectEqual(unpolished(.polished, []), false)
       expectEqual(unpolished(.polished, [.cleanupFailed]), true)
       expectEqual(unpolished(.polished, [.cleanupTimedOut]), true)

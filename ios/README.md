@@ -275,7 +275,7 @@ with changes, and its parts come from `Sources/App/Look`.
 In the try-it step, a dictation the keyboard makes without the app is not sent to the app, which sees only the kept
 recording (`KeptRecordings`, `waitsForKeyboard`). So the step polls for that recording. Before it inserts the text of a
 Polished take that it cleaned up, the keyboard notes what became of it in the App Group (`KeyboardOutcomeNote`), since
-the text alone does not say. A cleanup that failed or timed out does not end the setup: the step offers "Try once
+the text alone does not say. A cleanup that failed or timed out, or one while iOS is still getting Apple's model, does not end the setup: the step offers "Try once
 more". No Apple Intelligence, or a language Apple's model does not support, does end it, since trying again would not
 help.
 
@@ -530,7 +530,7 @@ Apple's model left out a fifth. A 3.4-minute take needs about 20 s. The model is
 part. The replies pass the app's cleanup guards, and the guardrails are Apple's `permissiveContentTransformations`,
 meant for changing a given text. If cleanup fails, reaches a time limit (`CleanupPrompt.timeout`, 12 s or more), Apple
 Intelligence is not available, or the language is one Apple's model does not support, the raw text after the text pass
-is inserted, with a hint that says why (`DictationNote`: `noAppleIntelligence`, `languageNotCleanedUp`). Cancel, or
+is inserted, with a hint that says why (`DictationNote`: `noAppleIntelligence`, `appleModelNotReady`, `languageNotCleanedUp`). Cancel, or
 hiding the keyboard while it is being cleaned up, stops the cleanup: Cancel leaves the take in Recent, and after a hide
 the next keyboard cleans it again. In a test build the keyboard also logs how long each part's cleanup took (characters,
 never the text).
