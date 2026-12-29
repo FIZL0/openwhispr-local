@@ -179,6 +179,8 @@ link=(clang -target "$target" -isysroot "$sdk" -fuse-ld=lld --ld-path="$lld" -L 
 
 # The app: links FluidAudio (static) and llama.framework (embedded in Frameworks/).
 mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
+# Hex's colours and motion, and our glyph, which the keyboard has too.
+app_srcs+=(Sources/Keyboard/{AppGlyph,HexTheme}.swift)
 "$swiftc" "${swift_flags[@]}" -swift-version 5 "${fa_cmods[@]}" -I "$fa_out" -F "$llama" \
   -module-name "$name" -c "${app_srcs[@]}" Sources/LiveActivity/*.swift "${shared[@]}" -o "$out/$name.o"
 "${link[@]}" "$out/$name.o" "$out/availability.o" "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" \

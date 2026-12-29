@@ -40,9 +40,7 @@ struct RecentRow: View {
 
   var body: some View {
     NavigationLink { RecentView() } label: {
-      LabeledContent { if count > 0 { Text("\(count)") } } label: {
-        Label("Recent", systemImage: "clock.arrow.circlepath")
-      }
+      SettingsLinkLabel(title: "Recent", icon: "clock.arrow.circlepath", value: count > 0 ? "\(count)" : nil)
     }
     .accessibilityIdentifier("openRecent")
     .followsRecent($entries)

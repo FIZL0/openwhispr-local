@@ -1,4 +1,4 @@
-// sources: Sources/App/Home/HomePrompt.swift
+// sources: Sources/App/Home/HomePrompt.swift Sources/App/Home/HomeState.swift
 import Foundation
 
 @main
@@ -23,6 +23,30 @@ struct HomeTests {
     await Harness.test("a cleanup model is asked for only for Polished") {
       expectEqual(missing(cleanup: false), [.downloadCleanup])
       expectEqual(missing(polished: false, cleanup: false), [])
+    }
+    await Harness.test("the header says ready only when nothing is missing and that is known") {
+      expectEqual(HomeState().status, .ready)
+      expectEqual(HomeState(prompts: [.addKeyboard]).status, .notSetUp)
+      expectEqual(HomeState(isKnown: false).status, nil)
+      expectEqual(HomeState(failure: "No microphone").status, nil)
+    }
+    await Harness.test("what has the microphone goes before what is missing") {
+      expectEqual(HomeState(prompts: [.downloadCleanup], phase: .ready).status, .microphoneOn)
+      expectEqual(HomeState(phase: .recording).status, .listening)
+      expectEqual(HomeState(phase: .cleaning).status, .writing)
+      expectEqual(HomeState(prompts: [.addKeyboard], recorded: .init(seconds: 61)).status, .meeting(61))
+      expectEqual(HomeState(recorded: .init(seconds: 61, isPaused: true)).status, .meetingPaused)
+    }
+    await Harness.test("a meeting is told from a dictation, and never says the microphone is off") {
+      let meeting = HomeState(recorded: .init(seconds: 5))
+      expectEqual(meeting.title, "Recording a meeting")
+      expectEqual(meeting.isMicrophoneOn, true)
+      expectEqual(HomeState(phase: .recording, recorded: .init(seconds: 5)).title, "Listening")
+      expectEqual(HomeState().isMicrophoneOn, false)
+    }
+    await Harness.test("a failure takes the place of the note") {
+      expectEqual(HomeState(failure: "No microphone").note, "No microphone")
+      expectEqual(HomeState(phase: .ready, failure: "No microphone").note, HomeState(phase: .ready).note)
     }
     Harness.finish("HomeTests")
   }

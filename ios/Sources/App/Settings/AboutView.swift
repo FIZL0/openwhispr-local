@@ -10,7 +10,7 @@ struct AboutView: View {
         Text("OpenWhispr Local is an unofficial fork of OpenWhispr's iPhone app. It is not affiliated with OpenWhispr / Gizmo Labs.")
       }
       Section {
-        Text("The dictation keyboard's layout and dots come from Hex by Christopher Langton, under the MIT License.")
+        Text("The dictation keyboard's layout and dots and the look of the home screen come from Hex by Christopher Langton, under the MIT License.")
         Link("Hex on GitHub", destination: URL(string: "https://github.com/anomalyco/hex")!)
       } footer: {
         Text("OpenWhispr Local is not affiliated with Hex either.")

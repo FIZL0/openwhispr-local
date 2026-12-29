@@ -10,7 +10,7 @@ struct TestPage: View {
   @ViewState private var keyboardSeen = Self.lastOpened
 
   var body: some View {
-    Section("Test") {
+    VStack(alignment: .leading, spacing: 12) {
       TextField("Test field", text: $text).accessibilityIdentifier("tryField")
       if DarkKeyboardField.isAsked { DarkKeyboardField() }
       VStack(alignment: .leading) {
@@ -22,6 +22,9 @@ struct TestPage: View {
         keyboardSeen = Self.lastOpened
       }
     }
+    .foregroundStyle(AppColors.text)
+    .padding(16)
+    .background(AppColors.card, in: RoundedRectangle(cornerRadius: HexTheme.cardRadius, style: .continuous))
   }
 
   private static var lastOpened: String {

@@ -22,7 +22,7 @@ struct SettingsRow: View {
   @ObservedObject private var downloads = ModelDownloads.shared
 
   var body: some View {
-    NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gearshape") }
+    NavigationLink { SettingsView() } label: { SettingsLinkLabel(title: "Settings", icon: "gearshape") }
       .accessibilityIdentifier("openSettings")
   }
 }
