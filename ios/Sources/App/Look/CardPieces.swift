@@ -1,0 +1,111 @@
+import SwiftUI
+
+/// What the screens put in and around a `SettingsCard` beside rows: buttons, small print, a problem, an empty list.
+
+/// The one filled button of a screen.
+struct CardPrimaryButtonStyle: ButtonStyle {
+  /// Ends something that runs.
+  var isEnding = false
+  @Environment(\.isEnabled) private var isEnabled
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(.headline)
+      .multilineTextAlignment(.center)
+      .foregroundStyle(isEnding ? .white : AppColors.page)
+      .padding(.horizontal, 16)
+      .padding(.vertical, 8)
+      .frame(maxWidth: .infinity, minHeight: 50)
+      .background(isEnding ? Self.ending : AppColors.text, in: Capsule())
+      .contentShape(Capsule())
+      .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
+  }
+
+  /// White on it is 5.2:1, which it is not on the red of the dots.
+  private static let ending = Color(red: 0xC9 / 255, green: 0x37 / 255, blue: 0x2C / 255)
+}
+
+/// A button among others in a card, such as Copy and Delete.
+struct CardSmallButtonStyle: ButtonStyle {
+  @ScaledMetric(relativeTo: .subheadline) private var height: CGFloat = 32
+  @Environment(\.isEnabled) private var isEnabled
+
+  func makeBody(configuration: Configuration) -> some View {
+    let isDestructive = configuration.role == .destructive
+    configuration.label
+      .font(.subheadline.weight(.medium))
+      .foregroundStyle(isDestructive ? AppColors.recording : AppColors.text)
+      .padding(.horizontal, isDestructive ? 4 : 12)
+      .frame(minHeight: height)
+      .background(isDestructive ? Color.clear : AppColors.pill, in: Capsule())
+      .contentShape(Rectangle().inset(by: -6))  // a finger needs 44 pt
+      .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.45)
+  }
+}
+
+/// Small print under a card, or in one.
+struct CardNote: View {
+  let text: String
+  init(_ text: String) { self.text = text }
+
+  var body: some View {
+    Text(text)
+      .font(.footnote)
+      .foregroundStyle(AppColors.textMuted)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.horizontal, 16)
+  }
+}
+
+/// Something went wrong, or with an `icon` of its own, waits for the person.
+struct CardProblem: View {
+  let text: String
+  var icon: String?
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Image(systemName: icon ?? "exclamationmark.circle.fill")
+        .foregroundStyle(icon == nil ? AppColors.recording : AppColors.textMuted).accessibilityHidden(true)
+      Text(text).foregroundStyle(AppColors.text).fixedSize(horizontal: false, vertical: true)
+    }
+    .font(.subheadline)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// Something is being done.
+struct CardProgress: View {
+  let text: String
+
+  var body: some View {
+    HStack(spacing: 8) {
+      ProgressView().controlSize(.small).tint(AppColors.textMuted)
+      Text(text).font(.subheadline).foregroundStyle(AppColors.textMuted)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// In place of a list with nothing in it.
+struct EmptyCard: View {
+  let icon: String
+  let title: String
+  let note: String
+
+  var body: some View {
+    SettingsCard {
+      VStack(spacing: 6) {
+        Image(systemName: icon).font(.title2).foregroundStyle(AppColors.textMuted).padding(.bottom, 4).accessibilityHidden(true)
+        Text(title).font(.body.weight(.medium)).foregroundStyle(AppColors.text)
+        Text(note).font(.subheadline).foregroundStyle(AppColors.textMuted)
+      }
+      .multilineTextAlignment(.center)
+      .frame(maxWidth: .infinity)
+      .padding(.horizontal, 24)
+      .padding(.vertical, 28)
+      .accessibilityElement(children: .combine)
+    }
+  }
+}

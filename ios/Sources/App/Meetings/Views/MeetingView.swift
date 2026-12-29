@@ -9,7 +9,9 @@ struct MeetingView: View {
   @ObservedObject private var downloads = ModelDownloads.shared
   @Environment(\.dismiss) private var dismiss
 
-  @ViewState private var content = Content()
+  @ViewState private var content = MeetingContent()
+  @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ViewState private var title = ""
   @FocusState private var editsTitle: Bool
   @ViewState private var renamed: Int?
@@ -18,40 +20,29 @@ struct MeetingView: View {
   @ViewState private var exportFailed = false
   @ViewState private var toDelete: Meeting?
 
-  /// What the files say. Read when they change, not each time the view is drawn: a long transcript takes a while.
-  private struct Content {
-    var paragraphs: [MeetingParagraph] = []
-    var speakers: MeetingSpeakers?
-    var summary: MeetingSummary?
-    /// How long each speaker spoke, the first one heard first.
-    var times: [(speaker: Int, seconds: TimeInterval)] = []
-    /// Some of it came without word times, from a server.
-    var isGuessed = false
-  }
-
   var body: some View {
-    List {
-      if let meeting {
-        heading(meeting)
-        summary(meeting)
-        speakers
-        transcript(meeting)
+    let page = MeetingsFixture.page(of: id) ?? now
+    SettingsPageScaffold(title: "Meeting") {
+      if let page {
+        heading(page.meeting)
+        summary(page)
+        speakers(page.content)
+        transcript(page)
       }
     }
-    .navigationTitle("Meeting")
-    .navigationBarTitleDisplayMode(.inline)
+    .tint(AppColors.text)
     .toolbar {
       ToolbarItemGroup(placement: .topBarTrailing) {
-        if let meeting {
+        if let page, case let meeting = page.meeting {
           Menu {
             Button("Markdown") { export(meeting, .markdown) }
             Button("Plain text") { export(meeting, .plainText) }
           } label: { Label("Export", systemImage: "square.and.arrow.up") }
-            .disabled(content.paragraphs.isEmpty)
+            .disabled(page.content.paragraphs.isEmpty)
             .accessibilityIdentifier("exportMeeting")
           Menu {
             Button("Write the summary again", systemImage: "arrow.clockwise") { finisher.summarizeAgain(id) }
-              .disabled(meeting.status != .done || finisher.steps[id] != nil || content.paragraphs.isEmpty)
+              .disabled(meeting.status != .done || page.step != nil || page.content.paragraphs.isEmpty)
             Button("Delete meeting", systemImage: "trash", role: .destructive) { toDelete = meeting }
           } label: { Label("More", systemImage: "ellipsis.circle") }
             .accessibilityIdentifier("moreMeeting")
@@ -72,7 +63,7 @@ struct MeetingView: View {
     .alert("The file could not be made. Is this iPhone full?", isPresented: $exportFailed) {}
     .sheet(item: $shared) { ShareSheet(file: $0.url).ignoresSafeArea() }
     .onAppear {
-      title = meeting?.title ?? ""
+      title = (MeetingsFixture.page(of: id)?.meeting ?? meeting)?.title ?? ""
       read()
     }
     .onDisappear(perform: saveTitle)
@@ -83,148 +74,201 @@ struct MeetingView: View {
 
   private var meeting: Meeting? { recorder.meetings.first { $0.id == id } }
 
-  private func read() {
-    let store = MeetingStore.shared
-    var new = Content(paragraphs: store.paragraphs(id), speakers: store.speakers(id), summary: store.summary(id))
-    let spoken = Dictionary(grouping: new.speakers?.turns ?? [], by: \.speaker)
-    new.times = spoken.keys.sorted().map { speaker in
-      (speaker, (spoken[speaker] ?? []).reduce(0) { $0 + $1.end - $1.start })
+  private var now: MeetingPage? {
+    meeting.map {
+      MeetingPage(
+        meeting: $0, content: content, step: finisher.steps[id], problem: finisher.problems[id],
+        hasSummaryModel: finisher.hasSummaryModel, hasSpeakerLabels: downloads.isInstalled(.speakers))
     }
-    new.isGuessed = store.chunks(id).contains { $0.words.isEmpty && !$0.text.isEmpty }
-    content = new
   }
+
+  /// When the files change, not each time the view is drawn: a long transcript takes a while.
+  private func read() { content = MeetingContent(of: id, in: .shared) }
 
   // MARK: - The parts
 
+  @ViewBuilder
   private func heading(_ meeting: Meeting) -> some View {
-    Section {
-      TextField("Title", text: $title)
-        .font(.headline)
-        .submitLabel(.done)
-        .focused($editsTitle)
-        .onSubmit(saveTitle)
-        .onChange(of: editsTitle) { if !editsTitle { saveTitle() } }
-        .accessibilityIdentifier("meetingTitle")
-      LabeledContent("Date", value: Meeting.title(for: meeting.startedAt))
-      LabeledContent("Length", value: meetingClock(meeting.duration))
-      if meeting.wasCutOff {
-        Text("The app was closed during this meeting. The last seconds may be missing.")
-          .font(.footnote).foregroundStyle(.secondary)
+    SettingsCard {
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 12) {
+          TextField("Title", text: $title)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(AppColors.text)
+            .submitLabel(.done)
+            .focused($editsTitle)
+            .onSubmit(saveTitle)
+            .onChange(of: editsTitle) { if !editsTitle { saveTitle() } }
+            .accessibilityIdentifier("meetingTitle")
+          if !editsTitle, !dynamicTypeSize.isAccessibilitySize { pencil }
+        }
+        Text(meeting.facts).font(.subheadline).monospacedDigit().foregroundStyle(AppColors.textMuted)
       }
+      .padding(16)
+    }
+    if meeting.wasCutOff {
+      CardNote("The app was closed during this meeting. The last seconds may be missing.")
     }
   }
 
+  private var pencil: some View {
+    Image(systemName: "pencil").font(.subheadline.weight(.medium)).foregroundStyle(AppColors.textMuted).accessibilityHidden(true)
+  }
+
   @ViewBuilder
-  private func summary(_ meeting: Meeting) -> some View {
-    if let summary = content.summary {
+  private func summary(_ page: MeetingPage) -> some View {
+    if let summary = page.content.summary {
       // An older one stays until the new one is written.
-      if let step = finisher.steps[id] {
-        Section { progress(step) }
-      } else if let problem = finisher.problems[id] {
-        Section { Text(problem).foregroundStyle(.secondary) }
+      if let step = page.step {
+        card { CardProgress(text: step.text) }
+      } else if let problem = page.problem {
+        card { CardProblem(text: problem) }
       }
       if summary.isEmpty {
-        Section("Summary") { Text("There was nothing to sum up.").foregroundStyle(.secondary) }
+        SettingsSectionHeader(title: "Summary")
+        card { muted("There was nothing to sum up.") }
       }
       ForEach(summary.sections, id: \.title) { section in
-        Section {
-          ForEach(Array(section.items.enumerated()), id: \.offset) { _, item in
-            Text(content.speakers?.naming(item) ?? item).textSelection(.enabled)
-          }
-        } header: { Text(section.title) } footer: {
-          if section.title == summary.sections.last?.title {
-            Text("Written by \(summary.writtenBy). It can be wrong: check what matters.")
+        SettingsSectionHeader(title: LocalizedStringKey(section.title))
+        SettingsCard {
+          ForEach(Array(section.items.enumerated()), id: \.offset) { at, item in
+            if at > 0 { SettingsDivider() }
+            Text(page.content.speakers?.naming(item) ?? item)
+              .font(.body).foregroundStyle(AppColors.text).textSelection(.enabled)
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(.horizontal, 16)
+              .padding(.vertical, 12)
           }
         }
       }
-    } else if meeting.status == .done, !content.paragraphs.isEmpty {
-      Section("Summary") {
-        if let step = finisher.steps[id] {
-          progress(step)
-        } else if !finisher.hasSummaryModel {
-          Text("Download a summary model, or set up a cleanup server in Settings, to get a summary.")
-            .foregroundStyle(.secondary)
-          NavigationLink("Models") { ModelsView() }
-        } else {
-          Text(finisher.problems[id] ?? "The summary is not written yet.").foregroundStyle(.secondary)
-          Button("Write the summary") { finisher.summarizeAgain(id) }
+      if !summary.isEmpty { CardNote("Written by \(summary.writtenBy). It can be wrong: check what matters.") }
+    } else if page.meeting.status == .done, !page.content.paragraphs.isEmpty {
+      SettingsSectionHeader(title: "Summary")
+      if let step = page.step {
+        card { CardProgress(text: step.text) }
+      } else if !page.hasSummaryModel {
+        SettingsCard {
+          muted("Download a summary model, or set up a cleanup server in Settings, to get a summary.").padding(16)
+          SettingsDivider()
+          models
+        }
+      } else {
+        card {
+          if let problem = page.problem { CardProblem(text: problem) } else { muted("The summary is not written yet.") }
+          Button("Write the summary") { finisher.summarizeAgain(id) }.buttonStyle(CardSmallButtonStyle())
         }
       }
     }
   }
 
-  private func progress(_ step: MeetingFinisher.Step) -> some View {
-    HStack(spacing: 10) {
-      ProgressView()
-      Text(step.text.prefix(1).uppercased() + step.text.dropFirst() + "…").foregroundStyle(.secondary)
+  /// Something said in a card of its own.
+  private func card(@ViewBuilder _ content: () -> some View) -> some View {
+    SettingsCard {
+      VStack(alignment: .leading, spacing: 12) { content() }.frame(maxWidth: .infinity, alignment: .leading).padding(16)
     }
-    .accessibilityElement(children: .combine)
+  }
+
+  private func muted(_ text: String) -> some View {
+    Text(text).font(.subheadline).foregroundStyle(AppColors.textMuted).fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private var models: some View {
+    NavigationLink { ModelsView() } label: { SettingsLinkLabel(title: "Models", icon: "arrow.down.circle") }
+      .buttonStyle(.plain)
   }
 
   @ViewBuilder
-  private var speakers: some View {
+  private func speakers(_ content: MeetingContent) -> some View {
     if !content.times.isEmpty {
-      Section {
+      SettingsSectionHeader(title: "Speakers")
+      SettingsCard {
         ForEach(content.times, id: \.speaker) { speaker, seconds in
+          if speaker != content.times.first?.speaker { SettingsIconDivider() }
           Button {
             name = content.speakers?.names[speaker] ?? ""
             renamed = speaker
           } label: {
-            HStack {
-              Image(systemName: "person.crop.circle.fill").foregroundStyle(Self.color(speaker))
-              Text(content.speakers?.name(speaker) ?? "").foregroundStyle(Color.primary)
-              Spacer()
-              Text(meetingClock(seconds)).monospacedDigit().foregroundStyle(.secondary)
-              Image(systemName: "pencil").foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+              if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: "person.crop.circle.fill").foregroundStyle(SpeakerColors.color(speaker)).frame(width: iconWidth)
+              }
+              Text(content.speakers?.name(speaker) ?? "").foregroundStyle(AppColors.text).multilineTextAlignment(.leading)
+              Spacer(minLength: 8)
+              Text(meetingClock(seconds)).monospacedDigit().foregroundStyle(AppColors.textMuted)
+              pencil
             }
+            .font(.body)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(minHeight: 54)
+            .contentShape(Rectangle())
           }
+          .buttonStyle(.plain)
           .accessibilityIdentifier("speaker \(speaker)")
           .accessibilityHint("Gives this speaker a name")
         }
-      } header: { Text("Speakers") } footer: {
-        Text("Tap a speaker to give them a name." + (content.isGuessed ? "\n\nYour transcription server does not say when each word was said, so who said what is partly a guess." : ""))
+      }
+      CardNote("Tap a speaker to give them a name.")
+      if content.isGuessed {
+        CardNote("Your transcription server does not say when each word was said, so who said what is partly a guess.")
       }
     }
   }
 
   @ViewBuilder
-  private func transcript(_ meeting: Meeting) -> some View {
-    Section {
-      switch meeting.status {
-      case .waiting:
-        Text("Download the speech model to transcribe this meeting.")
-        NavigationLink("Models") { ModelsView() }
-      case .failed: Button("Transcribe again") { recorder.retry(id) }
-      case .transcribing: Text("Transcribing…").foregroundStyle(.secondary)
-      case .recording, .done: EmptyView()
+  private func transcript(_ page: MeetingPage) -> some View {
+    let paragraphs = page.content.paragraphs
+    SettingsSectionHeader(title: "Transcript")
+    switch page.meeting.status {
+    case .waiting:
+      SettingsCard {
+        muted("Download the speech model to transcribe this meeting.").padding(16)
+        SettingsDivider()
+        models
       }
-      if meeting.status == .done, content.paragraphs.isEmpty {
-        Text("No speech was heard.").foregroundStyle(.secondary)
+    case .failed:
+      card {
+        CardProblem(text: "The meeting could not be transcribed. Its recording is kept.")
+        Button("Transcribe again") { recorder.retry(id) }.buttonStyle(CardSmallButtonStyle())
       }
-      ForEach(Array(content.paragraphs.enumerated()), id: \.offset) { _, paragraph in
-        VStack(alignment: .leading, spacing: 2) {
-          HStack(spacing: 6) {
-            if let speaker = paragraph.speaker {
-              Text(content.speakers?.name(speaker) ?? "").fontWeight(.semibold).foregroundStyle(Self.color(speaker))
-            }
-            Text(meetingClock(paragraph.start)).monospacedDigit().foregroundStyle(.secondary)
+    case .transcribing: card { CardProgress(text: "Transcribing…") }
+    case .done: if paragraphs.isEmpty { card { muted("No speech was heard.") } }
+    case .recording: EmptyView()
+    }
+    if !paragraphs.isEmpty {
+      SettingsCard {
+        // Lazy: a long meeting has hundreds of them.
+        LazyVStack(alignment: .leading, spacing: 16) {
+          ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
+            self.paragraph(paragraph, speakers: page.content.speakers)
           }
-          .font(.caption)
-          Text(paragraph.failed ? "This part could not be transcribed." : paragraph.text).textSelection(.enabled)
         }
+        .padding(16)
       }
-    } header: { Text("Transcript") } footer: {
-      if meeting.status == .done, !content.paragraphs.isEmpty, content.speakers == nil,
-        !downloads.isInstalled(.speakers)
-      {
-        Text("To see who said what, download Speaker labels in Settings › Models.")
-      }
+    }
+    if page.meeting.status == .done, !paragraphs.isEmpty, page.content.speakers == nil, !page.hasSpeakerLabels {
+      CardNote("To see who said what, download Speaker labels in Settings › Models.")
     }
   }
 
-  private static func color(_ speaker: Int) -> Color {
-    let colors: [Color] = [.blue, .orange, .green, .purple, .pink, .teal, .indigo, .brown]
-    return colors[(speaker - 1) % colors.count]
+  private func paragraph(_ paragraph: MeetingParagraph, speakers: MeetingSpeakers?) -> some View {
+    VStack(alignment: .leading, spacing: 3) {
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        if let speaker = paragraph.speaker {
+          Text(speakers?.name(speaker) ?? "").fontWeight(.semibold).foregroundStyle(SpeakerColors.color(speaker))
+        }
+        Text(meetingClock(paragraph.start)).monospacedDigit().foregroundStyle(AppColors.textMuted)
+      }
+      .font(.footnote)
+      Text(paragraph.failed ? "This part could not be transcribed." : paragraph.text)
+        .font(.body)
+        .foregroundStyle(paragraph.failed ? AppColors.textMuted : AppColors.text)
+        .textSelection(.enabled)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   // MARK: - Changing and sharing

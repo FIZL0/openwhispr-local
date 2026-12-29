@@ -12,7 +12,7 @@ private extension View {
   func followsRecent(_ entries: Binding<[PendingResult]>) -> some View {
     task {
       while !Task.isCancelled {
-        let list = RecentDictations.shared.list()
+        let list = RecentFixture.entries ?? RecentDictations.shared.list()
         if list != entries.wrappedValue { entries.wrappedValue = list }
         try? await Task.sleep(nanoseconds: 2_000_000_000)
       }
@@ -25,7 +25,7 @@ private extension View {
   func followsRecordings(_ recordings: Binding<[KeptRecording]>) -> some View {
     task {
       while !Task.isCancelled {
-        let list = KeptRecordings.shared.list()
+        let list = RecentFixture.recordings ?? KeptRecordings.shared.list()
         if list != recordings.wrappedValue { recordings.wrappedValue = list }
         try? await Task.sleep(nanoseconds: 2_000_000_000)
       }
@@ -52,13 +52,13 @@ struct RecentRow: View {
 
 /// The dictations whose text was never confirmed as inserted, each to copy or delete.
 struct RecentView: View {
-  @ViewState private var entries = RecentDictations.shared.list()
-  @ViewState private var recordings = KeptRecordings.shared.list()
+  @ViewState private var entries = RecentFixture.entries ?? RecentDictations.shared.list()
+  @ViewState private var recordings = RecentFixture.recordings ?? KeptRecordings.shared.list()
   @ViewState private var copied: UUID?
   @ViewState private var deleteFailed = false
 
   var body: some View {
-    List {
+    SettingsPageScaffold(title: "Recent") {
       if !recordings.isEmpty {
         KeptRecordingsSection(recordings: recordings) {
           recordings = KeptRecordings.shared.list()
@@ -66,25 +66,20 @@ struct RecentView: View {
         }
       }
       if !entries.isEmpty {
-        Section {
-          ForEach(entries, id: \.dictation) { entry in
-            RecentEntryView(
-              entry: entry, isCopied: copied == entry.dictation, copy: { copy(entry) }, delete: { delete(entry) })
-          }
-        } footer: {
-          Text("The keyboard did not confirm that it inserted these. They stay on this iPhone until you delete them.")
+        // On its own the list needs no name.
+        if !recordings.isEmpty { SettingsSectionHeader(title: "Dictations") }
+        ForEach(entries, id: \.dictation) { entry in
+          RecentEntryView(
+            entry: entry, isCopied: copied == entry.dictation, copy: { copy(entry) }, delete: { delete(entry) })
         }
+        CardNote("The keyboard did not confirm that it inserted these. They stay on this iPhone until you delete them.")
       }
-    }
-    .overlay {
       if entries.isEmpty, recordings.isEmpty {
-        ContentUnavailableView(
-          "No recent dictations", systemImage: "checkmark.circle",
-          description: Text("When the keyboard can't insert a dictation, its text is kept here."))
+        EmptyCard(
+          icon: "checkmark.circle", title: "No recent dictations",
+          note: "When the keyboard can't insert a dictation, its text is kept here.")
       }
     }
-    .navigationTitle("Recent")
-    .navigationBarTitleDisplayMode(.inline)
     .followsRecent($entries)
     .followsRecordings($recordings)
     .alert("Could not delete the dictation. Try again.", isPresented: $deleteFailed) {}
@@ -109,33 +104,46 @@ private struct RecentEntryView: View {
   @ViewState private var asking = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(entry.savedAt.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
-      Text(entry.recentText).fixedSize(horizontal: false, vertical: true)
+    RecentCard(date: entry.savedAt) {
+      Text(entry.recentText).font(.body).foregroundStyle(AppColors.text).fixedSize(horizontal: false, vertical: true)
       if let raw = entry.recentRaw {
         VStack(alignment: .leading, spacing: 2) {
-          Text("As it was heard").font(.caption).foregroundStyle(.secondary)
-          Text(raw).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+          Text("As it was heard").font(.footnote.weight(.medium))
+          Text(raw).font(.footnote).fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(AppColors.textMuted)
       }
-      HStack {
-        Button(action: copy) { Label(isCopied ? "Copied" : "Copy", systemImage: isCopied ? "checkmark" : "doc.on.doc") }
-          .accessibilityIdentifier("copyRecent")
-        Spacer()
-        Button(role: .destructive) { asking = true } label: { Label("Delete", systemImage: "trash") }
-          .accessibilityIdentifier("deleteRecent")
-          // On the button: iOS points the question at the view it is attached to.
-          .confirmationDialog("Delete this dictation?", isPresented: $asking, titleVisibility: .visible) {
-            Button("Delete", role: .destructive, action: delete)
-          } message: {
-            Text("Its text can't be brought back.")
-          }
-      }
-      .font(.subheadline)
-      // Without it a tap anywhere in the row presses both.
-      .buttonStyle(.borderless)
-      .padding(.top, 4)
+    } buttons: {
+      Button(action: copy) { Label(isCopied ? "Copied" : "Copy", systemImage: isCopied ? "checkmark" : "doc.on.doc") }
+        .accessibilityIdentifier("copyRecent")
+      Spacer(minLength: 8)
+      Button(role: .destructive) { asking = true } label: { Label("Delete", systemImage: "trash") }
+        .accessibilityIdentifier("deleteRecent")
+        // On the button: iOS points the question at the view it is attached to.
+        .confirmationDialog("Delete this dictation?", isPresented: $asking, titleVisibility: .visible) {
+          Button("Delete", role: .destructive, action: delete)
+        } message: {
+          Text("Its text can't be brought back.")
+        }
     }
-    .padding(.vertical, 4)
+  }
+}
+
+/// One dictation or recording: when it was, what there is of it, and its buttons.
+struct RecentCard<Content: View, Buttons: View>: View {
+  let date: Date
+  @ViewBuilder let content: Content
+  @ViewBuilder let buttons: Buttons
+
+  var body: some View {
+    SettingsCard {
+      VStack(alignment: .leading, spacing: 10) {
+        Text(date.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(AppColors.textMuted)
+        content
+        HStack(spacing: 8) { buttons }.buttonStyle(CardSmallButtonStyle()).padding(.top, 2)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(16)
+    }
   }
 }

@@ -10,37 +10,26 @@ struct KeptRecordingsSection: View {
   @ViewState private var deleting: KeptRecording?
 
   var body: some View {
-    Section {
+    Group {
+      SettingsSectionHeader(title: "Not turned into text yet")
       ForEach(recordings, id: \.dictation) { recording in
-        VStack(alignment: .leading, spacing: 8) {
-          Text(recording.recordedAt.formatted(date: .abbreviated, time: .shortened))
-            .font(.footnote).foregroundStyle(.secondary)
+        RecentCard(date: recording.recordedAt) {
           Text("Recording, \(Duration.seconds(recording.seconds).formatted(.time(pattern: .minuteSecond)))")
-          HStack {
-            Button { tryAgain(recording) } label: {
-              if trying == recording.dictation {
-                HStack(spacing: 6) { ProgressView(); Text("Working…") }
-              } else {
-                Label("Try again", systemImage: "arrow.clockwise")
-              }
-            }
-            .accessibilityIdentifier("retryRecording")
-            Spacer()
-            Button(role: .destructive) { deleting = recording } label: { Label("Delete", systemImage: "trash") }
-              .accessibilityIdentifier("deleteRecording")
+            .font(.body).monospacedDigit().foregroundStyle(AppColors.text)
+        } buttons: {
+          if (trying ?? RecentFixture.trying) == recording.dictation {
+            CardProgress(text: "Working…").fixedSize()
+          } else {
+            Button { tryAgain(recording) } label: { Label("Try again", systemImage: "arrow.clockwise") }
+              .accessibilityIdentifier("retryRecording")
           }
-          .font(.subheadline)
-          // Without it a tap anywhere in the row presses both.
-          .buttonStyle(.borderless)
-          .padding(.top, 4)
-          .disabled(trying != nil)
+          Spacer(minLength: 8)
+          Button(role: .destructive) { deleting = recording } label: { Label("Delete", systemImage: "trash") }
+            .accessibilityIdentifier("deleteRecording")
         }
-        .padding(.vertical, 4)
+        .disabled((trying ?? RecentFixture.trying) != nil)
       }
-    } header: {
-      Text("Not turned into text yet")
-    } footer: {
-      Text("Try again turns a recording into text, which then shows below. They stay on this iPhone until then.")
+      CardNote("Try again turns a recording into text, which then shows below. They stay on this iPhone until then.")
     }
     .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {}
     .alert(
