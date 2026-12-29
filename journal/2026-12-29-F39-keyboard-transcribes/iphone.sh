@@ -10,7 +10,13 @@ speech() { { grep -aE 'OpenWhisprLocal.*speech' "$out/syslog.log" || true; } | t
 wav() { open_app -testKeyboardInput "$1"; sleep 1; wda stop $app; sleep 7; }  # the keyboard's microphone from here on
 raw() { wda seen 'Mode: Raw' 2 2>/dev/null || { wda key 'Mode: Polished'; sleep 1; wda key Raw; sleep 1; }; }
 clean_note() { notes; wda tap "label == 'New note'" 3 2>/dev/null || true; sleep 2; focus; use_keyboard "${1:-Raw}"; }
-in_place() { app_closed; [ "$(front)" = com.apple.mobilenotes ] || fail "Notes is not in front"; }
+sessions() { app_log; grep -c 'session ready' "$out/app-log.txt" || true; }
+# iOS may start an app's process by itself: said, not failed. What counts: the app had no session and never came up.
+in_place() {
+  [ "$(front)" = com.apple.mobilenotes ] || fail "Notes is not in front"
+  [ "$(sessions)" = "$had" ] || fail "the app had a session"
+  if ios15 ps 2>/dev/null | grep '"OpenWhisprLocal"'; then say "a process of the app is there, with no session"; ios15 kill "$app" >/dev/null 2>&1 || true; fi
+}
 
 say "Ribbon 1 and the microphone"
 wda launch "$app"; wda tap "name == 'setupLater'" 5 2>/dev/null || true
@@ -21,7 +27,7 @@ if wda wait "label == 'Download Ribbon 1'" 4 2>/dev/null; then
 fi
 open_app; wda tap "label == 'Debug'"; wda tap "label == 'Start session'"
 wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 4 2>/dev/null || true
-sleep 2; wav "$input"
+sleep 2; wav "$input"; had=$(sessions)
 pymobiledevice3 syslog live --udid "$udid" -pn OpenWhisprLocalKeyboard --label --out "$out/syslog.log" >/dev/null 2>"$out/syslog-err.log" &
 syslog=$!
 
