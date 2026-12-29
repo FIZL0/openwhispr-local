@@ -85,6 +85,8 @@ Layout:
 - `Sources/App/Look`: the look of Hex's iPhone app, for the app's screens. `SettingsComponents.swift` has the
   cards, rows, dividers, page scaffold, switches and segments, copied with changes from Hex (MIT, commit 609addc).
   `AppColors.swift` has our colours: Hex's in dark, and in light the text colours of Hex's light keyboard.
+  `CardPieces.swift` has the pieces that go in and around a card: the filled button, the small button, small print, a
+  problem, a progress line and an empty card.
 - `Sources/Keyboard`: the dictation keyboard.
   - `KeyboardViewController.swift`: the keyboard's controller. It hosts the SwiftUI surface. Its letter keys come from
     the full keyboard's framework, and only when the person turns "Full keyboard" on (see "The full keyboard's
@@ -206,9 +208,12 @@ The Recent list shows the dictations the keyboard never confirmed inserting, onc
 it lists the kept recordings, the ones that gave no text (below, in "The dictation session").
 
 - `RecentRow`: the row on the home screen, always there, with the count when there are any. A new home screen must keep it.
-- `KeptRecordingsSection.swift`: the kept recordings, each with its time and length, Try again and Delete. Try again
+- `RecentCard`, in `RecentView.swift`: one card for each dictation or recording, with its time. At the largest text sizes
+  its two buttons go one below the other. The cards are built from the pieces in `Sources/App/Look` (`CardPieces.swift`).
+- `KeptRecordingsSection.swift`: the kept recordings, each a `RecentCard` with its time and length, Try again and Delete. Try again
   turns the recording into text, which then shows below; it is never inserted by itself. Delete asks first.
-- `RecentView`: each dictation with its time, its text, the raw transcript ("As it was heard") when it differs, Copy, and Delete. Delete asks first and calls `PendingResultStore.confirm`. An empty state when there is none. It reads the store again every 2 s while on screen, because the keyboard changes it too.
+- `RecentView`: each dictation as a `RecentCard`, with its text, the raw transcript ("As it was heard") when it differs, Copy, and Delete. Delete asks first and calls `PendingResultStore.confirm`. An empty state when there is none. It reads the store again every 2 s while on screen, because the keyboard changes it too.
+- `RecentFixture.swift`: `-testRecent NAME` (a launch argument, test builds only), for pictures: `empty`, `dictations`, `recordings` or `working`.
 - `RecentDictations.swift`: what is listed, with no iOS calls, so `tests/RecentTests.swift` runs it on Linux. It leaves out the dictation being cleaned up now, whose id it reads from the session's last `SessionState` message. An entry with an empty text shows and copies its raw transcript.
 
 ## The home screen
@@ -622,9 +627,15 @@ Meeting mode records a long meeting in the background and transcribes it as it g
 
 - `MeetingRecorder.swift`: the meeting being recorded. It starts and ends one, shows the Live Activity, and
   runs the transcription of each meeting.
-- `Views/MeetingsView.swift`: the Meetings screen, with Start meeting and End meeting, and the list of meetings.
+- `Views/MeetingsView.swift`: the Meetings screen, with Start meeting and End meeting, and the list of meetings. It is a
+  List, not `SettingsPageScaffold`, because only a List's rows can be swiped to delete. Its rows draw the cards.
 - `Views/MeetingView.swift`: one meeting: its title to edit, its summary, the speakers to name, the transcript, export
-  through the share sheet, and delete.
+  through the share sheet, and delete. The transcript is lazy, as a long meeting has hundreds of paragraphs.
+- `Views/MeetingPage.swift`: what the Meetings screen and a meeting show, as plain values.
+- `Views/SpeakerColors.swift`: each speaker's colour, at least 4.5:1 on a card, in light and dark.
+- `Views/MeetingsFixture.swift`: `-testMeetings NAME` (a launch argument, test builds only), for pictures: `empty`,
+  `problem`, `recording`, `paused` or `list`. The list has one meeting in each state, with the accessibility ids
+  `meeting 1` to `meeting 8`.
 - `Speakers/MeetingSpeakers.swift`: the turns (who spoke when) and the names the person gives.
 - `Speakers/MeetingTranscript.swift`: joins the chunks and the turns into paragraphs. A sentence that is nearly all one
   speaker's is given to them whole. A server's chunks have no word times, so their words are spread over the time

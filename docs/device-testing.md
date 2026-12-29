@@ -202,6 +202,11 @@ Other apps signed with the same profile can have the same group, so these rules 
   `downloading`, `ready`, `failed`, `microphone-on`, `recording`, `writing`, `meeting` or `meeting-paused`. It skips the
   first-run setup. In the simulator, `x86sim`'s `launch --terminate-running-process BUNDLE -testHome NAME` gives a
   picture of each state. `ios/README.md`, "The home screen".
+- `-testMeetings NAME` and `-testRecent NAME` (launch arguments, test builds only) show the Meetings and Recent screens
+  in one state, for pictures: `empty`, `problem`, `recording`, `paused` or `list` for Meetings, and `empty`,
+  `dictations`, `recordings` or `working` for Recent. Give either with `-testHome ready`, which skips the setup. Then
+  open the screen with a tap on `openMeetings` or `openRecent`. `journal/2026-12-29-F37d-meetings-recent/simulator.sh`
+  takes them all.
 - `-testDarkKeyboard` (a launch argument, test builds only, and `-testPage` too) adds a field `darkField` that asks for
   a dark keyboard, whatever the iPhone's own look.
 - `-testFreeSpace BYTES` (a launch argument, test builds only) makes the setup think the iPhone has this much free

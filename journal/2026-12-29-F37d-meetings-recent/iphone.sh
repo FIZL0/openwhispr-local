@@ -23,7 +23,7 @@ wda tap "name == 'meeting 1'"; sleep 1; shot opened
 wda wait "label CONTAINS 'the old code'" 10
 
 say "a title, and a name for the speaker"
-wda tap "name == 'meetingTitle'"; sleep 1; wda set "name == 'meetingTitle'" ' launch'; shot title; wda key Return; sleep 1
+wda tap "name == 'meetingTitle'"; sleep 1; wda set "name == 'meetingTitle'" ' launch'; shot title; wda key Done; sleep 1
 case $(wda text "name == 'meetingTitle'") in *launch*) ;; *) fail "the title is not changed" ;; esac
 wda tap "name == 'speaker 1'"; sleep 1
 wda set "type == 'XCUIElementTypeTextField' AND placeholderValue == 'Name'" 'Maya'; wda tap "label == 'Save'"; sleep 1; shot named
