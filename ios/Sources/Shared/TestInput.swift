@@ -109,6 +109,63 @@ enum TestInput {
     while true { Thread.sleep(forTimeInterval: 60) }
   }
 
+  // MARK: - The self-correction set (tools/cleanup-score.sh)
+
+  /// `-testCleanupSet` (test builds only): the app cleans up each line of Documents/cleanup-set.tsv (a name, a tab, a
+  /// raw transcript) as a dictation in Polished, and gives the set to the dictation keyboard, which does the same with
+  /// its own cleanup once it opens. The results are Documents/cleanup-app.txt and cleanup-keyboard.txt.
+  @MainActor static func scoreCleanupInApp(_ clean: @escaping (String) async -> DictationOutcome) {
+    guard isTestBuild, ProcessInfo.processInfo.arguments.contains("-testCleanupSet"), let folder = AppGroup.folder else { return }
+    let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    let fromKeyboard = folder.appendingPathComponent(keyboardScores)
+    try? FileManager.default.removeItem(at: fromKeyboard)
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let set = (try? String(contentsOf: documents.appendingPathComponent("cleanup-set.tsv"), encoding: .utf8)) ?? ""
+    try? set.write(to: folder.appendingPathComponent(cleanupSet), atomically: true, encoding: .utf8)
+    Task {
+      await score(set, into: documents.appendingPathComponent("cleanup-app.txt"), clean)
+      // Nothing outside the app can read the App Group's files for sure, so the app hands the keyboard's on.
+      while true {
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        guard let scores = try? String(contentsOf: fromKeyboard, encoding: .utf8) else { continue }
+        try? scores.write(to: documents.appendingPathComponent("cleanup-keyboard.txt"), atomically: true, encoding: .utf8)
+      }
+    }
+  }
+
+  /// The keyboard's half, each time it opens: once for each set.
+  @MainActor static func scoreCleanupInKeyboard(_ clean: @escaping (String) async -> DictationOutcome) {
+    guard isTestBuild, !isScoring, let folder = AppGroup.folder,
+          let set = try? String(contentsOf: folder.appendingPathComponent(cleanupSet), encoding: .utf8), !set.isEmpty else { return }
+    let results = folder.appendingPathComponent(keyboardScores)
+    if let had = try? String(contentsOf: results, encoding: .utf8), had.hasSuffix(scoresEnd) { return }
+    isScoring = true
+    Task {
+      await score(set, into: results, clean)
+      isScoring = false
+    }
+  }
+
+  private static let cleanupSet = "test-cleanup-set.tsv", keyboardScores = "test-cleanup-keyboard.txt"
+  private static let scoresEnd = "# done\n"
+  @MainActor private static var isScoring = false
+
+  /// One line for each transcript: its name, the seconds, the notes and the text, with tabs between.
+  @MainActor private static func score(_ set: String, into file: URL, _ clean: (String) async -> DictationOutcome) async {
+    var lines = ""
+    for line in set.split(separator: "\n") {
+      let parts = line.split(separator: "\t", maxSplits: 1)
+      guard parts.count == 2 else { continue }
+      let start = Date()
+      let outcome = await clean(String(parts[1]))
+      let notes = outcome.notes.map { "\($0)" }.joined(separator: ",")
+      let text = outcome.text.replacingOccurrences(of: "\n", with: "\\n")
+      lines += "\(parts[0])\t\(String(format: "%.2f", -start.timeIntervalSinceNow))\t\(notes)\t\(text)\n"
+      try? lines.write(to: file, atomically: true, encoding: .utf8)
+    }
+    try? (lines + scoresEnd).write(to: file, atomically: true, encoding: .utf8)
+  }
+
   /// The Darwin notification that stands for a memory warning in a test build: iOS sends none on request.
   static let memoryWarning = "com.ryha.openwhisprlocal.test.memory-warning"
   @MainActor private static var notifier: DarwinNotifier?
