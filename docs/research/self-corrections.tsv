@@ -1,0 +1,39 @@
+name	kind	raw	wanted	must have	must not have
+report-actually	corrected	Pick me up from Walmart at 2 PM. Actually, let's do Target at 3 PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|actually
+report-plain	corrected	Pick me up from Walmart at 2 PM. Let's do Target at 3 PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2
+report-comma	corrected	Pick me up from Walmart at two PM, actually, let's do Target at three PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|actually
+report-apple	corrected	Pick me up from Walmart at 2 p.m. Actually let's do Target at 3 p.m.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|actually
+report-no-wait	corrected	Pick me up from Walmart at 2 PM. No wait, let's do Target at 3 PM.	Pick me up from Target at 3 PM.	pick me up|target|3	walmart|2|no wait
+time-no-wait	corrected	So I think we should meet on Tuesday, no wait, on Wednesday at three.	I think we should meet on Wednesday at 3.	meet|wednesday|3	tuesday|no
+time-actually	corrected	The call is at 10 AM. Actually, 11 AM.	The call is at 11 AM.	call|11	10|actually
+time-i-mean	corrected	Dinner is on Friday, I mean Saturday, at seven.	Dinner is on Saturday at 7.	dinner|saturday|7	friday|i mean
+time-no-cue	corrected	Let's leave at six, at six thirty.	Let's leave at 6:30.	leave|6 30	6 at
+time-make-that	corrected	Book the table for 7 PM. Make that 8 PM.	Book the table for 8 PM.	book the table|8	7|make that
+place-scratch	corrected	Let's meet at the library. Scratch that, let's meet at the coffee shop.	Let's meet at the coffee shop.	meet|coffee shop	library|scratch
+place-instead	corrected	We're eating at Olive Garden tonight. Let's do Chipotle instead.	We're eating at Chipotle tonight.	chipotle|tonight	olive|garden|instead
+place-no	corrected	I'm parked on the second floor, no, the third floor.	I'm parked on the third floor.	parked|3rd floor	2nd|no
+place-apple	corrected	I'm at the North Gate. No, sorry. The South Gate.	I'm at the South Gate.	im at|south gate	north|no|sorry
+person-i-mean	corrected	Send the report to Maria, I mean to Daniel.	Send the report to Daniel.	send the report|daniel	maria|i mean
+person-wait	corrected	Can you ask John to call me? Wait, not John. Ask Peter.	Can you ask Peter to call me?	ask peter|call me	john|wait
+person-no-cue	corrected	I talked to Sarah, to Emily about the garden project.	I talked to Emily about the garden project.	talked to emily|garden project	sarah
+amount-no-wait	corrected	We need twenty chairs, no wait, thirty chairs for the party.	We need 30 chairs for the party.	need|30 chairs|party	20|no|wait
+amount-actually	corrected	It costs $300. Actually, it costs $350.	It costs $350.	costs|350	300|actually
+amount-sorry	corrected	Buy two bottles of milk, sorry, three bottles of milk and some bread.	Buy 3 bottles of milk and some bread.	buy|3 bottles|bread	2|sorry
+two-actually	corrected	Tell Anna the meeting is on Monday at nine. Actually, tell Mark it's on Tuesday at ten.	Tell Mark the meeting is on Tuesday at 10.	tell mark|meeting|tuesday|10	anna|monday|9|actually
+two-scratch	corrected	Order two pizzas from Domino's, scratch that, order four burgers from Wendy's.	Order four burgers from Wendy's.	order|4 burgers|wendys	2|pizzas|dominos|scratch
+two-instead	corrected	Drop me off at the gym at five. Let's do the station at six instead.	Drop me off at the station at 6.	drop me off|station|6	gym|5|instead
+two-no-cue	corrected	I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.	I'll fly to Boston on Sunday.	fly|boston|sunday	denver|thursday
+many-first	corrected	Meet me at the bank at noon, no wait, at the post office. Bring your passport. We have to sign the papers today.	Meet me at the post office at noon. Bring your passport. We have to sign the papers today.	meet me|post office|noon|bring your passport|sign the papers today	bank|no|wait
+many-middle	corrected	Hi Laura, thanks for your message. I can come on Monday. Actually, let's do Thursday. Please say hello to your sister.	Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.	laura|thanks for your message|come|thursday|say hello to your sister	monday|actually
+many-last	corrected	The kids are fine. The weather is great. We land at 4 PM. I mean 5 PM.	The kids are fine. The weather is great. We land at 5 PM.	kids are fine|weather is great|land|5	4|i mean
+many-apple	corrected	The train leaves at 745 from platform 12. We should. Meet on Tuesday, no wait, on Wednesday at 3. And please bring the final report with you.	The train leaves at 7:45 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you.	train leaves|platform 12|meet|wednesday|3|bring the final report	tuesday|no
+keep-then	kept whole	Pick me up at Walmart at 2, then Target at 3.	Pick me up at Walmart at 2, then Target at 3.	pick me up|walmart|2|target|3	
+keep-two-plans	kept whole	I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.	I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.	dentist|2|coffee|4	
+keep-two-stops	kept whole	Pick up the kids from school at three. Pick up the cake from the bakery at four.	Pick up the kids from school at 3. Pick up the cake from the bakery at 4.	kids|school|3|cake|bakery|4	
+keep-actually-good	kept whole	The movie was actually really good. You should see it on Friday.	The movie was actually really good. You should see it on Friday.	movie|actually|really good|see it|friday	
+keep-actually-start	kept whole	Actually, I love this place. The food is great and the staff are friendly.	Actually, I love this place. The food is great and the staff are friendly.	actually|love this place|food is great|staff|friendly	
+keep-no-answer	kept whole	No, I can't come on Tuesday. I can come on Wednesday.	No, I can't come on Tuesday. I can come on Wednesday.	no|cant|tuesday|wednesday	
+keep-wait	kept whole	Wait for me at the station. I'll be there at six.	Wait for me at the station. I'll be there at 6.	wait for me|station|be there|6	
+keep-i-mean-it	kept whole	I mean it, this is the best pizza in town.	I mean it, this is the best pizza in town.	i mean it|best pizza in town	
+keep-instead	kept whole	I had tea instead of coffee this morning. Let's do lunch at noon.	I had tea instead of coffee this morning. Let's do lunch at noon.	tea|instead of coffee|morning|lunch|noon	
+keep-two-people	kept whole	Send the invoice to Maria. Send the contract to Daniel.	Send the invoice to Maria. Send the contract to Daniel.	invoice|maria|contract|daniel	

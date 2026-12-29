@@ -388,12 +388,18 @@ final class KeyboardDictation {
       return DictationOutcome(text: text, raw: heard, notes: [])
     }
     phase = .cleaning(recording.dictation)
+    return await cleanUp(heard, language: recording.language)
+  }
+
+  /// The text pass and cleanup, for a transcript as it was heard.
+  func cleanUp(_ heard: String, language: String) async -> DictationOutcome {
+    let pass = TextPass(language: language, words: words())
     let cleaner = self.cleaner
     // The model reads "new line" and the like itself, as in `DictationPipeline`.
-    let running = Task { await cleaner.clean(pass.apply(heard, readsMarks: false), language: recording.language) }
+    let running = Task { await cleaner.clean(pass.apply(heard, readsMarks: false), language: language) }
     cleaning = running
     let cleaned = await running.value
-    return DictationOutcome(text: cleaned.text ?? text, raw: heard, notes: cleaned.notes)
+    return DictationOutcome(text: cleaned.text ?? pass.apply(heard), raw: heard, notes: cleaned.notes)
   }
 
   /// Returns what to say to the person. The recording goes only once its text is safe.

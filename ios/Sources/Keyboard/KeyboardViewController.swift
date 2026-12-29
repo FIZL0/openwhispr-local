@@ -95,6 +95,7 @@ final class KeyboardViewController: UIInputViewController {
     transcriber.onChange = { [weak self] in self?.refresh() }  // the newest keyboard of this process shows it
     own.appear()
     if canRecord { own.prepare() }
+    TestInput.scoreCleanupInKeyboard { [own, settings] in await own.cleanUp($0, language: settings.language) }
     hostFinder.look()
     full?.part.didAppear()
   }

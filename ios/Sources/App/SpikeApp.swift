@@ -21,5 +21,6 @@ struct SpikeApp: App {
       NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: UIApplication.shared)
     }
     TestPage.checkTestInput()
+    CleanupScore.runIfAsked()
   }
 }
