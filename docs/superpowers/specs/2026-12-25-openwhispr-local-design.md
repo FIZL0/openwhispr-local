@@ -73,8 +73,8 @@ source.
 ## Non-goals
 
 - Letter keys, autocorrect, swipe typing and emoji are not in the default keyboard, the dictate bar only. The full
-  keyboard, a choice, has Hex's letters, autocorrect, suggestions and swipe typing in English (see "The full
-  keyboard"); its emoji and languages other than English are follow-up tasks. A trackpad beyond the space bar, which
+  keyboard, a choice, has Hex's letters, autocorrect, suggestions, swipe typing and emoji in English (see "The full
+  keyboard"); its languages other than English are follow-up tasks. A trackpad beyond the space bar, which
   slides the cursor as in Hex.
 - Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles,
   tones, translation, snippets.
@@ -156,13 +156,21 @@ Swipe typing is Hex's, in English only. A person slides one finger over the lett
 word is typed; other readings of the slide are among the suggestions. It is switched on each time the keyboard appears,
 and it is off with VoiceOver.
 
+Emoji are Hex's too. An emoji key beside 123 shows where a field takes any text, not in a web address, email or
+ASCII-only field. It swaps the letters for the emoji panel: suggestions for the text before the cursor, the emoji used
+most, all of them by category, and delete. Its search brings the letters back, which then type into the search and not
+into the field; Done goes back to the panel. Among the keyboard's own suggestions is an emoji for the word just finished
+or being typed (`pizza` offers 🍕), never in place of what was typed, of a correction or of the person's own words. The
+search words are English only. Which emoji and skin tones the person picks is counted in the keyboard's own settings on
+the phone, never in the App Group, never sent.
+
 Each key also asks iOS for its key click, beside the haptic tick. iOS plays it or not, by its Keyboard Feedback
 setting and silent mode; the keyboard's root view, `KeyboardInputView`, adopts `UIInputViewAudioFeedback` for that,
 and the dictate bar asks for none.
 
 Left out of Hex: its typing logs, clipboard history, learning how a person types, the downloaded typing model, and its
 name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored. Not
-there yet, as follow-up tasks: emoji and the other languages.
+there yet, as a follow-up task: the other languages.
 
 ## Calls made after review (Claude's, not the user's — the user can overturn them)
 

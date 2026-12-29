@@ -11,6 +11,6 @@ you configure.
 
 The dictation keyboard's layout and dots come from [Hex](https://github.com/anomalyco/hex) by Christopher Langton
 (MIT License). Its default is the dictate bar only. A setting, "Full keyboard", off by default, adds Hex's letter keys,
-autocorrect, suggestions and swipe typing (English). This project is not affiliated with Hex either.
+autocorrect, suggestions, swipe typing and emoji (English). This project is not affiliated with Hex either.
 
 License: MIT (see `LICENSE`, and `NOTICE` for upstream's).
