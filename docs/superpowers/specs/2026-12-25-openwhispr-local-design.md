@@ -187,8 +187,13 @@ of Hex's light keyboard, on light grey and white.
 
 The Home screen shows, from the top: the status (Not set up, Ready, Microphone on, Listening, Writing, a meeting's
 running time, or Paused); what is still missing, under Finish setting up; whether the microphone is on; Meetings and
-Recent; Settings and Debug; and how to dictate in three steps. Settings, setup, Meetings and Recent follow the same
+Recent; Settings and Debug; and how to dictate in three steps. Settings, Meetings and Recent follow the same
 look in later tasks.
+
+The setup has the look too. It keeps its four steps: download both models, with their sizes, only on a tap; the
+microphone; the keyboard, with Full Access; and try it. A pill at the top shows how far the download is, and a problem
+with it shows as a card with Try again. Set up later is always at the top right. The try-it step also counts a
+dictation that the keyboard makes into text itself, as it does in Raw.
 
 Never taken from Hex: its name, logo, dictate bar in the app, feedback form, What's new, review prompt, typing logs and
 links. The look makes no new network call.

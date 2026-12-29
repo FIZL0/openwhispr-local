@@ -202,6 +202,10 @@ Other apps signed with the same profile can have the same group, so these rules 
   `downloading`, `ready`, `failed`, `microphone-on`, `recording`, `writing`, `meeting` or `meeting-paused`. It skips the
   first-run setup. In the simulator, `x86sim`'s `launch --terminate-running-process BUNDLE -testHome NAME` gives a
   picture of each state. `ios/README.md`, "The home screen".
+- `-testSetup NAME` (a launch argument, test builds only) shows one step of the setup in one state, for pictures:
+  `welcome`, `microphone`, `microphone-off`, `keyboard`, `keyboard-on`, `waiting`, `stopped`, `try-it`, `unpolished` or
+  `landed`. It skips what would bring the state about. `journal/2026-12-29-F37c-hex-setup/simulator.sh` takes them all.
+  `ios/README.md`, "The first-run setup".
 - `-testDarkKeyboard` (a launch argument, test builds only, and `-testPage` too) adds a field `darkField` that asks for
   a dark keyboard, whatever the iPhone's own look.
 - `-testFreeSpace BYTES` (a launch argument, test builds only) makes the setup think the iPhone has this much free
