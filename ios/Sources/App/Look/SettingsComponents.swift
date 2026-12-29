@@ -2,7 +2,8 @@
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 // Changed: colours for light too (`AppColors`), a value on a link row, no icon on it with the largest texts (they need the
 // width), a divider that follows the icon's width, and environment keys without the `@Entry` macro, which a Linux build
-// can't expand. Left out: the list of Hex's pages, its practice step's column and its screenshot scenes.
+// can't expand. VoiceOver hears a header and the chosen segment as such. Left out: the list of Hex's pages, its
+// practice step's column and its screenshot scenes.
 import SwiftUI
 
 /// Hex's content column widths: an iPhone's, and a wide window's (the Duo unfolded, an iPad).
@@ -86,6 +87,7 @@ struct SettingsSectionHeader: View {
             .foregroundStyle(AppColors.textMuted)
             .padding(.leading, 16)
             .padding(.top, 12)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -386,6 +388,7 @@ struct SettingsSegments<Item: Hashable>: View {
                     .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
 }
