@@ -46,8 +46,14 @@ struct HomeTests {
       expectEqual(HomeState(phase: .recording, recorded: .init(seconds: 5)).title, "Listening")
       expectEqual(HomeState().isMicrophoneOn, false)
     }
-    await Harness.test("a failure takes the place of the note") {
+    await Harness.test("a failure takes the place of the title and the note, until something has the microphone") {
       expectEqual(HomeState(failure: "No microphone").note, "No microphone")
+      expectEqual(HomeState(failure: "No microphone").title, "Dictation did not start")
+      expectEqual(HomeState(failure: "No microphone").isProblem, true)
+      expectEqual(HomeState(phase: .ready, failure: "No microphone").isProblem, false)
+      expectEqual(HomeState(failure: "No microphone", recorded: .init(seconds: 5)).isProblem, false)
+      expectEqual(HomeState().isProblem, false)
+      expectEqual(HomeState().title, "The microphone is off")
       expectEqual(HomeState(phase: .ready, failure: "No microphone").note, HomeState(phase: .ready).note)
     }
     Harness.finish("HomeTests")

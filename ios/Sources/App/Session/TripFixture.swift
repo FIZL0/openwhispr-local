@@ -1,0 +1,19 @@
+import Foundation
+
+/// `-testTrip NAME`, in a test build only: what covers the app while the dictation keyboard has it open, for pictures.
+/// The simulator can't start a dictation from another app.
+@MainActor
+enum TripFixture {
+  static let screen: ReturnToHost.Screen? = {
+    guard TestInput.isTestBuild, let name = UserDefaults.standard.string(forKey: "testTrip") else { return nil }
+    return screens[name]
+  }()
+
+  private static let screens: [String: ReturnToHost.Screen] = [
+    "starting": .starting,
+    "returning": .returning(HostAppCatalog.lookup("com.apple.MobileSMS")),
+    "swipe-back": .swipeBack(nil),
+    "swipe-back-host": .swipeBack(HostAppCatalog.lookup("com.apple.MobileSMS")),
+    "failed": .failed("Download the speech model in OpenWhispr Local first."),
+  ]
+}

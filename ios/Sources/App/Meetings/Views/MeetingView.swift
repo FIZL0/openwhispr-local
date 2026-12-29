@@ -108,9 +108,13 @@ struct MeetingView: View {
               }
             }
             .onChange(of: editsTitle) { if !editsTitle { saveTitle() } }
+            .accessibilityLabel("Title")
             .accessibilityIdentifier("meetingTitle")
           if !editsTitle, !dynamicTypeSize.isAccessibilitySize { pencil }
         }
+        // The field itself is one line high; the pencil opens it too.
+        .contentShape(Rectangle().inset(by: -10))
+        .onTapGesture { editsTitle = true }
         Text(meeting.facts).font(.subheadline).monospacedDigit().foregroundStyle(AppColors.textMuted)
       }
       .padding(16)

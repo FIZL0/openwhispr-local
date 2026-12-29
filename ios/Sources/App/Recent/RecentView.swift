@@ -88,6 +88,7 @@ struct RecentView: View {
   private func copy(_ entry: PendingResult) {
     UIPasteboard.general.string = entry.recentText
     copied = entry.dictation
+    UIAccessibility.post(notification: .announcement, argument: "Copied")
   }
 
   private func delete(_ entry: PendingResult) {
@@ -115,9 +116,13 @@ private struct RecentEntryView: View {
       }
     } buttons: {
       Button(action: copy) { Label(isCopied ? "Copied" : "Copy", systemImage: isCopied ? "checkmark" : "doc.on.doc") }
+        .accessibilityLabel("\(isCopied ? "Copied" : "Copy"), \(entry.savedAt.recentName)")
+        .accessibilityInputLabels(["Copy"])
         .accessibilityIdentifier("copyRecent")
         .frame(maxWidth: .infinity, alignment: .leading)
       Button(role: .destructive) { asking = true } label: { Label("Delete", systemImage: "trash") }
+        .accessibilityLabel("Delete, \(entry.savedAt.recentName)")
+        .accessibilityInputLabels(["Delete"])
         .accessibilityIdentifier("deleteRecent")
         // On the button: iOS points the question at the view it is attached to.
         .confirmationDialog("Delete this dictation?", isPresented: $asking, titleVisibility: .visible) {
@@ -127,6 +132,11 @@ private struct RecentEntryView: View {
         }
     }
   }
+}
+
+extension Date {
+  /// When a dictation or recording was: on its card, and for VoiceOver on its buttons, which are else all the same.
+  var recentName: String { formatted(date: .abbreviated, time: .shortened) }
 }
 
 /// One dictation or recording: when it was, what there is of it, and its two buttons.
@@ -139,7 +149,7 @@ struct RecentCard<Content: View, Buttons: View>: View {
   var body: some View {
     SettingsCard {
       VStack(alignment: .leading, spacing: 10) {
-        Text(date.formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(AppColors.textMuted)
+        Text(date.recentName).font(.footnote).foregroundStyle(AppColors.textMuted)
         content
         // The largest texts have no room for both on one line.
         let layout = dynamicTypeSize.isAccessibilitySize

@@ -910,6 +910,7 @@ struct KeyboardSurfaceView: View {
             }
             .buttonStyle(TopBarTriggerButtonStyle(palette: p, leadingHitInset: TopBarMetrics.sideInset))
             .accessibilityLabel("Back")
+            .accessibilityInputLabels(["More languages", "Back"])  // Voice Control: what it says on the screen
             Spacer(minLength: 4)
             closeTrayButton(palette: p)
         }
@@ -935,13 +936,22 @@ struct KeyboardSurfaceView: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 34)
                             .background(p.chipIdleFill, in: Capsule())
-                            .contentShape(Capsule())
+                            // The gaps between them are part of the tap area.
+                            .contentShape(Rectangle().inset(by: -3))
                     }
                     .buttonStyle(.plain)
                 }
             }
+            .padding(.bottom, 14)  // the last row scrolls clear of the fade
         }
         .hexScrollEdgeEffectHidden()
+        // The rows fade out at the bottom: there are more of them below.
+        .mask {
+            VStack(spacing: 0) {
+                Rectangle()
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 18)
+            }
+        }
         .frame(height: isStrip ? nil : Self.wellHeight + 8 + Self.keyHeight)
     }
 

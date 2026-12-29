@@ -23,7 +23,7 @@ enum KeyboardSetup {
   var summary: String {
     switch self {
     case .notAdded: return "Not added yet"
-    case .added: return "Added"
+    case .added: return "Not finished"
     case .working: return "Ready"
     }
   }
@@ -32,6 +32,7 @@ enum KeyboardSetup {
 struct KeyboardSetupView: View {
   @ViewState private var setup = KeyboardSetup.current
   @ViewState private var text = ""
+  @FocusState private var typing: Bool
 
   var body: some View {
     SettingsPageScaffold(title: "Keyboard") {
@@ -52,11 +53,15 @@ struct KeyboardSetupView: View {
       SettingsSectionHeader(title: "Try it")
       SettingsCard {
         SettingsStep(number: 4, text: "Tap the field, hold the globe key and pick OpenWhispr Local.").padding(16)
-        TextField("Try it here", text: $text, axis: .vertical)
+        TextField("", text: $text, prompt: Text("Try it here").foregroundStyle(AppColors.textMuted), axis: .vertical)
           .font(.body)
           .foregroundStyle(AppColors.text)
+          .focused($typing)
+          .accessibilityLabel("Try it here")
           .padding(.vertical, 11)
           .settingsInputBox()
+          .contentShape(Rectangle())
+          .onTapGesture { typing = true }  // the field itself is one line high
           .padding([.horizontal, .bottom], 16)
           .accessibilityIdentifier("setupTryField")
       }

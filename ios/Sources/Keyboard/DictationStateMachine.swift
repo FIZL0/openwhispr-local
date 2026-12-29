@@ -39,7 +39,9 @@ struct DictationStateMachine {
 
   static let slowAfter: TimeInterval = 3
   static let undoSeconds: TimeInterval = 10
-  static let hintSeconds: TimeInterval = 4
+
+  /// Long enough to look down and read it: 4 s, and up to 8 for a long one.
+  static func hintSeconds(for text: String) -> TimeInterval { min(8, max(4, 1 + Double(text.count) / 12)) }
 
   var hasFullAccess = true
   /// Ribbon 1's slow first load runs in the keyboard.
@@ -101,7 +103,7 @@ struct DictationStateMachine {
 
   mutating func show(hint text: String, now: Date) {
     hint = text
-    hintUntil = now.addingTimeInterval(Self.hintSeconds)
+    hintUntil = now.addingTimeInterval(Self.hintSeconds(for: text))
   }
 
   mutating func inserted(_ insertion: Insertion, now: Date) {

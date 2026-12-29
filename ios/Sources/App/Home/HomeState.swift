@@ -35,6 +35,8 @@ struct HomeState: Equatable {
   /// A meeting has the microphone on without a session.
   var meeting: Meeting? { phase == .off ? recorded : nil }
   var isMicrophoneOn: Bool { phase != .off || meeting != nil }
+  /// The last dictation could not start, and nothing has the microphone since.
+  var isProblem: Bool { !isMicrophoneOn && failure != nil }
 
   /// What has the microphone goes first. Nil when neither "Ready" nor "Not set up" would be true: something is still to do
   /// but a dictation works without it (a cleanup model, the end of the setup), the last one failed, or it is not known yet.
@@ -53,7 +55,7 @@ struct HomeState: Equatable {
   var title: String {
     if let meeting { return meeting.isPaused ? "Meeting paused" : "Recording a meeting" }
     switch phase {
-    case .off: return "The microphone is off"
+    case .off: return isProblem ? "Dictation did not start" : "The microphone is off"
     case .ready: return "Ready to dictate"
     case .recording: return "Listening"
     case .transcribing, .cleaning: return "Writing your text"
@@ -63,7 +65,7 @@ struct HomeState: Equatable {
   var note: String {
     if meeting != nil { return "Open Meetings to see it or end it." }
     switch phase {
-    case .off: return failure ?? "Your first dictation opens this app to turn it on."
+    case .off: return failure ?? "It turns on when you dictate."
     case .ready: return "The microphone is on. It turns off by itself after a while without a dictation."
     case .recording: return "Tap Done on the keyboard when you have finished."
     case .transcribing, .cleaning: return "The keyboard inserts it when it is done."

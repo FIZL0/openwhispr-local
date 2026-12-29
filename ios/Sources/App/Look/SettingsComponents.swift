@@ -206,7 +206,7 @@ struct SettingsMenuValue: View {
                 .font(.caption.weight(.medium))
                 .foregroundStyle(AppColors.textMuted)
         }
-        .padding(.vertical, 6)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 }
@@ -385,7 +385,8 @@ struct SettingsSegments<Item: Hashable>: View {
                         isSelected ? AppColors.segmentChosen : Color.clear,
                         in: RoundedRectangle(cornerRadius: 7, style: .continuous)
                     )
-                    .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    // A finger needs 44 pt; segments one under another have no room to reach out.
+                    .contentShape(Rectangle().inset(by: wraps ? 0 : -7))
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(isSelected ? .isSelected : [])

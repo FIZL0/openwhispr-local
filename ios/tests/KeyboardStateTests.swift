@@ -253,6 +253,16 @@ struct KeyboardStateTests {
         expectEqual(machine.state, .ready)
       }
     }
+    await Harness.test("a long hint stays up longer, to 8 s at most") {
+      var machine = Machine()
+      let hint = "Download the speech model in OpenWhispr Local first."
+      machine.show(hint: hint, now: at(0))
+      machine.advance(to: at(5))
+      expectEqual(machine.state, .hint(hint))
+      machine.advance(to: at(8))
+      expectEqual(machine.state, .ready)
+      expectEqual(Machine.hintSeconds(for: String(repeating: "word ", count: 60)), 8)
+    }
     await Harness.test("without Full Access there is only Open Settings") {
       var machine = Machine()
       machine.hasFullAccess = false
