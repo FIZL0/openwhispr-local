@@ -89,4 +89,4 @@ if part failure; then
 fi
 kill $syslog 2>/dev/null || true
 wait $syslog 2>/dev/null || true
-grep -aE 'OpenWhisprLocal.*speech' "$out/syslog.log" > "$out/speech.log"; cat "$out/speech.log"
+grep -aE 'OpenWhisprLocal.*speech' "$out/syslog.log" > "$out/speech.log" || say "the iPhone sent no log"; cat "$out/speech.log"

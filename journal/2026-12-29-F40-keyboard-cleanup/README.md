@@ -56,7 +56,8 @@ from Ribbon 1); the setup after a failed cleanup; the setup after one that worke
 
 - Cancel inserts nothing and keeps the take in Recent.
 - Runs used `iphone.sh` in this folder, in parts (`ONLY=...`). The last run, `setup short language`, is on the final
-  build.
+  build. All of it was seen to work, but the script ended with exit 1: the iPhone's log connection had dropped early
+  in the run, so its last line, a search in that log, found nothing. That run has no times. The script says so now.
 - Linux tests: KeyboardCleanupTests (7), and new cases in KeyboardDictationTests and OnboardingTests.
 
 ## Tried and failed, and what was learned
@@ -79,6 +80,7 @@ from Ribbon 1); the setup after a failed cleanup; the setup after one that worke
 
 ## Not verified
 
+- Cancel, Undo, the long take and the failed cleanup on the final build: they were checked on the builds just before it.
 - An iPhone without Apple Intelligence, with it off, or still getting its model. The Test iPhone has it on. Only Linux tests cover it.
 - iOS 26. None is here; the phone runs iOS 27. The keyboard's weak link was checked only in the load command, so
   that it still opens on iOS 17 to 25 is not verified.
