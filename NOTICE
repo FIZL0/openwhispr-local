@@ -104,7 +104,7 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/FullKeyboard/PanelKeyButton.swift and StripMotion.swift: copied from Hex (https://github.com/anomalyco/hex),
   ios/HEXShared/FullKeyboard/HexKeyViews.swift (commit d4d2827), the second with changes. FullKeyboardView.swift beside
   them follows Hex's ios/HEXShared/FullKeyboard/View/FullKeyboardView.swift and FullKeyboardView+Settings.swift (commit
-  d4d2827), put together for this keyboard. HexNames.swift and NotIncluded.swift stand in for the Hex types that Hex's
+  d4d2827), put together for this keyboard, and so does FullKeyboardView+Swipe.swift. HexNames.swift and NotIncluded.swift stand in for the Hex types that Hex's
   files name and this build leaves out (the file headers say which). MIT License, Copyright (c) 2026 Christopher
   Langton. The terms are those of the notice above.
 - ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
@@ -163,7 +163,7 @@ Third-party code that the build downloads and bundles (not in this repo):
   downloads them at that commit and checks their sha256, patches them with ios/patches/hex-*.patch (the word
   lists are found in the framework, words kept over autocorrect are not stored, and messages do not name Hex), and compiles them into FullKeyboard.framework, which the app bundles.
   Hex's typing logs, clipboard history, downloaded typing model and logo are not in it. The word lists the
-  English keyboard uses are bundled too: en.hextm, en.names, en.valid, en.spellings and never-suggest.tsv. Their
+  English keyboard uses are bundled too: en.hextm, en.hxkg, en.names, en.valid, en.spellings and never-suggest.tsv. Their
   credits, from Hex's own acknowledgements:
   - Google Books Ngram data: English word and word-pair frequencies (en.hextm) and English capitalization shares
     (en.names) come from Google Books Ngram Viewer, version 3 (2020-02-17), by Google and the Google Books Ngram
@@ -180,6 +180,11 @@ Third-party code that the build downloads and bundles (not in this repo):
     https://wortschatz-leipzig.de/en/download), licensed under Creative Commons Attribution 4.0
     (https://creativecommons.org/licenses/by/4.0/). Hex keeps only word counts, how many sites use each word and its
     spellings.
+  - FUTO and How-We-Swipe: where a swiping finger passes each key (en.hxkg) is fitted from the training splits of
+    futo-org/swipe.futo.org (https://huggingface.co/datasets/futo-org/swipe.futo.org) and of Leiva et al.,
+    How-We-Swipe Shape-writing Dataset (MobileHCI 2021; https://osf.io/sj67f/). MIT License, Copyright (c) 2025 FUTO,
+    Copyright (c) 2021 L. A. Leiva, S. Kim, W. Cui, X. Bi, A. Oulasvirta. The terms are those of the notice above. Hex
+    converts touch coordinates, fits per-key Gaussian distributions and quantizes them; no one's own swipes are in it.
   - LDNOOBW: never-suggest.tsv is built from the List of Dirty, Naughty, Obscene, and Otherwise Bad Words
     (https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/tree/5faf2ba42d7b1c0977169ec3611df25a3c08eb13),
     © 2012–2020 Shutterstock, Inc., and contributors, licensed under Creative Commons Attribution 4.0 International

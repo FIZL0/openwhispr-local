@@ -234,3 +234,9 @@ The one row over the full keyboard's suggestions that shows a dictation, its mes
 _Said_: the row while dictating
 _In code_: dictationStrip, isStrip
 _Avoid_: overlay, banner
+
+**Swipe typing**:
+Typing a word in the full keyboard by sliding one finger over its letters and lifting it
+_Said_: sliding over the letters
+_In code_: SwipeTyping, syncSwipeTyping
+_Avoid_: glide typing, QuickPath, gesture typing

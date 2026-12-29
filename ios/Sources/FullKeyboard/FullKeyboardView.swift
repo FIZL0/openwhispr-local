@@ -3,13 +3,13 @@
 // is in NOTICE.
 // Hex's keys, suggestions and pop-ups, put together for this keyboard: our Dictate key, and the dictation strip is the
 // dictation keyboard's own. Left out: typing logs, the clipboard, learning how a person types, live words, themes and
-// Hex's experiments. Not here yet: the emoji key, swipe typing, languages other than English.
+// Hex's experiments. Not here yet: the emoji key, languages other than English.
 import UIKit
 
 @MainActor
 final class FullKeyboardView: UIView {
-  private let engine: FullKeyboardEngine
-  private let plane: KeyboardKeyPlaneView
+  let engine: FullKeyboardEngine
+  let plane: KeyboardKeyPlaneView
   private let strip = KeyboardStripView()
   private let callout = KeyCalloutView()
   private let accentCallout = AccentCalloutView()
@@ -95,6 +95,7 @@ final class FullKeyboardView: UIView {
     strip.appearing = true
     if engine.autocorrect.vocabulary != words { engine.autocorrect.setVocabulary(words) }
     plane.cancelAllTouches()
+    syncSwipeTyping()
     engine.configureForField()
     applyAppearance()
     refreshReturnKey()

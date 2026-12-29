@@ -5,6 +5,7 @@ lock is held and `ui-15.sh ME up` has run by then). QUERY is a WebDriverAgent pr
   wda.py tap QUERY [SECS]    wait up to SECS (10) for the element, then tap its middle
   wda.py hold QUERY [SECS]   the same with a long press
   wda.py swipe QUERY         swipe it to the left, as to see a row's Delete button
+  wda.py path X,Y X,Y …      slide one finger through these points (in points), as swipe typing does
   wda.py set QUERY VALUE     give a picker wheel or a field this value
   wda.py key NAME            tap a key of the OpenWhispr Local keyboard (`tap` misses there: see key_middle)
   wda.py seen TEXT [SECS]    wait for TEXT anywhere on screen, our keyboard too (`wait` can miss what is in there)
@@ -122,6 +123,16 @@ def swipe_left(el):
                      {"type": "pointerMove", "duration": 250, "x": right - 140, "y": y}, {"type": "pointerUp"}]}]})
 
 
+def slide(points):
+    """One finger down at the first point, through the others at about 900 points a second, and up."""
+    steps = [{"type": "pointerMove", "duration": 0, "x": points[0][0], "y": points[0][1]}, {"type": "pointerDown"}]
+    for (x0, y0), (x, y) in zip(points, points[1:]):
+        ms = round(max(60, ((x - x0) ** 2 + (y - y0) ** 2) ** 0.5 / 0.9))
+        steps.append({"type": "pointerMove", "duration": ms, "x": x, "y": y})
+    call("POST", S + "/actions", {"actions": [{"type": "pointer", "id": "f", "parameters": {"pointerType": "touch"},
+         "actions": steps + [{"type": "pointerUp"}]}]})
+
+
 def dismiss():
     for _ in range(5):
         try:
@@ -168,6 +179,8 @@ def main(cmd, what="", *rest):
             press(r["x"] + r["width"] - 30, r["y"] + r["height"] / 2, 80)  # a tap mid-row does not flip a switch
     elif cmd == "swipe":
         swipe_left(find(what, 10))
+    elif cmd == "path":
+        slide([tuple(round(float(n)) for n in p.split(",")) for p in (what, *rest)])
     elif cmd == "set":
         call("POST", f"{S}/element/{find(what, 10)}/value", {"value": list(rest[0])})
     elif cmd == "wait":
