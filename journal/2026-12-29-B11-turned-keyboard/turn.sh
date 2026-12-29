@@ -5,7 +5,8 @@
 . "$root/journal/2026-12-29-F36-full-keyboard/keys.sh"
 emoji_up="${EMOJI_KEY:-228 2268}"      # where the emoji key is drawn, in pixels
 emoji_turned="${EMOJI_TURNED:-542 1063}"  # the same with the iPhone turned
-turn() {  # turn PORTRAIT|LANDSCAPE
+other=UIA_DEVICE_ORIENTATION_LANDSCAPERIGHT  # LANDSCAPE is the left one
+turn() {  # turn PORTRAIT|LANDSCAPE|$other
   still_ours
   python3 -Ic '
 import json, sys, urllib.request
@@ -55,11 +56,16 @@ for part in letters panel search; do
   open_part $part "$emoji_up"; look "10-$part-upright"
   turn LANDSCAPE; look "11-$part-then-turned"
   turn PORTRAIT; look "12-$part-then-upright"
+  turn $other; look "14-$part-then-turned-right"
+  turn PORTRAIT; look "14-$part-upright-from-right"
   close_part $part
 done
 say "the panel at another category: the same emoji stay in view"
 ui tap $emoji_up >/dev/null; sleep 1; wda key 'Food and drink' 2>/dev/null || ui tap 640 2268 >/dev/null; sleep 1
-shot 13-food-upright; turn LANDSCAPE; shot 13-food-then-turned; turn PORTRAIT; shot 13-food-then-upright; wda key Letters; sleep 1
+shot 13-food-upright; turn LANDSCAPE; shot 13-food-then-turned; turn PORTRAIT; shot 13-food-then-upright
+ui swipe 900 2000 560 2000 1; sleep 2; shot 18-middle-0-upright
+for i in 1 2 3; do turn LANDSCAPE; shot "18-middle-$i-turned"; turn PORTRAIT; shot "18-middle-$i-upright"; done
+wda key Letters; sleep 1
 say "More languages, over the keys"
 ui swipe 1090 1647 800 1647; sleep 1; wda key 'Language: Auto-detect'; sleep 1; wda key 'More languages…'; sleep 1
 shot 15-languages-upright; turn LANDSCAPE; shot 16-languages-then-turned; turn PORTRAIT; shot 17-languages-then-upright

@@ -30,18 +30,20 @@ The size class changes before the view is laid out. So `followScreen` in `FullKe
 - `followHeight` also gives the new height to More languages, which lies over the keys.
 - `ios/patches/hex-turned-emoji.patch`: with only the height fixed, the turned emoji panel still had its first column
   scrolled out of view, and emoji of two sizes (seen in the first run after the fix). Now the grid is redrawn and the
-  first emoji in view stays.
+  first emoji in view stays, also after several turns (a column has 4 emoji upright and 3 turned, so without
+  remembering that emoji the grid would slip back at each turn; found by the review).
 
 ## After
 
-turn.sh, with the height check, Food and drink and More languages added: all 18 heights right, passed. See after.jpg.
+turn.sh, with the height check and more states added: all 24 heights right, passed. See after.jpg.
 
-Also looked at in the pictures: the panel at Food and drink stays there when turned and back; More languages upright,
-turned, upright.
+more.jpg has the rest: the letters, the panel and the search turned the other way round (WebDriverAgent was asked for
+landscape right); the panel at Food and drink; More languages; and the panel scrolled to the middle of Food and drink,
+turned and put upright three times: the first and the third time show the same emoji.
 
 tools/check.sh: passed.
 
-Both pictures have three rows. Row 1: opened upright, then turned (letters, panel, search). Row 2: opened turned.
+before.jpg and after.jpg have three rows. Row 1: opened upright, then turned (letters, panel, search). Row 2: opened turned.
 Row 3: upright, the three opened upright, then the three opened turned and put upright.
 
 ## About "still broken after B5"
@@ -72,5 +74,3 @@ The runs were without --keep, so the app is off the iPhone. The iPhone is uprigh
 
 - Turning during a dictation, or while an accent menu or key is held down.
 - The iPad, the iPhone SE and the iPhone 18 Pro (no such device here).
-- An emoji grid scrolled to the middle of a category (only a category's start was checked).
-- Turning the other way round (landscape right): the script uses one landscape direction.

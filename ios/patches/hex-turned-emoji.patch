@@ -1,6 +1,23 @@
 --- a/ios/HEXShared/FullKeyboard/Emoji/EmojiPanelView.swift
 +++ b/ios/HEXShared/FullKeyboard/Emoji/EmojiPanelView.swift
-@@ -322,6 +322,7 @@
+@@ -96,6 +96,8 @@
+     /// An emoji without skin tones held down: typed when the finger lifts over it.
+     private var heldEntry: (entry: Int, frame: CGRect)?
+     private var layoutKey: GridGeometry?
++    /// The emoji the grid was put at when the iPhone was last turned, and where that was.
++    private var turnedTo: (first: IndexPath, x: CGFloat)?
+     private var sectionStarts: [CGFloat] = []
+     private var deleteTimer: Timer?
+     private var deleteStartedAt: TimeInterval = 0
+@@ -242,6 +244,7 @@
+         }
+         self.sections = sections
+         layoutKey = nil
++        turnedTo = nil
+         sectionStarts = []
+         grid.reloadData()
+         setNeedsLayout()
+@@ -322,6 +325,7 @@
  
          let gridTop = row.maxY
          let gridFrame = CGRect(x: horizontalInset, y: gridTop, width: bounds.width - 2 * horizontalInset, height: barY - 4 - gridTop)
@@ -8,16 +25,18 @@
          grid.frame = gridFrame
          let band = UIEdgeInsets(top: barY - gridFrame.maxY, left: 0, bottom: max(0, bounds.height - barY - barKeyHeight), right: 0)
          lettersKey.hitOutsets = UIEdgeInsets(top: band.top, left: lettersKey.frame.minX, bottom: band.bottom, right: categoryBar.frame.minX - lettersKey.frame.maxX)
-@@ -329,6 +330,24 @@
+@@ -329,6 +333,27 @@
          callout.frame = bounds
          tonePicker.frame = bounds
          applyGridLayout(height: gridFrame.height)
 +        if let first { redrawGrid(from: first) }
 +    }
 +
-+    /// The emoji at the grid's left edge, less than half out of view.
++    /// The emoji at the grid's left edge, less than half out of view. Not scrolled since the last turn, it is still that
++    /// one: a column has other emoji at its top each way up, so the grid would slip back at every turn.
 +    private func firstInView() -> IndexPath? {
-+        grid.indexPathsForVisibleItems.sorted().first {
++        if let turnedTo, turnedTo.x == grid.contentOffset.x { return turnedTo.first }
++        return grid.indexPathsForVisibleItems.sorted().first {
 +            (grid.layoutAttributesForItem(at: $0)?.frame.midX ?? 0) > grid.contentOffset.x
 +        }
 +    }
@@ -30,6 +49,7 @@
 +        guard let start = grid.layoutAttributesForItem(at: first)?.frame.minX else { return }
 +        let maxX = max(0, grid.contentSize.width - grid.bounds.width)
 +        grid.setContentOffset(CGPoint(x: min(maxX, max(0, start - 2)), y: 0), animated: false)
++        turnedTo = (first, grid.contentOffset.x)
      }
  
      /// The bar's keys take the whole band under the grid: the gap above them and the margin
