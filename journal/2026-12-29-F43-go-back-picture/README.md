@@ -26,7 +26,9 @@ Points on a screen 852 high, each stroke twice, from Settings back to Notes.
 - `loop.jpg`: 4 moments of the loop, in light and dark.
 - `others.jpg`: "Your text is ready", the Back button, the largest text in light and dark, and Reduce Motion twice, 0.7 s
   apart: the same picture.
-- The Simulator was too slow for these, so they were taken on the iPhone. Its light/dark and Reduce Motion are as they
+- `small.jpg`, in the Simulator: an iPhone 11 Pro (375 x 812), and the Home button's text in 375 x 667 points. The last
+  two are an iPhone 13 mini, which the Simulator letterboxes to that size with no home bar (T16 saw it too).
+- The Simulator was too slow for the rest, so they were taken on the iPhone. Its light/dark and Reduce Motion are as they
   were, and the app is off it.
 
 ## Tried and wrong
@@ -35,10 +37,19 @@ Points on a screen 852 high, each stroke twice, from Settings back to Notes.
 - The first runs said that a flat stroke does nothing. They sent it in one step, which iOS does not take for a swipe
   from the edge. In six steps it goes back.
 - The hand's place was set with alignment guides, which moved the arrow off the home bar. It is an offset now.
-- The Simulator stopped answering while memory was low.
+- The Simulator stopped answering while memory was low. New devices showed a black screen for most pictures, also with
+  the app running. An iPhone SE never showed the app.
 
 ## Decisions
 
 - The symbol (microphone, tick) moved from above the title onto the drawn screen, to leave the room to the iPhone.
 - With the largest texts the picture comes first and the page scrolls, else the text pushes it off the screen.
 - `-testTripMoment SECONDS` holds the loop still, for pictures.
+
+## Not verified
+
+- A small iPhone in dark, with the Back button, or with the largest text: the Simulator gave black pictures, three times
+  over. The iPhone 11 Pro in light has room to spare for the button.
+- VoiceOver reading the longer sentence: it is an accessibility label, not listened to.
+- The stroke with a real finger: WebDriverAgent sent the touches.
+- An iPhone 18 Pro with the final version: seen there in light before the arrow was moved and the text changed.
