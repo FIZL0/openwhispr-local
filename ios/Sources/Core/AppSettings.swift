@@ -20,7 +20,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   private enum Key: String {
     case summaryModel, remoteTranscriptionModel
     case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupIdleTimeout, cleanupModel, returnsToHost
-    case cleansWhileTalking
+    case cleansWhileTalking, usesFullKeyboard
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
     var name: String { "owl.settings." + rawValue }
@@ -81,6 +81,12 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   var cleansWhileTalking: Bool {
     get { defaults.bool(forKey: Key.cleansWhileTalking.name) }
     set { set(newValue, .cleansWhileTalking) }
+  }
+
+  /// Whether the dictation keyboard has letter keys too ("Full keyboard"). Off unless the person turns it on.
+  var usesFullKeyboard: Bool {
+    get { defaults.bool(forKey: Key.usesFullKeyboard.name) }
+    set { set(newValue, .usesFullKeyboard) }
   }
 
   /// Whether the app sends the person back to the app they were in, once the keyboard has opened it.

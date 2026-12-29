@@ -472,6 +472,8 @@ struct KeyboardSurfaceView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var model: KeyboardViewModel
+    /// Only the one row that takes the place of the full keyboard's suggestions.
+    var isStrip = false
 
     /// Push to talk on the well: the press, on the Hex key's state machine.
     @ViewState private var hold = HexKeyGesture()
@@ -501,10 +503,62 @@ struct KeyboardSurfaceView: View {
     }
 
     var body: some View {
+        if isStrip { dictationStrip } else { dictationBar }
+    }
+
+    // MARK: - The full keyboard's dictation strip (ours, not Hex's)
+
+    private var dictationStrip: some View {
+        let p = palette
+        return VStack(spacing: 2) {
+            ZStack {
+                if isStageActive {
+                    primaryStage.padding(.horizontal, TopBarMetrics.sideInset)
+                } else if model.activeTray == .none {
+                    HStack(spacing: 4) {
+                        defaultTopBar(palette: p)
+                        if model.stagePhase == .failed { failedButton(palette: p) }
+                        Button {
+                            model.onCloseStrip?()
+                        } label: {
+                            closeLabel(palette: p)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Close")
+                    }
+                } else {
+                    topBar
+                }
+            }
+            .frame(height: Self.wellHeight)
+            if model.activeTray == .moreLanguages {
+                moreLanguagesGrid(palette: p).padding(.horizontal, TopBarMetrics.sideInset)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func failedButton(palette p: KeyboardChromePalette) -> some View {
+        Button {
+            model.onDictateTap?()
+        } label: {
+            Text(idleTriggerSpec.title)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(p.textBase)
+                .fixedSize()
+                .padding(.horizontal, 11)
+                .frame(height: 26)
+                .background(p.chipActiveFill, in: Capsule())
+        }
+        .buttonStyle(TopBarChipButtonStyle())
+    }
+
+    private var dictationBar: some View {
         let showsMore = model.activeTray == .moreLanguages
         // The top row spans the bar, its controls reaching the screen's edges;
         // everything under it keeps the surface's side inset.
-        VStack(spacing: 2) {
+        return VStack(spacing: 2) {
             topBar
             ZStack {
                 VStack(spacing: 8) {
@@ -888,23 +942,27 @@ struct KeyboardSurfaceView: View {
             }
         }
         .hexScrollEdgeEffectHidden()
-        .frame(height: Self.wellHeight + 8 + Self.keyHeight)
+        .frame(height: isStrip ? nil : Self.wellHeight + 8 + Self.keyHeight)
     }
 
     private func closeTrayButton(palette p: KeyboardChromePalette) -> some View {
         Button {
             model.setActiveTray(.none, reduceMotion: reduceMotion)
         } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(p.textMuted)
-                .frame(width: 26, height: 26)
-                .background(p.chipIdleFill, in: Circle())
-                .padding(.trailing, TopBarMetrics.sideInset)
-                .topBarHitTarget(alignment: .trailing)
+            closeLabel(palette: p)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close")
+    }
+
+    private func closeLabel(palette p: KeyboardChromePalette) -> some View {
+        Image(systemName: "xmark")
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(p.textMuted)
+            .frame(width: 26, height: 26)
+            .background(p.chipIdleFill, in: Circle())
+            .padding(.trailing, TopBarMetrics.sideInset)
+            .topBarHitTarget(alignment: .trailing)
     }
 
     // MARK: - Unified 44 pt Recessed Stage Well

@@ -18,6 +18,10 @@ final class KeyboardViewController: UIInputViewController {
   private lazy var own = KeyboardDictation(recordings: .shared, results: .shared, transcriber: transcriber)
 
   private let model = KeyboardViewModel()
+  /// The letter keys, when the setting is on.
+  private var full: FullKeyboard?
+  private var bar: UIViewController?
+  private var barHeight: NSLayoutConstraint?
   private lazy var languages = KeyboardLanguages(settings: settings, defaults: AppGroup.defaults ?? .standard)
 
   private var machine = DictationStateMachine()
@@ -31,8 +35,8 @@ final class KeyboardViewController: UIInputViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     AppGroup.defaults?.set(Date().timeIntervalSince1970, forKey: AppGroup.keyboardSeenKey)
-    showSurface()
     connectSurface()
+    showSurface()
 
     remote.onChange = { [weak self] in self?.followDictation() }
     remote.onLevels = { [weak self] in self.map { $0.show(levels: $0.remote.levels) } }
@@ -64,6 +68,8 @@ final class KeyboardViewController: UIInputViewController {
     super.viewWillAppear(animated)
     hostFinder.keyboardAppears()
     // The app may have changed them meanwhile.
+    if settings.usesFullKeyboard != (full != nil) { showSurface() }
+    full?.appear(words: settings.wordList)
     languages.reload()
     refreshPickers()
     followField()
@@ -80,12 +86,14 @@ final class KeyboardViewController: UIInputViewController {
     own.appear()
     if canRecord { own.prepare() }
     hostFinder.look()
+    full?.part.didAppear()
   }
 
   override func textDidChange(_ textInput: UITextInput?) {
     super.textDidChange(textInput)
     hostFinder.look()
     followField()
+    full?.part.textDidChange()
   }
 
   /// The globe and the return key as the field has them. The colours are iOS's to say: it gives the keyboard the look of
@@ -105,6 +113,8 @@ final class KeyboardViewController: UIInputViewController {
     remote.disappear()
     model.isOnScreen = false
     model.activeTray = .none
+    model.showsPickers = false
+    full?.part.disappear()
     ticker?.invalidate()
     ticker = nil
   }
@@ -112,6 +122,7 @@ final class KeyboardViewController: UIInputViewController {
   override func didReceiveMemoryWarning() {
     super.didReceiveMemoryWarning()
     own.memoryWarning()
+    full?.part.memoryWarning()
   }
 
   override func viewWillLayoutSubviews() {
@@ -189,6 +200,7 @@ final class KeyboardViewController: UIInputViewController {
     let field = InsertionFormatter.Field(textDocumentProxy)
     let text = InsertionFormatter.format(results.map(\.text), in: field)
     textDocumentProxy.insertText(text)
+    full?.part.dictationChangedText()
     machine.inserted(.init(text: text, raw: InsertionFormatter.format(results.map(\.raw), in: field)), now: Date())
     refresh()
   }
@@ -202,6 +214,7 @@ final class KeyboardViewController: UIInputViewController {
     }
     for _ in insertion.text { textDocumentProxy.deleteBackward() }
     textDocumentProxy.insertText(insertion.raw)
+    full?.part.dictationChangedText()
     refresh()
   }
 
@@ -303,6 +316,10 @@ final class KeyboardViewController: UIInputViewController {
     model.onStopTap = { [weak self] in self?.tapStop() }
     model.onCancelTap = { [weak self] in self?.tapSide() }
     model.onUndoTap = { [weak self] in self?.tapSide() }
+    model.onCloseStrip = { [weak self] in
+      self?.model.showsPickers = false
+      self?.forgetMessages()
+    }
     model.onOpenApp = { [weak self] in self?.openAppOnly() }
     model.onStyleSelected = { [weak self] in
       self?.settings.mode = $0
@@ -333,6 +350,25 @@ final class KeyboardViewController: UIInputViewController {
   private static let height: CGFloat = 146
 
   private func showSurface() {
+    if settings.usesFullKeyboard, full == nil, let keyboard = FullKeyboard(in: self, model: model, host: self) {
+      removeBar()
+      full = keyboard
+    } else if !settings.usesFullKeyboard || full == nil {
+      full?.remove()
+      full = nil
+      if bar == nil { showBar() }
+    }
+  }
+
+  private func removeBar() {
+    bar?.willMove(toParent: nil)
+    bar?.view.removeFromSuperview()
+    bar?.removeFromParent()
+    bar = nil
+    barHeight?.isActive = false
+  }
+
+  private func showBar() {
     let hosting = UIHostingController(rootView: KeyboardSurfaceView(model: model))
     addChild(hosting)
     let surface: UIView = hosting.view
@@ -349,6 +385,29 @@ final class KeyboardViewController: UIInputViewController {
       surface.bottomAnchor.constraint(equalTo: view.bottomAnchor),
       height,
     ])
+    bar = hosting
+    barHeight = height
+  }
+}
+
+extension KeyboardViewController: FullKeyboardHost {
+  func fullKeyboardDictates() { tapMain() }
+  func fullKeyboardStopsDictating() { tapStop() }
+  func fullKeyboardShowsPickers() { if model.canPick { model.showsPickers = true } }
+  func fullKeyboardHeightChanged() { full?.followHeight() }
+
+  func fullKeyboardTyped() {
+    model.showsPickers = false
+    forgetMessages()
+    followField()
+  }
+
+  /// What the strip says gives way to the suggestions.
+  private func forgetMessages() {
+    guard machine.phase == .resting, model.coversSuggestions else { return }
+    machine.clearMessages()
+    machine.endUndo()
+    refresh()
   }
 }
 

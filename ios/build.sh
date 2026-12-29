@@ -22,7 +22,8 @@
 #   ZSIGN            zsign (default ~/.local/share/ifizbox-rig/zsign)
 #   OWL_TEST_WAV     a wav to bundle as test-input.wav, for the test input option (Sources/Shared/TestInput.swift)
 # Dependencies, pinned below and checked by sha256, are downloaded once into OWL_DEPS_CACHE
-# (default ~/.cache/openwhispr-local): the source of FluidAudio and of llama.cpp. Both are compiled here, once.
+# (default ~/.cache/openwhispr-local): the source of FluidAudio, of llama.cpp and of Hex.
+# The first two are compiled here once.
 set -euo pipefail
 cd "$(dirname "$0")"
 mode=${1:---unsigned}
@@ -34,6 +35,9 @@ fa_sha=025ace2cc33b7d7acd6f48f0edabd8cd811d9034b85024171abefdb7c2d1672b
 # llama.cpp b13714 (2026-12-25): has the qwen35 architecture (Text Edit 2B). Built from source by llama.sh, which says why.
 llama_tag=b13714
 llama_sha=ab24b12e4cca98d8485866795ec2ac1db3b27a04617ef406c43de5931e7f877d
+# Hex for iPhone (2026-12-28): the keys of the full keyboard and their word lists. hex-files.txt names the files.
+hex_rev=d4d2827f8abb8fa1f05e29cb8f1c6583a49a2aa5
+hex_sha=2e0be4067c96fd3848cac40eab6cc4962b480e638fcc64bcfa807c75b7a7e0ee
 
 missing=()
 tc=${SWIFT_TOOLCHAIN:-}
@@ -118,6 +122,20 @@ if [ ! -d "$llama" ]; then
   mv -T "$tmp" "$llama" 2>/dev/null || rm -rf "$tmp"
 fi
 
+# The full keyboard's keys and word lists: Hex's files (hex-files.txt), patched and with our own beside them.
+hex_tar=$(fetch "https://github.com/anomalyco/hex/archive/$hex_rev.tar.gz" "hex-$hex_rev.tar.gz" "$hex_sha")
+hex=$deps/hex-$hex_rev
+mapfile -t hex_files < <(grep -v '^#' hex-files.txt)
+# What English needs. The other languages have theirs beside these.
+hex_words=(ios/HEXKeyboard/TypingModel/en.{hextm,names,spellings,valid} ios/HEXShared/FullKeyboard/never-suggest.tsv)
+hex_patches=$(cat patches/hex-*.patch hex-files.txt | sha256sum | cut -d' ' -f1)-${#hex_words[@]}
+if [ "$(cat "$hex/.owl-patched" 2>/dev/null)" != "$hex_patches" ]; then
+  rm -rf "$hex"
+  tar -xzf "$hex_tar" -C "$deps" "${hex_files[@]/#/hex-$hex_rev/}" "${hex_words[@]/#/hex-$hex_rev/}"
+  for p in patches/hex-*.patch; do patch -s -p1 -d "$hex" < "$p"; done
+  printf '%s' "$hex_patches" > "$hex/.owl-patched"
+fi
+
 swift_flags=(-parse-as-library -O -wmo -target "$target" -sdk "$sdk" -resource-dir "$rd" -I "$rd/shims"
   -module-cache-path "$out/modules" -Xcc -Wno-nullability-completeness -Xcc -Wno-nullability-inferred-on-nested-type)
 c_flags=(-target "$target" -isysroot "$sdk" -O2)
@@ -172,12 +190,19 @@ kb_from_app=(Sources/App/MemoryProbe.swift Sources/App/Session/{RibbonFiles,Ribb
 "${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/HostArbiter.o" "$out/availability.o" \
   "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" "$fa_out/MachTaskSelf.o" -lc++ -lobjc -o "$out/$kb_name"
 
+# The full keyboard: a framework that the keyboard opens by name, and only when the setting is on (FullKeyboard.swift).
+fk_name=FullKeyboard
+"$swiftc" "${swift_flags[@]}" -swift-version 6 -application-extension -module-name "$fk_name" \
+  -c "${hex_files[@]/#/$hex/}" Sources/FullKeyboard/*.swift Sources/Keyboard/FullKeyboardDoor.swift -o "$out/$fk_name.o"
+"${link[@]}" -dynamiclib -fapplication-extension -install_name "@rpath/$fk_name.framework/$fk_name" \
+  "$out/$fk_name.o" "$out/availability.o" -lobjc -o "$out/$fk_name"
+
 # The Live Activity of a meeting: a WidgetKit extension. NSExtensionMain finds its @main type; started in main itself,
 # it crashes in ExtensionFoundation.
 "$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension \
   -module-name "$la_name" -c Sources/LiveActivity/*.swift Sources/LiveActivity/Widget/*.swift -o "$out/$la_name.o"
 "${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$la_name.o" "$out/availability.o" -o "$out/$la_name"
-if [ "$mode" = --compile ]; then echo "$out/$name, $out/$kb_name, $out/$la_name (compiled)"; exit 0; fi
+if [ "$mode" = --compile ]; then echo "$out/$name, $out/$kb_name, $out/$fk_name, $out/$la_name (compiled)"; exit 0; fi
 
 ipa=$out/ipa
 app=$ipa/Payload/$name.app
@@ -200,6 +225,11 @@ cp "$out/$name" "$app/$name"
 # With the ggml_cpu_* frameworks, of which the app opens the one for the phone's chip.
 cp -R "$llama"/*.framework "$app/Frameworks/"
 rm -rf "$app/Frameworks/llama.framework/Headers" "$app/Frameworks/llama.framework/Modules"
+fk=$app/Frameworks/$fk_name.framework
+mkdir -p "$fk"
+cp "$out/$fk_name" "$fk/$fk_name"
+cp "${hex_words[@]/#/$hex/}" "$fk/"
+plist Bundle/FullKeyboard-Info.plist "$fk/Info.plist"
 plist Bundle/App-Info.plist "$app/Info.plist"
 ents Bundle/App.entitlements "$out/$name.entitlements"
 printf 'APPL????' > "$app/PkgInfo"

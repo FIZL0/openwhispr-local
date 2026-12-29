@@ -1,0 +1,54 @@
+--- a/ios/HEXShared/FullKeyboard/GermanCapitals.swift
++++ b/ios/HEXShared/FullKeyboard/GermanCapitals.swift
+@@ -30,7 +30,7 @@
+     @MainActor static func bundled() -> GermanCapitals? {
+         if didRead { return loaded }
+         didRead = true
+-        var url = Bundle.main.url(forResource: "de", withExtension: "capitals")
++        var url = Bundle.fullKeyboard.url(forResource: "de", withExtension: "capitals")
+         if url == nil, let plugins = Bundle.main.builtInPlugInsURL,
+            let keyboard = Bundle(url: plugins.appendingPathComponent("HEXKeyboard.appex")) {
+             url = keyboard.url(forResource: "de", withExtension: "capitals")
+--- a/ios/HEXShared/FullKeyboard/OffensiveWords.swift
++++ b/ios/HEXShared/FullKeyboard/OffensiveWords.swift
+@@ -83,6 +83,6 @@
+ 
+     @MainActor private static var loaded: [String: OffensiveWords] = [:]
+ 
+-    @MainActor private static let bundledTSV: String = Bundle.main.url(forResource: "never-suggest", withExtension: "tsv")
++    @MainActor private static let bundledTSV: String = Bundle.fullKeyboard.url(forResource: "never-suggest", withExtension: "tsv")
+         .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+ }
+--- a/ios/HEXShared/FullKeyboard/SwipeDecoder+Kinematics.swift
++++ b/ios/HEXShared/FullKeyboard/SwipeDecoder+Kinematics.swift
+@@ -111,7 +111,7 @@
+         }
+ 
+         private static func loadBundled(_ language: String) -> KeyGaussians? {
+-            var url = Bundle.main.url(forResource: language, withExtension: "hxkg")
++            var url = Bundle.fullKeyboard.url(forResource: language, withExtension: "hxkg")
+             if url == nil, let plugins = Bundle.main.builtInPlugInsURL,
+                let keyboard = Bundle(url: plugins.appendingPathComponent("HEXKeyboard.appex")) {
+                 url = keyboard.url(forResource: language, withExtension: "hxkg")
+--- a/ios/HEXShared/FullKeyboard/TypingDecoder.swift
++++ b/ios/HEXShared/FullKeyboard/TypingDecoder.swift
+@@ -400,7 +400,7 @@
+     /// has none. The app's keyboard preview finds it inside the embedded keyboard.
+     @MainActor static func bundled(_ language: String) -> TypingDecoderModel? {
+         if let cached = loaded[language] { return cached }
+-        var url = Bundle.main.url(forResource: language, withExtension: "hextm")
++        var url = Bundle.fullKeyboard.url(forResource: language, withExtension: "hextm")
+         if url == nil, let plugins = Bundle.main.builtInPlugInsURL,
+            let keyboard = Bundle(url: plugins.appendingPathComponent("HEXKeyboard.appex")) {
+             url = keyboard.url(forResource: language, withExtension: "hextm")
+--- a/ios/HEXShared/Spelling/HexWordList.swift
++++ b/ios/HEXShared/Spelling/HexWordList.swift
+@@ -98,7 +98,7 @@
+         let name = language + "." + kind
+         if let cached = loaded[name] { return cached }
+         let extensions = kind == "valid" ? ["validb", "valid"] : [kind]
+-        var url = extensions.lazy.compactMap { Bundle.main.url(forResource: language, withExtension: $0) }.first
++        var url = extensions.lazy.compactMap { Bundle.fullKeyboard.url(forResource: language, withExtension: $0) }.first
+         if url == nil, let plugins = Bundle.main.builtInPlugInsURL,
+            let keyboard = Bundle(url: plugins.appendingPathComponent("HEXKeyboard.appex")) {
+             url = extensions.lazy.compactMap { keyboard.url(forResource: language, withExtension: $0) }.first
