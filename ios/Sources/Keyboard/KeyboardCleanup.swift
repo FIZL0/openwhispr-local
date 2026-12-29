@@ -23,6 +23,9 @@ protocol KeyboardCleanupModel: AnyObject {
 /// Without its model part it holds nothing of Apple's, so ios/tests/KeyboardCleanupTests.swift runs it on Linux.
 @MainActor
 final class KeyboardCleaner: TakeCleaner {
+  /// Apple's model shortens a long text: of 600 words it left out a fifth, of 150 next to nothing (F40, iPhone 15 Pro).
+  static let maxPartWords = 150
+
   private let model: KeyboardCleanupModel?
   private let words: () -> [String]
   private let customPrompt: () -> String?
@@ -54,10 +57,20 @@ final class KeyboardCleaner: TakeCleaner {
         for part in prompt.parts { replies.append(try await model.reply(to: part, system: prompt.system)) }
         return replies
       }
-      return (try prompt.accepted(replies), [])
+      return (try prompt.accepted(replies.map(Self.withoutTags)), [])
     } catch {
       return (nil, [error is DeadlineExceeded ? .cleanupTimedOut : .cleanupFailed])
     }
+  }
+
+  /// The model at times gives the text back in the tags it came in.
+  private static func withoutTags(_ reply: String) -> String {
+    var text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+    if let tag = text.range(of: "<transcript>", options: [.anchored, .caseInsensitive]) { text.removeSubrange(tag) }
+    if let tag = text.range(of: "</transcript>", options: [.anchored, .backwards, .caseInsensitive]) {
+      text.removeSubrange(tag)
+    }
+    return text.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
   /// The prompt a general model gets on a server, but in parts: Apple's model has room for 4,096 tokens, as Text Edit has
@@ -69,7 +82,8 @@ final class KeyboardCleaner: TakeCleaner {
     }
     let first = whole(text)
     let parts = TextChunks.split(
-      text, maxWords: CleanupPrompt.maxChunkWords, maxChars: CleanupPrompt.maxChunkChars(text, system: first.system))
+      text, maxWords: Self.maxPartWords,
+      maxChars: min(Self.maxPartWords * 6, CleanupPrompt.maxChunkChars(text, system: first.system)))
     return CleanupPrompt(system: first.system, parts: parts.flatMap { whole($0).parts }, keepsWords: first.keepsWords)
   }
 }

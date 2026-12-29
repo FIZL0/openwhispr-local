@@ -100,8 +100,8 @@ back, as today. The return trip was not timed here.
 ### Recommendation
 
 Clean with Apple's model in the keyboard. Raw only when it fails or is unavailable (no Apple Intelligence, language
-not supported), as the hard rule says. The other choice (open the app for Text Edit) is a real trade-off and is the
-person's to make (asked under Needs you; the cleanup task F40 waits for it).
+not supported), as the hard rule says. The other choice (open the app for Text Edit) is a real trade-off and was
+the person's to make: they picked both, with Apple's model as the default (F40) and the other as a setting (F41).
 
 ## Never lose a dictation
 
@@ -148,7 +148,7 @@ is over it, unless warmed early.
 
 ## Build tasks
 
-Queued: F38 recording (with the spec lines above), F39 Ribbon 1 in the keyboard, F40 cleanup with Apple's model
-(parked until the person picks). R4a1, the wider speech comparison, is done: see Speech to text inside the keyboard. Copy from Hex with its MIT header and a `NOTICE` line: `KeyboardWebCapture.swift`,
+Built: F38 recording (with the spec lines above), F39 Ribbon 1 in the keyboard, F40 cleanup with Apple's model. Queued:
+F41, a setting to open the app for Text Edit instead. R4a1, the wider speech comparison, is done: see Speech to text inside the keyboard. Copy from Hex with its MIT header and a `NOTICE` line: `KeyboardWebCapture.swift`,
 `KeyboardLocalDictation.swift` (parts), `KeyboardInterruptedRecording.swift`, `KeyboardParakeetKillGuard.swift`,
 `KeyboardParakeetSettings.swift`; upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` for the model call.

@@ -53,11 +53,20 @@ struct KeyboardCleanupTests {
       let (text, notes) = await cleaner(model).clean(long, language: "en")
       expectEqual(text, long)
       expectEqual(notes, [])
-      expect(model.asked.count > 1)
+      expectEqual(model.asked.count, 10)  // 1,500 words, at most 150 in each
       for (system, part) in model.asked {
         expect(
           CleanupPrompt.estimatedTokens(system) + 2 * CleanupPrompt.estimatedTokens(part.raw) <= CleanupPrompt.contextSize)
       }
+    }
+    await Harness.test("tags around the reply do not land in the text") {
+      let model = FakeModel()
+      for reply in ["<transcript>\n\(said)\n</transcript>", "<transcript> \(said)", "\(said)\n</transcript>\n"] {
+        model.reply = { _ in reply }
+        expectEqual(await cleaner(model).clean(said, language: "en").text, said)
+      }
+      model.reply = { _ in "<transcript></transcript>" }
+      expectEqual(await cleaner(model).clean(said, language: "en").notes, [.cleanupFailed])
     }
     await Harness.test("whatever goes wrong gives no text and says why") {
       struct Refused: Error {}
