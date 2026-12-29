@@ -409,7 +409,7 @@ During a dictation the language and mode pickers look the same but take no taps.
 Discard ends the recording and throws it away. It is not transcribed, and nothing of it is kept, not in Recent either.
 Its ID goes in `owl.keyboard.inserted`, so a text that comes all the same is dropped.
 
-Cancel does the same for a dictation that is being processed. A tap returns the keyboard to rest at once, also when the
+Cancel is for a dictation that is being processed, and throws nothing away. A tap returns the keyboard to rest at once, also when the
 app hangs or does not answer. The app stops or abandons the work (`StopDictation.isCancelled`,
 `SessionController.endCancelledWork`), and the next dictation can start straight away. The text of that dictation is
 never inserted: `DictationRemote.cancel` puts its ID in `owl.keyboard.inserted`, and in `owl.keyboard.cancelled`, so a
