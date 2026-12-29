@@ -2,7 +2,7 @@
 
 "The microphone is on" and "Your text is ready" now show a large drawn iPhone on a loop: a finger goes from the home bar
 up a little and on to the right, our card follows it, and the app before comes in with its keyboard up. The text is
-"Swipe up from the bottom bar, then right." The drawn stroke goes back to Notes on the Test iPhone.
+"To go back, swipe the bar up, then right."; VoiceOver says the stroke in full. The drawn stroke goes back to Notes on the Test iPhone.
 
 ## The stroke, tried on the Test iPhone (`strokes.py`, `iphone.sh`)
 
@@ -18,7 +18,7 @@ Points on a screen 852 high, each stroke twice, from Settings back to Notes.
 | Straight up | the Home Screen |
 
 - So the drawn stroke begins at 846, on the lower edge of the home bar, and rises 42 points.
-- From our own app, on both screens, in 0.35 s and in 0.9 s as drawn: back to Notes 8 times of 8.
+- From our own app, on both screens, in 0.35 s and in 0.9 s (as long as in the picture, at an even pace): back to Notes 8 times of 8.
 - The old text (flat along the bottom edge) was not wrong. The new one is what the person asked to see.
 
 ## Tried and wrong

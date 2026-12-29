@@ -132,8 +132,8 @@ struct SwipeBackPicture: View {
     let tip = Stroke.point(moment.stroke), line = StrokeStyle(lineWidth: 12 * point, lineCap: .round, lineJoin: .round)
     return ZStack(alignment: .topLeading) {
       Group {
-        Stroke(isArrow: true).stroke(AppColors.text.opacity(0.4), style: line).opacity(moment.isStill ? 0 : 1)
-        Stroke(isArrow: moment.isStill).trim(from: 0, to: moment.isStill ? 1 : moment.stroke).stroke(AppColors.text, style: line)
+        Stroke(isArrow: true).stroke(AppColors.text.opacity(0.4), style: line)
+        Stroke(isArrow: false).trim(from: 0, to: moment.stroke).stroke(AppColors.text, style: line)
       }
       // What is behind is light here and dark there.
       .shadow(color: AppColors.page, radius: 3 * point)
@@ -196,17 +196,9 @@ struct SwipeBackPicture: View {
     var scale: CGFloat = 1
     /// This app fades in over everything, to begin again.
     var again: CGFloat = 0
-    var isStill = false
 
-    /// Halfway, with the whole stroke as an arrow and the finger where it starts.
-    static let still: Moment = {
-      var moment = Moment(at: 1.2)
-      moment.stroke = 0
-      moment.isStill = true
-      return moment
-    }()
-
-    private init() {}
+    /// Halfway: the finger, the card that follows it and the app that comes in.
+    static let still = Moment(at: 1.3)
 
     init(at seconds: TimeInterval) {
       let time = seconds.truncatingRemainder(dividingBy: 4)

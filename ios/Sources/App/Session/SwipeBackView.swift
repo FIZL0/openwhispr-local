@@ -91,10 +91,17 @@ struct SwipeBackView: View {
       }
       Text(title).font(.title.weight(.semibold)).tracking(-0.4).foregroundStyle(AppColors.text)
         .accessibilityAddTraits(.isHeader)
-      if let text = text(hasHomeButton: hasHomeButton) { Text(text).font(.body).foregroundStyle(AppColors.textMuted) }
+      if let text = text(hasHomeButton: hasHomeButton) {
+        Text(text).font(.body).foregroundStyle(AppColors.textMuted)
+          // VoiceOver has no picture to go with it.
+          .accessibilityLabel(screen.isWayBack && !hasHomeButton ? Self.strokeInWords : text)
+      }
     }
     .multilineTextAlignment(.center)
   }
+
+  private static let strokeInWords =
+    "To go back to your app, swipe up a little from the bottom edge of the screen, then right, in one stroke."
 
   private var title: String {
     switch screen {
@@ -113,7 +120,7 @@ struct SwipeBackView: View {
     case .swipeBack, .textReady:
       return hasHomeButton
         ? "Tap the name of your app at the top left of the screen to go back to it."
-        : "Swipe up from the bottom bar, then right."
+        : "To go back, swipe the bar up, then right."
     case .failed(let message): return message
     }
   }
