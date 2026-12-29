@@ -236,6 +236,10 @@ final class FullKeyboardView: UIView {
     let lift = self.lift
     let layout = engine.layout
     let metrics = layout.metrics
+    if emoji.isSearching, emoji.searchLift != metrics.stripHeight {  // the iPhone was turned
+      emoji.searchLift = metrics.stripHeight
+      host?.fullKeyboardHeightChanged()
+    }
     let content = CGRect(x: 0, y: lift, width: bounds.width, height: bounds.height - lift)
     for view in [plane, callout, accentCallout] as [UIView] { view.frame = content }
 

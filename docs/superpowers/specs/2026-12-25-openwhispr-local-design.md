@@ -159,9 +159,9 @@ and it is off with VoiceOver.
 Emoji are Hex's too. An emoji key beside 123 shows where a field takes any text, not in a web address, email or
 ASCII-only field. It swaps the letters for the emoji panel: suggestions for the text before the cursor, the emoji used
 most, all of them by category, and delete. Its search brings the letters back, which then type into the search and not
-into the field; Done goes back to the panel. Among the keyboard's own suggestions is an emoji for the word just finished
-or being typed (`pizza` offers 🍕), never in place of what was typed, of a correction or of the person's own words. The
-search words are English only. Which emoji and skin tones the person picks is counted in the keyboard's own settings on
+into the field; Done goes back to the panel. Among the keyboard's own suggestions are up to three emoji for the word just
+finished (`pizza` offers 🍕), with next words in the slots they leave, or one for the word being typed, never in place
+of what was typed, of a correction or of the person's own words. The search words are English only. Which emoji and skin tones the person picks is counted in the keyboard's own settings on
 the phone, never in the App Group, never sent.
 
 Each key also asks iOS for its key click, beside the haptic tick. iOS plays it or not, by its Keyboard Feedback

@@ -40,6 +40,7 @@ extension FullKeyboardView {
     }()
     emoji.suggests = settings.emojiSuggestions && takesEmoji
     let shows = settings.emojiKey && takesEmoji
+    if !shows { closeEmojiPanel() }  // the person went on to another field
     guard engine.showsEmoji != shows else { return }
     engine.showsEmoji = shows
     plane.setNeedsDisplay()
@@ -110,8 +111,8 @@ extension FullKeyboardView {
   }
 
   func closeEmojiPanel() {
-    guard let panel = emoji.panel else { return }
     endEmojiSearch()
+    guard let panel = emoji.panel else { return }
     panel.tearDown()
     panel.removeFromSuperview()
     emoji.panel = nil
@@ -136,7 +137,7 @@ extension FullKeyboardView {
 
   /// An emoji picked from the suggestions counts as one from the panel does.
   func recordEmojiUse(_ text: String) {
-    guard let library = emoji.library, let entry = library.entryByEmoji[text] else { return }
+    guard let library = loadEmojiLibrary(), let entry = library.entryByEmoji[text] else { return }
     emoji.usage.record(library.entries[entry].emoji)
   }
 
@@ -207,6 +208,7 @@ extension FullKeyboardView {
     emoji.panel?.isHidden = false
     fillEmojiPanel()
     setNeedsLayout()
+    refreshEmojiKey()  // the field may have changed meanwhile
   }
 
   func layoutEmoji(lift: CGFloat) {
