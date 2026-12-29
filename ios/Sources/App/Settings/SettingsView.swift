@@ -1,3 +1,5 @@
+// The grouping of the cards follows Hex (https://github.com/anomalyco/hex), ios/HEXMobile/Settings/ (commit 609addc).
+// MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 import SwiftUI
 import UIKit
 
@@ -35,77 +37,101 @@ struct SettingsView: View {
   private static let minutes: [TimeInterval] = [1, 2, 5, 10, 15, 30, 60]
 
   var body: some View {
-    List {
-      Section {
-        NavigationLink { KeyboardSetupView() } label: { row("Keyboard", "keyboard", keyboard.summary) }
-        NavigationLink { ModelsView() } label: { row("Models", "arrow.down.circle", modelsSummary) }
-        Button { Setup.shared.open() } label: { Label("Go through setup again", systemImage: "checklist") }
-          .accessibilityIdentifier("openSetup")
-      }
-      Section {
-        Toggle(isOn: form.binding(\.usesFullKeyboard)) { Label("Full keyboard", systemImage: "keyboard.badge.ellipsis") }
+    SettingsPageScaffold(title: "Settings") {
+      SettingsCard {
+        link("Keyboard", keyboard.summary) { KeyboardSetupView() }
+        SettingsDivider()
+        SettingsToggleRow(
+          title: "Full keyboard",
+          detail: form.settings.usesFullKeyboard
+            ? "Dictate is at the right end of the suggestions. Slide off it for the language and the mode."
+            : "Adds letter keys and emoji, with autocorrect and suggestions in eight languages.",
+          isOn: form.binding(\.usesFullKeyboard))
           .accessibilityIdentifier("usesFullKeyboard")
-      } footer: {
-        Text("Adds letter keys to the dictation keyboard, with autocorrect and suggestions in English. Dictate is then at the right end of the suggestions: slide off it for the language and the mode. When this is off, the keyboard is only for dictation.")
+        SettingsDivider()
+        link("Models", modelsSummary) { ModelsView() }
       }
-      Section {
-        NavigationLink { LanguageView() } label: {
-          row("Language", "globe", DictationLanguage.find(form.settings.language)?.label ?? form.settings.language)
+
+      SettingsSectionHeader(title: "Dictation")
+      SettingsCard {
+        link("Language", DictationLanguage.find(form.settings.language)?.label ?? form.settings.language) { LanguageView() }
+        SettingsDivider()
+        SettingsAdaptiveRow(
+          title: "Mode",
+          detail: form.settings.mode == .raw ? "Inserts the words as they were heard." : "Cleans up the words before inserting them."
+        ) {
+          SettingsSegments(
+            items: [DictationMode.raw, .polished], selected: form.settings.mode, label: \.settingsName,
+            onSelect: { form.binding(\.mode).wrappedValue = $0 })
         }
-        Picker(selection: form.binding(\.mode)) {
-          Text("Raw").tag(DictationMode.raw)
-          Text("Polished").tag(DictationMode.polished)
-        } label: { Label("Mode", systemImage: "wand.and.stars") }
-        Picker(selection: form.binding(\.idleTimeout)) {
-          ForEach(timeouts, id: \.self) { Text(Self.name(ofTimeout: $0)).tag($0) }
-        } label: { Label("Stop listening after", systemImage: "timer") }
-        Toggle(isOn: form.binding(\.cleansWhileTalking)) { Label("Clean up while I talk", systemImage: "text.badge.checkmark") }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .frame(minHeight: 54)
+        SettingsDivider()
+        SettingsToggleRow(
+          title: "Clean up while I talk",
+          detail: "The text comes sooner, but sentences may join a little less well. Not with your own servers.",
+          isOn: form.binding(\.cleansWhileTalking))
           .accessibilityIdentifier("cleansWhileTalking")
-        Toggle(isOn: form.binding(\.returnsToHost)) { Label("Go back by itself", systemImage: "arrow.uturn.backward") }
+        SettingsDivider()
+        link("Word list", form.settings.wordList.isEmpty ? "Empty" : "\(form.settings.wordList.count)") { WordListView() }
+      }
+      SettingsNote("The keyboard can change the language and the mode too.")
+
+      SettingsSectionHeader(title: "Microphone")
+      SettingsCard {
+        SettingsMenuRow(
+          title: "Stop listening after",
+          detail: "Until then the microphone stays on, ready for the next dictation.",
+          choices: timeouts, name: Self.name(ofTimeout:), selection: form.binding(\.idleTimeout))
+          .accessibilityIdentifier("idleTimeout")
+        SettingsDivider()
+        SettingsToggleRow(
+          title: "Go back by itself",
+          detail: "The first dictation opens this app for the microphone. This returns you to the app you were in, when it is one it knows.",
+          isOn: form.binding(\.returnsToHost))
           .accessibilityIdentifier("returnsToHost")
-      } header: {
-        Text("Dictation")
-      } footer: {
-        Text("Raw inserts the words as they were heard. Polished cleans them up first. The keyboard can change the language and the mode too.\n\nWith Clean up while I talk the text comes sooner, but sentences may join a little less well. It does not work with your own servers.\n\nAfter a dictation the app stays ready for the next one, with the microphone on, until none has come for this long.\n\nThe first dictation opens this app to turn the microphone on. Go back by itself then returns you to the app you were in, when that app is one it knows.")
       }
-      Section {
-        Picker(selection: form.binding(\.cleanupIdleTimeout)) {
-          ForEach([2, 5, 15], id: \.self) { Text("\($0) minutes").tag(TimeInterval($0 * 60)) }
-        } label: { Label("Free memory after", systemImage: "memorychip") }
+
+      SettingsSectionHeader(title: "Cleanup")
+      SettingsCard {
+        link("Cleanup prompt", form.settings.customCleanupPrompt == nil ? "Default" : "Your own") { PromptView() }
+        SettingsDivider()
+        SettingsMenuRow(
+          title: "Free memory after",
+          detail: "The cleanup model leaves memory after this long without a dictation, or when listening stops. It loads again while you speak.",
+          choices: [2, 5, 15].map { TimeInterval($0 * 60) }, name: Self.name(ofTimeout:),
+          selection: form.binding(\.cleanupIdleTimeout))
           .accessibilityIdentifier("cleanupIdleTimeout")
-        NavigationLink { PromptView() } label: {
-          row("Cleanup prompt", "text.quote", form.settings.customCleanupPrompt == nil ? "Default" : "Your own")
-        }
-        NavigationLink { WordListView() } label: {
-          row("Word list", "character.book.closed", form.settings.wordList.isEmpty ? "Empty" : "\(form.settings.wordList.count)")
-        }
-      } header: {
-        Text("Cleanup")
-      } footer: {
-        Text("The cleanup model leaves memory when no dictation has come for this long, or when the app stops listening. It loads again while you speak.")
       }
-      Section {
-        NavigationLink { ServerView(kind: .cleanup) } label: {
-          row("Cleanup server", "server.rack", summary(of: form.settings.remoteCleanup, form.settings.remoteCleanupURL))
+
+      SettingsSectionHeader(title: "Your own servers")
+      SettingsCard {
+        link("Cleanup server", summary(of: form.settings.remoteCleanup, form.settings.remoteCleanupURL)) { ServerView(kind: .cleanup) }
+        SettingsDivider()
+        link("Transcription server", summary(of: form.settings.remoteTranscription, form.settings.remoteTranscriptionURL)) {
+          ServerView(kind: .transcription)
         }
-        NavigationLink { ServerView(kind: .transcription) } label: {
-          row("Transcription server", "waveform", summary(of: form.settings.remoteTranscription, form.settings.remoteTranscriptionURL))
-        }
-      } header: {
-        Text("Your own servers")
-      } footer: {
-        Text("Optional. With none set up, everything you dictate stays on this iPhone.")
       }
-      Section { NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") } }
+      SettingsNote("Optional. With none set up, everything you dictate stays on this iPhone.")
+
+      SettingsCard {
+        Button { Setup.shared.open() } label: {
+          SettingsLinkLabel(title: "Go through setup again", trailingIcon: "arrow.counterclockwise")
+        }
+        .accessibilityIdentifier("openSetup")
+        SettingsDivider()
+        NavigationLink { AboutView() } label: { SettingsLinkLabel(title: "About") }
+      }
+      .padding(.top, 12)
     }
-    .navigationTitle("Settings")
-    .navigationBarTitleDisplayMode(.inline)
+    .buttonStyle(.plain)
     .onAppear(perform: refresh)
     .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in refresh() }
   }
 
-  private func row(_ title: String, _ icon: String, _ value: String) -> some View {
-    LabeledContent { Text(value).lineLimit(1) } label: { Label(title, systemImage: icon) }
+  private func link<Page: View>(_ title: String, _ value: String, @ViewBuilder to page: @escaping () -> Page) -> some View {
+    NavigationLink(destination: page) { SettingsValueLabel(title: title, value: value) }
   }
 
   private func refresh() {
@@ -136,118 +162,6 @@ struct SettingsView: View {
   }
 }
 
-struct LanguageView: View {
-  @ObservedObject private var form = SettingsForm.shared
-  @ViewState private var search = ""
-
-  private func matching(onDevice: Bool) -> [DictationLanguage] {
-    DictationLanguage.all.filter {
-      $0.onDevice == onDevice && (search.isEmpty || $0.label.localizedCaseInsensitiveContains(search))
-    }
-  }
-
-  var body: some View {
-    List {
-      Section { rows(matching(onDevice: true)) } footer: {
-        if search.isEmpty { Text("Ribbon 1 transcribes these on this iPhone.") }
-      }
-      let others = matching(onDevice: false)
-      if !others.isEmpty {
-        Section { rows(others) } header: { Text("With a transcription server only") } footer: {
-          Text("Ribbon 1 does not know these. They need your own transcription server.")
-        }
-      }
-    }
-    .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
-    .navigationTitle("Language")
-    .navigationBarTitleDisplayMode(.inline)
-  }
-
-  private func rows(_ languages: [DictationLanguage]) -> some View {
-    ForEach(languages, id: \.code) { language in
-      Button { form.binding(\.language).wrappedValue = language.code } label: {
-        HStack {
-          Text(language.label).foregroundStyle(Color.primary)
-          Spacer()
-          if form.settings.language == language.code { Image(systemName: "checkmark").accessibilityLabel("In use") }
-        }
-      }
-    }
-  }
-}
-
-struct PromptView: View {
-  @ObservedObject private var form = SettingsForm.shared
-  @ViewState private var asking = false
-  @FocusState private var editing: Bool
-
-  var body: some View {
-    Form {
-      Section {
-        TextEditor(text: form.binding(\.cleanupPrompt))
-          .font(.footnote.monospaced())
-          .frame(minHeight: 320)
-          .focused($editing)
-          .accessibilityIdentifier("promptEditor")
-      } footer: {
-        Text("This is OpenWhispr's prompt, for a model on your own server. Text Edit on this iPhone was made to work with one short line of its own, and gets that until you change the prompt here. Your own prompt then goes to both, and Text Edit usually does worse with it.")
-      }
-      Section {
-        Button("Reset to default", role: .destructive) { asking = true }
-          .disabled(form.settings.customCleanupPrompt == nil)
-      }
-    }
-    .navigationTitle("Cleanup prompt")
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { editing = false } } }
-    .confirmationDialog("Throw away your own prompt?", isPresented: $asking, titleVisibility: .visible) {
-      Button("Reset to default", role: .destructive) {
-        editing = false
-        form.settings.resetCleanupPrompt()
-        form.refresh()
-      }
-    }
-  }
-}
-
-struct WordListView: View {
-  @ObservedObject private var form = SettingsForm.shared
-  @ViewState private var word = ""
-  @FocusState private var typing: Bool
-
-  var body: some View {
-    List {
-      Section {
-        HStack {
-          TextField("Name or term", text: $word)
-            .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
-            .focused($typing)
-            .onSubmit(add)
-            .accessibilityIdentifier("newWord")
-          Button("Add", action: add).disabled(trimmed.isEmpty)
-        }
-      } footer: {
-        Text("Names and terms, spelled the way you want them. Dictation then writes them like that. Cleanup on this iPhone takes in the first 100.")
-      }
-      Section {
-        ForEach(form.settings.wordList, id: \.self) { Text($0) }
-          .onDelete { form.binding(\.wordList).wrappedValue.remove(atOffsets: $0) }
-      }
-    }
-    .navigationTitle("Word list")
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbar { EditButton().disabled(form.settings.wordList.isEmpty) }
-  }
-
-  private var trimmed: String { word.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-  private func add() {
-    guard !trimmed.isEmpty else { return }
-    // The same word in another spelling takes the old one's place.
-    let others = form.settings.wordList.filter { $0.caseInsensitiveCompare(trimmed) != .orderedSame }
-    form.binding(\.wordList).wrappedValue = [trimmed] + others
-    word = ""
-    typing = true
-  }
+extension DictationMode {
+  fileprivate var settingsName: String { self == .raw ? "Raw" : "Polished" }
 }

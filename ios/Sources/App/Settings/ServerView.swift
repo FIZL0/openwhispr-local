@@ -6,6 +6,7 @@ struct ServerView: View {
   let kind: Kind
 
   @ObservedObject private var form = SettingsForm.shared
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ViewState private var testing: Task<Void, Never>?
   @ViewState private var outcome: ServerTest.Outcome?
 
@@ -14,43 +15,50 @@ struct ServerView: View {
   }
 
   var body: some View {
-    Form {
-      Section {
+    SettingsPageScaffold(title: kind == .cleanup ? "Cleanup server" : "Transcription server") {
+      SettingsCard {
         field("Address", "http://desk:1234", kind == .cleanup ? \.remoteCleanupURL : \.remoteTranscriptionURL)
           .keyboardType(.URL)
           .accessibilityIdentifier("serverAddress")
-        LabeledContent("API key") {
+        SettingsDivider()
+        row("API key") {
           SecureField("None", text: edited(kind == .cleanup ? \.remoteCleanupKey : \.remoteTranscriptionKey))
             .textContentType(.oneTimeCode)  // else iOS offers to save the key as a password
-            .multilineTextAlignment(.trailing)
-            .accessibilityIdentifier("serverKey")
         }
+        .accessibilityIdentifier("serverKey")
+        SettingsDivider()
         field(
           "Model", kind == .cleanup ? "Name" : RemoteClient.defaultTranscriptionModel,
           kind == .cleanup ? \.remoteCleanupModel : \.remoteTranscriptionModel)
           .accessibilityIdentifier("serverModel")
-      } footer: { Text(about) }
-      Section {
+      }
+      SettingsNote(about)
+      SettingsCard {
         Button { test() } label: {
-          HStack {
-            Text("Test")
-            if testing != nil { Spacer(); ProgressView() }
+          HStack(spacing: 0) {
+            SettingsActionLabel(title: "Test")
+            if testing != nil { ProgressView().padding(.trailing, 16) }
           }
         }
+        .buttonStyle(.plain)
         .disabled(server == nil || testing != nil)
         .accessibilityIdentifier("testServer")
         if let outcome {
-          Label(outcome.message, systemImage: outcome.works ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-            .foregroundStyle(outcome.works ? Color.green : Color.red)
-            .accessibilityIdentifier("testOutcome")
+          SettingsDivider()
+          HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: outcome.works ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+              .foregroundStyle(outcome.works ? AppColors.text : AppColors.recording)
+            Text(outcome.message).foregroundStyle(AppColors.text).frame(maxWidth: .infinity, alignment: .leading)
+          }
+          .font(.subheadline)
+          .padding(16)
+          .accessibilityElement(children: .combine)
+          .accessibilityIdentifier("testOutcome")
         }
-      } footer: {
-        if let server { Text("Requests go to \(server.base)") }
-        else if !address.isEmpty { Text("This is not a web address.") }
       }
+      if let server { SettingsNote("Requests go to \(server.base)") }
+      else if !address.isEmpty { SettingsNote("This is not a web address.") }
     }
-    .navigationTitle(kind == .cleanup ? "Cleanup server" : "Transcription server")
-    .navigationBarTitleDisplayMode(.inline)
     .onDisappear { testing?.cancel() }
   }
 
@@ -66,12 +74,26 @@ struct ServerView: View {
   }
 
   private func field(_ title: String, _ prompt: String, _ key: ReferenceWritableKeyPath<AppSettings, String>) -> some View {
-    LabeledContent(title) {
+    row(title) {
       TextField(prompt, text: edited(key))
-        .multilineTextAlignment(.trailing)
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
     }
+  }
+
+  /// The label beside its field, or above it with the largest texts. Not a `SettingsAdaptiveRow`: that could move the
+  /// field while a person types in it.
+  private func row(_ title: String, @ViewBuilder field: () -> some View) -> some View {
+    let isLarge = dynamicTypeSize.isAccessibilitySize
+    let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+    return layout {
+      Text(title).foregroundStyle(AppColors.text).fixedSize().accessibilityHidden(true)
+      field().foregroundStyle(AppColors.text).multilineTextAlignment(isLarge ? .leading : .trailing).accessibilityLabel(title)
+    }
+    .font(.body)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 10)
+    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
   }
 
   /// A changed setting makes the last test's outcome old.

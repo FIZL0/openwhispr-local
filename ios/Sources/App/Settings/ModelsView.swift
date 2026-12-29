@@ -1,3 +1,6 @@
+// A model's row, with its bar and small buttons, follows Hex (https://github.com/anomalyco/hex),
+// ios/HEXMobile/ParakeetUltraDownload.swift's MultilingualModelStatus (commit 609addc), with changes.
+// MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 import SwiftUI
 
 extension ModelDownloads {
@@ -28,38 +31,43 @@ struct ModelsView: View {
   private let memory = ProcessInfo.processInfo.physicalMemory
 
   var body: some View {
-    List {
-      Section {
-        ModelRow(item: .ribbon, notes: ["Needed to dictate"])
-      } header: { Text("Speech to text") }
-      Section {
-        ForEach(CleanupModel.allCases.filter { $0 != .textEdit4B || $0.fits(memoryBytes: memory) || isHere(ModelItem($0)) }, id: \.self) { model in
+    SettingsPageScaffold(title: "Models") {
+      SettingsSectionHeader(title: "Speech to text")
+      SettingsCard { ModelRow(item: .ribbon, notes: ["Needed to dictate"]) }
+
+      SettingsSectionHeader(title: "Cleanup")
+      SettingsCard {
+        let models = CleanupModel.allCases.filter { $0 != .textEdit4B || $0.fits(memoryBytes: memory) || isHere(ModelItem($0)) }
+        ForEach(models, id: \.self) { model in
+          if model != models.first { SettingsDivider() }
           ModelRow(
             item: ModelItem(model),
             notes: notes(recommended: model == .recommended(memoryBytes: memory), fits: model.fits(memoryBytes: memory)) + [model.comparison],
             isUsed: model == cleanupInUse, use: { form.binding(\.cleanupModel).wrappedValue = model })
         }
-      } header: { Text("Cleanup") } footer: {
-        Text("For Polished. With none, or while it can't run, you get the words as they were heard.")
       }
-      Section {
-        ModelRow(item: .speakers, notes: ["Shows who said what in a meeting"])
-      } header: { Text("Meeting speakers") } footer: {
-        Text("Optional. Without it, a meeting's transcript does not say who spoke.")
-      }
-      Section {
-        ForEach(SummaryModel.allCases.filter { $0 != .qwen4B || $0.fits(memoryBytes: memory) || isHere(ModelItem($0)) }, id: \.self) { model in
+      SettingsNote("For Polished. With none, or while it can't run, you get the words as they were heard.")
+
+      SettingsSectionHeader(title: "Meeting speakers")
+      SettingsCard { ModelRow(item: .speakers, notes: ["Shows who said what in a meeting"]) }
+      SettingsNote("Optional. Without it, a meeting's transcript does not say who spoke.")
+
+      SettingsSectionHeader(title: "Meeting summaries")
+      SettingsCard {
+        let models = SummaryModel.allCases.filter { $0 != .qwen4B || $0.fits(memoryBytes: memory) || isHere(ModelItem($0)) }
+        ForEach(models, id: \.self) { model in
+          if model != models.first { SettingsDivider() }
           ModelRow(
             item: ModelItem(model),
             notes: notes(recommended: model == .recommended(memoryBytes: memory), fits: model.fits(memoryBytes: memory)),
             isUsed: model == summaryInUse, use: { form.binding(\.summaryModel).wrappedValue = model })
         }
-      } header: { Text("Meeting summaries") } footer: {
-        Text("Optional. Without one, a meeting has a transcript only, unless you set up a cleanup server.\n\nModels come from Hugging Face when you tap Download, and from nowhere else. A download goes on while you use other apps.")
       }
+      SettingsNote("Optional. Without one, a meeting has a transcript only, unless you set up a cleanup server.")
+
+      SettingsNote("Models come from Hugging Face when you tap Download, and from nowhere else. A download goes on while you use other apps.")
+        .padding(.top, 12)
     }
-    .navigationTitle("Models")
-    .navigationBarTitleDisplayMode(.inline)
   }
 
   private func isHere(_ item: ModelItem) -> Bool { downloads.state(item) != .absent }
@@ -92,24 +100,38 @@ private struct ModelRow: View {
   @ObservedObject private var downloads = ModelDownloads.shared
   @ObservedObject private var readiness = RibbonReadiness.shared
   @ViewState private var asking = false
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     let state = downloads.state(item)
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(alignment: .firstTextBaseline) {
+    // The largest texts need the whole width.
+    let layout = dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+    VStack(alignment: .leading, spacing: 10) {
+      layout {
         VStack(alignment: .leading, spacing: 2) {
-          Text(item.title).font(.headline)
-          ForEach(notes, id: \.self) { Text($0).font(.footnote).foregroundStyle(.secondary) }
-          Text(status(state)).font(.footnote).monospacedDigit().foregroundStyle(.secondary)
-            .accessibilityIdentifier("status \(item.id)")
+          Text(item.title).font(.body).foregroundStyle(AppColors.text)
+          Group {
+            ForEach(notes, id: \.self) { Text($0) }
+            Text(status(state)).monospacedDigit().accessibilityIdentifier("status \(item.id)")
+          }
+          .font(.footnote)
+          .foregroundStyle(AppColors.textMuted)
         }
-        Spacer()
-        buttons(state)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        buttons(state).fixedSize()
       }
-      if let part = fraction(state) { ProgressView(value: part) }
-      if case .paused(_, let message?) = state { Text(message).font(.footnote).foregroundStyle(.red) }
+      if let part = fraction(state) { ProgressView(value: part).tint(AppColors.text) }
+      if case .paused(_, let message?) = state {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Image(systemName: "exclamationmark.circle.fill").foregroundStyle(AppColors.recording).accessibilityHidden(true)
+          Text(message).foregroundStyle(AppColors.text)
+        }
+        .font(.footnote)
+      }
     }
-    .padding(.vertical, 2)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
     .confirmationDialog(question(state), isPresented: $asking, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { downloads.delete(item) }
     }
@@ -136,7 +158,7 @@ private struct ModelRow: View {
     case .installed:
       HStack {
         if let use, !isUsed { button("Use", action: use) }
-        if isUsed { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel("In use") }
+        if isUsed { Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(AppColors.text).accessibilityLabel("In use") }
         delete
       }
     }
@@ -144,16 +166,15 @@ private struct ModelRow: View {
 
   private var delete: some View {
     Button { asking = true } label: { Image(systemName: "trash") }
-      .buttonStyle(.borderless)
-      .tint(.red)
+      .buttonStyle(SettingsPillButtonStyle())
+      .foregroundStyle(AppColors.recording)
       .accessibilityLabel("Delete \(item.title)")
   }
 
   private func button(_ title: String, action: @escaping () -> Void) -> some View {
     Button(title, action: action)
-      .buttonStyle(.bordered)
-      .buttonBorderShape(.capsule)
-      .controlSize(.small)
+      .buttonStyle(SettingsPillButtonStyle())
+      .foregroundStyle(AppColors.text)
       .accessibilityLabel("\(title) \(item.title)")
   }
 

@@ -34,28 +34,37 @@ struct KeyboardSetupView: View {
   @ViewState private var text = ""
 
   var body: some View {
-    List {
-      Section {
-        step(1, "Open Settings with the button below, and tap Keyboards.")
-        step(2, "Turn on OpenWhispr Local.")
-        step(3, "Turn on Allow Full Access, and tap Allow.")
-        Button("Open Settings", action: KeyboardSetup.openSettings)
-      } header: {
-        Text("Add the keyboard")
-      } footer: {
-        Text("No Keyboards there? Go to Settings › General › Keyboard › Keyboards › Add New Keyboard › OpenWhispr Local. Then tap it in that list to allow Full Access.")
+    SettingsPageScaffold(title: "Keyboard") {
+      SettingsSectionHeader(title: "Add the keyboard")
+      SettingsCard {
+        VStack(alignment: .leading, spacing: 12) {
+          SettingsStep(number: 1, text: "Open Settings with the button below, and tap Keyboards.")
+          SettingsStep(number: 2, text: "Turn on OpenWhispr Local.")
+          SettingsStep(number: 3, text: "Turn on Allow Full Access, and tap Allow.")
+        }
+        .padding(16)
+        SettingsDivider()
+        Button(action: KeyboardSetup.openSettings) { SettingsLinkLabel(title: "Open Settings", trailingIcon: "arrow.up.right") }
+          .buttonStyle(.plain)
       }
-      Section {
-        step(4, "Tap the field, hold the globe key and pick OpenWhispr Local.")
-        TextField("Try it here", text: $text, axis: .vertical).accessibilityIdentifier("setupTryField")
-      } header: { Text("Try it") } footer: { Text(state) }
-      Section {
-        Text("iOS lets a keyboard talk to its own app only with Full Access. The keyboard uses it to start and stop dictation and to get the text back. It has no letter keys, keeps nothing you type and sends nothing anywhere.")
-          .font(.footnote)
-      } header: { Text("Why Full Access?") }
+      SettingsNote("No Keyboards there? Go to Settings › General › Keyboard › Keyboards › Add New Keyboard › OpenWhispr Local. Then tap it in that list to allow Full Access.")
+
+      SettingsSectionHeader(title: "Try it")
+      SettingsCard {
+        SettingsStep(number: 4, text: "Tap the field, hold the globe key and pick OpenWhispr Local.").padding(16)
+        TextField("Try it here", text: $text, axis: .vertical)
+          .font(.body)
+          .foregroundStyle(AppColors.text)
+          .padding(.vertical, 11)
+          .settingsInputBox()
+          .padding([.horizontal, .bottom], 16)
+          .accessibilityIdentifier("setupTryField")
+      }
+      SettingsNote(state)
+
+      SettingsSectionHeader(title: "Why Full Access?")
+      SettingsNote("iOS lets a keyboard talk to its own app only with Full Access. The keyboard uses it to start and stop dictation and to get the text back. It keeps nothing you type and sends nothing anywhere.")
     }
-    .navigationTitle("Keyboard")
-    .navigationBarTitleDisplayMode(.inline)
     .task {
       // Neither the keyboard list nor the keyboard tells the app when something changed.
       while !Task.isCancelled {
@@ -63,10 +72,6 @@ struct KeyboardSetupView: View {
         try? await Task.sleep(for: .seconds(1))
       }
     }
-  }
-
-  private func step(_ number: Int, _ text: String) -> some View {
-    Label { Text(text) } icon: { Image(systemName: "\(number).circle.fill") }
   }
 
   private var state: String {
