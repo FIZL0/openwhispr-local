@@ -15,6 +15,8 @@
 	<key>DTPlatformName</key><string>iphoneos</string>
 	<key>MinimumOSVersion</key><string>@MIN@</string>
 	<key>UIDeviceFamily</key><array><integer>1</integer></array>
+	<key>NSMicrophoneUsageDescription</key><string>Records what you dictate. The audio stays on this iPhone, unless you set up a transcription server of your own.</string>
+	<key>NSSpeechRecognitionUsageDescription</key><string>Turns what you dictate into text on this iPhone.</string>
 	<key>NSExtension</key><dict>
 		<key>NSExtensionPointIdentifier</key><string>com.apple.keyboard-service</string>
 		<key>NSExtensionPrincipalClass</key><string>KeyboardViewController</string>
