@@ -1,7 +1,8 @@
 // Copied, with changes, from Hex (https://github.com/anomalyco/hex), ios/HEXMobile/SettingsComponents.swift (commit 609addc).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
-// Changed: colours for light too (`AppColors`), a value on a link row, and environment keys without the `@Entry` macro, which a
-// Linux build can't expand. Left out: the list of Hex's pages, its practice step's column and its screenshot scenes.
+// Changed: colours for light too (`AppColors`), a value on a link row, no icon on it with the largest texts (they need the
+// width), a divider that follows the icon's width, and environment keys without the `@Entry` macro, which a Linux build
+// can't expand. Left out: the list of Hex's pages, its practice step's column and its screenshot scenes.
 import SwiftUI
 
 /// Hex's content column widths: an iPhone's, and a wide window's (the Duo unfolded, an iPad).
@@ -99,6 +100,16 @@ struct SettingsDivider: View {
     }
 }
 
+/// The line between two rows with an icon: it starts where their titles do.
+struct SettingsIconDivider: View {
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        SettingsDivider(leading: dynamicTypeSize.isAccessibilitySize ? 16 : 28 + iconWidth)
+    }
+}
+
 /// A row's title, and its one-line description when it has one.
 struct SettingsRowLabel: View {
     let title: String
@@ -147,10 +158,11 @@ struct SettingsLinkLabel: View {
     var trailingIcon = "chevron.right"
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
     @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 54
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 12) {
-            if let icon {
+            if let icon, !dynamicTypeSize.isAccessibilitySize {
                 Image(systemName: icon)
                     .font(.body)
                     .foregroundStyle(AppColors.textMuted)

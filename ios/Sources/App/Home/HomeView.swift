@@ -104,6 +104,8 @@ private struct HomeTop: View {
 
 private struct HomeHeader: View {
   @ScaledMetric(relativeTo: .title3) private var glyphSize: CGFloat = 22
+  @ScaledMetric(relativeTo: .subheadline) private var dotSize: CGFloat = 6.5
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let status: HomeState.Status?
 
   var body: some View {
@@ -124,7 +126,8 @@ private struct HomeHeader: View {
 
   private var name: some View {
     HStack(spacing: 9) {
-      AppGlyph(size: glyphSize, color: AppColors.text)
+      // The largest texts need the width, or the name is broken in two.
+      if !dynamicTypeSize.isAccessibilitySize { AppGlyph(size: glyphSize, color: AppColors.text) }
       Text("OpenWhispr Local").font(.title3.weight(.semibold)).tracking(-0.2).foregroundStyle(AppColors.text)
         .accessibilityAddTraits(.isHeader)
     }
@@ -133,7 +136,7 @@ private struct HomeHeader: View {
   @ViewBuilder
   private var pill: some View {
     switch status {
-    case .notSetUp: plain("Not set up yet", "circle.dotted")
+    case .notSetUp: plain("Not set up", "circle.dotted")
     case .ready: plain("Ready", "checkmark.circle.fill")
     case .microphoneOn: live("Microphone on", AppColors.microphone)
     case .listening: live("Listening", AppColors.recording)
@@ -155,7 +158,7 @@ private struct HomeHeader: View {
 
   private func live(_ text: String, _ dot: Color) -> some View {
     HStack(spacing: 6) {
-      HexStatusDot(color: dot, size: 6.5)
+      HexStatusDot(color: dot, size: dotSize)
       Text(text).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(AppColors.text)
     }
     .padding(.horizontal, 10)
@@ -180,7 +183,7 @@ private struct HomePrompts: View {
           }.accessibilityIdentifier("continueSetup")
         }
         ForEach(state.prompts, id: \.self) { prompt in
-          if state.canContinueSetup || prompt != state.prompts.first { SettingsDivider(leading: 52) }
+          if state.canContinueSetup || prompt != state.prompts.first { SettingsIconDivider() }
           row(prompt)
         }
       }
@@ -234,6 +237,7 @@ private struct HomeSession: View {
 /// An icon, a title and a note below it, with a download's bar when there is one.
 private struct HomeRow: View {
   @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let title: String
   let icon: String
   let note: String
@@ -242,7 +246,9 @@ private struct HomeRow: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      Image(systemName: icon).font(.body).foregroundStyle(AppColors.textMuted).frame(width: iconWidth).accessibilityHidden(true)
+      if !dynamicTypeSize.isAccessibilitySize {
+        Image(systemName: icon).font(.body).foregroundStyle(AppColors.textMuted).frame(width: iconWidth).accessibilityHidden(true)
+      }
       VStack(alignment: .leading, spacing: 6) {
         SettingsRowLabel(title: title, detail: note).monospacedDigit()
         if let fraction { ProgressView(value: fraction).tint(AppColors.text).accessibilityHidden(true) }
@@ -265,12 +271,12 @@ private struct HomeLinks: View {
       SettingsCard {
         NavigationLink { MeetingsView() } label: { SettingsLinkLabel(title: "Meetings", icon: "person.2") }
           .accessibilityIdentifier("openMeetings")
-        SettingsDivider(leading: 52)
+        SettingsIconDivider()
         RecentRow()
       }
       SettingsCard {
         SettingsRow()
-        SettingsDivider(leading: 52)
+        SettingsIconDivider()
         NavigationLink { DebugView() } label: { SettingsLinkLabel(title: "Debug", icon: "ladybug") }
           .accessibilityIdentifier("openDebug")
       }

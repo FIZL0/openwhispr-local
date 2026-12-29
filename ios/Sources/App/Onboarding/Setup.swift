@@ -32,7 +32,7 @@ final class Setup: ObservableObject {
   var isDone: Bool { defaults.bool(forKey: Self.doneKey) }
 
   private init() {
-    if TestPage.isShown || defaults.bool(forKey: Self.doneKey) || defaults.bool(forKey: Self.leftKey) {
+    if TestPage.isShown || HomeFixture.state != nil || defaults.bool(forKey: Self.doneKey) || defaults.bool(forKey: Self.leftKey) {
       screen = .home
       return
     }
