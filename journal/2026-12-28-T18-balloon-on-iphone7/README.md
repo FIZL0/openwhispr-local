@@ -1,6 +1,6 @@
-# On a real iPhone 7, B3's balloon colours are right before iOS 26 when the keyboard starts fresh; a look change while it runs gives the wrong grey
+# On a real iPhone 7 (iOS 15.8.8), B3's balloon colours are right when the keyboard starts fresh; a look change while it runs gives the wrong grey
 
-Result: B3's balloon colours are right on a real iPhone before iOS 26 when the Dictation keyboard starts fresh. The check
+Result: B3's balloon colours are right on a real iPhone with iOS 15.8.8 when the keyboard starts fresh. The check
 also found a bug, filed as B10: the balloon uses the wrong grey after the iPhone's look changes while the keyboard's
 process is alive. Not fixed here (this task is only the check).
 
@@ -14,11 +14,13 @@ process is alive. Not fixed here (this task is only the check).
 
 ## Looked at and not used
 
-- Test iPhone: it is on iOS 27.0.1, so it does not show the old look.
+- Test iPhone: it is on iOS 27.0.1, so it does not show the look from before iOS 26.
 - iPhone 4S: it did not answer, and it has iOS 6.
 - The MacBook: agents may not use it.
 - Steam Deck and the work laptop: they did not answer.
 - NAS and the other Linux machines: no iPhone that helps. The T490 is only where the iPhone 7 is plugged in.
+- The Windows VM: it runs no iOS.
+- The iOS 18.5 Simulator: B3 used it already, and it was removed afterwards. It can be set up again with T14's steps.
 
 ## Measured
 
@@ -37,7 +39,7 @@ Right: ours, after the look changed with the keyboard alive.
 
 The balloon reads `UIScreen.main.traitCollection`. In a keyboard process that keeps the look it started with. Every other
 look signal logged was stale too: the window scene, its screen, `UITraitCollection.current`, and a new view or window.
-Only the window and the view follow the field. That is the cause of B10.
+Only the window, the view and its parent follow the field. That is the cause of B10.
 
 ## iOS 26 and later
 
@@ -53,7 +55,7 @@ Not affected, from the code, not run here: there is one dark balloon grey there,
 5. On the phone, run `ldid -S<xml>` on each binary, copy the app to `/var/jb/Applications`, and run `uicache -p`.
 6. In Settings > Keyboards, add "OWL balloon".
 7. Open `owlballoon://x`.
-8. `harness/press.sh X Y FILE` takes a screenshot while a point is held.
+8. `harness/press.sh ID X Y FILE` takes a screenshot while a point is held.
 9. To start fresh, end the keyboard's process.
 
 ## Put back
@@ -67,5 +69,6 @@ Not affected, from the code, not run here: there is one dark balloon grey there,
 ## Not verified
 
 - The full app on a real iPhone with iOS 17 or 18. None is here, and the iPhone 7 cannot go past iOS 15.
+  It needs a person who has such an iPhone.
 - Whether iOS 17 and 18 keep the old look in the same way after a change. The iOS 18.5 Simulator is no longer installed.
   The check for B10 covers it.
