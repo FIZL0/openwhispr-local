@@ -182,6 +182,20 @@ struct KeyboardStateTests {
       expectEqual(machine.state, .ready)
       expect(!machine.needsTime)
     }
+    await Harness.test("with VoiceOver, Undo is there for 30 s after the text was read, and is said") {
+      let text = String(repeating: "Twelve chars", count: 10)  // 120 characters: 10 s to read
+      var machine = Machine()
+      machine.follow(.cleaning(UUID()), now: at(0))
+      machine.inserted(.init(text: text, raw: "x"), now: at(0), voiceOver: true)
+      expectEqual(machine.spoken, "Processing…")
+      machine.follow(.resting, now: at(0))
+      expectEqual(machine.spoken, "Undo is at the top of the keyboard.")
+      machine.advance(to: at(39.9))
+      expectEqual(machine.sideButton, .undo)
+      machine.advance(to: at(40))
+      expectEqual(machine.state, .ready)
+      expectEqual(machine.spoken, nil)
+    }
     await Harness.test("no Undo for a text that is what was heard") {
       var machine = Machine()
       machine.inserted(.init(text: " hello", raw: " hello "), now: at(0))

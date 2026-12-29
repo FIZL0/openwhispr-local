@@ -211,7 +211,9 @@ final class KeyboardViewController: UIInputViewController {
     let text = InsertionFormatter.format(results.map(\.text), in: field)
     textDocumentProxy.insertText(text)
     full?.part.dictationChangedText()
-    machine.inserted(.init(text: text, raw: InsertionFormatter.format(results.map(\.raw), in: field)), now: Date())
+    machine.inserted(
+      .init(text: text, raw: InsertionFormatter.format(results.map(\.raw), in: field)), now: Date(),
+      voiceOver: UIAccessibility.isVoiceOverRunning)
     refresh()
   }
 
@@ -220,7 +222,7 @@ final class KeyboardViewController: UIInputViewController {
     guard let insertion = machine.undo else { return }
     machine.endUndo()
     guard insertion.isStillThere(before: textDocumentProxy.documentContextBeforeInput) else {
-      return show(hint: "The text has changed, so it was left as it is.")
+      return show(hint: "The text has changed, so it was left as it is.", saidAfter: Self.speechDelay)
     }
     for _ in insertion.text { textDocumentProxy.deleteBackward() }
     textDocumentProxy.insertText(insertion.raw)
@@ -276,7 +278,12 @@ final class KeyboardViewController: UIInputViewController {
   private func refresh(animated: Bool = true) {
     machine.hasFullAccess = hasFullAccess
     machine.isGettingReady = transcriber.isGettingReady
+    let undoGoes = model.sideButton == .undo && machine.sideButton != .undo && VoiceOverCursor.isOn("Undo")
+    let dictateGoes = model.mainButton == .dictate && machine.mainButton == .stop && VoiceOverCursor.isOn("Dictate")
     model.follow(machine, now: Date(), animated: animated)
+    // On the full keyboard a message can be where Dictate is, with only Close beside it.
+    if undoGoes { VoiceOverCursor.move(to: ["Dictate", "Close"], in: view) }
+    if dictateGoes { VoiceOverCursor.move(to: ["Done"], in: view) }
     sayAloud(machine.spoken)
 
     if !machine.needsTime {
@@ -299,15 +306,27 @@ final class KeyboardViewController: UIInputViewController {
     guard text != said else { return }
     said = text
     guard let text else { return }
+    guard machine.state == .canUndo else { return announceQueued(text) }
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.speechDelay) { [weak self] in
+      if self?.machine.state == .canUndo { self?.announceQueued(text) }
+    }
+  }
+
+  /// VoiceOver starts to read an inserted text, or the button its cursor was moved to, a moment later, and drops what
+  /// was queued before that.
+  private static let speechDelay: TimeInterval = 1.5
+
+  private func announceQueued(_ text: String) {
     // After what VoiceOver is saying: the tap has just changed the name of the button it is on.
     let queued = NSAttributedString(string: text, attributes: [.accessibilitySpeechQueueAnnouncement: true])
     UIAccessibility.post(notification: .announcement, argument: queued)
   }
 
-  private func show(hint text: String) {
+  private func show(hint text: String, saidAfter delay: TimeInterval = 0) {
     machine.show(hint: text, now: Date())
     refresh()
-    UIAccessibility.post(notification: .announcement, argument: text)
+    guard delay > 0 else { return UIAccessibility.post(notification: .announcement, argument: text) }
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.announceQueued(text) }
   }
 
   // MARK: - The surface
