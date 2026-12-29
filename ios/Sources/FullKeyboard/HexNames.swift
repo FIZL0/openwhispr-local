@@ -2,7 +2,7 @@ import UIKit
 
 // The few names that Hex's keyboard files take from the rest of Hex.
 
-/// Where Hex's files keep their switches, the words you kept as you typed them and the emoji you use: in the dictation
+/// Where Hex's files keep their switches: in the dictation
 /// keyboard's own settings, which no other app has, and not in the App Group.
 nonisolated enum KeyboardBridge {
   nonisolated(unsafe) static let sharedDefaults: UserDefaults? = .standard

@@ -160,9 +160,9 @@ Third-party code that the build downloads and bundles (not in this repo):
   authors. Its source is compiled by ios/llama.sh and bundled as llama.framework and the ggml_cpu_* frameworks.
 - Hex for iPhone (https://github.com/anomalyco/hex), commit d4d2827, MIT License, Copyright (c) 2026 Christopher
   Langton. The full keyboard's keys, autocorrect and suggestions are Hex's files, listed in ios/hex-files.txt. build.sh
-  downloads them at that commit and checks their sha256, patches them with ios/patches/hex-word-lists.patch (only so that
-  the word lists are found in the framework), and compiles them into FullKeyboard.framework, which the app bundles.
-  Hex's typing logs, clipboard history, downloaded typing model, name and logo are not in it. The word lists the
+  downloads them at that commit and checks their sha256, patches them with ios/patches/hex-*.patch (the word
+  lists are found in the framework, words kept over autocorrect are not stored, and messages do not name Hex), and compiles them into FullKeyboard.framework, which the app bundles.
+  Hex's typing logs, clipboard history, downloaded typing model and logo are not in it. The word lists the
   English keyboard uses are bundled too: en.hextm, en.names, en.valid, en.spellings and never-suggest.tsv. Their
   credits, from Hex's own acknowledgements:
   - Google Books Ngram data: English word and word-pair frequencies (en.hextm) and English capitalization shares

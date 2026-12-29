@@ -148,12 +148,12 @@ and the mode. During a dictation one row, the dictation strip, takes the place o
 dots, messages, language and mode.
 
 The keys are Hex for iPhone's (MIT, credited to Hex). They are not copied into the app: `ios/build.sh` downloads Hex at
-a pinned commit, checks its sha256, and compiles the files that `ios/hex-files.txt` lists, with one patch, into
+a pinned commit, checks its sha256, and compiles the files that `ios/hex-files.txt` lists, with small patches, into
 `FullKeyboard.framework` inside the app. The dictation keyboard opens that framework by name, with `dlopen`, only when
 the setting is on. With it off, none of its code or word lists load. It is English only for now.
 
 Left out of Hex: its typing logs, clipboard history, learning how a person types, the downloaded typing model, and its
-name and logo. Not there yet, as follow-up tasks: emoji, swipe typing, and the other languages.
+name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored. Not there yet, as follow-up tasks: emoji, swipe typing, and the other languages.
 
 ## Calls made after review (Claude's, not the user's — the user can overturn them)
 

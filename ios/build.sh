@@ -128,7 +128,7 @@ hex=$deps/hex-$hex_rev
 mapfile -t hex_files < <(grep -v '^#' hex-files.txt)
 # What English needs. The other languages have theirs beside these.
 hex_words=(ios/HEXKeyboard/TypingModel/en.{hextm,names,spellings,valid} ios/HEXShared/FullKeyboard/never-suggest.tsv)
-hex_patches=$(cat patches/hex-*.patch hex-files.txt | sha256sum | cut -d' ' -f1)-${#hex_words[@]}
+hex_patches=$({ cat patches/hex-*.patch hex-files.txt; echo "${hex_words[@]}"; } | sha256sum | cut -d' ' -f1)
 if [ "$(cat "$hex/.owl-patched" 2>/dev/null)" != "$hex_patches" ]; then
   rm -rf "$hex"
   tar -xzf "$hex_tar" -C "$deps" "${hex_files[@]/#/hex-$hex_rev/}" "${hex_words[@]/#/hex-$hex_rev/}"

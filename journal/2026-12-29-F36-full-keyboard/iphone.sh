@@ -8,6 +8,7 @@ count() { { note_text | grep -o 'Diff means' || true; } | wc -l; }
 log_lines() { { grep -aE 'OpenWhisprLocal.*(speech|full-keyboard)' "$out/syslog.log" || true; } | grep -aoE '(<NOTICE>|<ERROR>).*' | tail -"${1:-3}"; }
 address() { ui launch com.apple.mobilesafari; sleep 2; wda tap "name == 'TabBarItemTitle' OR label == 'Address' OR name == 'Address'" 10; sleep 1; }
 address_text() { wda text "type == 'XCUIElementTypeTextField' AND (name == 'URL' OR label == 'Address' OR name == 'TabBarItemTitle')" 5; }
+safari_has() { local t; t=$(address_text); say "Safari: $t"; case $t in *"$1"*) ;; *) fail "Safari's field has no '$1'" ;; esac; }
 take() {  # take SECONDS: from Dictate to the text, in this keyboard
   wda key Dictate; wda seen Discard 5; sleep "$1"; shot "$2-recording"; wda key Done; sleep 4; shot "$2-text"; log_lines 2
 }
@@ -37,10 +38,11 @@ open_app; wda tap "name == 'openSettings'"; sleep 1; shot 10-setting-off
 wda stop $app; sleep 7; ios15 kill "$app.keyboard" >/dev/null 2>&1 || true
 new; use_keyboard; wda seen 'Mode: Raw' 2 2>/dev/null || { wda key 'Mode: Polished'; sleep 1; wda key Raw; sleep 1; }
 for key in Comma Space Period; do wda key "$key"; done
+note_text | grep -qF ", ." || fail "the bar's keys did not type"
 sleep 12; before=$(count)
 for i in 1 2 3; do take 8 "11-off-$i"; done
 [ "$(count)" -ge $((before + 3)) ] || fail "not three texts with the setting off"
-address; use_keyboard; take 5 12-off-safari; say "Safari: $(address_text)"
+address; use_keyboard; take 5 12-off-safari; safari_has comparing
 ! grep -a 'full keyboard loaded' "$out/syslog.log" || fail "the framework was loaded with the setting off"
 
 say "on: typing"
@@ -55,7 +57,7 @@ before=$(count); for i in 1 2 3; do take 8 "23-on-$i"; done
 type_keys 'and typing again '; sleep 1; shot 24-typed-after
 say "the pickers"
 ui swipe 1090 1647 800 1647 || true; sleep 1; shot 25-pickers
-address; pick_keyboard 'OpenWhispr Local' || true; sleep 2; type_keys 'hello '; shot 26-safari; take 5 27-on-safari; say "Safari: $(address_text)"
+address; pick_keyboard 'OpenWhispr Local' || true; sleep 2; type_keys 'hello '; shot 26-safari; safari_has ello; take 5 27-on-safari; safari_has comparing
 log_lines 30 >"$out/memory.txt"; cat "$out/memory.txt"
 say "off again"
 full off; new; use_keyboard; shot 30-off-again

@@ -1,6 +1,6 @@
 import UIKit
 
-// What Hex's keyboard has and this one leaves out. Hex's files are compiled as they are (`ios/hex.sh`), and they name
+// What Hex's keyboard has and this one leaves out. Hex's files are compiled nearly as they are (`ios/hex-files.txt`), and they name
 // these types, so each has a stand-in here: the same shape, and nothing in it. None of the classes can be made, so
 // what Hex keeps in a variable of such a type is always nil here, and no call to it ever runs.
 

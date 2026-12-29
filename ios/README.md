@@ -47,7 +47,7 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
   copy of `llama.framework`. `ios/llama.sh` says why in its header comment.
 - Hex for iPhone, commit `d4d2827` (`hex_rev` in `build.sh`), MIT License, for the full keyboard only. The source is the
   GitHub tarball, checked by sha256 (`hex_sha`), about 97 MB. `build.sh` extracts the files that `ios/hex-files.txt`
-  lists and the English word lists, then patches them with `ios/patches/hex-word-lists.patch`. The section "The full
+  lists and the English word lists, then patches them with `ios/patches/hex-*.patch`. The section "The full
   keyboard's framework" under "The dictation keyboard" says how they are compiled.
 
 ## Build, check
@@ -504,6 +504,8 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 - `hex-files.txt`: one path per line, from the root of Hex's repository, with `#` lines as comments. Left out on purpose:
   typing logs, clipboard history, learning how a person types, the downloaded typing model, Hex's own top view, logo and
   recording bar.
+- `patches/hex-names-and-kept-words.patch`: Hex's messages name this app instead of Hex, and a word kept over
+  autocorrect lives in the keyboard's memory only, never in its settings.
 - `patches/hex-word-lists.patch`: five of Hex's files look for their word lists with `Bundle.main`, and in the app that
   is not where they are. The patch changes each lookup to `Bundle.fullKeyboard`, which is the framework's own bundle
   (`FullKeyboardPrincipal.swift`). That is all it changes.

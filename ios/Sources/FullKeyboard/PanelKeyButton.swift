@@ -79,8 +79,3 @@ final class PanelKeyButton: UIControl {
         }
     }
 }
-
-/// Holding the Hex key: dictation styles, then the dictation language when there are choices,
-/// then Translate to <language> (on or off) and the target to translate into, and last Open Hex,
-/// which opens the app at Home (a tap that says Open Hex, the one way the keyboard opens it).
-/// The language page takes a language off with a long press and Remove, and adds one from More
