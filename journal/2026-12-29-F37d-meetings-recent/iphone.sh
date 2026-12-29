@@ -52,6 +52,6 @@ wait_log 'error transcriptionFailed' 150
 open_app; wda tap "name == 'openRecent'"; sleep 1; shot recent-recording
 wda tap "name == 'retryRecording'"; wda wait "name == 'copyRecent'" 60; sleep 1; shot recent-text
 wda tap "name == 'copyRecent'"; wda wait "label == 'Copied'" 5; shot recent-copied
-wda tap "name == 'deleteRecent'"; sleep 1; shot recent-deleting
-wda tap "label == 'Delete' AND name != 'deleteRecent'"; sleep 1
+wda tap "name == 'deleteRecent'"; sleep 1; shot recent-deleting; ui source >"$out/recent-deleting.xml"
+wda tap "type == 'XCUIElementTypeButton' AND label == 'Delete' AND name != 'deleteRecent'"; sleep 1
 wda wait "label CONTAINS 'No recent dictations'" 5; shot recent-empty

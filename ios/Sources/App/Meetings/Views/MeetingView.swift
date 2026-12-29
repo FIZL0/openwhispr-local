@@ -98,10 +98,14 @@ struct MeetingView: View {
             .submitLabel(.done)
             .focused($editsTitle)
             // A field that grows takes Return as a new line.
-            .onChange(of: title) {
-              guard title.contains("\n") else { return }
-              title.removeAll { $0 == "\n" }
-              editsTitle = false
+            .onChange(of: title) { old, new in
+              guard new.contains(where: \.isNewline) else { return }
+              if new.count == old.count + 1 {
+                title = old
+                editsTitle = false
+              } else {  // pasted
+                title = String(new.map { $0.isNewline ? " " : $0 })
+              }
             }
             .onChange(of: editsTitle) { if !editsTitle { saveTitle() } }
             .accessibilityIdentifier("meetingTitle")

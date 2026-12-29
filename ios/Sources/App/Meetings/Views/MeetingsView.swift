@@ -13,6 +13,10 @@ struct MeetingsView: View {
     // A list, not `SettingsPageScaffold`: only a list's rows can be swiped to delete. Its rows draw the cards.
     List {
       Group {
+        // As `SettingsPageScaffold`: in a wide window the title goes in the column.
+        if sizeClass == .regular {
+          Text("Meetings").font(.headline).foregroundStyle(AppColors.text).padding(.bottom, 12)
+        }
         RecordingCard(recording: page.recording, problem: page.problem)
         SettingsSectionHeader(title: "Recorded").padding(.top, 12).padding(.bottom, 8)
         if page.meetings.isEmpty {
@@ -33,7 +37,7 @@ struct MeetingsView: View {
     .contentMargins(.bottom, 28, for: .scrollContent)
     .scrollContentBackground(.hidden)
     .background(AppColors.page.ignoresSafeArea())
-    .navigationTitle("Meetings")
+    .navigationTitle(sizeClass == .regular ? "" : "Meetings")
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackground(AppColors.page, for: .navigationBar)
     .navigationDestination(item: $opened) { MeetingView(id: $0) }
