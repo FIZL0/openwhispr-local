@@ -37,6 +37,13 @@ Auto-detect, an empty word list, the default prompt. Counts are over both runs (
 
 The first run waited about 25 minutes for the Test iPhone, which another task held.
 
+## Second run
+
+`tools/cleanup-score.sh --no-build`, without `--keep`, 15:07 the same day: the same text for all 38 transcripts from both, so
+the same scores (19 and 35 of 38). It took the app and its data off the Test iPhone again.
+
+After the review the scorer also asks for every wanted word where nothing may be removed. The scores of both runs stay the same.
+
 ## Decisions
 
 - The cleanup is run from written transcripts, so the model alone is measured. The speech engines are not in it (B15a1).
@@ -55,5 +62,3 @@ The first run waited about 25 minutes for the Test iPhone, which another task he
 - The model warmed as in a real take. The set's requests are not warmed.
 - Other languages, a word list, or an own prompt.
 - Text Edit 0.8B and 4B.
-
-SECOND RUN: TBD

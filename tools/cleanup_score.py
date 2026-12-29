@@ -6,7 +6,7 @@
                                                     correction does
 
 A text passes when it has every "must have" and none of the "must not have" (whole words, split by "|"), whatever its
-case, marks and way of writing numbers. "word for word" counts those that are the wanted text besides.
+case, marks and way of writing numbers. One of the kind "kept whole" needs every wanted word. "word for word" counts those that are the wanted text besides.
 """
 import csv
 import re
@@ -39,6 +39,8 @@ def has(text, part):
 
 def passes(row, text):
     parts = lambda column: [p for p in row[column].split("|") if p]
+    if row["kind"] == "kept whole" and not all(has(text, word) for word in plain(row["wanted"]).split()):
+        return False
     return all(has(text, p) for p in parts("must have")) and not any(has(text, p) for p in parts("must not have"))
 
 

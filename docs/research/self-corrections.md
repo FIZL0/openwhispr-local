@@ -1,7 +1,7 @@
 # Self-corrections in Polished (B15a, 2026-12-29)
 
 A self-correction is when the speaker says a plan and then changes it: "Pick me up from Walmart at 2 PM. Actually, let's do
-Target at 3 PM." Polished should keep only the new plan. This note has a fixed set of 38 takes for that, the first scores on
+Target at 3 PM." Polished should keep only the new plan. This note has a fixed set of 38 raw transcripts for that, the first scores on
 the Test iPhone (iPhone 15 Pro, iOS 27), and what keeps the old plan in. It makes no fix.
 
 The report: on build 0.1.490, Polished gave "Pick me up from Walmart at 2 PM. Let's do Target at 3 PM." The wanted text is
@@ -12,7 +12,11 @@ The report: on build 0.1.490, Polished gave "Pick me up from Walmart at 2 PM. Le
 `docs/research/self-corrections.tsv` has 38 raw transcripts, written by hand. 28 are corrections. 10 are where nothing may
 be removed (the names start with `keep-`). The columns are name, kind, raw, wanted, must have and must not have. In the last
 two, "|" separates the parts. A text passes when it has every "must have" and none of the "must not have", whatever its
-case, marks or way of writing numbers. `tools/cleanup_score.py` does the check.
+case, marks or way of writing numbers. One where nothing may be removed needs every wanted word besides. `tools/cleanup_score.py` does the check.
+
+The two engines' ways of writing follow the few transcripts in B13a's journal. Ribbon 1's: numbers mostly in words, the
+cue between commas (report-comma, time-no-wait, place-no, amount-no-wait). Apple's: numbers in digits, "745", stray full stops
+(report-apple, place-apple, many-apple). What the engines really write for these sentences is for B15a1.
 
 ## How it runs
 
@@ -39,7 +43,7 @@ transcript. The counts below are over both runs, so 76 outputs for each engine.
 Average time per transcript: 1.33 s in the keyboard, 1.46 s in the app. The first transcript of the app run took 13.41 s,
 the rest took under 2.6 s. The cause of the first long one is not checked.
 
-Apple's model passes the "no wait" and "make that" corrections. Text Edit 2B passes all five "report" takes.
+Apple's model passes "make that", and "no wait" in four of five (not many-apple, with a stray full stop). Text Edit 2B passes all five "report" takes.
 
 ### Scores and outputs
 
@@ -107,8 +111,9 @@ The step that keeps both versions is the model: Apple's model, with the keyboard
 Apple's model often deletes the cue as if it were a filler. It then keeps both versions: report-actually, report-comma,
 report-apple, place-scratch, amount-sorry, two-actually and many-middle.
 
-It also often leaves the whole sentence as said: time-i-mean, time-no-cue, place-instead, place-apple, two-scratch,
-two-instead, person-no-cue, two-no-cue and many-apple.
+It leaves the whole text as said: time-i-mean, time-no-cue, place-instead, place-apple, two-scratch and two-no-cue. It changes
+some words and still keeps both: two-instead (without "instead"), many-apple ("no wait" becomes "no") and person-no-cue
+("Sarah and Emily").
 
 It does better when the second part only names the new value ("Actually, 11 AM", "Make that 8 PM") than when it is a whole
 new clause ("let's do Target at 3 PM"). This is a tendency, not a rule: "No wait, let's do Target at 3 PM" passes.
