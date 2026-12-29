@@ -44,6 +44,15 @@ enum TestInput {
     }
   }
 
+  /// `-testKeyboardRecords` (test builds only) lets the dictation keyboard record by itself while it cannot turn that into
+  /// text (`KeyboardDictation.canTranscribe`), until the next `-testReset`.
+  static var keyboardRecords: Bool { isTestBuild && AppGroup.defaults?.bool(forKey: keyboardRecordsKey) == true }
+  private static let keyboardRecordsKey = AppGroup.keyPrefix + "test.keyboardRecords"
+  static func letKeyboardRecordIfAsked() {
+    guard isTestBuild, ProcessInfo.processInfo.arguments.contains("-testKeyboardRecords") else { return }
+    AppGroup.defaults?.set(true, forKey: keyboardRecordsKey)
+  }
+
   /// `-testDamageRibbon` (test builds only) deletes one file of the downloaded Ribbon 1 at launch, its encoder's weights:
   /// nothing outside the app can delete from the App Group on iOS 27.
   static func damageRibbonIfAsked() {

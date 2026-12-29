@@ -44,6 +44,8 @@ need(app_ents.get(group) == ["@APP_GROUP@"], "app declares the App Group")
 need(kb_ents.get(group) == ["@APP_GROUP@"], "keyboard declares the App Group")
 need("audio" in app.get("UIBackgroundModes", []), "app records in the background")
 need(bool(app.get("NSMicrophoneUsageDescription")), "app says why it uses the microphone")
+for key in ("NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription"):
+    need(bool(kb.get(key)), f"keyboard has {key}: without the first one it cannot record")
 need(bool(app.get("NSLocalNetworkUsageDescription")), "app says why it uses the local network")
 need(app.get("NSAppTransportSecurity", {}).get("NSAllowsArbitraryLoads") is True, "app may reach an http server")
 with open("Sources/Core/SessionLink.swift") as f:

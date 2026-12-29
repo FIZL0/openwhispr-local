@@ -1,0 +1,13 @@
+device-test: installing
+installed OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/28/26, 10:58:03 PM
+device-test: running interruptions.sh
+device-test: without the microphone permission the app is opened
+device-test: a timer rings in a take
+device-test: timer: pcm_s16le,16000,1 16.640000  {"language":"auto","mode":"polished","dictation":"AC4C9C7A-7F0E-4670-8F76-404525E9E4E4","seconds":16.64,"recordedAt":820209666.631896}
+device-test: timer-later: pcm_s16le,16000,1 16.640000  {"language":"auto","mode":"polished","dictation":"AC4C9C7A-7F0E-4670-8F76-404525E9E4E4","seconds":16.64,"recordedAt":820209666.631896}
+device-test: after-timer: pcm_s16le,16000,1 13.184000  {"recordedAt":820209709.319051,"language":"auto","dictation":"49579C79-AE8B-434D-A815-0D849F5914C1","mode":"polished","seconds":13.184}
+exit 0

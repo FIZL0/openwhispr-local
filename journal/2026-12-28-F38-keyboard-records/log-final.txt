@@ -1,0 +1,47 @@
+device-test: building
+device-test: installing
+installed OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/28/26, 11:09:42 PM
+device-test: running iphone.sh
+device-test: without the microphone permission the app is opened
+device-test: a take in Notes with the app closed
+device-test: take: pcm_s16le,16000,1 15.680000  {"dictation":"1824890D-C46C-4E71-9AC7-71D27514BCFB","seconds":15.68,"language":"auto","recordedAt":820210329.266093,"mode":"polished"}
+device-test: Home in the middle of a take
+device-test: home: pcm_s16le,16000,1 7.936000  {"dictation":"E165FC1F-C3BA-4959-AF82-991284B99FCA","waitsForKeyboard":true,"seconds":7.936,"language":"auto","recordedAt":820210355.825057,"mode":"polished"}
+device-test: home-later: pcm_s16le,16000,1 7.936000  {"dictation":"E165FC1F-C3BA-4959-AF82-991284B99FCA","waitsForKeyboard":true,"seconds":7.936,"language":"auto","recordedAt":820210355.825057,"mode":"polished"}
+device-test: home-back: pcm_s16le,16000,1 7.936000  {"recordedAt":820210355.825057,"seconds":7.936,"language":"auto","mode":"polished","dictation":"E165FC1F-C3BA-4959-AF82-991284B99FCA"}
+device-test: another app in the middle of a take
+device-test: switch: pcm_s16le,16000,1 7.936000  {"mode":"polished","seconds":7.936,"waitsForKeyboard":true,"recordedAt":820210405.15119,"dictation":"E97A4285-E58B-4862-8853-40A0F48CAA91","language":"auto"}
+device-test: switch-back: pcm_s16le,16000,1 7.936000  {"dictation":"E97A4285-E58B-4862-8853-40A0F48CAA91","language":"auto","recordedAt":820210405.15119,"seconds":7.936,"mode":"polished"}
+device-test: Discard leaves nothing, and the next take works
+device-test: again: pcm_s16le,16000,1 12.096000  {"dictation":"20FDE5C8-FE21-4AA7-B1D5-F5D303BFBF02","language":"auto","mode":"polished","recordedAt":820210474.214234,"seconds":12.096}
+device-test: Recent in the app has them, and a live session still records in the app
+recordings: 4
+exit 0
+device-test: installing
+installed OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/28/26, 11:15:35 PM
+device-test: running app-records.sh
+device-test: without the microphone permission the app is opened
+device-test: a live session: the app records
+device-test: without -testKeyboardRecords, as in a build for people: the app is opened
+exit 0
+device-test: installing
+installed OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/28/26, 11:20:28 PM
+device-test: running interruptions.sh
+device-test: without the microphone permission the app is opened
+device-test: a timer rings in a take
+device-test: timer: pcm_s16le,16000,1 16.640000  {"mode":"polished","recordedAt":820211009.989322,"seconds":16.64,"dictation":"EDF812D2-2260-41B6-9874-649D3E0676D6","language":"auto"}
+device-test: timer-later: pcm_s16le,16000,1 16.640000  {"mode":"polished","recordedAt":820211009.989322,"seconds":16.64,"dictation":"EDF812D2-2260-41B6-9874-649D3E0676D6","language":"auto"}
+device-test: after-timer: pcm_s16le,16000,1 13.120000  {"seconds":13.12,"dictation":"1FC2457A-89BF-4D40-8B4B-5176B7117615","language":"auto","mode":"polished","recordedAt":820211051.922435}
+exit 0

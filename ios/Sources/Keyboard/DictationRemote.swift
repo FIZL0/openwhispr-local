@@ -103,7 +103,7 @@ final class DictationRemote {
     catchUp()
   }
 
-  private var isAppAlive: Bool { SessionHeartbeat.route(in: defaults, now: now()) == .notifyApp }
+  var isAppAlive: Bool { SessionHeartbeat.route(in: defaults, now: now()) == .notifyApp }
 
   /// Reads what the messages would have said.
   private func catchUp() {

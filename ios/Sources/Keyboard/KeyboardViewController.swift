@@ -1,14 +1,19 @@
+import AVFAudio
 import UIKit
+import os
 
 /// The dictation keyboard: greys on the system's background, and no letter keys. From the top: the app's icon and the
-/// language and mode pickers, a capsule with the dots and its buttons, and a row of keys. `DictationRemote` does the dictating, and
-/// `DictationStateMachine` says what to show of it.
+/// language and mode pickers, a capsule with the dots and its buttons, and a row of keys. `DictationRemote` has the app
+/// do the dictating, `KeyboardDictation` records in the keyboard itself, and `DictationStateMachine` says what to show.
 @objc(KeyboardViewController)
 final class KeyboardViewController: UIInputViewController {
   private let settings = AppSettings.shared
   private lazy var remote = DictationRemote(
     channel: IPCChannel(defaults: AppGroup.defaults ?? .standard, notifier: DarwinNotifier()),
     defaults: AppGroup.defaults ?? .standard, settings: settings, results: .shared)
+
+  /// Records here, when no session is live in the app.
+  private let own = KeyboardDictation(recordings: .shared)
 
   private let languageButton = UIButton(type: .system)
   private let modePicker = UISegmentedControl()
@@ -43,13 +48,8 @@ final class KeyboardViewController: UIInputViewController {
     AppGroup.defaults?.set(Date().timeIntervalSince1970, forKey: AppGroup.keyboardSeenKey)
     layOut()
 
-    remote.onChange = { [weak self] in
-      guard let self else { return }
-      self.machine.follow(self.remote.phase, now: Date())
-      if case .starting = self.remote.phase { self.buzz.prepare() }
-      self.refresh()
-    }
-    remote.onLevels = { [weak self] in self?.showLevels() }
+    remote.onChange = { [weak self] in self?.followDictation() }
+    remote.onLevels = { [weak self] in self.map { $0.show(levels: $0.remote.levels) } }
     remote.onHint = { [weak self] in self?.show(hint: $0) }
     remote.onError = { [weak self] error in
       self?.machine.fail(error, now: Date())
@@ -61,6 +61,12 @@ final class KeyboardViewController: UIInputViewController {
       guard let self else { return }
       self.open(SessionLink.url(from: self.hostFinder.host(of: self)), then: done)
     }
+
+    own.onChange = { [weak self] in self?.followDictation() }
+    own.onLevels = { [weak self] in self?.show(levels: $0) }
+    own.onHint = { [weak self] in self?.show(hint: $0) }
+    own.onCannotRecord = { [weak self] in self?.remote.tapDictate() }
+    own.makeCapture = { [weak self] in self.map { KeyboardWebCapture(host: $0.view) } }
   }
 
   override func viewWillAppear(_ animated: Bool) {
@@ -77,6 +83,8 @@ final class KeyboardViewController: UIInputViewController {
     super.viewDidAppear(animated)
     // Not before: a waiting text needs the text in front of the cursor, which arrives with the keyboard.
     remote.appear()
+    own.appear()
+    if canRecord { own.prepare() }
     hostFinder.look()
   }
 
@@ -99,11 +107,17 @@ final class KeyboardViewController: UIInputViewController {
 
   override func viewWillDisappear(_ animated: Bool) {
     super.viewWillDisappear(animated)
+    own.disappear()
     remote.disappear()
     dots.stop()
     closeLanguages()
     ticker?.invalidate()
     ticker = nil
+  }
+
+  override func didReceiveMemoryWarning() {
+    super.didReceiveMemoryWarning()
+    own.memoryWarning()
   }
 
   override func viewWillLayoutSubviews() {
@@ -113,6 +127,34 @@ final class KeyboardViewController: UIInputViewController {
 
   // MARK: - Dictating
 
+  /// One of the two dictates at a time.
+  private func followDictation() {
+    let phase = own.phase == .resting ? remote.phase : own.phase
+    machine.follow(phase, now: Date())
+    if case .starting = phase { buzz.prepare() }
+    refresh()
+  }
+
+  private var canRecord: Bool {
+    guard KeyboardDictation.canTranscribe || TestInput.keyboardRecords else { return false }
+    return KeyboardDictation.Conditions(
+      iOS: ProcessInfo.processInfo.operatingSystemVersion.majorVersion, hasFullAccess: hasFullAccess,
+      isMicrophoneAllowed: AVAudioApplication.shared.recordPermission == .granted,
+      freeMemory: Int(os_proc_available_memory())).canRecord
+  }
+
+  private func tapDictate() {
+    if own.phase != .resting { return own.stop() }
+    // A live session records and cleans up in the app.
+    guard remote.phase == .resting, !remote.isAppAlive, canRecord else { return remote.tapDictate() }
+    remote.forgetError()
+    // Else iOS mutes the haptic, which comes when the recording has begun. It can take long, so not on this thread.
+    DispatchQueue.global(qos: .userInitiated).async {
+      try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+    }
+    own.start(language: settings.language, mode: settings.mode)
+  }
+
   private func tapMain() {
     switch machine.mainButton {
     case .openSettings:
@@ -120,7 +162,7 @@ final class KeyboardViewController: UIInputViewController {
       openSettings()
     case .dictate, .retry, .stop:
       machine.clearMessages()
-      remote.tapDictate()
+      tapDictate()
       refresh()
     case .discard, .undo, nil: break
     }
@@ -128,18 +170,18 @@ final class KeyboardViewController: UIInputViewController {
 
   private func tapSide() {
     switch machine.sideButton {
-    case .discard: remote.discard()
+    case .discard: if own.phase == .resting { remote.discard() } else { own.discard() }
     case .undo: undo()
     default: break
     }
   }
 
-  private func showLevels() {
+  private func show(levels: [Float]) {
     if machine.hear() {
       buzz.impactOccurred()
       refresh()
     }
-    dots.hear(remote.levels)
+    dots.hear(levels)
   }
 
   // MARK: - The text
@@ -249,6 +291,7 @@ final class KeyboardViewController: UIInputViewController {
 
   private func tick() {
     remote.tick()
+    own.tick()
     let before = machine.state
     machine.advance(to: Date())
     if machine.state != before || !machine.needsTime { refresh() }

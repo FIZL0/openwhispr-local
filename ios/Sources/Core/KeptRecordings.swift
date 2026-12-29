@@ -7,7 +7,9 @@ struct KeptRecording: Codable, Equatable, Sendable {
   let mode: DictationMode
   /// When it was said.
   let recordedAt: Date
-  let seconds: TimeInterval
+  var seconds: TimeInterval
+  /// The dictation keyboard that made it is gone, and the next one still has to say so.
+  var waitsForKeyboard: Bool?
 }
 
 /// The kept recordings, each a wav and a small file about it, until one gives its text or the person deletes it.
@@ -15,6 +17,13 @@ struct KeptRecordings: Sendable {
   let directory: URL
 
   func keep(_ audio: DictationAudio, as recording: KeptRecording) throws {
+    try makeFolder()
+    try audio.wav().write(to: wav(of: recording.dictation), options: .atomic)
+    // Last: a recording is there once this is.
+    try note(recording)
+  }
+
+  func makeFolder() throws {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     #if os(iOS)
     // As with meetings, a voice does not go into iCloud backups.
@@ -22,8 +31,12 @@ struct KeptRecordings: Sendable {
     values.isExcludedFromBackup = true
     try? folder.setResourceValues(values)
     #endif
-    try audio.wav().write(to: file(recording.dictation, "wav"), options: .atomic)
-    // Last: a recording is there once this is.
+  }
+
+  func wav(of dictation: UUID) -> URL { file(dictation, "wav") }
+
+  /// Writes the small file about it.
+  func note(_ recording: KeptRecording) throws {
     try JSONEncoder().encode(recording).write(to: file(recording.dictation, "json"), options: .atomic)
   }
 

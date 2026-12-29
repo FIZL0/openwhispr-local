@@ -1,0 +1,16 @@
+device-test: installing
+installed OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/28/26, 10:49:56 PM
+device-test: running interruptions.sh
+device-test: without the microphone permission the app is opened
+device-test: Safari and back, with no take
+device-test: a take, then Safari
+device-test: Safari in the middle of a take
+device-test: a timer rings in a take
+device-test: timer: pcm_s16le,16000,1 11.712000  {"recordedAt":820209388.414929,"seconds":11.008,"waitsForKeyboard":true,"mode":"polished","dictation":"2D691335-8F35-4300-B2F7-CE7BB4C679B2","language":"auto"}
+device-test: timer-later: pcm_s16le,16000,1 21.440000  {"recordedAt":820209388.414929,"seconds":21.056,"waitsForKeyboard":true,"mode":"polished","dictation":"2D691335-8F35-4300-B2F7-CE7BB4C679B2","language":"auto"}
+device-test: FAILED: the take went on after the alarm
+exit 1
