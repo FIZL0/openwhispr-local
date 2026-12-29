@@ -179,6 +179,20 @@ and the dictate bar asks for none.
 Left out of Hex: its typing logs, clipboard history, learning how a person types, the downloaded typing model, and its
 name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored.
 
+## The app's look
+
+The user chose Hex's app interface, fitted to OpenWhispr Local: Hex's colours, cards and rows, with our name, glyph
+and states. The app follows the iPhone's look. In dark it uses Hex's own colours. In light, its text uses the colours
+of Hex's light keyboard, on light grey and white.
+
+The Home screen shows, from the top: the status (Not set up, Ready, Microphone on, Listening, Writing, a meeting's
+running time, or Paused); what is still missing, under Finish setting up; whether the microphone is on; Meetings and
+Recent; Settings and Debug; and how to dictate in three steps. Settings, setup, Meetings and Recent follow the same
+look in later tasks.
+
+Never taken from Hex: its name, logo, dictate bar in the app, feedback form, What's new, review prompt, typing logs and
+links. The look makes no new network call.
+
 ## Calls made after review (Claude's, not the user's — the user can overturn them)
 
 - **Keyboard dictation (Hex-style).** On iOS 26 and later, with the microphone allowed, the keyboard dictates by

@@ -82,6 +82,9 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
 Layout:
 
 - `Sources/App`: the app.
+- `Sources/App/Look`: the look of Hex's iPhone app, for the app's screens. `SettingsComponents.swift` has the
+  cards, rows, dividers, page scaffold, switches and segments, copied with changes from Hex (MIT, commit 609addc).
+  `AppColors.swift` has our colours: Hex's in dark, and in light the text colours of Hex's light keyboard.
 - `Sources/Keyboard`: the dictation keyboard.
   - `KeyboardViewController.swift`: the keyboard's controller. It hosts the SwiftUI surface. Its letter keys come from
     the full keyboard's framework, and only when the person turns "Full keyboard" on (see "The full keyboard's
@@ -211,19 +214,32 @@ it lists the kept recordings, the ones that gave no text (below, in "The dictati
 ## The home screen
 
 `Sources/App/Home/HomeView.swift` is the first screen. The entry point is still `Sources/App/SpikeApp.swift` (`@main`);
-only its name is old. From the top:
+only its name is old. Its header, status and link cards follow Hex's `ios/HEXMobile/ContentView.swift`, with changes,
+and its look comes from `Sources/App/Look`. From the top:
 
-- Finish setting up: a row for each thing that is missing, and nothing when all is set up. Add the keyboard, or finish
-  it (Full Access not yet seen), download Ribbon 1, or download a cleanup model when Polished is on and there is no
-  cleanup server. Each row opens `KeyboardSetupView` or `ModelsView` and shows the download's progress.
-- Dictation: whether the microphone is off, ready, listening or writing the text, and how to dictate in 3 steps.
-- Settings (`SettingsRow`), Meetings, Recent (`RecentRow`) and Debug.
+- Header: our glyph, "OpenWhispr Local", and the status at the right: Not set up, Ready, Microphone on, Listening,
+  Writing, a meeting's running time, or Paused (`HomeState.status`).
+- Finish setting up: "Continue setup" until the first-run setup is done, then a row for each thing that is missing, and
+  nothing when all is set up. Add the keyboard, or finish it (Full Access not yet seen), download Ribbon 1, or download
+  a cleanup model when Polished is on and there is no cleanup server. Each row opens `KeyboardSetupView` or
+  `ModelsView`, and a download's row shows its progress.
+- The microphone: one row with what it is doing (off, ready, listening, writing the text, or a meeting being recorded),
+  and a note under it.
+- A card with Meetings and Recent (`RecentRow`), and a card with Settings (`SettingsRow`) and Debug.
+- How to dictate, in 3 steps.
 
-`HomePrompt.swift` says which prompts are missing. It makes no iOS calls, so `tests/HomeTests.swift` runs it on Linux.
+At the largest text sizes the icons go, so that no word breaks.
 
-`TestPage.swift` is the test page for `tools/device-test.sh`. It takes the place of the first two parts only in a
-test build started with `-testPage`: the field `tryField`, the App Group the app found, and when the keyboard last opened.
-Without `-testPage` a test build shows the home screen as the person sees it.
+`HomeState.swift` says what the screen shows, from facts alone. `HomePrompt.swift` says which prompts are
+missing. Neither makes an iOS call, so `tests/HomeTests.swift` runs them on Linux.
+
+`TestPage.swift` is the test page for `tools/device-test.sh`. It takes the place of everything above the link cards, and
+hides How to dictate, only in a test build started with `-testPage`: the field `tryField`, the App Group the app found,
+and when the keyboard last opened. Without `-testPage` a test build shows the home screen as the person sees it.
+
+`HomeFixture.swift` is `-testHome NAME` (test builds only): the home screen in one state, for pictures: nothing,
+downloading, ready, failed, microphone-on, recording, writing, meeting or meeting-paused. It also skips the first-run
+setup. `docs/device-testing.md`, section 5, has the simulator command.
 
 `TestMemory.swift` is the test launch argument `-testFreeMemory MB` (test builds only). It fills the app's memory until iOS
 allows only that much more (`docs/device-testing.md`, section 5).

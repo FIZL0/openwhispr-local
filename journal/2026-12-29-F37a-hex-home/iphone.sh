@@ -3,7 +3,7 @@
 #   tools/device-test.sh --then THIS
 home() { wda launch "$app"; sleep 3; }
 back() { wda tap "name == 'BackButton'"; sleep 1; }
-home; shot no-models
+home; wda tap "name == 'setupLater'" 5; sleep 1; shot no-models
 wda wait "name == 'promptModel'" 5
 if wda wait "name == 'tryField'" 2 2>/dev/null; then fail "the test page shows without -testPage"; fi
 wda tap "name == 'promptModel'"; sleep 1

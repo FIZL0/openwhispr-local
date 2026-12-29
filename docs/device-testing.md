@@ -198,6 +198,10 @@ Other apps signed with the same profile can have the same group, so these rules 
   wav as float buffers in real time, as the microphone would.
 - `-testPage` (a launch argument, test builds only) shows the test page in place of the home screen's upper part: the field `tryField`,
   the App Group the app found, and when the keyboard last opened. `open_app` always passes it.
+- `-testHome NAME` (a launch argument, test builds only) shows the home screen in one state, for pictures: `nothing`,
+  `downloading`, `ready`, `failed`, `microphone-on`, `recording`, `writing`, `meeting` or `meeting-paused`. It skips the
+  first-run setup. In the simulator, `x86sim`'s `launch --terminate-running-process BUNDLE -testHome NAME` gives a
+  picture of each state. `ios/README.md`, "The home screen".
 - `-testDarkKeyboard` (a launch argument, test builds only, and `-testPage` too) adds a field `darkField` that asks for
   a dark keyboard, whatever the iPhone's own look.
 - `-testFreeSpace BYTES` (a launch argument, test builds only) makes the setup think the iPhone has this much free
