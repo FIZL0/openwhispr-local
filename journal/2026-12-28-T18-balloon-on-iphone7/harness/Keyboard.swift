@@ -13,6 +13,12 @@ final class KeyboardViewController: UIInputViewController {
     let strip = UIView()
     strip.backgroundColor = KeyboardColor.strip
     strip.layer.cornerRadius = KeyboardShape.stripHeight / 2
+    // Stands for the dots: what lies behind a balloon must not show through it.
+    let dots = UILabel(frame: CGRect(x: 10, y: 0, width: 335, height: KeyboardShape.stripHeight))
+    dots.text = String(repeating: "\u{25CF} ", count: 30)
+    dots.lineBreakMode = .byClipping
+    dots.textColor = KeyboardColor.text
+    strip.addSubview(dots)
     let globe = KeyboardKey(symbol: "globe", name: "Next Keyboard")
     globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
     let marks = [",", ".", "?", "!", "'", "\""].map { mark -> KeyboardKey in
