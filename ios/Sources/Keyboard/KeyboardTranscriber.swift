@@ -164,13 +164,12 @@ final class KeyboardTranscriber: TakeTranscriber {
         -start.timeIntervalSinceNow, heard.confidence ?? -1) + "\(isLoaded)")
       // Whether nobody spoke is for Ribbon 1 and its voice detector to say, and so is speech in another language.
       if !heard.text.isEmpty, (heard.confidence ?? 1) >= KeyboardAppleSpeech.sureEnough { return heard.text }
-      hasStandIn = false  // so the keyboard says what the person waits for
-      onChange?()
-      return nil
     } catch {
       note("no text from Apple: \(error)")
-      return nil
     }
+    hasStandIn = false  // so the keyboard says what the person waits for
+    onChange?()
+    return nil
   }
 
   /// FluidAudio's voice detector, about 1 MB, for the speech gate. Without it the sound level decides.

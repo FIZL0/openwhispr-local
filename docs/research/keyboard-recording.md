@@ -91,7 +91,8 @@ one 3.9 s take (`before.txt`, `after.txt`):
 Keyboard memory during Apple's take: 101 MB, 76 MB free.
 
 **Said, Raw and Polished.** `said.txt` spoken by piper-tts, with 1.3 s of quiet after each line. One 29 s take, Apple only
-with Ribbon 1 held back (0.43 s, sure 0.84), and Ribbon 1's transcript of the same speech for comparison:
+with Ribbon 1 held back (0.43 s, sure 0.84), and Ribbon 1's transcript of the same speech for comparison
+(`polished-ribbon.txt`):
 
 | | Text |
 |---|---|
@@ -114,9 +115,8 @@ files are there and work: another app or iOS downloaded them. So the keyboard as
 instead (`KeyboardAppleSpeech.locale(for:)`). R4's log-5 shows the same. Task B13c, a row in Settings to download the files,
 must not rely on `status` either.
 
-**Do Apple's transcripts upset our cleanup?** No. They take the same Text pass, Word list and cleanup as Ribbon 1's text:
-spoken punctuation, filler words and stutters, the Word list, and Polished's cleanup. The differences in the table come from
-the two recognizers, not from the cleanup.
+**Do Apple's transcripts upset our cleanup?** Not in this one sample: Polished from Apple's text came out about as well as
+from Ribbon 1's, and the self-correction was half resolved from both. They take the same Text pass, Word list and cleanup.
 
 Not verified here: speech through the microphone (the takes were played from files), an iPhone without the files, noisy or
 accented speech, other languages, other iPhones and iOS 26, the iPhone 18 Pro. See the journal's `README.md`.

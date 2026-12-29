@@ -41,7 +41,8 @@ takes with Ribbon 1 held back. `said.wav` is not kept in this folder.
 
 ## Transcripts
 Apple's transcripts with Ribbon 1 held back (`-testKeyboardSpeech apple`), one 29 s take, 0.43 s, sure 0.84. The said
-text is `said.txt` with its lines joined. The Polished from Ribbon 1 is its transcript of the same speech.
+text is `said.txt` with its lines joined. The Polished from Ribbon 1 is its transcript of the same speech, from the run in
+"Tried and failed" 3 (`polished-ribbon.txt`).
 
 | | Text |
 |---|---|
@@ -85,4 +86,8 @@ the German take waited 6.22 s for Ribbon 1 and came out right.
   and waited.
 - The 0.6 limit on noisy or accented speech, and other language pairs.
 - Other iPhones, and iOS 26.
+- Apple failing in the middle of a take. The take then waits for Ribbon 1 and "Getting ready…" shows. That line, and the
+  rule that one Chinese region never stands in for another, came with the review, after the last run on the iPhone: compiled
+  and tested on Linux only.
+- More than one voice and one text in Raw and in Polished.
 - The person's iPhone 18 Pro, including whether Apple's English files are on it.

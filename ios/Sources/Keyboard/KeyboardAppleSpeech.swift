@@ -25,7 +25,8 @@ enum KeyboardAppleSpeech {
     // The iPhone knows which English it is.
     let own = preferred.filter { base($0) == base(wanted) }
     for code in (wanted.contains("-") ? [wanted] : []) + own where installed.contains(code) { return code }
-    return installed.filter { base($0) == base(wanted) }.min()
+    // Chinese is written in other characters from region to region.
+    return base(wanted) == "zh" ? nil : installed.filter { base($0) == base(wanted) }.min()
   }
 }
 

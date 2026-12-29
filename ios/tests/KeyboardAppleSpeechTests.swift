@@ -23,6 +23,10 @@ struct KeyboardAppleSpeechTests {
       expect(pick("en", ["de-DE", "en-US"]) == "en-US")
       expect(pick("auto", ["en-AU"]) == "en-GB")
     }
+    await Harness.test("Chinese is not written as another region writes it") {
+      expect(pick("zh-TW", ["en-US"], ["zh-CN"]) == nil)
+      expect(pick("zh-TW", ["en-US"], ["zh-CN", "zh-TW"]) == "zh-TW")
+    }
     await Harness.test("without files there is none") {
       expect(pick("en", ["en-US"], []) == nil)
     }
