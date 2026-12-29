@@ -87,6 +87,14 @@ extension AppSettings {
   }
 }
 
+/// Whether a call has returned, read from another task.
+private final class Ended: @unchecked Sendable {
+  private let lock = NSLock()
+  private var value = false
+  var isNoted: Bool { lock.withLock { value } }
+  func note() { lock.withLock { value = true } }
+}
+
 /// Turns a recording into the text to insert. The person's server goes first when one is set, then the phone. Once
 /// there is a transcript this never fails: whatever goes wrong in cleanup, the raw transcript comes back.
 actor DictationPipeline {
@@ -147,7 +155,7 @@ actor DictationPipeline {
       raw = try await hear(audio, language: options.language)
     }
 
-    // Only a stretch worked on during the recording is ever cancelled (`LiveChunks`), and nobody waits for it then.
+    // Cancelled: a late stretch (`LiveChunks`), or the person cancelled the dictation. Nobody waits for it then.
     try Task.checkCancellation()
     let pass = TextPass(language: options.language, words: options.words)
     let text = pass.apply(raw)
@@ -164,15 +172,26 @@ actor DictationPipeline {
   private func hear(_ audio: DictationAudio, language: String) async throws -> String {
     let transcriber = self.transcriber, isReady = transcriber.isReady
     let start = DispatchTime.now().uptimeNanoseconds
+    let ended = Ended()
     do {
       return try await withDeadline(limits.transcription(for: audio, isReady: isReady)) {
-        try await transcriber.transcribe(audio, language: language)
+        defer { ended.note() }
+        return try await transcriber.transcribe(audio, language: language)
       }
     } catch {
       let seconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e9
-      // Cancelled: a stretch of "Clean up while I talk" that was late. The whole recording comes next.
+      // Cancelled: by the person, or a stretch of "Clean up while I talk" that was late. The whole recording comes next.
       let isStuck = error is CancellationError && isReady && seconds >= limits.stuck
-      if error is DeadlineExceeded || isStuck { await transcriber.giveUp() }
+      if error is DeadlineExceeded || isStuck {
+        await transcriber.giveUp()
+      } else if error is CancellationError, isReady {
+        // Cancelled too early to tell: the next dictation must not find it hanging.
+        let left = limits.stuck - seconds
+        Task {
+          try? await Task.sleep(nanoseconds: UInt64(max(0, left) * 1e9))
+          if !ended.isNoted { await transcriber.giveUp() }
+        }
+      }
       throw error
     }
   }

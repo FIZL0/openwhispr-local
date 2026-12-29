@@ -130,6 +130,7 @@ final class Rig {
     return id
   }
   func stop(_ id: UUID) { try! channel.send(StopDictation(dictation: id), at: clock) }
+  func cancel(_ id: UUID) { try! channel.send(StopDictation(dictation: id, isCancelled: true), at: clock) }
 
   func wait(for phase: SessionState.Phase, line: Int = #line) async {
     for _ in 0..<400 where session.phase != phase { try? await Task.sleep(nanoseconds: 5_000_000) }
@@ -681,7 +682,8 @@ struct SessionControllerTests {
       speech.before = { await hang.wait() }
       let pipeline = DictationPipeline(transcriber: speech, cleaner: Cleaner(), limits: limits)
       let audio = DictationAudio(samples: [Float](repeating: 0.5, count: 16_000))
-      for (seconds, givenUp) in [(0.0, 0), (0.1, 1)] {
+      // The first is let go of too, a little later: it was cancelled before anyone could tell.
+      for (seconds, givenUp) in [(0.0, 0), (0.1, 2)] {
         let stretch = Task { try await pipeline.run(audio, options: DictationOptions(mode: .raw)) }
         try await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
         stretch.cancel()
@@ -833,6 +835,103 @@ struct SessionControllerTests {
       await rig.wait(for: .ready)
       expectEqual(rig.recordings.list(), [])
       expectEqual(rig.errors, [])
+    }
+
+    await Harness.test("a cancel while the transcriber never returns: the recording is kept, and the next one is delivered") {
+      let rig = Rig(), hang = Hang()
+      rig.speech.isReady = true
+      rig.speech.before = { await hang.wait() }
+      await rig.session.open()
+      let first = rig.start()
+      rig.stop(first)
+      for _ in 0..<200 where hang.count == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      rig.cancel(first)
+      expectEqual(rig.session.phase, .ready)  // at once
+      expectEqual(rig.awake, 0)
+      expectEqual(rig.recordings.list().map(\.dictation), [first])
+
+      rig.speech.before = nil
+      let second = rig.start()
+      expectEqual(rig.session.phase, .recording)
+      rig.stop(second)
+      await rig.wait(for: .ready)
+      expectEqual(rig.texts.map(\.dictation), [second])
+
+      hang.letGo()
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expectEqual(rig.texts.map(\.dictation), [second])
+      expectEqual(rig.errors, [])
+      expectEqual(rig.results.toRedeliver(appIsAlive: false, now: rig.clock).map(\.dictation), [second])
+      expectEqual(rig.recordings.list().map(\.dictation), [first])
+      expectEqual(rig.session.phase, .ready)
+    }
+
+    await Harness.test("a cancel in cleanup leaves the raw text in Recent, and the next one is delivered") {
+      let rig = Rig(), hang = Hang()
+      rig.cleaner.before = { await hang.wait() }
+      await rig.session.open()
+      let first = rig.start()
+      rig.stop(first)
+      await rig.wait(for: .cleaning)
+      rig.cancel(first)
+      expectEqual(rig.session.phase, .ready)
+      expectEqual(rig.results.toRedeliver(appIsAlive: false, now: rig.clock), [])
+      expectEqual(rig.results.recent(now: rig.clock).map(\.raw), ["hello there my friend"])
+      expectEqual(rig.recordings.list(), [])
+
+      rig.cleaner.before = nil
+      let second = rig.start()
+      rig.stop(second)
+      await rig.wait(for: .ready)
+      hang.letGo()
+      try await Task.sleep(nanoseconds: 50_000_000)
+      expectEqual(rig.texts.map(\.dictation), [second])
+      expectEqual(rig.results.recent(now: rig.clock).map(\.dictation), [first])
+      expectEqual(rig.awake, 0)
+    }
+
+    await Harness.test("a cancel right after the stop, or in its place, keeps the recording") {
+      for hasStop in [true, false] {
+        let rig = Rig()
+        await rig.session.open()
+        let id = rig.start()
+        if hasStop { rig.stop(id) }
+        rig.cancel(id)
+        await rig.wait(for: .ready)
+        expectEqual(rig.recordings.list().map(\.dictation), [id])
+        expectEqual(rig.texts, [])
+        expectEqual(rig.speech.calls, 0)
+        expectEqual(rig.awake, 0)
+      }
+    }
+
+    await Harness.test("a cancel whose notification got lost is found on the next tick") {
+      let rig = Rig(), hang = Hang()
+      rig.speech.before = { await hang.wait() }
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(id)
+      for _ in 0..<200 where hang.count == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      let silent = IPCChannel(defaults: rig.defaults, notifier: Loopback())
+      try silent.send(StopDictation(dictation: id, isCancelled: true), at: rig.clock)
+      rig.session.tick()
+      expectEqual(rig.session.phase, .ready)
+      expectEqual(rig.recordings.list().map(\.dictation), [id])
+      hang.letGo()
+    }
+
+    await Harness.test("a transcriber that still hangs some seconds after a cancel is let go of") {
+      let rig = Rig(limits: SpeechLimits(voice: 1, transcription: 5, load: 0, stuck: 0.05)), hang = Hang()
+      rig.speech.isReady = true
+      rig.speech.before = { await hang.wait() }
+      await rig.session.open()
+      let id = rig.start()
+      rig.stop(id)
+      for _ in 0..<200 where hang.count == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      rig.cancel(id)
+      for _ in 0..<200 where rig.speech.givenUp == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+      expectEqual(rig.speech.givenUp, 1)
+      hang.letGo()
     }
 
     await Harness.test("the link") {

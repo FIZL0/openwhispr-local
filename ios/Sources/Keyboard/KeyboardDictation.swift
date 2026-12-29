@@ -157,6 +157,13 @@ final class KeyboardDictation {
     if case .recording = phase { forget() }
   }
 
+  /// Waits no longer for the last samples. What was recorded stays in Recent.
+  func cancel() {
+    guard case .transcribing = phase else { return }
+    dropCapture()  // so that a late answer to the stop does not end the next take
+    end(.done)
+  }
+
   // MARK: - The capture
 
   private func handle(_ event: TakeEvent) {

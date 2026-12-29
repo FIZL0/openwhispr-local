@@ -152,6 +152,18 @@ struct KeyboardDictationTests {
       expectEqual(keyboard.phase, .resting)
       expectEqual(rig.recordings.list().count, 1)
     }
+    await Harness.test("a cancel after the stop rests at once, and the recording stays") {
+      let rig = Rig(), keyboard = rig.recording(1)
+      keyboard.stop()
+      let late = rig.captures[0].onEvent
+      keyboard.cancel()
+      expectEqual(keyboard.phase, .resting)
+      expectEqual(rig.recordings.list().count, 1)
+      keyboard.start(language: "en", mode: .raw)
+      rig.captures.last!.open()
+      late?(.stopped)
+      guard case .recording = keyboard.phase else { return expect(false, "the next take goes on") }
+    }
     await Harness.test("discarded, taken back and accidental taps leave nothing") {
       for how in 0..<3 {
         let rig = Rig()

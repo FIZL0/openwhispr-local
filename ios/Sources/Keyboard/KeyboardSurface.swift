@@ -1,7 +1,7 @@
 // Copied, with changes, from Hex (https://github.com/anomalyco/hex), ios/HEXShared/KeyboardSurface.swift (commit 00ff25e).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 // Changed: our own glyph for Hex's mark, and it opens the app; our states, messages, languages and Raw/Polished; Undo where Hex
-// has Paste dictation; X only once there is a recording to discard; names for VoiceOver. The resting dots are drawn without the GPU.
+// has Paste dictation; X only once there is a recording to discard, and until its text is there; names for VoiceOver. The resting dots are drawn without the GPU.
 // Left out: haptics on the keys, the emoji key, translation, notes with Open Hex, setup routes, and the look inside Hex's own app.
 import Combine
 import SwiftUI
@@ -920,7 +920,7 @@ struct KeyboardSurfaceView: View {
     private var primaryStage: some View {
         let p = palette
         let showStopControl = model.mainButton == .stop
-        let showCancelControl = model.sideButton == .discard
+        let showCancelControl = model.sideButton == .discard || model.sideButton == .cancel
         let showIdleTrigger = model.stagePhase == .idle || model.stagePhase == .failed
         let spec = idleTriggerSpec
 
@@ -960,7 +960,7 @@ struct KeyboardSurfaceView: View {
                 .accessibilityHidden(true)
             }
 
-            // Recording peer controls (`✕` and `Done`).
+            // Recording peer controls (`✕`, which stays while processing, and `Done`).
             HStack(spacing: 8) {
                 Button {
                     model.onCancelTap?()
@@ -974,7 +974,7 @@ struct KeyboardSurfaceView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Discard")
+                .accessibilityLabel(model.sideButton == .cancel ? "Cancel" : "Discard")
                 .hexControlReveal(
                     showCancelControl,
                     reduceMotion: reduceMotion,

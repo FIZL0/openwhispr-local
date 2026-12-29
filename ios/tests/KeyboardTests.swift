@@ -6,6 +6,7 @@ struct KeyboardTests {
   static func main() async {
     await dictating()
     await discarding()
+    await cancelling()
     await trouble()
     await delivery()
     Harness.finish("KeyboardTests")
@@ -160,6 +161,60 @@ struct KeyboardTests {
       let keyboard = rig.keyboard()
       keyboard.discard()
       expectEqual(keyboard.phase, .cleaning(id))
+      expect(rig.app.latest(StopDictation.self) == nil)
+    }
+  }
+
+  static func cancelling() async {
+    await Harness.test("a cancel rests at once, a late result is not inserted but stays in Recent, and the next one starts") {
+      for phase in [SessionState.Phase.transcribing, .cleaning] {
+        let rig = Rig()
+        let id = UUID()
+        try rig.say(phase, id)
+        let keyboard = rig.keyboard()
+        if phase == .cleaning { try rig.results.saveRaw("raw", dictation: id, now: rig.clock) }
+        keyboard.cancel()
+        expectEqual(keyboard.phase, .resting)
+        expectEqual(rig.app.latest(StopDictation.self)?.message, StopDictation(dictation: id, isCancelled: true))
+        try rig.say(.cleaning, id)  // the app has not seen it yet
+        expectEqual(keyboard.phase, .resting)
+        keyboard.tapDictate()
+        guard case .starting(let next) = keyboard.phase else { return expect(false, "a new dictation") }
+        expect(next != id)
+        try rig.deliver("Late.", id)
+        expectEqual(keyboard.phase, .starting(next))
+        try rig.app.send(DictationError(dictation: id, code: .transcriptionFailed, message: "Failed"), at: rig.clock)
+        try rig.say(.recording, next)
+        expectEqual(keyboard.phase, .recording(next))
+        keyboard.tapDictate()
+        try rig.deliver("Next.", next)
+        _ = rig.keyboard()  // another one does not insert it either
+        expectEqual(rig.inserted, ["Next."])
+        expectEqual(rig.hints, [])
+        expectEqual(rig.results.recent(now: rig.clock + 60).map(\.text), ["Late."])
+      }
+    }
+    await Harness.test("a cancel with an app that is gone leaves the words in Recent") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.cleaning, id)
+      try rig.results.saveRaw("raw words", dictation: id, now: rig.clock)
+      let keyboard = rig.keyboard()
+      rig.notifier.isDeaf = true
+      keyboard.cancel()
+      expectEqual(keyboard.phase, .resting)
+      rig.clock += 10
+      _ = rig.keyboard()
+      expectEqual(rig.inserted, [])
+      expectEqual(rig.results.recent(now: rig.clock + 60).map(\.text), ["raw words"])
+    }
+    await Harness.test("only a dictation that is processed can be cancelled") {
+      let rig = Rig()
+      let id = UUID()
+      try rig.say(.recording, id)
+      let keyboard = rig.keyboard()
+      keyboard.cancel()
+      expectEqual(keyboard.phase, .recording(id))
       expect(rig.app.latest(StopDictation.self) == nil)
     }
   }

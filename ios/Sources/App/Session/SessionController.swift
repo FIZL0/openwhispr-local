@@ -63,7 +63,8 @@ final class SessionController {
     func timedVoiceScores(_ audio: DictationAudio) async -> [Float]? {
       let voiceScores = self.voiceScores
       do { return try await withDeadline(limits.voice(for: audio)) { await voiceScores(audio) } } catch {
-        if error is DeadlineExceeded { await giveUpVoiceDetector() }
+        // Cancelled, it may hang all the same. It is small and loads fast.
+        if error is DeadlineExceeded || error is CancellationError { await giveUpVoiceDetector() }
         return nil
       }
     }
@@ -96,6 +97,9 @@ final class SessionController {
     let began: Date
     /// Lets the app sleep again.
     let release: () -> Void
+    var task: Task<Void, Never>?
+    /// The person no longer waits for its text.
+    var isCancelled = false
   }
 
   private let parts: Parts
@@ -107,7 +111,7 @@ final class SessionController {
 
   private var take: Take?
   private var work: Work?
-  /// The last one that was ended without a transcript while it still hung.
+  /// The last one that was ended without a transcript while it was still worked on.
   private var abandoned: UUID?
   /// Kept recordings that are being tried again.
   private var retrying: Set<UUID> = []
@@ -286,6 +290,7 @@ final class SessionController {
         Task { await pipeline.unloadIdleModel() }
       }
     case .transcribing, .cleaning:
+      look(for: StopDictation.self, retry: false)
       saveRecording()
       endWorkThatHangs()
     default: break
@@ -371,10 +376,24 @@ final class SessionController {
 
   /// The stop names its dictation, so one for another dictation, or from another app, stops nothing.
   private func takeStop() -> Bool {
-    guard let stop = parts.channel.latest(StopDictation.self)?.message, stop.dictation != stopped else { return false }
+    guard let stop = parts.channel.latest(StopDictation.self)?.message else { return false }
+    if stop.isCancelled { return takeCancel(stop.dictation) }
+    guard stop.dictation != stopped else { return false }
     guard phase == .recording, take?.start.dictation == stop.dictation else { return false }
     stopped = stop.dictation
     finishTake(isDiscarded: stop.isDiscarded)
+    return true
+  }
+
+  private func takeCancel(_ id: UUID) -> Bool {
+    if phase == .recording, take?.start.dictation == id {
+      // It took the place of the stop just before it.
+      stopped = id
+      finishTake()
+    }
+    guard isWorking(on: id) else { return false }
+    work?.isCancelled = true
+    endCancelledWork()
     return true
   }
 
@@ -396,7 +415,7 @@ final class SessionController {
     let id = take.start.dictation
     work = Work(dictation: id, began: now(), release: parts.stayAwake())
     parts.residency.useBegan()
-    Task {
+    let task = Task {
       let audio = await parts.capture.finish()
       guard isWorking(on: id) else { return }
       self.take?.audio = audio
@@ -407,6 +426,8 @@ final class SessionController {
         if !isDiscarded {
           report(.microphoneBusy, for: take.start.dictation, "The microphone gave no sound. Try again.")
         }
+      } else if work?.isCancelled == true {
+        return endCancelledWork()
       } else if !isDiscarded {
         if await !processLive(audio, take, liveClock) { await process(audio, take, clock) }
       }
@@ -417,6 +438,23 @@ final class SessionController {
       }
       endTake(work)
     }
+    work?.task = task
+  }
+
+  /// Stops the work the person cancelled, without waiting for what hangs in it, and leaves what was said in Recent: the
+  /// words when they are there, else the recording.
+  private func endCancelledWork() {
+    // The recording's sound is still to come: `finishTake` calls this again then.
+    guard let work, work.isCancelled, let take, take.audio != nil else { return }
+    self.work = nil
+    work.task?.cancel()
+    take.live?.cancel()
+    if parts.residency.useEnded() { Task { await dropCleanupModel() } }
+    if !keepRaw(of: take) {
+      keepRecording()
+      if self.take?.isKept == true { abandoned = work.dictation }
+    }
+    endTake(work)
   }
 
   private func isWorking(on id: UUID) -> Bool { work?.dictation == id }
@@ -539,11 +577,23 @@ final class SessionController {
 
   /// Inserts the transcript as it was heard, when there is one.
   private func deliverRaw(of take: Take) -> Bool {
-    guard let raw = take.raw else { return false }
-    let text = TextPass(language: take.options.language, words: take.options.words).apply(raw)
-    let outcome = DictationOutcome(text: text, raw: raw, notes: [.cleanupTimedOut])
+    guard let outcome = asHeard(take, notes: [.cleanupTimedOut]) else { return false }
     let result = DictationResult(dictation: take.start.dictation, outcome: outcome)
     return (try? parts.results.deliver(result, over: parts.channel, now: now())) != nil
+  }
+
+  /// Puts the transcript in Recent, where no keyboard inserts it, when there is one.
+  private func keepRaw(of take: Take) -> Bool {
+    guard let outcome = asHeard(take, notes: []) else { return false }
+    return (try? parts.results.keep(
+      outcome, dictation: take.start.dictation, saidAt: take.began, now: now())) != nil
+  }
+
+  private func asHeard(_ take: Take, notes: [DictationNote]) -> DictationOutcome? {
+    take.raw.map {
+      let text = TextPass(language: take.options.language, words: take.options.words).apply($0)
+      return DictationOutcome(text: text, raw: $0, notes: notes)
+    }
   }
 
   // MARK: - A recording that gave no text
