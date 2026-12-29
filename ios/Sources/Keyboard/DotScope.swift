@@ -1,7 +1,7 @@
 // Copied from Hex (https://github.com/anomalyco/hex), ios/HEXShared/DotScope.swift (commit 00ff25e).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 // Changed: the shader is compiled on the phone from its source (DotScopeMetalPipeline), the pipelines' labels, no slow
-// motion for debugging, `onFrame`, and `skipsFrame`. DictationDots.swift drives it.
+// motion for debugging, `onFrame`, and `skipsFrame`. KeyboardSurface.swift shows it.
 import Metal
 import QuartzCore
 import SwiftUI
@@ -1741,6 +1741,7 @@ struct DotScopeView: UIViewRepresentable {
     var drawPlate: Bool = true
     var demoVoice: Bool = ProcessInfo.processInfo.arguments.contains("--snap-state")
     var loudnessProvider: (() -> Float)? = nil
+    var onFrame: ((_ due: CFTimeInterval, _ work: CFTimeInterval) -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
@@ -1751,6 +1752,7 @@ struct DotScopeView: UIViewRepresentable {
         view.isDark = colorScheme == .dark
         view.useDemoVoice = demoVoice
         view.loudnessProvider = loudnessProvider
+        view.onFrame = onFrame
         view.drawPlate = drawPlate
         view.phase = phase
         return view

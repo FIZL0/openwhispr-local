@@ -81,7 +81,7 @@ struct KeyboardStateTests {
       machine.follow(.resting, now: at(3))
       expectEqual(machine.dots, .resting)
       machine.show(hint: "Low memory.", now: at(3))
-      expectEqual(machine.dots, nil)  // the words take their place
+      expectEqual(machine.dots, .resting)  // the words are in the top row, and the dots stay
     }
     await Harness.test("the language and the mode can be picked only between dictations") {
       var machine = Machine()
@@ -93,6 +93,23 @@ struct KeyboardStateTests {
       }
       machine.follow(.resting, now: at(1))
       expect(machine.canPick)
+    }
+    await Harness.test("the time runs from the first sound, only while it listens, and anew for each dictation") {
+      var machine = Machine()
+      expectEqual(machine.listened(until: at(0)), nil)
+      let id = UUID()
+      machine.follow(.starting(id), now: at(0))
+      machine.follow(.recording(id), now: at(1))
+      expectEqual(machine.listened(until: at(2)), nil)
+      expect(machine.hear(now: at(3)))
+      expect(!machine.hear(now: at(4)))
+      expectEqual(machine.listened(until: at(8)), 5)
+      machine.follow(.transcribing(id), now: at(9))
+      expectEqual(machine.listened(until: at(9)), nil)
+      machine.follow(.recording(UUID()), now: at(20))
+      expectEqual(machine.listened(until: at(21)), nil)
+      expect(machine.hear(now: at(21)))
+      expectEqual(machine.listened(until: at(22)), 1)
     }
     await Harness.test("sound counts only while recording, and anew for each dictation") {
       var machine = Machine()

@@ -1,67 +1,21 @@
 import UIKit
 import os
 
-/// Hex's dots (`DotScope.swift`) in the strip of the dictation keyboard: this says what they show and how loud it is.
-final class DictationDots: UIView {
-  /// Between the dots and a button, as in Hex.
-  private static let gap: CGFloat = 6
+/// What Hex's dots (`DotScope.swift`) hear in the dictation keyboard, and in a test build how evenly they move and what
+/// memory the keyboard uses.
+@MainActor
+final class DictationDots {
   /// Tells the agents' tests how evenly it moves and what it hears. A build for people logs nothing.
   private static let log = TestInput.isTestBuild ? Logger(subsystem: "OpenWhisprLocal", category: "dots") : nil
 
-  private let scope: DotScopeHostView
   private var heard = HeardLoudness()
   private var frames = FrameTimes()
 
-  override init(frame: CGRect) {
-    let before = CACurrentMediaTime()
-    let memory = Self.log == nil ? 0 : Memory.footprint
-    scope = DotScopeHostView(tuning: .bar())
-    super.init(frame: frame)
-    Self.log?.notice("""
-      made in \((CACurrentMediaTime() - before) * 1000, format: .fixed(precision: 1)) ms, \
-      shader \(DotScopeMetalPipeline.shared == nil ? "FAILED" : "ready", privacy: .public), \
-      memory \(memory, format: .fixed(precision: 1)) to \(Memory.footprint, format: .fixed(precision: 1)) MB
-      """)
-    isUserInteractionEnabled = false
-    isAccessibilityElement = false
-    scope.drawPlate = false
-    scope.loudnessProvider = { [weak self] in self?.heard.loudness(at: CACurrentMediaTime()) ?? HeardLoudness.silence }
-    if Self.log != nil { scope.onFrame = { [weak self] in self?.count(due: $0, work: $1) } }
-    scope.frame = bounds
-    scope.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    addSubview(scope)
-    followLook()
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: DictationDots, _) in view.followLook() }
-  }
+  var loudness: Float { heard.loudness(at: CACurrentMediaTime()) }
 
-  @available(*, unavailable)
-  required init?(coder: NSCoder) { fatalError("not made from a storyboard") }
-
-  private func followLook() { scope.isDark = traitCollection.userInterfaceStyle != .light }
-
-  /// Nil fades them away, for a message in their place.
-  func show(_ dots: DictationStateMachine.Dots?, animated: Bool) {
-    scope.isHidden = false
-    scope.reduceMotion = UIAccessibility.isReduceMotionEnabled
-    scope.hostFades = !animated  // then they are there at once
-    let phase: DotScopePhase
-    switch dots {
-    case .resting: phase = .idle
-    case .starting: phase = .starting
-    case .listening: phase = .recording
-    case .processing: phase = .processing
-    case nil: phase = .hidden
-    }
-    guard phase != scope.phase else { return }
-    endLog()
-    if phase == .starting { heard = HeardLoudness() }
-    scope.phase = phase
-  }
-
-  /// How much of each end the buttons cover. The dots glide there by themselves.
-  func keepClear(leading: CGFloat, trailing: CGFloat) {
-    func inset(_ width: CGFloat) -> Float { width > 0 ? Float(width + Self.gap) : 0 }
-    scope.updateTuning(.bar(leadingInset: inset(leading), trailingInset: inset(trailing)))
+  /// For `DotScopeView`: nil in a build for people.
+  var onFrame: ((_ due: CFTimeInterval, _ work: CFTimeInterval) -> Void)? {
+    Self.log == nil ? nil : { [weak self] in self?.frames.add(due: $0, work: $1) }
   }
 
   /// The new levels, oldest first.
@@ -75,21 +29,14 @@ final class DictationDots: UIView {
     log.notice("heard \(new, privacy: .public) dB, \(late, format: .fixed(precision: 1)) ms after it was sent")
   }
 
-  /// When the keyboard goes away: iOS keeps it running behind the scenes. `show` starts them again.
-  func stop() {
-    endLog()
-    scope.isHidden = true
-  }
-
-  // MARK: - The log of a test build
-
-  private func count(due: CFTimeInterval, work: CFTimeInterval) { frames.add(due: due, work: work) }
-
-  private func endLog() {
-    guard let log = Self.log, frames.count > 0 else { return }
+  func phaseEnds(_ phase: KeyboardViewModel.StagePhase, next: KeyboardViewModel.StagePhase) {
+    if next == .starting { heard = HeardLoudness() }
+    guard let log = Self.log else { return }
+    let shader = phase == .idle || phase == .failed ? "" : DotScopeMetalPipeline.shared == nil ? "shader FAILED, " : "shader ready, "
     log.notice("""
-      \(String(describing: self.scope.phase), privacy: .public): \(self.frames.summary, privacy: .public), \
-      memory \(Memory.footprint, format: .fixed(precision: 1)) MB
+      \(String(describing: phase), privacy: .public) ends: \(shader, privacy: .public)\(self.frames.summary, privacy: .public), \
+      memory \(Memory.footprint, format: .fixed(precision: 1)) MB, \
+      free \(Double(os_proc_available_memory()) / 1_048_576, format: .fixed(precision: 1)) MB
       """)
     frames = FrameTimes()
   }
@@ -97,7 +44,7 @@ final class DictationDots: UIView {
 
 /// How evenly the frames came.
 private struct FrameTimes {
-  private(set) var count = 0
+  private var count = 0
   private var gaps: [Double] = []
   private var works: [Double] = []
   private var last: CFTimeInterval?

@@ -47,6 +47,7 @@ struct DictationStateMachine {
 
   /// The dictation whose sound has begun to come in.
   private var heard: UUID?
+  private var heardSince: Date?
   private var processingSince: Date?
   private var isSlow = false
   private var undoUntil = Date.distantPast
@@ -75,10 +76,17 @@ struct DictationStateMachine {
   }
 
   /// Loudness came in. True the first time in a dictation: the microphone is on now.
-  mutating func hear() -> Bool {
+  mutating func hear(now: Date = Date()) -> Bool {
     guard case .recording(let id) = phase, heard != id else { return false }
     heard = id
+    heardSince = now
     return true
+  }
+
+  /// How long the microphone has been heard in this dictation; nil while it is not.
+  func listened(until now: Date) -> TimeInterval? {
+    guard state == .listening, let heardSince else { return nil }
+    return max(0, now.timeIntervalSince(heardSince))
   }
 
   mutating func fail(_ error: DictationError, now: Date) {
@@ -140,7 +148,7 @@ struct DictationStateMachine {
     }
   }
 
-  /// The words in place of the dots, or below them when `dots` says that they show too.
+  /// The words in the top row. Those of `canUndo` are only for VoiceOver: on screen the Undo button says enough.
   var message: String? {
     switch state {
     case .ready, .starting, .listening, .processing(isSlow: false): return nil
@@ -163,15 +171,13 @@ struct DictationStateMachine {
 
   enum Dots { case resting, starting, listening, processing }
 
-  /// What the dots show; nil while a message takes their place. They stay dim until sound comes in, so that the
-  /// microphone never looks on too early.
-  var dots: Dots? {
+  /// What the dots show. They stay dim until sound comes in, so that the microphone never looks on too early.
+  var dots: Dots {
     switch state {
-    case .ready: return .resting
     case .starting: return .starting
     case .listening: return .listening
     case .processing: return .processing
-    case .canUndo, .hint, .needsFullAccess, .microphoneDenied, .microphoneBusy: return nil
+    case .ready, .canUndo, .hint, .needsFullAccess, .microphoneDenied, .microphoneBusy: return .resting
     }
   }
 
@@ -192,7 +198,7 @@ struct DictationStateMachine {
     }
   }
 
-  /// The small button beside it.
+  /// The other button: Discard at the strip's left end, or Undo in the top row.
   var sideButton: Button? {
     if case .recording = phase { return .discard }
     return state == .canUndo ? .undo : nil
