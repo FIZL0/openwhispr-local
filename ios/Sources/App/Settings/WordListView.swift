@@ -6,12 +6,13 @@ struct WordListView: View {
   @ObservedObject private var form = SettingsForm.shared
   @ViewState private var word = ""
   @FocusState private var typing: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     SettingsPageScaffold(title: "Word list") {
       SettingsCard {
         LazyVStack(alignment: .leading, spacing: 10) {
-          HStack(spacing: 10) {
+          entry {
             TextField("Name or term", text: $word)
               .font(.body)
               .foregroundStyle(AppColors.text)
@@ -34,6 +35,11 @@ struct WordListView: View {
       }
       SettingsNote("Names and terms, spelled the way you want them. Dictation then writes them like that. Cleanup on this iPhone takes in the first 100.")
     }
+  }
+
+  /// The field and Add: side by side, or one under the other with the largest texts.
+  private var entry: AnyLayout {
+    dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
   }
 
   private func row(_ word: String) -> some View {
