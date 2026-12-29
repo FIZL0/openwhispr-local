@@ -550,6 +550,9 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 - `patches/hex-one-language.patch`: the keys map only the word lists of the language in use. The patch adds `keepOnly`
   and `forget` to three of Hex's files, so that a switch gives the others back. It is why autocorrect runs in one
   language at a time.
+- `patches/hex-turned-emoji.patch`: when the iPhone is turned with the emoji panel open, the grid is drawn again in the
+  new emoji size, and the same emoji stays at its left edge. Without it iOS scrolled the first column out of view and
+  emoji of two sizes were mixed.
 - Compiling: `build.sh` compiles Hex's listed files with `Sources/FullKeyboard/*.swift` into one module, with Swift 6,
   `-application-extension`, and links it as a dynamic library with the install name
   `@rpath/FullKeyboard.framework/FullKeyboard`. `Bundle/FullKeyboard-Info.plist` is its `Info.plist`. Where Hex's files

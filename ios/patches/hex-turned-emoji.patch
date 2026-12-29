@@ -1,0 +1,35 @@
+--- a/ios/HEXShared/FullKeyboard/Emoji/EmojiPanelView.swift
++++ b/ios/HEXShared/FullKeyboard/Emoji/EmojiPanelView.swift
+@@ -322,6 +322,7 @@
+ 
+         let gridTop = row.maxY
+         let gridFrame = CGRect(x: horizontalInset, y: gridTop, width: bounds.width - 2 * horizontalInset, height: barY - 4 - gridTop)
++        let first = layoutKey != nil && grid.frame.size != gridFrame.size ? firstInView() : nil
+         grid.frame = gridFrame
+         let band = UIEdgeInsets(top: barY - gridFrame.maxY, left: 0, bottom: max(0, bounds.height - barY - barKeyHeight), right: 0)
+         lettersKey.hitOutsets = UIEdgeInsets(top: band.top, left: lettersKey.frame.minX, bottom: band.bottom, right: categoryBar.frame.minX - lettersKey.frame.maxX)
+@@ -329,6 +330,24 @@
+         callout.frame = bounds
+         tonePicker.frame = bounds
+         applyGridLayout(height: gridFrame.height)
++        if let first { redrawGrid(from: first) }
++    }
++
++    /// The emoji at the grid's left edge, less than half out of view.
++    private func firstInView() -> IndexPath? {
++        grid.indexPathsForVisibleItems.sorted().first {
++            (grid.layoutAttributesForItem(at: $0)?.frame.midX ?? 0) > grid.contentOffset.x
++        }
++    }
++
++    /// The iPhone was turned: the emoji in the new size, with the same one at the left edge.
++    private func redrawGrid(from first: IndexPath) {
++        sectionStarts = []
++        grid.reloadData()
++        grid.layoutIfNeeded()
++        guard let start = grid.layoutAttributesForItem(at: first)?.frame.minX else { return }
++        let maxX = max(0, grid.contentSize.width - grid.bounds.width)
++        grid.setContentOffset(CGPoint(x: min(maxX, max(0, start - 2)), y: 0), animated: false)
+     }
+ 
+     /// The bar's keys take the whole band under the grid: the gap above them and the margin

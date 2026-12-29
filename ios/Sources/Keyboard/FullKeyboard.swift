@@ -60,7 +60,10 @@ final class FullKeyboard {
   }
 
   func followHeight() {
-    if height.constant != part.preferredHeight { height.constant = part.preferredHeight }
+    let preferred = part.preferredHeight
+    if height.constant != preferred { height.constant = preferred }
+    // More languages lies over the keys.
+    if keys.isHidden, stripHeight.constant != preferred { stripHeight.constant = preferred }
   }
 
   // MARK: - The dictation strip

@@ -211,7 +211,6 @@ final class FullKeyboardView: UIView {
   private func followScreen() {
     guard let screen = window?.windowScene?.screen ?? window?.screen else { return }
     let size = screen.bounds.size
-    let before = preferredHeight
     let posture = KeyboardPosture.current(screenSize: size, isFoldable: Self.isFoldable)
     let pad = traitCollection.userInterfaceIdiom == .pad
       ? KeyboardPadPlacement.current(screenSize: size, keyboardWidth: bounds.width) : nil
@@ -223,7 +222,9 @@ final class FullKeyboardView: UIView {
       KeyboardPadPlacement.orientation(screenSize: size, placement: $0, keyboardWidth: bounds.width)
     }
     engine.showsGlobe = controller?.needsInputModeSwitchKey == true && pad != .floating
-    if preferredHeight != before { host?.fullKeyboardHeightChanged() }
+    // At every layout: when the iPhone is turned, `preferredHeight` has changed before this runs. The same height again
+    // does nothing (FullKeyboard.followHeight).
+    host?.fullKeyboardHeightChanged()
   }
 
   override func layoutSubviews() {

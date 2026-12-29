@@ -167,7 +167,8 @@ Third-party code that the build downloads and bundles (not in this repo):
   Langton. The full keyboard's keys, autocorrect and suggestions are Hex's files, listed in ios/hex-files.txt. build.sh
   downloads them at that commit and checks their sha256, patches them with ios/patches/hex-*.patch (the word
   lists are found in the framework, only those of the language in use are kept, words kept over autocorrect are not
-  stored, and messages do not name Hex), and compiles them into FullKeyboard.framework, which the app bundles.
+  stored, messages do not name Hex, and the emoji panel follows when the iPhone is turned), and compiles them into
+  FullKeyboard.framework, which the app bundles.
   Hex's typing logs, clipboard history, downloaded typing model and logo are not in it. Its word lists for English,
   German, Spanish, French, Italian, Norwegian Bokmål, Polish and Portuguese are bundled too: en, de, es, fr, it, nb, pl
   and pt.hextm, en.hxkg, en.names, en.spellings, the .capitals of de, fr, it, pl and pt, the .valid of en, fr, it, nb and
