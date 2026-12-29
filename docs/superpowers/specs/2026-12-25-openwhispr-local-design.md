@@ -22,7 +22,7 @@ source.
   - top row: app glyph (opens the app), **language** and **mode** (Raw / Polished) as words, with **Undo** after a
     changed insertion;
   - a strip: the dots and a grey **Dictate** capsule (microphone); while recording, **Done** and a round X
-    (**Discard**);
+    (**Discard**); while processing, the same round X as **Cancel**;
   - a key row (`,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`), and the system globe key when iOS asks for it
     (`needsInputModeSwitchKey`).
 - Speech to text on the phone with **Ribbon 1** (the desktop's model), through **FluidAudio** (Core ML / Neural
@@ -127,6 +127,8 @@ Polished: remote cleanup server if set and reachable; else the local Text Edit m
 system-prompt prefix prefilled for the session (upstream `prewarmLocalCleanup.ts`). If cleanup fails, return the raw
 transcript and tell the keyboard, which shows a short hint — never lose the dictation. With no text at all (a step ran
 out of time, or transcription failed), the recording is kept in Recent to try again, and never inserted by itself.
+Cancel during processing never inserts the text and never loses what was said: the words already heard go to Recent,
+or the recording is kept there when there are none yet.
 
 **Insertion.** `textDocumentProxy.insertText`, with a leading space when the text before the cursor needs one.
 
