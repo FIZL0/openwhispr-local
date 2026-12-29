@@ -676,15 +676,17 @@ struct SessionControllerTests {
     }
 
     await Harness.test("a stretch that hung during the recording is let go before the whole recording is run") {
-      let limits = SpeechLimits(voice: 1, transcription: 5, load: 0, stuck: 0.05)
+      let limits = SpeechLimits(voice: 1, transcription: 5, load: 0, stuck: 0.4)
       let speech = Speech(), hang = Hang()
       speech.isReady = true
       speech.before = { await hang.wait() }
       let pipeline = DictationPipeline(transcriber: speech, cleaner: Cleaner(), limits: limits)
       let audio = DictationAudio(samples: [Float](repeating: 0.5, count: 16_000))
       // The first is let go of too, a little later: it was cancelled before anyone could tell.
-      for (seconds, givenUp) in [(0.0, 0), (0.4, 2)] {
+      for (seconds, givenUp) in [(0.0, 0), (0.5, 2)] {
+        let before = hang.count
         let stretch = Task { try await pipeline.run(audio, options: DictationOptions(mode: .raw)) }
+        for _ in 0..<400 where hang.count == before { try await Task.sleep(nanoseconds: 5_000_000) }
         try await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
         stretch.cancel()
         do { _ = try await stretch.value; expect(false, "cancelled") } catch { expect(error is CancellationError) }
@@ -838,7 +840,7 @@ struct SessionControllerTests {
     }
 
     await Harness.test("a cancel while the transcriber never returns: the recording is kept, and the next one is delivered") {
-      let rig = Rig(), hang = Hang()
+      let rig = Rig(limits: SpeechLimits(stuck: 0.2)), hang = Hang()
       rig.speech.isReady = true
       rig.speech.before = { await hang.wait() }
       await rig.session.open()
