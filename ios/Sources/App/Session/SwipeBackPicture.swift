@@ -155,12 +155,12 @@ struct SwipeBackPicture: View {
   }
 
   /// The stroke, on a screen of 393 x 852 points. `drawn` in journal/2026-12-29-F43-go-back-picture/strokes.py is this
-  /// one, and tries it on the test iPhone. One flat along the bottom edge does nothing there; one twice as high goes to
-  /// the Home Screen.
+  /// one, and tries it on the test iPhone. There it must begin within 6 points of the edge, and a higher one can go to the
+  /// Home Screen.
   private struct Stroke: Shape {
     let isArrow: Bool
 
-    static let from = CGPoint(x: 196, y: 843), bend = CGPoint(x: 206, y: 788), to = CGPoint(x: 346, y: 786)
+    static let from = CGPoint(x: 196, y: 846), bend = CGPoint(x: 208, y: 806), to = CGPoint(x: 346, y: 804)
 
     static func point(_ part: CGFloat) -> CGPoint {
       let rest = 1 - part
