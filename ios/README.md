@@ -517,7 +517,7 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
   not have. Holding the space bar still moves the cursor. The last language is kept in the keyboard's settings
   (`owl.keyboard.keysLanguage`). `FullKeyboardView+Languages.swift` reports the language to the app being typed in
   (`primaryLanguage`), so that app's spell check follows. German uses Hex's German typing model always; in Hex it
-  waits for an experiment. The seven languages beside English add about 33 MB to the installed app and 15 MB to the IPA.
+  waits for an experiment. The seven languages beside English add about 34 MB to the installed app and 15 MB to the IPA.
   Autocorrect in two languages at once is left out. `tests/KeysLanguagesTests.swift` runs
   `KeysLanguages` on Linux.
 - Swipe typing: Hex's `SwipeTyping`, in English and Spanish (Hex's default), not in the others.
