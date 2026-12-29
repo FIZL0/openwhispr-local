@@ -15,8 +15,8 @@ source.
 
 ## Goals
 
-- A dictation keyboard with Hex's own layout and look, credited to Hex (MIT): compact, no letter keys, on the system's
-  background, light and dark after the text field and the system, the same on every iOS version. Greys and the text's
+- A dictation keyboard with Hex's own layout and look, credited to Hex (MIT): compact, the dictate bar only by default
+  (the full keyboard with letter keys is a choice, see "The full keyboard" below), on the system's background, light and dark after the text field and the system, the same on every iOS version. Greys and the text's
   colour; the red and orange status dots, a red Remove (a language), the blue return key, and the warm dots and glyph
   are the only colours. No green anywhere:
   - top row: app glyph (opens the app), **language** and **mode** (Raw / Polished) as words, with **Undo** after a
@@ -25,6 +25,8 @@ source.
     (**Discard**); while processing, the same round X as **Cancel**;
   - a key row (`,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`), and the system globe key when iOS asks for it
     (`needsInputModeSwitchKey`).
+
+  This is the default. With the setting "Full keyboard" on, the keyboard shows the full keyboard instead (see below).
 - Speech to text on the phone with **Ribbon 1** (the desktop's model), through **FluidAudio** (Core ML / Neural
   Engine) and the Core ML build OpenWhispr publishes:
   `https://huggingface.co/OpenWhispr/ribbon-1/resolve/ba14e13d579ab6c5966abcd178a82bf4487cad90/coreml/openwhispr-ribbon-1-coreml.zip`.
@@ -70,8 +72,10 @@ source.
 
 ## Non-goals
 
-- Letter keys, autocorrect, swipe typing, emoji (all in the upstream keyboard; drop them), and a trackpad beyond the
-  space bar, which slides the cursor as in Hex.
+- Letter keys, autocorrect, swipe typing and emoji are not in the default keyboard, the dictate bar only. The full
+  keyboard, a choice, has Hex's letters, autocorrect and suggestions (see "The full keyboard"); its emoji, swipe typing
+  and languages other than English are follow-up tasks. A trackpad beyond the space bar, which slides the cursor as in
+  Hex.
 - Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles,
   tones, translation, snippets.
 - Android. iPad layout polish.
@@ -131,6 +135,25 @@ Cancel during processing never inserts the text and never loses what was said: t
 or the recording is kept there when there are none yet.
 
 **Insertion.** `textDocumentProxy.insertText`, with a leading space when the text before the cursor needs one.
+
+## The full keyboard
+
+A setting, "Full keyboard", in the app's Settings. It is off by default, for new and existing installs, so the
+dictation keyboard is the dictate bar of Goals until the person turns it on. The person chose to offer it; the default
+stays the dictate bar only.
+
+On, the dictation keyboard shows Hex's letter keys, autocorrect and suggestions, with a Dictate key at the right end of
+the suggestions. That key drives our dictation: a tap, or a hold that is lifted, and a slide off it opens the language
+and the mode. During a dictation one row, the dictation strip, takes the place of the suggestions, with the dictation's
+dots, messages, language and mode.
+
+The keys are Hex for iPhone's (MIT, credited to Hex). They are not copied into the app: `ios/build.sh` downloads Hex at
+a pinned commit, checks its sha256, and compiles the files that `ios/hex-files.txt` lists, with one patch, into
+`FullKeyboard.framework` inside the app. The dictation keyboard opens that framework by name, with `dlopen`, only when
+the setting is on. With it off, none of its code or word lists load. It is English only for now.
+
+Left out of Hex: its typing logs, clipboard history, learning how a person types, the downloaded typing model, and its
+name and logo. Not there yet, as follow-up tasks: emoji, swipe typing, and the other languages.
 
 ## Calls made after review (Claude's, not the user's — the user can overturn them)
 

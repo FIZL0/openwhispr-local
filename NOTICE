@@ -101,6 +101,12 @@ Copied and patched code (in this repo, under ios/):
   0b15838). MIT License, Copyright (c) 2026 Christopher Langton. The terms are those of the notice above.
   KeyboardTranscriber.swift beside it follows ios/HEXKeyboard/KeyboardParakeet.swift, rewritten.
   ios/tests/RibbonKillGuardTests.swift takes cases from ios/HEXMobileTests/KeyboardParakeetKillGuardTests.swift.
+- ios/Sources/FullKeyboard/PanelKeyButton.swift and StripMotion.swift: copied from Hex (https://github.com/anomalyco/hex),
+  ios/HEXShared/FullKeyboard/HexKeyViews.swift (commit d4d2827), the second with changes. FullKeyboardView.swift beside
+  them follows Hex's ios/HEXShared/FullKeyboard/View/FullKeyboardView.swift and FullKeyboardView+Settings.swift (commit
+  d4d2827), put together for this keyboard. HexNames.swift and NotIncluded.swift stand in for the Hex types that Hex's
+  files name and this build leaves out (the file headers say which). MIT License, Copyright (c) 2026 Christopher
+  Langton. The terms are those of the notice above.
 - ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
   (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m
   (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.
@@ -152,6 +158,34 @@ Third-party code that the build downloads and bundles (not in this repo):
   tests say the speaker cleared it for public release). The build for people does not carry it.
 - llama.cpp (https://github.com/ggml-org/llama.cpp), release b13714, MIT License, Copyright (c) 2023-2026 The ggml
   authors. Its source is compiled by ios/llama.sh and bundled as llama.framework and the ggml_cpu_* frameworks.
+- Hex for iPhone (https://github.com/anomalyco/hex), commit d4d2827, MIT License, Copyright (c) 2026 Christopher
+  Langton. The full keyboard's keys, autocorrect and suggestions are Hex's files, listed in ios/hex-files.txt. build.sh
+  downloads them at that commit and checks their sha256, patches them with ios/patches/hex-word-lists.patch (only so that
+  the word lists are found in the framework), and compiles them into FullKeyboard.framework, which the app bundles.
+  Hex's typing logs, clipboard history, downloaded typing model, name and logo are not in it. The word lists the
+  English keyboard uses are bundled too: en.hextm, en.names, en.valid, en.spellings and never-suggest.tsv. Their
+  credits, from Hex's own acknowledgements:
+  - Google Books Ngram data: English word and word-pair frequencies (en.hextm) and English capitalization shares
+    (en.names) come from Google Books Ngram Viewer, version 3 (2020-02-17), by Google and the Google Books Ngram
+    contributors (https://storage.googleapis.com/books/ngrams/books/datasetsv3.html), licensed under Creative Commons
+    Attribution 3.0 Unported (https://creativecommons.org/licenses/by/3.0/). Hex lowercases and sums counts for
+    1980–2019, filters spellings, selects informative pairs and quantizes probabilities.
+  - SCOWL: English validity (en.valid) and spelling (en.spellings) lists are checked against SCOWL (Spell Checker
+    Oriented Word Lists) and VarCon by Kevin Atkinson, sizes up to 70 (<http://wordlist.aspell.net/>). Copyright
+    2000-2018 by Kevin Atkinson. His permission notice is the one given for CommonWords.swift above. SCOWL's
+    inflections come from WordNet 1.6, whose full notice is at the end of this file.
+  - Leipzig Corpora Collection: English words newer than the books and their spellings ("ChatGPT", "TikTok") come from
+    the Leipzig Corpora Collection's English news downloads for 2023, 2024 and 2025, Leipzig University and the Saxon
+    Academy of Sciences and Humanities in Leipzig (D. Goldhahn, T. Eckart and U. Quasthoff, LREC 2012;
+    https://wortschatz-leipzig.de/en/download), licensed under Creative Commons Attribution 4.0
+    (https://creativecommons.org/licenses/by/4.0/). Hex keeps only word counts, how many sites use each word and its
+    spellings.
+  - LDNOOBW: never-suggest.tsv is built from the List of Dirty, Naughty, Obscene, and Otherwise Bad Words
+    (https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/tree/5faf2ba42d7b1c0977169ec3611df25a3c08eb13),
+    © 2012–2020 Shutterstock, Inc., and contributors, licensed under Creative Commons Attribution 4.0 International
+    (https://creativecommons.org/licenses/by/4.0/). Hex lowercased and classified the entries, omitted ordinary, medical
+    and search-only terms, and added common slurs, inflections and spelling variants. The file also has the rows of
+    the other languages Hex keeps; the English ones are the ones this keyboard uses.
 
 Models the app downloads when the person taps Download (not in this repo or the app):
 
@@ -160,3 +194,13 @@ Models the app downloads when the person taps Download (not in this repo or the 
   (https://creativecommons.org/licenses/by/4.0/). They are modified conversions, made by Fluid Inference, of pyannote's
   speaker-diarization-community-1 (https://huggingface.co/pyannote/speaker-diarization-community-1), with WeSpeaker's
   embedding model and PLDA parameters from Brno University of Technology (BUT Speech@FIT).
+
+WordNet 1.6, the notice that the full keyboard's SCOWL word lists ask for (the inflections in en.valid and en.spellings):
+
+  WordNet 1.6, Copyright 1997 by Princeton University. All rights reserved.
+  THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES,
+  EXPRESS OR IMPLIED. BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR
+  WARRANTIES OF MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE LICENSED SOFTWARE,
+  DATABASE OR DOCUMENTATION WILL NOT INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+  The name of Princeton University or Princeton may not be used in advertising or publicity pertaining to
+  distribution of the software and/or database.

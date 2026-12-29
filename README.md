@@ -10,6 +10,7 @@ you configure.
 **Not affiliated with OpenWhispr or Gizmo Labs.** Work in progress; see `docs/superpowers/specs/` for the design.
 
 The dictation keyboard's layout and dots come from [Hex](https://github.com/anomalyco/hex) by Christopher Langton
-(MIT License). This project is not affiliated with Hex either.
+(MIT License). Its default is the dictate bar only. A setting, "Full keyboard", off by default, adds Hex's letter keys,
+autocorrect and suggestions. This project is not affiliated with Hex either.
 
 License: MIT (see `LICENSE`, and `NOTICE` for upstream's).

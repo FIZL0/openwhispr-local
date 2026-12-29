@@ -221,3 +221,16 @@ _Said_: cancel
 _On screen_: Cancel
 _In code_: DictationRemote.cancel, StopDictation.isCancelled
 _Avoid_: discard, abort
+
+**Full keyboard**:
+The dictation keyboard with letter keys, autocorrect and suggestions; a setting that is off by default
+_Said_: full letter keyboard
+_On screen_: Full keyboard
+_In code_: FullKeyboard, usesFullKeyboard
+_Avoid_: Hex keyboard, letter mode
+
+**Dictation strip**:
+The one row over the full keyboard's suggestions that shows a dictation, its messages, and the language and mode
+_Said_: the row while dictating
+_In code_: dictationStrip, isStrip
+_Avoid_: overlay, banner
