@@ -18,7 +18,6 @@ no_app() { ios15 kill "$app" >/dev/null 2>&1 || true; sleep 1; app_closed; }
 # A note of its own each time: Notes opens the one it had.
 clean_note() { wda launch com.apple.mobilenotes; sleep 2; wda tap "label == 'Done'" 2 2>/dev/null || true; wda tap "label == 'New note'" 5 2>/dev/null || wda tap "label == 'New Note'" 3; sleep 2; focus; use_keyboard "${1:-Polished}"; }
 take() { wda key Dictate; wda seen Discard 5; sleep "$1"; wda key Done; }
-prompt_page() { ui swipe 590 2000 590 700 0.3; sleep 1; wda tap "label BEGINSWITH 'Cleanup prompt'"; sleep 1; }
 part() { [ -z "${ONLY:-}" ] || case " $ONLY " in *" $1 "*) ;; *) false ;; esac; }
 
 pymobiledevice3 syslog live --udid "$udid" -pn OpenWhisprLocalKeyboard --label --out "$out/syslog.log" >/dev/null 2>"$out/syslog-err.log" &
@@ -80,16 +79,13 @@ if part language; then
 fi
 
 if part failure; then
-  say "a prompt too long for the model: the raw text, and the setup does not end"
-  open_app; wda tap "name == 'openSettings'"; sleep 1; prompt_page
-  wda tap "name == 'promptEditor'"; sleep 1
-  wda set "name == 'promptEditor'" "$(python3 -Ic 'print("漢字" * 2250, end="")')"; sleep 2
-  wda stop "$app"; sleep 8
-  clean_note; take 7; sleep 3; shot 60-failed; in_place; say "text: $(note_text)"; speech
-  open_app; wda tap "name == 'openSettings'"; sleep 1; wda tap "name == 'openSetup'"; wda wait "name == 'setupTryField'" 10; sleep 1
-  use_keyboard; take 7; wda wait "name == 'setupUnpolished'" 20; shot 61-setup-unpolished
-  open_app; wda tap "name == 'openSettings'"; sleep 1; prompt_page
-  wda tap "label == 'Reset to default'"; sleep 1; ui tap 537 1606; sleep 1  # by place, as in F37b
+  say "a cleanup that fails: the raw text, and the setup does not end"
+  open_app -testKeyboardCleanup fails; sleep 1; wda stop "$app"; sleep 8
+  clean_note; take 7; sleep 1.5; shot 60-failed; in_place; say "text: $(note_text)"; speech
+  open_setup() { wda tap "name == 'openSettings'"; sleep 1; ui swipe 590 2000 590 500 0.3; ui swipe 590 2000 590 500 0.3; sleep 1; wda tap "name == 'openSetup'"; wda wait "name == 'setupTryField'" 10; sleep 1; }
+  open_app; open_setup; use_keyboard; take 7; wda wait "name == 'setupUnpolished'" 20; shot 61-setup-unpolished
+  say "and the next one, which works, ends it"
+  open_app -testKeyboardCleanup works; open_setup; use_keyboard; take 7; titled "You\\'re all set" 30; shot 62-setup-landed
 fi
 kill $syslog 2>/dev/null || true
 wait $syslog 2>/dev/null || true

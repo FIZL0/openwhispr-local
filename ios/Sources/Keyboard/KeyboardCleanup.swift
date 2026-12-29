@@ -123,6 +123,7 @@ final class AppleCleanupModel: KeyboardCleanupModel {
     warmed = nil
     let start = Date()
     do {
+      if TestInput.keyboardCleanupFails { throw CancellationError() }
       let reply = try await session.respond(
         to: part.user,
         options: GenerationOptions(temperature: CleanupPrompt.temperature, maximumResponseTokens: part.maxTokens)
