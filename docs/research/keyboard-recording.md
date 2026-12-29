@@ -70,6 +70,57 @@ point), so it does not overturn "Use Ribbon 1". Data: `journal/2026-12-28-R4-key
 (all transcripts), `fleurs-refs.tsv` (references) and `spike/score.py` (scoring), in the same folder. What was not
 tested is in `journal/2026-12-28-R4a1-speech-compare/README.md`.
 
+## Apple's speech while Ribbon 1 loads (B13a, 2026-12-29)
+
+The first load of Ribbon 1 after each build takes about 11 to 12 s, and a take that ended before it waited for it: the
+keyboard hung at "Getting ready for the first time…". Now such a take goes to Apple's SpeechTranscriber, when its files for
+the language are on the iPhone, and Ribbon 1 goes on loading for the next take. The keyboard never downloads. Logs, script
+and pictures: `journal/2026-12-29-B13a-apple-speech-while-loading/` (`README.md`).
+
+**Timings** on the Test iPhone (iPhone 15 Pro, iOS 27), app closed, fresh install, Notes, Raw, Auto-detect, English iPhone,
+one 3.9 s take (`before.txt`, `after.txt`):
+
+| | Before (main) | After |
+|---|---|---|
+| Done | 11:32:14.99 | 12:18:02.44 |
+| Text in the field | 6.4 s after Done, 6.28 s of it waiting for the load; empty at 1.9 s, "Getting ready for the first time…" on screen | about 2 s after Done |
+| Who transcribed | Ribbon 1, after its load | Apple: 3.9 s of speech in 0.34 s, sure 0.97 |
+| Ribbon 1 load | 11.16 s, done 6.1 s after Done | 11.49 s, done 6.5 s after Done |
+| Next take, Ribbon 1 | 11.8 s of speech in 0.15 s | 11.8 s of speech in 0.39 s |
+
+Keyboard memory during Apple's take: 101 MB, 76 MB free.
+
+**Said, Raw and Polished.** `said.txt` spoken by piper-tts, with 1.3 s of quiet after each line. One 29 s take, Apple only
+with Ribbon 1 held back (0.43 s, sure 0.84), and Ribbon 1's transcript of the same speech for comparison
+(`polished-ribbon.txt`):
+
+| | Text |
+|---|---|
+| Said | The train leaves at seven forty five from platform twelve. I talked to Maria about the garden project, and it costs three thousand dollars. Um, so I think we should, uh, meet on Tuesday, no wait, on Wednesday at three. And, um, please bring the, the final report with you. |
+| Raw (Apple) | The train leaves at 745 from platform 12. I talk to Maria about them. Garden project, and it costs $3000. Um, so I think we should. Ah, meet on Tuesday, no wait, on Wednesday at 3. And, um, please bring the the final report with you. |
+| Polished (Apple) | The train leaves at 7:45 from platform 12. I talk to Maria about the garden project, and it costs $3,000. I think we should meet on Tuesday, no, on Wednesday at 3. Please bring the final report with you. |
+| Polished (Ribbon 1) | The train leaves at 7:45 from platform twelve. I talked to Maria about the Garden project, and it costs three thousand dollars. I think we should meet on Tuesday, on Wednesday at 3. Please bring the final report with you. |
+
+Cleanup copes with Apple's text. It fixes "745", joins the sentence a stray full stop had cut, and drops the fillers and the
+doubled "the". The self-correction is only half resolved: both Polished texts keep "Tuesday" beside "Wednesday", and Apple's
+keeps "no". One wrong word stays ("talk" for "talked"). Raw keeps the stray full stops and the digits.
+
+**Wrong language.** German speech, Auto-detect, English iPhone. Apple heard English ("Getzug, fer tung sieben ür fümenfürt
+sich…"), sure 0.45 on the 3.8 s take in `after-german.txt`, and 0.39 on a longer one (its log is not kept), against 0.97 and
+0.84 for English. Without a limit Apple's text would have been used. With the 0.6 limit the German take waited 6.22 s for
+Ribbon 1 and came out right: "Der Zug fährt um sieben Uhr fünfundvierzig von Gleis zwölf ab."
+
+**Installed or not.** `AssetInventory.status` says `supported`, not `installed`, for English on this iPhone, although the
+files are there and work: another app or iOS downloaded them. So the keyboard asks `SpeechTranscriber.installedLocales`
+instead (`KeyboardAppleSpeech.locale(for:)`). R4's log-5 shows the same. Task B13c, a row in Settings to download the files,
+must not rely on `status` either.
+
+**Do Apple's transcripts upset our cleanup?** Not in this one sample: Polished from Apple's text came out about as well as
+from Ribbon 1's, and the self-correction was half resolved from both. They take the same Text pass, Word list and cleanup.
+
+Not verified here: speech through the microphone (the takes were played from files), an iPhone without the files, noisy or
+accented speech, other languages, other iPhones and iOS 26, the iPhone 18 Pro. See the journal's `README.md`.
+
 ## Polished with the app closed
 
 **Text Edit does not fit.** Text Edit 0.8B Q8 with the smallest settings tried (context 1024, batch 64), on the CPU

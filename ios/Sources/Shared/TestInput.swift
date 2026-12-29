@@ -52,6 +52,9 @@ enum TestInput {
     if isTestBuild, let i = args.firstIndex(of: "-testKeyboardCleanup"), i + 1 < args.count {
       AppGroup.defaults?.set(args[i + 1], forKey: keyboardCleanupKey)
     }
+    if isTestBuild, let i = args.firstIndex(of: "-testKeyboardSpeech"), i + 1 < args.count {
+      AppGroup.defaults?.set(args[i + 1], forKey: keyboardSpeechKey)
+    }
     guard isTestBuild, let i = args.firstIndex(of: "-testKeyboardInput"), i + 1 < args.count else { return }
     AppGroup.defaults?.set(args[i + 1], forKey: keyboardInputKey)
   }
@@ -64,6 +67,12 @@ enum TestInput {
   }
   static var keyboardCleanupIsMissing: Bool {
     isTestBuild && AppGroup.defaults?.string(forKey: keyboardCleanupKey) == "missing"
+  }
+  /// `-testKeyboardSpeech apple` (test builds only): Ribbon 1 takes 10 minutes longer to load in the dictation keyboard, so
+  /// that Apple's speech recognition gets the takes, until the next `-testReset` or another word.
+  private static let keyboardSpeechKey = AppGroup.keyPrefix + "test.keyboardSpeech"
+  static var keyboardRibbonIsSlow: Bool {
+    isTestBuild && AppGroup.defaults?.string(forKey: keyboardSpeechKey) == "apple"
   }
   /// For the keyboard, whose bundle is in the app's: App.app/PlugIns/X.appex.
   static var keyboardWav: URL? {

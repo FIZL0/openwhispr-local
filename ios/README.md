@@ -121,6 +121,10 @@ Layout:
   - `KeyboardTake.swift`: the wav of a running recording, written to the App Group as it comes.
   - `KeyboardTranscriber.swift`: Ribbon 1 in the keyboard's own process. It is loaded when the keyboard appears, and it
     transcribes the takes. Follows Hex's `KeyboardParakeet.swift`, rewritten.
+  - `KeyboardAppleSpeech.swift`: Apple's speech recognition for a take that ends before Ribbon 1 is loaded, with the
+    files for its language on the phone. It never downloads. Its call follows Hex's `ios/HEXKeyboard/KeyboardSpeech.swift`,
+    with changes (`NOTICE`). Without its Speech part it holds nothing of Apple's, so `tests/KeyboardAppleSpeechTests.swift`
+    runs it on Linux.
   - `KeyboardCleanup.swift`: Polished in the keyboard. It cleans a take up with Apple's Foundation Models, with the app's
     prompt and guards. Follows upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` (MIT, commit 2de8469), with
     changes (`NOTICE`). Without its model part it holds nothing of Apple's, so `tests/KeyboardCleanupTests.swift` runs
@@ -565,8 +569,9 @@ app as before. It stays loaded for the life of the keyboard's process, or until 
 early for 5 min.
 
 The first load takes about 12 s, once per build, iOS version and download, since the keyboard has a Core ML cache of its
-own. The top row says "Getting ready for the first time…" meanwhile. One can dictate then; the text comes when the load
-ends.
+own. A take that ends before the load is done is transcribed by Apple's speech recognition, if the files for its language
+are on the phone (`KeyboardAppleSpeech.swift`), and the load goes on for the next take. Only when Apple cannot stand in
+does the take wait: the top row says "Getting ready for the first time…" meanwhile, and the text comes when the load ends.
 
 The kill guard (`RibbonKillGuard.swift`) counts the loads and transcriptions that ended the keyboard's process. When two
 in a row of one kind did, Ribbon 1 is left alone in the keyboard for a day, or until a new build, and the app is opened.
