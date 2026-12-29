@@ -61,9 +61,9 @@ Copied and patched code (in this repo, under ios/):
   KeyboardRecordingStartupGate.swift and CaptureLeasePolicy.swift (commit 41454d8), with a heartbeat added.
   ios/tests/SessionPolicyTests.swift takes its cases from the tests beside them. MIT License, Copyright (c) 2026 Gizmo
   Labs Inc. (the notice above).
-- ios/Sources/App/Session/RibbonTranscriber.swift: loading and transcribing follow OpenWhispr,
+- ios/Sources/App/Session/RibbonTranscriber.swift: transcribing follows OpenWhispr,
   openwhispr-mobile/modules/parakeet-asr/ios/ParakeetASRModule.swift (commit 41454d8). MIT License, Copyright (c) 2026
-  Gizmo Labs Inc. (the notice above).
+  Gizmo Labs Inc. (the notice above). Loading is in RibbonLoader.swift beside it, from the same source and licence.
 - ios/Sources/App/Session/ModelResidency.swift: the policy follows OpenWhispr,
   openwhispr-mobile/plugins/keyboard-extension/ios/DirectLocalTranscription.swift (ParakeetResidency) and
   KeyboardParakeetTranscriber.swift (commit 41454d8). MIT License, Copyright (c) 2026 Gizmo Labs Inc. (the notice
@@ -72,7 +72,7 @@ Copied and patched code (in this repo, under ios/):
 - ios/Sources/App/Session/RibbonFiles.swift: follows Dictus (https://github.com/getdictus/dictus-ios),
   DictusApp/Models/ParakeetCacheRepair.swift, DictusCore/Sources/DictusCore/ParakeetModelRepository.swift,
   DeviceCapabilities.swift and DeviceCapabilities+Parakeet.swift (commit caae337). MIT License, Copyright (c) 2026
-  PIVI Solutions; the terms are those of the notice above. RibbonTranscriber.swift's one-chunk-at-a-time setting
+  PIVI Solutions; the terms are those of the notice above. RibbonLoader.swift's one-chunk-at-a-time setting
   follows its DictusApp/Audio/ParakeetEngine.swift.
 - ios/Sources/App/Session/LiveChunks.swift: the idea and the first numbers follow ThumbFree
   (https://github.com/kabrapratik28/ThumbFree), ios/App/Session/LiveFeed.swift and
@@ -96,6 +96,11 @@ Copied and patched code (in this repo, under ios/):
   ios/HEXKeyboard/KeyboardWebCapture.swift (commit 0b15838). MIT License, Copyright (c) 2026 Christopher Langton. The
   terms are those of the notice above. KeyboardDictation.swift beside it follows the idea of Hex's
   KeyboardLocalDictation.swift and KeyboardInterruptedRecording.swift, rewritten.
+- ios/Sources/Keyboard/RibbonKillGuard.swift: copied, with changes, from Hex (https://github.com/anomalyco/hex),
+  ios/HEXShared/KeyboardParakeetKillGuard.swift, ParakeetLoadGuard.swift and KeyboardParakeetSettings.swift (commit
+  0b15838). MIT License, Copyright (c) 2026 Christopher Langton. The terms are those of the notice above.
+  KeyboardTranscriber.swift beside it follows ios/HEXKeyboard/KeyboardParakeet.swift, rewritten.
+  ios/tests/RibbonKillGuardTests.swift takes cases from ios/HEXMobileTests/KeyboardParakeetKillGuardTests.swift.
 - ios/Sources/Keyboard/HostFinder.swift and HostArbiter.c: copied, with changes, from Dictus
   (https://github.com/getdictus/dictus-ios), DictusKeyboard/HostAppResolver.swift and HostArbiterActivation.m
   (commit caae337). MIT License, Copyright (c) 2026 PIVI Solutions.

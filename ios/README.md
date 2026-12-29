@@ -106,6 +106,10 @@ Layout:
   - `KeyboardDictation.swift`: the keyboard's own recording. It starts and ends a take and says what became of it. It
     holds no UIKit or WebKit, so `tests/KeyboardDictationTests.swift` runs it on Linux.
   - `KeyboardTake.swift`: the wav of a running recording, written to the App Group as it comes.
+  - `KeyboardTranscriber.swift`: Ribbon 1 in the keyboard's own process. It is loaded when the keyboard appears, and it
+    transcribes the takes. Follows Hex's `KeyboardParakeet.swift`, rewritten.
+  - `RibbonKillGuard.swift`: the record of loads and transcriptions that ended the keyboard, and the memory budget for
+    Ribbon 1 there. Copied with changes from Hex (MIT, commit 0b15838).
   - `KeyboardWebCapture.swift`: the hidden web view that records with `getUserMedia`. Copied with changes from Hex
     (MIT, commit 0b15838). It only records.
   - `HeardLoudness.swift`: the loudness at any moment, from the app's messages. It holds no UIKit, so
@@ -238,6 +242,7 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
   keeps sound only from `begin` to `finish`. A test build with the test input option plays a wav instead.
 - `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again
   by itself.
+- `RibbonLoader.swift`: loads Ribbon 1 from the files on the phone, for the app and the dictation keyboard.
 - `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load only
   from files on the phone. Ribbon 1 loads when a session opens, and the voice detector beside it, also when
   a transcription server is set, since the speech gate needs it. Ribbon 1 loads again after a memory warning has
@@ -429,16 +434,41 @@ it (`docs/device-testing.md`, section 1).
 
 On iOS 26 and later, with Full Access, the microphone allowed and at least 32 MB free, the keyboard records by itself
 with the app closed. A hidden web view with `getUserMedia` records (Hex's method). The sound goes to the App Group as
-it comes, among the kept recordings, so it is in Recent whatever happens. Hiding the keyboard, or a lost microphone
-(muted, track ended, audio context not running, or 2 s without samples), ends the take and keeps it. The keyboard says
-so at once, or, when it was hidden, the next keyboard says it once, within 24 h.
+it comes, among the kept recordings, so it is in Recent whatever happens. A lost microphone (muted, track ended, audio
+context not running, or 2 s without samples) ends the take, and what was said until then is transcribed and inserted at
+once. Hiding the keyboard ends it too. The next keyboard transcribes it: within 30 s of the take's end the text is
+inserted; later, up to 24 h, it goes to Recent, since the field may be another one; after 24 h the recording just stays
+in Recent.
 
 If the microphone does not open within 3 s, or fails, the app is opened as before. A live session still records in
-the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes it.
+the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes it. The take is deleted once its text
+is in the field. If transcribing fails, it stays in Recent to try again, and the keyboard says so.
 
-Until F39 the keyboard cannot turn a recording into text (`KeyboardDictation.canTranscribe` is false), so builds for
-people still open the app. A test app opened once with `-testKeyboardRecords` records in the keyboard, until the next
-`-testReset` (`docs/device-testing.md`, section 5).
+Ribbon 1 turns a Raw take into text inside the keyboard, with the app closed. The keyboard links FluidAudio, not
+llama.cpp. The speech gate is the app's, with the voice detector. Polished still opens the app, which cleans up, until
+F40 adds cleanup to the keyboard.
+
+Ribbon 1 is loaded when the keyboard appears, or when the person picks Raw, if the keyboard can record: iOS 26 and
+later, Full Access, microphone allowed, Raw, Ribbon 1 downloaded and whole, an A14 chip or later, enough free memory
+(`KeyboardRibbonBudget`), and not set aside by the kill guard. If one of these is missing, a tap on Dictate opens the
+app as before. It stays loaded for the life of the keyboard's process, or until a memory warning; then it is not loaded
+early for 5 min.
+
+The first load takes about 12 s, once per build, iOS version and download, since the keyboard has a Core ML cache of its
+own. The top row says "Getting ready for the first time…" meanwhile. One can dictate then; the text comes when the load
+ends.
+
+The kill guard (`RibbonKillGuard.swift`) counts the loads and transcriptions that ended the keyboard's process. When two
+in a row of one kind did, Ribbon 1 is left alone in the keyboard for a day, or until a new build, and the app is opened.
+The two are counted apart: unlike Hex, a load that works does not forget a transcription that ended the keyboard. A
+hidden keyboard takes its mark away, as iOS ends hidden keyboards for other reasons.
+
+In a test build the keyboard logs its load and transcription times and the memory, never the text, under the subsystem
+`OpenWhisprLocal`, category `speech`.
+
+A test app opened once with `-testKeyboardInput NAME` (a launch argument, test builds only) makes the keyboard record
+that wav from the app bundle in place of its microphone, until the next `-testReset` or an empty NAME
+(`docs/device-testing.md`, section 5).
 
 ## Going back to the app
 
