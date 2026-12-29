@@ -145,10 +145,13 @@ private struct TryItField: View {
     let wasGivenUp = KeptRecordings.shared.list().contains { $0.dictation == lastTake && $0.waitsForKeyboard != true }
     let isFromKeyboard = Date().timeIntervalSince(takeSeen) < 2 && !wasGivenUp
     guard TryItStage.isDictation(from: old, to: new, hasSentDictation: last != nil || isFromKeyboard) else { return }
-    if let last, !isFromKeyboard {
+    if isFromKeyboard {
+      let outcome = lastTake.flatMap { KeyboardOutcomeNote.about($0, in: AppGroup.defaults ?? .standard) }
+      cameUnpolished = TryItStage.cameUnpolished(outcome)
+    } else if let last {
       cameUnpolished = TryItStage.cameUnpolished(mode: last.mode, notes: last.notes)
-      guard !cameUnpolished else { return }
     }
+    guard !cameUnpolished else { return }
     hasLanded = true
     Setup.shared.dictated()
   }

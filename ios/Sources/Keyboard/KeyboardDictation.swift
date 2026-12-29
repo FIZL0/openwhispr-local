@@ -38,6 +38,15 @@ protocol TakeTranscriber: AnyObject {
   func disappear()
 }
 
+/// What cleans up a take in Polished; `KeyboardCleaner` is the one on the phone.
+@MainActor
+protocol TakeCleaner: AnyObject {
+  /// Gets its model ready while the person speaks. Fine when it can't.
+  func warm(language: String)
+  /// The cleaned text, or nil and a note that says why there is none.
+  func clean(_ text: String, language: String) async -> (text: String?, notes: [DictationNote])
+}
+
 /// Records a dictation in the keyboard itself, with the app closed, and turns it into text there. The sound goes to disk
 /// as it comes, among the kept recordings (`KeptRecordings`), so it is in Recent whatever ends the keyboard, until its
 /// text is in the field.
@@ -54,8 +63,9 @@ final class KeyboardDictation {
     var hasFullAccess: Bool
     /// The person allowed the microphone for the app, which counts for its keyboard too.
     var isMicrophoneAllowed: Bool
-    /// Polished is cleaned up in the app, so the app records it too.
     var mode: DictationMode
+    /// The person's own cleanup server is set. Only the app asks it, so the app records Polished then.
+    var hasCleanupServer: Bool
     /// `TakeTranscriber.canTranscribe`.
     var canTranscribe: Bool
     /// What iOS still lets the keyboard use, in bytes; 0 when it does not say.
@@ -65,7 +75,7 @@ final class KeyboardDictation {
     static let memoryNeeded = 32 * 1_048_576
 
     var canRecord: Bool {
-      iOS >= 26 && hasFullAccess && isMicrophoneAllowed && mode == .raw && canTranscribe
+      iOS >= 26 && hasFullAccess && isMicrophoneAllowed && !(mode == .polished && hasCleanupServer) && canTranscribe
         && (freeMemory == 0 || freeMemory >= Self.memoryNeeded)
     }
   }
@@ -91,6 +101,8 @@ final class KeyboardDictation {
   var makeCapture: (() -> TakeCapture?)?
   /// Puts the text in the field.
   var insert: ((PendingResult) -> Void)?
+  /// Hears what became of a take in Polished, before its text goes in the field.
+  var onCleaned: ((KeyboardOutcomeNote) -> Void)?
   /// The word list, for the text pass.
   var words: () -> [String] = { [] }
   var now: () -> Date = Date.init
@@ -98,20 +110,24 @@ final class KeyboardDictation {
   private let recordings: KeptRecordings
   private let results: PendingResultStore
   private let transcriber: TakeTranscriber
+  private let cleaner: TakeCleaner
   /// The work on a text that still counts. Hiding the keyboard ends that: the next one does it again.
   private var work: UUID?
   /// What that work is still to give the text of.
   private var jobs: [Job] = []
+  /// The cleanup that is running, so that one nobody waits for any more is stopped.
+  private var cleaning: Task<(text: String?, notes: [DictationNote]), Never>?
   private var capture: TakeCapture?
   private var take: KeyboardTake?
   private var recording: KeptRecording?
   /// When the running phase, or the newest sound in it, began.
   private var lastSign = Date.distantPast
 
-  init(recordings: KeptRecordings, results: PendingResultStore, transcriber: TakeTranscriber) {
+  init(recordings: KeptRecordings, results: PendingResultStore, transcriber: TakeTranscriber, cleaner: TakeCleaner) {
     self.recordings = recordings
     self.results = results
     self.transcriber = transcriber
+    self.cleaner = cleaner
   }
 
   // MARK: - The keyboard comes and goes
@@ -150,6 +166,7 @@ final class KeyboardDictation {
     if work != nil {
       work = nil  // its recording still waits for a keyboard
       jobs = []
+      cleaning?.cancel()
       phase = .resting
     }
     dropCapture()
@@ -185,6 +202,7 @@ final class KeyboardDictation {
     lastSign = now()
     phase = .starting(id)
     capture.start()
+    if mode == .polished { cleaner.warm(language: language) }
   }
 
   /// Before any sound has come it takes the tap back.
@@ -205,8 +223,12 @@ final class KeyboardDictation {
 
   /// Waits no longer for the last samples or the text, which is never inserted. What was recorded stays in Recent.
   func cancel() {
-    guard case .transcribing = phase else { return }
+    switch phase {
+    case .transcribing, .cleaning: break
+    case .resting, .starting, .recording: return
+    }
     work = nil
+    cleaning?.cancel()
     var given = jobs.map(\.recording)
     jobs = []
     if let take {
@@ -324,38 +346,63 @@ final class KeyboardDictation {
         heard = try? await transcriber.text(of: audio, language: job.recording.language)
       }
       guard let self, self.work == mine else { return }
+      let outcome = await self.outcome(of: job.recording, heard: heard)
+      guard self.work == mine else { return }
       self.work = nil
-      let said = self.finish(job, heard: heard)
+      let said = self.finish(job, outcome)
       self.turnIntoText(Array(jobs.dropFirst()), hint: said ?? hint)
     }
   }
 
+  /// Nil: there is no transcript. In Polished whatever goes wrong with the cleanup leaves the raw text.
+  private func outcome(of recording: KeptRecording, heard: String?) async -> DictationOutcome? {
+    guard let heard else { return nil }
+    let pass = TextPass(language: recording.language, words: words())
+    let text = pass.apply(heard)
+    guard recording.mode == .polished, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      return DictationOutcome(text: text, raw: heard, notes: [])
+    }
+    phase = .cleaning(recording.dictation)
+    let cleaner = self.cleaner
+    // The model reads "new line" and the like itself, as in `DictationPipeline`.
+    let running = Task { await cleaner.clean(pass.apply(heard, readsMarks: false), language: recording.language) }
+    cleaning = running
+    let cleaned = await running.value
+    return DictationOutcome(text: cleaned.text ?? text, raw: heard, notes: cleaned.notes)
+  }
+
   /// Returns what to say to the person. The recording goes only once its text is safe.
-  private func finish(_ job: Job, heard: String?) -> String? {
+  private func finish(_ job: Job, _ outcome: DictationOutcome?) -> String? {
     let recording = job.recording, id = recording.dictation
     let reason = job.end == .done ? "" : job.end.reason + " "
-    guard let heard else {
+    guard let outcome else {
       stopWaiting(recording)
       return reason + "It could not be turned into text here. Try it again in Recent in OpenWhispr Local."
     }
-    guard !heard.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+    guard !outcome.raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       try? recordings.delete(id)
       return reason + "No speech was heard."
     }
-    let text = TextPass(language: recording.language, words: words()).apply(heard)
     if job.inserts, let insert {
-      insert(PendingResult(dictation: id, text: text, raw: heard, notes: [], isCleaning: false, savedAt: now()))
+      if recording.mode == .polished {
+        onCleaned?(KeyboardOutcomeNote(dictation: id, mode: recording.mode, notes: outcome.notes))
+      }
+      insert(PendingResult(
+        dictation: id, text: outcome.text, raw: outcome.raw, notes: outcome.notes, isCleaning: false, savedAt: now()))
     } else {
       do {
-        try results.keep(
-          DictationOutcome(text: text, raw: heard, notes: []), dictation: id, saidAt: recording.recordedAt, now: now())
+        try results.keep(outcome, dictation: id, saidAt: recording.recordedAt, now: now())
       } catch {
         stopWaiting(recording)
         return reason + Self.inRecent.dropFirst()
       }
     }
     try? recordings.delete(id)
-    if job.inserts { return reason.isEmpty ? nil : job.end.reason }
+    if job.inserts {
+      let said = [job.end.reason] + outcome.notes.map(\.message)
+      let line = said.filter { !$0.isEmpty }.joined(separator: " ")
+      return line.isEmpty ? nil : line
+    }
     return reason + "Its text is in Recent in OpenWhispr Local."
   }
 

@@ -15,7 +15,7 @@ final class KeyboardViewController: UIInputViewController {
 
   /// Records here, when no session is live in the app.
   private let transcriber = KeyboardTranscriber.shared
-  private lazy var own = KeyboardDictation(recordings: .shared, results: .shared, transcriber: transcriber)
+  private lazy var own = KeyboardDictation(recordings: .shared, results: .shared, transcriber: transcriber, cleaner: KeyboardCleaner.onPhone(settings: settings))
 
   private let model = KeyboardViewModel()
   /// The letter keys, when the setting is on.
@@ -69,6 +69,7 @@ final class KeyboardViewController: UIInputViewController {
     }
     own.insert = { [weak self] in self?.insert([$0]) }
     own.words = { [settings] in settings.wordList }
+    own.onCleaned = { $0.save(in: AppGroup.defaults ?? .standard) }
   }
 
   override func viewWillAppear(_ animated: Bool) {
@@ -151,7 +152,7 @@ final class KeyboardViewController: UIInputViewController {
     KeyboardDictation.Conditions(
       iOS: ProcessInfo.processInfo.operatingSystemVersion.majorVersion, hasFullAccess: hasFullAccess,
       isMicrophoneAllowed: AVAudioApplication.shared.recordPermission == .granted, mode: settings.mode,
-      canTranscribe: transcriber.canTranscribe, freeMemory: Int(os_proc_available_memory())).canRecord
+      hasCleanupServer: settings.remoteCleanup != nil, canTranscribe: transcriber.canTranscribe, freeMemory: Int(os_proc_available_memory())).canRecord
   }
 
   private func tapDictate() {

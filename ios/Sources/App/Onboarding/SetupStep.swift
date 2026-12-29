@@ -51,6 +51,12 @@ enum TryItStage: Int, Equatable {
     return mode == .polished && failures.contains { notes.contains($0.message) }
   }
 
+  /// The same for one that the keyboard cleaned up itself. An iPhone without Apple Intelligence is not kept in the setup:
+  /// trying again would not help there.
+  static func cameUnpolished(_ outcome: KeyboardOutcomeNote?) -> Bool {
+    outcome.map { cameUnpolished(mode: $0.mode, notes: $0.notes.map(\.message)) } ?? false
+  }
+
   /// The dictation that the keyboard itself records or turns into text, since the step began. The app hears nothing of
   /// it: what it sees is the recording, which the keyboard keeps until its text is in the field.
   static func keyboardTake(in recordings: [KeptRecording], since began: Date) -> KeptRecording? {
