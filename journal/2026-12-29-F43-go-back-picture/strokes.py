@@ -10,7 +10,19 @@ import urllib.request
 
 BASE = "http://127.0.0.1:8100"
 NOTES = "com.apple.mobilenotes"
+
+
+def drawn(ms, steps=12):
+    """The stroke of SwipeBackPicture.swift: its from, bend and to, at an even pace in `ms`."""
+    (x0, y0), (x1, y1), (x2, y2) = (196, 843), (206, 788), (346, 786)
+    at = lambda t: (round((1 - t) ** 2 * x0 + 2 * t * (1 - t) * x1 + t * t * x2),
+                    round((1 - t) ** 2 * y0 + 2 * t * (1 - t) * y1 + t * t * y2))
+    return [(*at(i / steps), 0 if i == 0 else ms // steps) for i in range(steps + 1)]
+
+
 STROKES = {
+    "drawn": drawn(350),
+    "drawn-slow": drawn(900),  # as fast as in the picture
     # up a little, then right, in one curve
     "curve": [(196, 846, 0), (204, 822, 60), (226, 802, 60), (264, 790, 70), (310, 786, 70), (356, 786, 70)],
     "curve-slow": [(196, 846, 0), (204, 822, 130), (226, 802, 130), (264, 790, 150), (310, 786, 150), (356, 786, 150)],

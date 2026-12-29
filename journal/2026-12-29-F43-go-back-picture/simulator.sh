@@ -16,7 +16,8 @@ sleep 2
 for moment in "$@"; do
   still=(-testTripMoment "$moment"); [ "$moment" != loop ] || still=()
   q launch --terminate-running-process $app -testHome ready -testTrip "$trip" "${still[@]}" >/dev/null 2>&1
-  q wait still 8 >/dev/null 2>&1
-  sleep 1
+  q wait-for "heading:${TITLE:-The microphone is on}" --timeout 40 >/dev/null 2>&1
+  q wait still 5 >/dev/null 2>&1
+  sleep 2
   q screenshot "$out/$trip-$look-$size-$moment.png" >/dev/null 2>&1 || echo "no picture: $trip-$look-$size-$moment"
 done

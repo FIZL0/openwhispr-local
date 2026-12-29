@@ -40,6 +40,7 @@ struct SwipeBackPicture: View {
     // Side by side, as iOS has them: this app under the finger, the one before to its left.
     let step = (Self.screen.width * moment.scale + Self.gap) * point
     return ZStack {
+      AppColors.page
       AppColors.textMuted.opacity(0.45)
       card(point) { appBefore(point) }.scaleEffect(moment.scale).offset(x: moment.slide * point - step)
       card(point) { thisApp(point) }.scaleEffect(moment.scale).offset(x: moment.slide * point)
@@ -120,7 +121,7 @@ struct SwipeBackPicture: View {
     .padding(.top, 14 * point)
     .padding(.bottom, 74 * point)
     .frame(maxWidth: .infinity)
-    .background(AppColors.textMuted.opacity(0.3))
+    .background(AppColors.textMuted.opacity(0.3), in: Rectangle())
   }
 
   private func key(_ width: CGFloat, _ point: CGFloat) -> some View {
@@ -146,20 +147,20 @@ struct SwipeBackPicture: View {
         .shadow(color: AppColors.page, radius: 2 * point)
         .shadow(color: AppColors.page, radius: 2 * point)
         .shadow(color: AppColors.page, radius: 2 * point)
-        // Its fingertip is at the top left.
-        .alignmentGuide(.leading) { _ in (12 - tip.x) * point }
-        .alignmentGuide(.top) { _ in (12 - tip.y) * point }
         .scaleEffect(2 - moment.press, anchor: .topLeading)
+        // Its fingertip is at the top left. An offset: it hangs out of the screen, and must not make this stack larger.
+        .offset(x: (tip.x - 12) * point, y: (tip.y - 12) * point)
     }
     .opacity(moment.finger)
   }
 
-  /// The stroke, on a screen of 393 x 852 points. This one goes back on the test iPhone
-  /// (journal/2026-12-29-F43-go-back-picture).
+  /// The stroke, on a screen of 393 x 852 points. `drawn` in journal/2026-12-29-F43-go-back-picture/strokes.py is this
+  /// one, and tries it on the test iPhone. One flat along the bottom edge does nothing there; one twice as high goes to
+  /// the Home Screen.
   private struct Stroke: Shape {
     let isArrow: Bool
 
-    static let from = CGPoint(x: 196, y: 841), bend = CGPoint(x: 206, y: 780), to = CGPoint(x: 340, y: 776)
+    static let from = CGPoint(x: 196, y: 843), bend = CGPoint(x: 206, y: 788), to = CGPoint(x: 346, y: 786)
 
     static func point(_ part: CGFloat) -> CGPoint {
       let rest = 1 - part
