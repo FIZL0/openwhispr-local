@@ -1,0 +1,324 @@
+// After Hex (https://github.com/anomalyco/hex), ios/HEXShared/FullKeyboard/View/FullKeyboardView.swift and
+// FullKeyboardView+Settings.swift (commit d4d2827). MIT License, Copyright (c) 2026 Christopher Langton. The full notice
+// is in NOTICE.
+// Hex's keys, suggestions and pop-ups, put together for this keyboard: our Dictate key, and the dictation strip is the
+// dictation keyboard's own. Left out: typing logs, the clipboard, learning how a person types, live words, themes and
+// Hex's experiments. Not here yet: the emoji key, swipe typing, languages other than English.
+import UIKit
+
+@MainActor
+final class FullKeyboardView: UIView {
+  private let engine: FullKeyboardEngine
+  private let plane: KeyboardKeyPlaneView
+  private let strip = KeyboardStripView()
+  private let callout = KeyCalloutView()
+  private let accentCallout = AccentCalloutView()
+  private let dictateKey = DictateKey()
+  private let globe = UIButton(type: .custom)
+  private let globeTouch = InputModeListTouch()
+  private weak var controller: UIInputViewController?
+  private weak var host: FullKeyboardHost?
+
+  private let settings = FullKeyboardSettings()
+  private var palette: FullKeyboardPalette?
+  private var padOrientation: KeyboardOrientation?
+  private var ticks: CoreHapticsKeyTickDriver?
+  private let selectionTick = UISelectionFeedbackGenerator()
+  private var hasWarmedUp = false
+  private var isStripHidden = false
+
+  init(controller: UIInputViewController, host: FullKeyboardHost) {
+    self.controller = controller
+    self.host = host
+    engine = FullKeyboardEngine(target: DocumentProxyTextTarget { [weak controller] in controller?.textDocumentProxy })
+    plane = KeyboardKeyPlaneView(engine: engine)
+    super.init(frame: .zero)
+    backgroundColor = .clear
+    for view in [strip, plane, dictateKey, globe, callout, accentCallout] as [UIView] { addSubview(view) }
+    accentCallout.isHidden = true
+
+    strip.onSelectSuggestion = { [weak self] in
+      self?.keyFeedback()
+      self?.engine.acceptSuggestion($0)
+    }
+    dictateKey.onDictate = { [weak self] in self?.host?.fullKeyboardDictates() }
+    dictateKey.onRelease = { [weak self] in self?.host?.fullKeyboardStopsDictating() }
+    dictateKey.onSlide = { [weak self] in self?.host?.fullKeyboardShowsPickers() }
+    globe.isAccessibilityElement = true
+    globe.accessibilityLabel = "Next keyboard"
+    globe.addTarget(self, action: #selector(globeTouched(_:with:)), for: .allTouchEvents)
+
+    plane.onKeyDown = { [weak self] _ in self?.keyFeedback() }
+    plane.onAccentMenuOpened = { [weak self] in self?.selectionFeedback() }
+    engine.onSelectionStep = { [weak self] in self?.selectionFeedback() }
+    engine.onChange = { [weak self] in self?.engineChanged() }
+    engine.onEdit = { [weak self] in
+      self?.refreshReturnKey()
+      self?.refreshStrip()
+      self?.host?.fullKeyboardTyped()
+    }
+    engine.onDismissKey = { [weak self] in self?.controller?.dismissKeyboard() }
+
+    engine.performBatchUpdates {
+      engine.autocorrect.isEnabled = settings.autocorrect
+      engine.autocorrect.allowsSwearing = settings.suggestSwearWords
+      engine.autoCapitalizes = settings.autoCapitalization
+      engine.showsKeyPopups = settings.keyPopups
+      engine.periodPunctuation = settings.periodPunctuation
+      engine.trackpadSelectionState.enabled = false
+      let words = settings.typingModel(for: engine.language)
+      engine.letterOdds = words
+      if settings.spatialAutocorrect { engine.autocorrect.decoder = words.map { TypingDecoder(model: $0) } }
+    }
+    registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitVerticalSizeClass.self]) { (view: FullKeyboardView, _) in
+      view.applyAppearance()
+      view.setNeedsLayout()
+    }
+    applyAppearance()
+    // The person's text replacements and the names in their contacts. iOS calls back on a thread of its own: without
+    // @Sendable, Swift takes this for main-thread code and ends the keyboard.
+    controller.requestSupplementaryLexicon { @Sendable [weak self] lexicon in
+      nonisolated(unsafe) let lexicon = lexicon
+      DispatchQueue.main.async {
+        self?.engine.autocorrect.loadLexicon(lexicon)
+        self?.engine.refreshSuggestions()
+      }
+    }
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) { fatalError() }
+
+  // MARK: - Coming and going
+
+  func appear(words: [String]) {
+    strip.appearing = true
+    if engine.autocorrect.vocabulary != words { engine.autocorrect.setVocabulary(words) }
+    plane.cancelAllTouches()
+    engine.configureForField()
+    applyAppearance()
+    refreshReturnKey()
+    refreshStrip()
+    if allowsHaptics {
+      let ticks = self.ticks ?? CoreHapticsKeyTickDriver()
+      self.ticks = ticks
+      ticks.prepare()
+    }
+  }
+
+  func didAppear() {
+    strip.appearing = false
+    guard !hasWarmedUp else { return }
+    hasWarmedUp = true
+    // After the first frame: iOS's spelling checker takes a moment to start.
+    DispatchQueue.main.async { [weak self] in
+      (self?.engine.autocorrect.checker as? SystemTextChecker)?.warmUp()
+      self?.engine.refreshSuggestions()
+    }
+  }
+
+  func disappear() {
+    plane.cancelAllTouches()
+    hidePopup()
+    ticks?.tearDown()
+    ticks = nil
+  }
+
+  func memoryWarning() {
+    KeyboardKeyPlaneView.purgeCaches()
+    ticks?.tearDown()
+    ticks = nil
+  }
+
+  /// The field or its text changed, by these keys or not.
+  func textDidChange() {
+    applyAppearance()
+    if engine.didSwitchField {
+      plane.cancelAllTouches()
+      engine.configureForField()
+    } else {
+      engine.textDidChange()
+    }
+    refreshReturnKey()
+    refreshStrip()
+  }
+
+  func dictationChangedText() {
+    engine.forgetTextAroundKeys()
+    engine.textDidChange()
+    refreshReturnKey()
+    refreshStrip()
+  }
+
+  /// Not `isHidden`: the finger that holds Dictate is still on the key.
+  func setStripHidden(_ hidden: Bool) {
+    isStripHidden = hidden
+    for view in [strip, dictateKey] as [UIView] {
+      view.alpha = hidden ? 0 : 1
+      view.accessibilityElementsHidden = hidden
+    }
+    dictateKey.isAccessibilityElement = !hidden
+  }
+
+  // MARK: - Size
+
+  /// The iPhone Duo. `InputModeListTouch` and `KeyboardPosture` ask for it here.
+  static let isFoldable: Bool = {
+    var system = utsname()
+    uname(&system)
+    let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+    let model = withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+    return KeyboardPosture.foldableModels.contains(simulated ?? model)
+  }()
+
+  private var orientation: KeyboardOrientation {
+    padOrientation ?? (traitCollection.verticalSizeClass == .compact ? .landscape : .portrait)
+  }
+
+  var preferredHeight: CGFloat {
+    KeyboardLayout.height(
+      for: orientation, posture: engine.posture, phoneSize: engine.phoneSize, pad: engine.pad, numberRow: engine.hasNumberRow)
+  }
+
+  /// Which iPhone, and how it is held, from the keyboard's window.
+  private func followScreen() {
+    guard let screen = window?.windowScene?.screen ?? window?.screen else { return }
+    let size = screen.bounds.size
+    let before = preferredHeight
+    let posture = KeyboardPosture.current(screenSize: size, isFoldable: Self.isFoldable)
+    let pad = traitCollection.userInterfaceIdiom == .pad
+      ? KeyboardPadPlacement.current(screenSize: size, keyboardWidth: bounds.width) : nil
+    engine.posture = posture
+    engine.phoneSize = KeyboardPhoneSize.current(screenSize: size)
+    engine.windowInset = posture == .phone ? 0 : max(0, (size.width - bounds.width) / 2)
+    engine.pad = pad
+    padOrientation = pad.map {
+      KeyboardPadPlacement.orientation(screenSize: size, placement: $0, keyboardWidth: bounds.width)
+    }
+    engine.showsGlobe = controller?.needsInputModeSwitchKey == true && pad != .floating
+    if preferredHeight != before { host?.fullKeyboardHeightChanged() }
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    engine.performBatchUpdates {
+      followScreen()
+      engine.orientation = orientation
+      engine.horizontalInset = orientation == .landscape ? max(safeAreaInsets.left, safeAreaInsets.right) : 0
+      engine.width = bounds.width
+      engine.availableHeight = bounds.height
+    }
+    let layout = engine.layout
+    let metrics = layout.metrics
+    for view in [plane, callout, accentCallout] as [UIView] { view.frame = bounds }
+
+    let origin = layout.stripFrame.origin
+    func inStrip(_ frame: CGRect) -> CGRect { frame.offsetBy(dx: -origin.x, dy: -origin.y) }
+    strip.frame = layout.stripFrame
+    strip.slotFrames = layout.stripSlotFrames.map(inStrip)
+    strip.pillInset = metrics.stripInset
+    strip.textCenterY = metrics.stripTextCenter
+    strip.chipHeight = metrics.stripChipHeight
+    strip.appleBar = metrics.appleBar
+    strip.dividerBesideHex = metrics.appleBar
+    strip.barMidX = layout.stripBarFrame.midX - origin.x
+
+    if let key = layout.key(.hex) {
+      dictateKey.frame = key.hitFrame
+      dictateKey.centerY = metrics.stripTop + metrics.stripTextCenter - key.hitFrame.minY
+    }
+    let globeKey = layout.key(.globe)
+    globe.isHidden = globeKey == nil
+    if let globeKey { globe.frame = globeKey.hitFrame }
+    plane.setNeedsDisplay()
+    updatePopup()
+  }
+
+  // MARK: - What it shows
+
+  private func applyAppearance() {
+    let next = FullKeyboardPalette(isDark: FullKeyboardPalette.isDark(traits: traitCollection))
+    guard next != palette else { return }
+    palette = next
+    strip.palette = next
+    plane.palette = next
+    callout.palette = next
+    callout.setNeedsDisplay()
+    accentCallout.palette = next
+    dictateKey.palette = next
+  }
+
+  private func refreshReturnKey() {
+    plane.returnStyle = ReturnKeyStyle(engine.target.returnKeyType)
+    plane.returnIsEnabled = ReturnKeyStyle.isEnabled(
+      automatically: engine.target.enablesReturnKeyAutomatically, hasText: engine.target.hasText)
+  }
+
+  private func refreshStrip() {
+    strip.update(
+      suggestions: engine.suggestions, showsUndo: false, statusText: nil, clipboard: nil, fullAccessHint: false,
+      notice: nil, showsClipboardHistory: false)
+  }
+
+  private func engineChanged() {
+    plane.invalidateChanges()
+    updatePopup()
+    refreshStrip()
+    if globe.isHidden == (engine.layout.key(.globe) != nil) || dictateKey.frame != engine.layout.key(.hex)?.hitFrame {
+      setNeedsLayout()
+    }
+  }
+
+  // MARK: - The letter over a pressed key
+
+  private var popupKey: KeyKind?
+  private var popupLinger: DispatchWorkItem?
+
+  private func updatePopup() {
+    if let menu = engine.activeAccentMenu {
+      hidePopup()
+      accentCallout.show(menu)
+      return
+    }
+    accentCallout.show(nil)
+    if engine.showsKeyPopups, let key = engine.previewKey, let balloon = engine.layout.balloon(for: key) {
+      hidePopup()
+      let label = KeyboardKeyPlaneView.keycapLabel(engine.displayLabel(for: key))
+      callout.show(balloon, label: label, style: KeyCalloutView.style(for: label))
+      popupKey = key.kind
+    } else if let popupKey, engine.touches.isEmpty {
+      // It stays a moment after the finger lifts, as Apple's does.
+      guard popupLinger == nil else { return }
+      plane.lingeringKind = popupKey
+      let work = DispatchWorkItem { [weak self] in self?.hidePopup() }
+      popupLinger = work
+      DispatchQueue.main.asyncAfter(deadline: .now() + KeyCalloutView.linger, execute: work)
+    } else if popupLinger == nil {
+      hidePopup()
+    }
+  }
+
+  private func hidePopup() {
+    popupLinger?.cancel()
+    popupLinger = nil
+    popupKey = nil
+    plane.lingeringKind = nil
+    callout.show(nil, label: "")
+  }
+
+  // MARK: - Touches
+
+  private var allowsHaptics: Bool { controller?.hasFullAccess == true && settings.haptics }
+
+  private func keyFeedback() {
+    if allowsHaptics { ticks?.tick(strength: settings.hapticStrength) }
+  }
+
+  private func selectionFeedback() {
+    if allowsHaptics { selectionTick.selectionChanged() }
+  }
+
+  @objc private func globeTouched(_ sender: UIButton, with event: UIEvent) {
+    if let controller { globeTouch.forward(sender, with: event, to: controller) }
+  }
+}

@@ -44,6 +44,8 @@ final class KeyboardViewModel: ObservableObject {
         var spoken: String?
         var undoHint: String?
         var canPick = true
+        /// The full keyboard: this takes the place of its suggestions.
+        var coversSuggestions = false
     }
 
     let clock = KeyboardClockModel()
@@ -59,6 +61,10 @@ final class KeyboardViewModel: ObservableObject {
     var undoHint: String? { look.undoHint }
     /// The language and the mode stay as they are during a dictation.
     var canPick: Bool { look.canPick }
+
+    var coversSuggestions: Bool { look.coversSuggestions || showsPickers }
+    /// The full keyboard shows the language and the mode in place of its suggestions.
+    @Published var showsPickers = false
 
     /// iOS keeps a keyboard running after it goes: no dots move then.
     @Published var isOnScreen = false
@@ -82,6 +88,8 @@ final class KeyboardViewModel: ObservableObject {
     var onStopTap: (() -> Void)?
     var onCancelTap: (() -> Void)?
     var onUndoTap: (() -> Void)?
+    /// The full keyboard: back to its suggestions.
+    var onCloseStrip: (() -> Void)?
     /// Whether a dictation starts without leaving the app one is in.
     var dictatesInPlace: (() -> Bool)?
     var onOpenApp: (() -> Void)?
@@ -130,7 +138,10 @@ final class KeyboardViewModel: ObservableObject {
         let commit = {
             self.look = next
             // The pickers take no taps now, and More languages covers the Done button.
-            if !next.canPick { self.activeTray = .none }
+            if !next.canPick {
+                self.activeTray = .none
+                self.showsPickers = false
+            }
         }
         if animated {
             withAnimation(HexMotion.stageAnimation(reduceMotion: UIAccessibility.isReduceMotionEnabled), commit)
@@ -148,6 +159,11 @@ final class KeyboardViewModel: ObservableObject {
         case .starting: look.stagePhase = .starting
         case .listening: look.stagePhase = .recording
         case .processing: look.stagePhase = .transcribing
+        }
+        switch machine.state {
+        // Without Full Access, Dictate opens Settings.
+        case .ready, .needsFullAccess: break
+        default: look.coversSuggestions = true
         }
         switch machine.state {
         case .starting: look.statusSlot = .starting

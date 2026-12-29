@@ -45,6 +45,10 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
   instructions. The Metal kernels are embedded as source, and it has the qwen35 architecture. The app embeds all four
   in `OpenWhisprLocal.app/Frameworks/` (rpath `@executable_path/Frameworks`). Headers and Modules are removed from the
   copy of `llama.framework`. `ios/llama.sh` says why in its header comment.
+- Hex for iPhone, commit `d4d2827` (`hex_rev` in `build.sh`), MIT License, for the full keyboard only. The source is the
+  GitHub tarball, checked by sha256 (`hex_sha`), about 97 MB. `build.sh` extracts the files that `ios/hex-files.txt`
+  lists and the English word lists, then patches them with `ios/patches/hex-*.patch`. The section "The full
+  keyboard's framework" under "The dictation keyboard" says how they are compiled.
 
 ## Build, check
 
@@ -79,7 +83,9 @@ Layout:
 
 - `Sources/App`: the app.
 - `Sources/Keyboard`: the dictation keyboard.
-  - `KeyboardViewController.swift`: the keyboard's controller. It hosts the SwiftUI surface and has no letter keys.
+  - `KeyboardViewController.swift`: the keyboard's controller. It hosts the SwiftUI surface. Its letter keys come from
+    the full keyboard's framework, and only when the person turns "Full keyboard" on (see "The full keyboard's
+    framework" below).
   - `KeyboardSurface.swift`: the keyboard's screen: the top row, the strip with the dots and the buttons, and the keys.
     Copied with changes from Hex (MIT, commit 00ff25e). `KeyboardSurface+ViewModel.swift` beside it is its model, after
     Hex's, over `DictationStateMachine`.
@@ -483,6 +489,44 @@ In a test build the keyboard logs its load and transcription times and the memor
 A test app opened once with `-testKeyboardInput NAME` (a launch argument, test builds only) makes the keyboard record
 that wav from the app bundle in place of its microphone, until the next `-testReset` or an empty NAME
 (`docs/device-testing.md`, section 5).
+
+### The full keyboard's framework
+
+The full keyboard is Hex's letter keys, autocorrect and suggestions, with our Dictate key. They are in
+`FullKeyboard.framework`, which `build.sh` compiles and copies into `OpenWhisprLocal.app/Frameworks/`. The keyboard
+loads it only when the person turns on "Full keyboard" in Settings, which is off by default. With it off, none of its
+code or word lists load. The app's own code for the setting is in `Sources/Core/AppSettings.swift`.
+
+- Getting it: `build.sh` downloads Hex at `hex_rev` once, into the deps cache, and checks the tarball's sha256. It
+  extracts into `ios/build/deps/` the files that `hex-files.txt` lists, and the English word lists (`en.hextm`,
+  `en.names`, `en.spellings`, `en.valid` and `never-suggest.tsv`, the `hex_words` array). The extraction is redone when the patch, `hex-files.txt`
+  or the list of words changes; the key is written to `.owl-patched`.
+- `hex-files.txt`: one path per line, from the root of Hex's repository, with `#` lines as comments. Left out on purpose:
+  typing logs, clipboard history, learning how a person types, the downloaded typing model, Hex's own top view, logo and
+  recording bar.
+- `patches/hex-names-and-kept-words.patch`: Hex's messages name this app instead of Hex, and a word kept over
+  autocorrect lives in the keyboard's memory only, never in its settings.
+- `patches/hex-word-lists.patch`: five of Hex's files look for their word lists with `Bundle.main`, and in the app that
+  is not where they are. The patch changes each lookup to `Bundle.fullKeyboard`, which is the framework's own bundle
+  (`FullKeyboardPrincipal.swift`). That is all it changes.
+- Compiling: `build.sh` compiles Hex's listed files with `Sources/FullKeyboard/*.swift` into one module, with Swift 6,
+  `-application-extension`, and links it as a dynamic library with the install name
+  `@rpath/FullKeyboard.framework/FullKeyboard`. `Bundle/FullKeyboard-Info.plist` is its `Info.plist`. Where Hex's files
+  name a type that this build leaves out, `NotIncluded.swift` has a stand-in with the same shape that is never made, and
+  `HexNames.swift` has the few names that Hex takes from the rest of Hex.
+- The door: `Sources/Keyboard/FullKeyboardDoor.swift` is compiled into both the keyboard and the framework. It holds the
+  two protocols, `FullKeyboardPart` (what the keyboard asks of the keys) and `FullKeyboardHost` (what the keys ask of the
+  keyboard: Dictate, its hold and its slide, typing), and the names `FullKeyboard` and `OWLFullKeyboard`. The keyboard
+  (`Sources/Keyboard/FullKeyboard.swift`) `dlopen`s `App.app/Frameworks/FullKeyboard.framework/FullKeyboard` only when
+  the setting is on, then takes the class `OWLFullKeyboard` by name. Its principal class is `FullKeyboardPrincipal`,
+  marked `@objc(OWLFullKeyboard)`. Each image has its own copy of the protocol, and Swift counts the two as different
+  types, so the keyboard turns the object with `unsafeBitCast` to its own `FullKeyboardPart`, rather than with `as?`.
+- Adding a Hex file: add its path to `hex-files.txt`, in the group it belongs to. If the build then names a type that
+  Hex's file uses from the rest of Hex, add a stand-in in `NotIncluded.swift` (or the name in `HexNames.swift`). If the
+  file finds a bundle resource with `Bundle.main`, add a hunk to `patches/hex-word-lists.patch` that uses
+  `Bundle.fullKeyboard`. If it is a word list for another language, add it to `hex_words` only when that language is
+  in the app, and credit it in `NOTICE`. Then run `ios/build.sh --compile`. `tests/bundle_check.py` checks that the
+  framework's `Info.plist` is there and is a framework.
 
 ## Going back to the app
 

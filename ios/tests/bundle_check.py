@@ -18,6 +18,7 @@ def need(cond, what):
 app = load("Bundle/App-Info.plist")
 kb = load("Bundle/Keyboard-Info.plist")
 la = load("Bundle/Activity-Info.plist")
+fk = load("Bundle/FullKeyboard-Info.plist")
 app_ents = load("Bundle/App.entitlements")
 kb_ents = load("Bundle/Keyboard.entitlements")
 
@@ -35,8 +36,9 @@ need(la.get("CFBundleIdentifier") == app.get("CFBundleIdentifier", "") + ".activ
 need(la.get("CFBundlePackageType") == "XPC!", "Live Activity package type XPC!")
 need(la.get("NSExtension", {}).get("NSExtensionPointIdentifier") == "com.apple.widgetkit-extension",
      "Live Activity extension point")
+need(fk.get("CFBundlePackageType") == "FMWK" and fk.get("CFBundleExecutable") == "FullKeyboard", "full keyboard is a framework")
 need(app.get("NSSupportsLiveActivities") is True, "app may show Live Activities")
-for name, p in (("app", app), ("keyboard", kb), ("Live Activity", la)):
+for name, p in (("app", app), ("keyboard", kb), ("Live Activity", la), ("full keyboard", fk)):
     need(p.get("MinimumOSVersion") == "@MIN@", f"{name} MinimumOSVersion is filled in by build.sh")
     need(p.get("CFBundleShortVersionString") == "@VERSION@", f"{name} version is filled in by build.sh")
 group = "com.apple.security.application-groups"

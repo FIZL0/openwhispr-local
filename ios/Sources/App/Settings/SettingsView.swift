@@ -43,6 +43,12 @@ struct SettingsView: View {
           .accessibilityIdentifier("openSetup")
       }
       Section {
+        Toggle(isOn: form.binding(\.usesFullKeyboard)) { Label("Full keyboard", systemImage: "keyboard.badge.ellipsis") }
+          .accessibilityIdentifier("usesFullKeyboard")
+      } footer: {
+        Text("Adds letter keys to the dictation keyboard, with autocorrect and suggestions in English. Dictate is then at the right end of the suggestions: slide off it for the language and the mode. When this is off, the keyboard is only for dictation.")
+      }
+      Section {
         NavigationLink { LanguageView() } label: {
           row("Language", "globe", DictationLanguage.find(form.settings.language)?.label ?? form.settings.language)
         }
