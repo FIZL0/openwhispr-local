@@ -86,8 +86,12 @@ final class FullKeyboard {
       let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
       let name = FullKeyboardDoor.framework
       let file = app.appendingPathComponent("Frameworks/\(name).framework/\(name)")
+      let start = Date()
       if dlopen(file.path, RTLD_NOW) == nil {
         log.error("no full keyboard: \(String(cString: dlerror()), privacy: .public)")
+      } else {
+        let ms = Int(-start.timeIntervalSinceNow * 1000), memory = MemoryProbe.footprintBytes() / 1_048_576
+        log.notice("full keyboard loaded in \(ms) ms, memory \(memory) MB")
       }
     }
     guard let type = NSClassFromString(FullKeyboardDoor.principalClass) as? NSObject.Type else { return nil }
