@@ -246,6 +246,23 @@ allows only that much more (`docs/device-testing.md`, section 5).
 
 The app has one log: `Documents/app-log.txt` (`AppLog`). The Debug screen shows it, and the Files app can read the file.
 
+## The first-run setup
+
+`Sources/App/Onboarding` is the setup ("Setup" in `GLOSSARY.md`): four steps, one full screen each. Its look is Hex's,
+with changes, and its parts come from `Sources/App/Look`.
+
+- `SetupStep.swift`: which step is next (`SetupStep.next`) and the try-it logic (`TryItStage`). They are tested on
+  Linux in `tests/OnboardingTests.swift`.
+- `SetupDownload.swift`: both downloads as one, with their sizes and progress.
+- `Setup.swift`: what is on the screen, and when the setup is done or left ("Set up later").
+- `SetupView.swift` and `TryItStep.swift`: the pages.
+- `SetupPieces.swift`: the parts of the pages, from Hex's `ios/HEXMobile/OnboardingPieces.swift` (`NOTICE`).
+- `SetupFixture.swift` is `-testSetup NAME` (test builds only): one step in one state, for pictures.
+  `docs/device-testing.md`, section 5, has the list.
+
+In the try-it step, a dictation the keyboard makes without the app is not sent to the app, which sees only the kept
+recording (`KeptRecordings`, `waitsForKeyboard`). So the step polls for that recording.
+
 ## The dictation session
 
 The test app runs the dictation session (F2). It answers the dictation keyboard: it records in the background,

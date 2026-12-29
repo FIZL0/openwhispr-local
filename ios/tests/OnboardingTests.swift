@@ -110,6 +110,19 @@ struct OnboardingTests {
       expectEqual(TryItStage.isDictation(from: "", to: ",", hasSentDictation: true), false)
       expectEqual(TryItStage.isDictation(from: "Hello there.", to: "Hello", hasSentDictation: true), false)
     }
+    await Harness.test("a dictation that the keyboard does without the app is seen by its recording") {
+      let began = Date()
+      func recording(_ seconds: TimeInterval, waits: Bool?) -> KeptRecording {
+        KeptRecording(
+          dictation: UUID(), language: "en", mode: .raw, recordedAt: began.addingTimeInterval(seconds), seconds: 3,
+          waitsForKeyboard: waits)
+      }
+      let now = recording(5, waits: true)
+      expectEqual(TryItStage.keyboardTake(in: [now, recording(-60, waits: true)], since: began), now)
+      expectEqual(TryItStage.keyboardTake(in: [recording(-60, waits: true)], since: began), nil)
+      // One that gave no text is only in Recent.
+      expectEqual(TryItStage.keyboardTake(in: [recording(5, waits: nil)], since: began), nil)
+    }
     await Harness.test("words that were to be polished and were not do not end the setup") {
       expectEqual(TryItStage.cameUnpolished(mode: .polished, notes: []), false)
       expectEqual(TryItStage.cameUnpolished(mode: .polished, notes: [DictationNote.cleanupFailed.message]), true)

@@ -1,3 +1,5 @@
+import Foundation
+
 /// The steps of the setup, one full screen each, in this order.
 enum SetupStep: Equatable, CaseIterable {
   /// What the app is, and the one button that downloads both models.
@@ -47,5 +49,11 @@ enum TryItStage: Int, Equatable {
   static func cameUnpolished(mode: DictationMode, notes: [String]) -> Bool {
     let failures: [DictationNote] = [.noCleanupModel, .cleanupTimedOut, .cleanupFailed]
     return mode == .polished && failures.contains { notes.contains($0.message) }
+  }
+
+  /// The dictation that the keyboard itself records or turns into text, since the step began. The app hears nothing of
+  /// it: what it sees is the recording, which the keyboard keeps until its text is in the field.
+  static func keyboardTake(in recordings: [KeptRecording], since began: Date) -> KeptRecording? {
+    recordings.first { $0.waitsForKeyboard == true && $0.recordedAt >= began }
   }
 }
