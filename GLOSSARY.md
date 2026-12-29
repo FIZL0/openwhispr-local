@@ -102,7 +102,7 @@ _In code_: DictationRemote.discard, StopDictation.isDiscarded
 _Avoid_: cancel, delete
 
 **Undo**:
-For 10 seconds after a dictation is inserted with words that differ from what was heard, puts the words exactly as they were heard in place of the inserted text.
+For 10 seconds (longer with VoiceOver on) after a dictation is inserted with words that differ from what was heard, puts the words exactly as they were heard in place of the inserted text.
 _Said_: undo
 _On screen_: Undo
 _In code_: DictationStateMachine.undo

@@ -38,7 +38,11 @@ struct DictationStateMachine {
   }
 
   static let slowAfter: TimeInterval = 3
-  static let undoSeconds: TimeInterval = 10
+
+  /// With VoiceOver it is there for 30 s after the text has been read, at about 12 characters a second.
+  static func undoSeconds(for text: String, voiceOver: Bool) -> TimeInterval {
+    voiceOver ? 30 + Double(text.count) / 12 : 10
+  }
 
   /// Long enough to look down and read it: 4 s, and up to 8 for a long one.
   static func hintSeconds(for text: String) -> TimeInterval { min(8, max(4, 1 + Double(text.count) / 12)) }
@@ -106,11 +110,11 @@ struct DictationStateMachine {
     hintUntil = now.addingTimeInterval(Self.hintSeconds(for: text))
   }
 
-  mutating func inserted(_ insertion: Insertion, now: Date) {
+  mutating func inserted(_ insertion: Insertion, now: Date, voiceOver: Bool = false) {
     func words(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
     let isChanged = !words(insertion.raw).isEmpty && words(insertion.raw) != words(insertion.text)
     undo = isChanged ? insertion : nil
-    undoUntil = now.addingTimeInterval(Self.undoSeconds)
+    undoUntil = now.addingTimeInterval(Self.undoSeconds(for: insertion.text, voiceOver: voiceOver))
   }
 
   /// The person typed, or undid the insertion.
@@ -164,13 +168,14 @@ struct DictationStateMachine {
     }
   }
 
-  /// What only VoiceOver says: on screen the Done button and the dots show it.
+  /// What only VoiceOver says: on screen the Done button, the dots and the Undo button show it.
   var spoken: String? {
     switch state {
     case .ready where isGettingReady, .processing where isGettingReady: return message
     case .starting: return "Starting…"
     case .listening: return "Listening…"
     case .processing(isSlow: false): return "Processing…"
+    case .canUndo: return "Undo is at the top of the keyboard."
     default: return nil
     }
   }

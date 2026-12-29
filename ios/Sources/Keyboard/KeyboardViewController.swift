@@ -211,7 +211,9 @@ final class KeyboardViewController: UIInputViewController {
     let text = InsertionFormatter.format(results.map(\.text), in: field)
     textDocumentProxy.insertText(text)
     full?.part.dictationChangedText()
-    machine.inserted(.init(text: text, raw: InsertionFormatter.format(results.map(\.raw), in: field)), now: Date())
+    machine.inserted(
+      .init(text: text, raw: InsertionFormatter.format(results.map(\.raw), in: field)), now: Date(),
+      voiceOver: UIAccessibility.isVoiceOverRunning)
     refresh()
   }
 
