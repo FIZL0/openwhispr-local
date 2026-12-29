@@ -73,9 +73,8 @@ source.
 ## Non-goals
 
 - Letter keys, autocorrect, swipe typing and emoji are not in the default keyboard, the dictate bar only. The full
-  keyboard, a choice, has Hex's letters, autocorrect, suggestions, swipe typing and emoji in English (see "The full
-  keyboard"); its languages other than English are follow-up tasks. A trackpad beyond the space bar, which
-  slides the cursor as in Hex.
+  keyboard, a choice, has Hex's letters, autocorrect, suggestions, swipe typing and emoji, in eight languages (see "The
+  full keyboard"). A trackpad beyond the space bar, which slides the cursor as in Hex.
 - Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles,
   tones, translation, snippets.
 - Android. iPad layout polish.
@@ -150,9 +149,18 @@ suggestions, with the dictation's dots, messages, language and mode.
 The keys are Hex for iPhone's (MIT, credited to Hex). They are not copied into the app: `ios/build.sh` downloads Hex at
 a pinned commit, checks its sha256, and compiles the files that `ios/hex-files.txt` lists, with small patches, into
 `FullKeyboard.framework` inside the app. The dictation keyboard opens that framework by name, with `dlopen`, only when
-the setting is on. With it off, none of its code or word lists load. It is English only for now.
+the setting is on. With it off, none of its code or word lists load.
 
-Swipe typing is Hex's, in English only. A person slides one finger over the letters of a word and lifts it, and the
+Its keys come in eight languages: English, Norwegian (Bokmål), Spanish, German, Italian, French, Portuguese and Polish.
+Each has its own letters (German QWERTZ with ü ö ä, French AZERTY, Norwegian å ø æ, Spanish ñ), autocorrect and
+suggestions. The keys follow the dictation language. With Auto-detect, or a dictation language without word lists here,
+they stay on the language typed last, else the iPhone's first language that has word lists, else English. A quick slide
+on the space bar goes to the next language, or the one before, when there are two or more; the space bar then shows the
+language's name. The slide changes the dictation language too, unless that is Auto-detect or a language the keys do not
+have. Holding the space bar still moves the cursor. The keyboard tells the app being typed in its language, so that
+app's spell check follows.
+
+Swipe typing is Hex's, in English and Spanish, not in the others. A person slides one finger over the letters of a word and lifts it, and the
 word is typed; other readings of the slide are among the suggestions. It is switched on each time the keyboard appears,
 and it is off with VoiceOver.
 
@@ -161,7 +169,7 @@ ASCII-only field. It swaps the letters for the emoji panel: suggestions for the 
 most, all of them by category, and delete. Its search brings the letters back, which then type into the search and not
 into the field; Done goes back to the panel. Among the keyboard's own suggestions are up to three emoji for the word just
 finished (`pizza` offers 🍕), with next words in the slots they leave, or one for the word being typed, never in place
-of what was typed, of a correction or of the person's own words. The search words are English only. Which emoji and skin tones the person picks is counted in the keyboard's own settings on
+of what was typed, of a correction or of the person's own words. The search words are English, German, Spanish and Norwegian; in the other languages they are English. Which emoji and skin tones the person picks is counted in the keyboard's own settings on
 the phone, never in the App Group, never sent.
 
 Each key also asks iOS for its key click, beside the haptic tick. iOS plays it or not, by its Keyboard Feedback
@@ -169,8 +177,7 @@ setting and silent mode; the keyboard's root view, `KeyboardInputView`, adopts `
 and the dictate bar asks for none.
 
 Left out of Hex: its typing logs, clipboard history, learning how a person types, the downloaded typing model, and its
-name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored. Not
-there yet, as a follow-up task: the other languages.
+name and logo. A word kept over autocorrect is remembered only while the keyboard's process lives, never stored.
 
 ## Calls made after review (Claude's, not the user's — the user can overturn them)
 

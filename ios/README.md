@@ -47,7 +47,7 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
   copy of `llama.framework`. `ios/llama.sh` says why in its header comment.
 - Hex for iPhone, commit `d4d2827` (`hex_rev` in `build.sh`), MIT License, for the full keyboard only. The source is the
   GitHub tarball, checked by sha256 (`hex_sha`), about 97 MB. `build.sh` extracts the files that `ios/hex-files.txt`
-  lists and the English word lists, then patches them with `ios/patches/hex-*.patch`. The section "The full
+  lists and the word lists of the eight languages, then patches them with `ios/patches/hex-*.patch`. The section "The full
   keyboard's framework" under "The dictation keyboard" says how they are compiled.
 
 ## Build, check
@@ -128,7 +128,9 @@ Layout:
     `build.sh` compiles it with clang.
 - `Sources/FullKeyboard`: our files for the full keyboard's framework, beside Hex's. `FullKeyboardView+Swipe.swift`
   switches swipe typing on and off (see "The full keyboard's framework" below). `FullKeyboardView+Emoji.swift` is the
-  emoji panel, after Hex's file of the same name (see "Emoji" there).
+  emoji panel, after Hex's file of the same name (see "Emoji" there). `FullKeyboardView+Languages.swift` switches the
+  keys to the language in use (see "Languages" there), and `KeysLanguages.swift` holds no UIKit and says which
+  languages there are.
 - `Sources/LiveActivity`: the Live Activity of a meeting. Its top files are compiled into the app and the extension,
   and `Widget/` only into the extension.
 - `Sources/Shared`: compiled into both targets. `TestInput.swift` plays a test wav in place of the microphone, in
@@ -503,12 +505,25 @@ loads it only when the person turns on "Full keyboard" in Settings, which is off
 code or word lists load. The app's own code for the setting is in `Sources/Core/AppSettings.swift`.
 
 - Getting it: `build.sh` downloads Hex at `hex_rev` once, into the deps cache, and checks the tarball's sha256. It
-  extracts into `ios/build/deps/` the files that `hex-files.txt` lists, and the English word lists (`en.hextm`,
-  `en.hxkg`, `en.names`, `en.spellings`, `en.valid` and `never-suggest.tsv`, the `hex_words` array). The extraction is
-  redone when the patch, `hex-files.txt` or the list of words changes; the key is written to `.owl-patched`.
-- Swipe typing: Hex's `SwipeTyping`, in English only. `Sources/FullKeyboard/FullKeyboardView+Swipe.swift` switches it on
-  with `syncSwipeTyping()`, each time the keyboard appears, and off with VoiceOver. Its `en.hxkg` (608 bytes, where a
-  swiping finger passes each key) is in the `hex_words` list and bundled in `FullKeyboard.framework`.
+  extracts into `ios/build/deps/` the files that `hex-files.txt` lists, and the word lists of the eight languages
+  (the `hex_words` array, which names each file, with `never-suggest.tsv`). The extraction is redone when the patch,
+  `hex-files.txt` or the list of words changes; the key is written to `.owl-patched`.
+- Languages: the keys follow the dictation language. `KeysLanguages.swift` says which of the eight there are
+  (`withWords`, the same order a slide goes in) and which one types now. With Auto-detect, or a dictation language
+  without word lists here, the keys stay on the language typed last, else the iPhone's first language that has word
+  lists, else English. A quick slide on the space bar goes to the next language, or the one before, when there are two
+  or more: the dictation language, the ones offered beside it, and the iPhone's own. The space bar then shows the
+  language's name. The slide changes the dictation language too, unless that is Auto-detect or a language the keys do
+  not have. Holding the space bar still moves the cursor. The last language is kept in the keyboard's settings
+  (`owl.keyboard.keysLanguage`). `FullKeyboardView+Languages.swift` reports the language to the app being typed in
+  (`primaryLanguage`), so that app's spell check follows. German uses Hex's German typing model always; in Hex it
+  waits for an experiment. The seven languages beside English add about 33 MB to the installed app and 15 MB to the IPA.
+  Autocorrect in two languages at once is left out. `tests/KeysLanguagesTests.swift` runs
+  `KeysLanguages` on Linux.
+- Swipe typing: Hex's `SwipeTyping`, in English and Spanish (Hex's default), not in the others.
+  `Sources/FullKeyboard/FullKeyboardView+Swipe.swift` switches it on with `syncSwipeTyping()`, each time the keyboard
+  appears, and off with VoiceOver. Its `en.hxkg` (608 bytes, where a swiping finger passes each key) is in the
+  `hex_words` list and bundled in `FullKeyboard.framework`.
 - Key clicks: `FullKeyboardView.keyFeedback()` calls `UIDevice.current.playInputClick()` on every key, beside the
   haptic tick. UIKit plays the click only when the keyboard's root view adopts `UIInputViewAudioFeedback`, so
   `Sources/Keyboard/KeyboardInputView.swift` is that root view, put in place by `KeyboardViewController.loadView`
@@ -518,8 +533,9 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
   opens the panel in `FullKeyboardView+Emoji.swift`, ours, after Hex's file of the same name, which uses Hex's
   `EmojiPanelView`, `EmojiLibrary`, `EmojiSuggester` and `EmojiUsageStore`. Hex's experiments are left out: shortcodes
   such as `:pizza`, and ABC under the emoji key. The index `emoji-index-en.txt` (360 KB: Unicode emoji-test.txt 18.0 and
-  CLDR 49, under Unicode License v3, and Hex's chat words) is in the `hex_words` array. It is memory-mapped on first use
-  and given back on a memory warning. English only. The search lifts the keyboard by one strip height (`searchLift`).
+  CLDR 49, under Unicode License v3, and Hex's chat words) is in the `hex_words` array, with `-de`, `-es` and `-nb` for
+  German, Spanish and Norwegian. In the other languages the search is in English. It is memory-mapped on first use
+  and given back on a memory warning. The search lifts the keyboard by one strip height (`searchLift`).
   While a dictation runs, its strip closes the panel, and the emoji key does nothing. The emoji and skin tones the
   person picks are counted in the keyboard's own settings on the phone (counts only, no words), never in the App Group,
   never sent.
@@ -531,6 +547,9 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 - `patches/hex-word-lists.patch`: five of Hex's files look for their word lists with `Bundle.main`, and in the app that
   is not where they are. The patch changes each lookup to `Bundle.fullKeyboard`, which is the framework's own bundle
   (`FullKeyboardPrincipal.swift`). That is all it changes.
+- `patches/hex-one-language.patch`: the keys map only the word lists of the language in use. The patch adds `keepOnly`
+  and `forget` to three of Hex's files, so that a switch gives the others back. It is why autocorrect runs in one
+  language at a time.
 - Compiling: `build.sh` compiles Hex's listed files with `Sources/FullKeyboard/*.swift` into one module, with Swift 6,
   `-application-extension`, and links it as a dynamic library with the install name
   `@rpath/FullKeyboard.framework/FullKeyboard`. `Bundle/FullKeyboard-Info.plist` is its `Info.plist`. Where Hex's files
@@ -538,7 +557,9 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
   `HexNames.swift` has the few names that Hex takes from the rest of Hex.
 - The door: `Sources/Keyboard/FullKeyboardDoor.swift` is compiled into both the keyboard and the framework. It holds the
   two protocols, `FullKeyboardPart` (what the keyboard asks of the keys) and `FullKeyboardHost` (what the keys ask of the
-  keyboard: Dictate, its hold and its slide, typing), and the names `FullKeyboard` and `OWLFullKeyboard`. The keyboard
+  keyboard: Dictate, its hold and its slide, typing, and the languages: `fullKeyboardDictationLanguage`,
+  `fullKeyboardLanguageChoices` and `fullKeyboardPicked`), and the names `FullKeyboard` and `OWLFullKeyboard`.
+  The keyboard
   (`Sources/Keyboard/FullKeyboard.swift`) `dlopen`s `App.app/Frameworks/FullKeyboard.framework/FullKeyboard` only when
   the setting is on, then takes the class `OWLFullKeyboard` by name. Its principal class is `FullKeyboardPrincipal`,
   marked `@objc(OWLFullKeyboard)`. Each image has its own copy of the protocol, and Swift counts the two as different
@@ -546,9 +567,9 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
 - Adding a Hex file: add its path to `hex-files.txt`, in the group it belongs to. If the build then names a type that
   Hex's file uses from the rest of Hex, add a stand-in in `NotIncluded.swift` (or the name in `HexNames.swift`). If the
   file finds a bundle resource with `Bundle.main`, add a hunk to `patches/hex-word-lists.patch` that uses
-  `Bundle.fullKeyboard`. If it is a word list for another language, add it to `hex_words` only when that language is
-  in the app, and credit it in `NOTICE`. Then run `ios/build.sh --compile`. `tests/bundle_check.py` checks that the
-  framework's `Info.plist` is there and is a framework.
+  `Bundle.fullKeyboard`. If it is a word list for another language, add it to `hex_words`, and credit it in `NOTICE`.
+  The languages with word lists are named in `KeysLanguages.withWords`. Then run `ios/build.sh --compile`.
+  `tests/bundle_check.py` checks that the framework's `Info.plist` is there and is a framework.
 
 ## Going back to the app
 

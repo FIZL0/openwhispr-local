@@ -254,3 +254,10 @@ _Said_: searching for an emoji
 _On screen_: Search emoji
 _In code_: EmojiRoutedTarget, beginEmojiSearch
 _Avoid_: emoji filter
+
+**Keys' language**:
+The language of the full keyboard's letters, autocorrect and suggestions. It follows the dictation language
+_Said_: the keys' language
+_On screen_: the name on the space bar
+_In code_: KeysLanguages, syncLanguage
+_Avoid_: keyboard locale, layout language
