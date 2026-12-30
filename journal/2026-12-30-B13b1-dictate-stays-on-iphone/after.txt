@@ -1,0 +1,46 @@
+# This branch, run 12:59. The texts are the test wav's.
+device-test: during the first load: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: after Cancel, during the first load: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: after a memory warning in the first load: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: in the same keyboard, once Ribbon 1 had loaded after the warning: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: after Cancel, once the first load was done: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem none: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem none, text: Diff means comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in.
+device-test: problem notHere: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem notHere, text: Diff means Comparing what is net new. So what is the difference between the old code and the neck new code and analog?
+device-test: problem didNotLoad: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem didNotLoad, text: Diff means Comparing what is net new. So what is the difference between the old code and the neck new code and analyze?
+device-test: problem setAside: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem setAside, text: Diff means Comparing what is net new. So what is the difference between the old code and the neck new code and analyze?
+device-test: problem memoryWarning: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem memoryWarning, text: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyze it?
+device-test: problem noRoom: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem noRoom, text: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyze it?
+device-test: after a memory warning with Ribbon 1 loaded: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: after a memory warning with Ribbon 1 loaded, text: Diff means Comparing what is net new. So what is the difference between the old code and the net new code?
+device-test: under 32 MB free: the app was opened 1 times: Dictate opens the app: lowMemory(20), memory 18 MB, free 159 MB
+device-test: a microphone that does not open: the app was opened 1 times: Dictate opens the app: no microphone after 3.0 s, memory 90 MB, free 87 MB
+device-test: neither Ribbon 1 nor Apple: the app was opened 1 times: Dictate opens the app: noSpeech(RibbonProblem.didNotLoad), memory 18 MB, free 159 MB
+device-test: Dictate never opened the app
+
+2026-12-30 13:02:32.372495 keyboard[33023] <NOTICE>: Apple transcribed 1.6 s in 0.40 s, sure: -1.00, Ribbon 1 loaded: false, memory 75 MB, free 102 MB
+2026-12-30 13:02:36.790423 keyboard[33023] <NOTICE>: memory warning, memory 105 MB, free 72 MB
+2026-12-30 13:02:42.577676 keyboard[33023] <NOTICE>: Ribbon 1 loaded in 13.43 s, memory 100 MB, free 77 MB
+2026-12-30 13:02:42.864817 keyboard[33023] <NOTICE>: transcribed 1.6 s in 0.29 s, after 10.21 s for the load, memory 108 MB, free 69 MB
+2026-12-30 13:02:43.036462 keyboard[33023] <NOTICE>: Apple transcribed 1.4 s in 0.13 s, sure: 0.82, Ribbon 1 loaded: false, memory 98 MB, free 79 MB
+2026-12-30 13:02:44.670822 keyboard[33023] <NOTICE>: Apple transcribed 6.3 s in 0.14 s, sure: -1.00, Ribbon 1 loaded: false, memory 69 MB, free 108 MB
+2026-12-30 13:02:44.912715 keyboard[33023] <NOTICE>: Ribbon 1 loaded in 0.24 s, memory 98 MB, free 79 MB
+2026-12-30 13:03:33.102149 keyboard[33041] <NOTICE>: Ribbon 1 loaded in 0.28 s, memory 94 MB, free 83 MB
+2026-12-30 13:04:05.205685 keyboard[33041] <NOTICE>: transcribed 15.4 s in 0.45 s, after 0.00 s for the load, memory 103 MB, free 74 MB
+2026-12-30 13:04:52.607261 keyboard[33057] <NOTICE>: Apple transcribed 13.1 s in 0.43 s, sure: 0.83, Ribbon 1 loaded: false, memory 59 MB, free 118 MB
+2026-12-30 13:05:40.828370 keyboard[33073] <NOTICE>: Apple transcribed 13.3 s in 0.46 s, sure: 0.87, Ribbon 1 loaded: false, memory 60 MB, free 117 MB
+2026-12-30 13:06:30.060016 keyboard[33089] <NOTICE>: Apple transcribed 13.3 s in 0.40 s, sure: 0.87, Ribbon 1 loaded: false, memory 59 MB, free 118 MB
+2026-12-30 13:07:18.399805 keyboard[33105] <NOTICE>: Apple transcribed 13.4 s in 0.43 s, sure: 0.87, Ribbon 1 loaded: false, memory 59 MB, free 118 MB
+2026-12-30 13:08:07.457429 keyboard[33122] <NOTICE>: Apple transcribed 13.4 s in 0.42 s, sure: 0.87, Ribbon 1 loaded: false, memory 59 MB, free 118 MB
+2026-12-30 13:08:28.410526 keyboard[33138] <NOTICE>: Ribbon 1 loaded in 0.32 s, memory 55 MB, free 122 MB
+2026-12-30 13:08:39.916175 keyboard[33138] <NOTICE>: memory warning, memory 55 MB, free 122 MB
+2026-12-30 13:08:58.578174 keyboard[33138] <NOTICE>: Apple transcribed 12.6 s in 0.41 s, sure: 0.85, Ribbon 1 loaded: false, memory 61 MB, free 116 MB
+2026-12-30 13:09:33.020017 keyboard[33157] <NOTICE>: Dictate opens the app: lowMemory(20), memory 18 MB, free 159 MB
+2026-12-30 13:10:05.851689 keyboard[33173] <NOTICE>: Ribbon 1 loaded in 0.24 s, memory 52 MB, free 125 MB
+2026-12-30 13:10:25.339028 keyboard[33173] <NOTICE>: Dictate opens the app: no microphone after 3.0 s, memory 90 MB, free 87 MB
+2026-12-30 13:11:15.186775 keyboard[33189] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.didNotLoad), memory 18 MB, free 159 MB

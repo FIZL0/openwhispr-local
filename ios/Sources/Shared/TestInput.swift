@@ -103,6 +103,10 @@ enum TestInput {
   /// keyboard, until the next `-testReset` or another word.
   private static let keyboardProblemKey = AppGroup.keyPrefix + "test.keyboardProblem"
   static var keyboardProblem: String? { isTestBuild ? AppGroup.defaults?.string(forKey: keyboardProblemKey) : nil }
+  /// Two more for NAME that are not Ribbon 1's: `lowMemory`, as if iOS left the keyboard 20 MB, and `shutMicrophone`, a
+  /// microphone that never opens.
+  static var keyboardFreeMemory: Int? { keyboardProblem == "lowMemory" ? 20 * 1_048_576 : nil }
+  static var keyboardMicrophoneIsShut: Bool { keyboardProblem == "shutMicrophone" }
   /// For the keyboard, whose bundle is in the app's: App.app/PlugIns/X.appex.
   static var keyboardWav: URL? {
     guard isTestBuild, let name = AppGroup.defaults?.string(forKey: keyboardInputKey), !name.isEmpty else { return nil }

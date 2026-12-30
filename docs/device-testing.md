@@ -250,7 +250,9 @@ Other apps signed with the same profile can have the same group, so these rules 
   next `-testReset`, or until the app is opened with another word in place of these. `apple` is used by
   `journal/2026-12-29-B13a-apple-speech-while-loading/iphone.sh`.
 - `-testKeyboardProblem NAME` (a launch argument, test builds only). Ribbon 1 has that problem in the dictation
-  keyboard: `notHere`, `didNotLoad`, `setAside`, `memoryWarning` or `noRoom` (`KeyboardDictation.RibbonProblem`). It
+  keyboard: `notHere`, `didNotLoad`, `setAside`, `memoryWarning` or `noRoom` (`KeyboardDictation.RibbonProblem`). Two more
+  names, `lowMemory` (as if iOS left the keyboard 20 MB) and `shutMicrophone` (a microphone that never opens), always
+  open the app, with the reason in the log (`Dictate opens the app: ...`). It
   lasts until the next `-testReset`, or until the app is opened with another word such as `none`.
 - Darwin notifications `com.ryha.openwhisprlocal.test.keyboard-microphone` and
   `com.ryha.openwhisprlocal.test.keyboard-sample` (test builds only) switch the dictation keyboard between its
