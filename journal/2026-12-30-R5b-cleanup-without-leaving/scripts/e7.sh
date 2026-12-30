@@ -1,6 +1,7 @@
 # E7: the whole way. The app is not running; the keyboard hands its transcript over and asks iOS to start the app
 # with a request to the phone itself. Does the cleaned text land, without the app ever being on screen?
 . "$root/common.sh"
+allow_mic
 open_app -spikeStay off -spikeURL "wake:https://127.0.0.1:9/x" -testKeyboardInput ribbon-sample.wav; sleep 2; ui home; sleep 2
 ios15 kill com.ryha.openwhisprlocal >/dev/null 2>&1 || say "no app process to kill"
 clean_note

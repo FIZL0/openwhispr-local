@@ -1,5 +1,5 @@
 # R5b: shared by the --then files. $root is the spike copy.
-J=/home/ryha/runs/openwhispr-local/s2/journal
+J=/home/ryha/runs/openwhispr-local/s1/journal
 . "$J/2026-12-28-F38-keyboard-records/helpers.sh"
 pm() { pymobiledevice3 "$@" --udid 00008130-0018450C3661001C; }
 spikelog() {

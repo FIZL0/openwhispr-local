@@ -15,8 +15,13 @@ the dictation keyboard opens the app, Text Edit cleans up, and the app goes back
 | Picture in Picture, asked for while the app is behind | No | `AVKitErrorDomain -1001 Failed to start picture in picture` (silence was playing) | n/a | Nothing |
 | Picture in Picture from the keyboard | No | Supported, audio session active, `isPictureInPicturePossible` false, never active | n/a | Nothing |
 | Background URLSession from the keyboard, keyboard process stays | No | A 60 MB download in the App Group ran in `nsurlsessiond`; the app was not launched | n/a | Nothing |
-| The same, keyboard process ends right after (`exit(0)`) | The app starts in the background | 5 of 5 times "URL session events for app, state=2" | 1.9 to 3.1 s after the keyboard ended | The keyboard goes away: it ended itself |
+| The same, keyboard process ends right after (`exit(0)`) | The app starts in the background | 5 of 5 times "URL session events for app, state=2" | 1.9 to 3.1 s after the keyboard ended (public API: `application(_:handleEventsForBackgroundURLSession:)`) | The keyboard goes away: it ended itself |
+| The whole way: the app not running, the keyboard asks for a background request to `127.0.0.1` and stays up (public `URLSessionConfiguration.background`, `sessionSendsLaunchEvents`) | **No, 0 of 6** (2026-12-30) | "keyboard asked iOS to start the app", then no app launch at all | Raw text inserted after 10 s | Notes stays in front; 10 s of waiting, then the raw words |
 | Adapter trained for Apple's model | No | See below | n/a | n/a |
+
+So nothing measured starts the app unseen in a way the dictation keyboard can use. iOS hands a session's events to the
+process that made it while that process lives, and starts the app only once the keyboard is gone. Ending the keyboard
+on purpose would take it off the screen while it waits for the text.
 
 ## The microphone dot and battery
 
@@ -64,11 +69,11 @@ that page now leads to its Apple Intelligence overview. An adapter also fits one
 
 After a trip, keep the app running by playing silence, for a time the person picks (1 hour by default, or off).
 It is public API, needs no window and no microphone dot, and turns 30 openings on a normal day into about 5.
-The raw transcript is still inserted if the app does not answer.
+The raw transcript is still inserted if the app does not answer. Built by F47. The first take after the time has
+passed still opens the app once.
 
 ## Not verified
 
-- Starting the app unseen through the whole keyboard flow: the next measurement.
 - A phone call, Siri or another app's audio while the app waits in silence, and whether it comes back.
 - Low memory or many hours: whether iOS ends the silent app. The longest run was about 6 minutes.
 - The iPhone 18 Pro.

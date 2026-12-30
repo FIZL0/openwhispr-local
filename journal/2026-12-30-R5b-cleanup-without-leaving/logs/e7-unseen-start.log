@@ -1,0 +1,46 @@
+01:52:28.323 app launch, stay=off, state=0
+01:52:28.432 app UIApplicationWillEnterForegroundNotification
+01:52:32.001 app UIApplicationDidEnterBackgroundNotification
+01:52:40.096 app launch, stay=off, state=0
+01:52:40.214 app UIApplicationWillEnterForegroundNotification
+01:52:42.349 kb  keyboard appeared, remote 0x0000000104896600, field has text false
+01:53:17.409 app launch, stay=off, state=0
+01:53:17.527 app UIApplicationWillEnterForegroundNotification
+01:53:21.618 app launch, stay=off, state=0
+01:53:21.733 app UIApplicationWillEnterForegroundNotification
+01:54:20.700 kb  keyboard appeared, remote 0x0000000107492300, field has text false
+01:54:25.360 app launch, stay=off, state=0
+01:54:25.619 app UIApplicationWillEnterForegroundNotification
+01:54:53.378 kb  keyboard appeared, remote 0x000000010689a300, field has text false
+01:55:32.541 kb  hand over, app alive=false
+01:55:32.613 app launch, stay=off, state=0
+01:55:32.822 app UIApplicationWillEnterForegroundNotification
+01:55:32.923 app cleanup link, stay=off, state=1
+01:55:46.100 app launch, stay=off, state=0
+01:55:46.222 app UIApplicationWillEnterForegroundNotification
+01:55:49.968 app UIApplicationDidEnterBackgroundNotification
+01:56:09.257 kb  keyboard appeared, remote 0x0000000102865600, field has text false
+01:56:36.299 kb  keyboard appeared, remote 0x000000010cadb100, field has text false
+01:57:26.991 kb  hand over, app alive=false
+01:57:27.002 kb  keyboard asked iOS to start the app with https://127.0.0.1:9/x
+01:57:37.169 kb  insert by 0x000000010cadb100, changed=false
+01:57:52.808 kb  keyboard appeared, remote 0x000000010e59eb00, field has text false
+01:58:36.535 kb  hand over, app alive=false
+01:58:36.547 kb  keyboard asked iOS to start the app with https://127.0.0.1:9/x
+01:58:46.613 kb  insert by 0x000000010e59eb00, changed=false
+01:59:02.163 kb  keyboard appeared, remote 0x000000013c3f2600, field has text false
+01:59:45.521 kb  hand over, app alive=false
+01:59:45.528 kb  keyboard asked iOS to start the app with https://127.0.0.1:9/x
+01:59:55.734 kb  insert by 0x000000013c3f2600, changed=false
+02:00:11.153 kb  keyboard appeared, remote 0x000000013d4d5800, field has text false
+02:00:54.395 kb  hand over, app alive=false
+02:00:54.402 kb  keyboard asked iOS to start the app with https://127.0.0.1:9/x
+02:01:04.408 kb  insert by 0x000000013d4d5800, changed=false
+02:01:19.696 kb  keyboard appeared, remote 0x000000013d68aa00, field has text false
+02:02:03.271 kb  hand over, app alive=false
+02:02:03.278 kb  keyboard asked iOS to start the app with https://127.0.0.1:9/x
+02:02:13.337 kb  insert by 0x000000013d68aa00, changed=false
+02:02:28.699 kb  keyboard appeared, remote 0x000000013dd12900, field has text false
+02:03:12.251 kb  hand over, app alive=false
+02:03:12.258 kb  keyboard asked iOS to start the app with https://127.0.0.1:9/x
+02:03:22.307 kb  insert by 0x000000013dd12900, changed=false
