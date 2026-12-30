@@ -201,10 +201,35 @@ struct CoreTests {
 
   static func polishedCleanup() async {
     await Harness.test("Polished is cleaned up in the keyboard, unless only the app can do it") {
-      expectEqual(PolishedCleanup.standard(hasAppleModel: true, hasTextEdit: true), .inKeyboard)
-      expectEqual(PolishedCleanup.standard(hasAppleModel: true, hasTextEdit: false), .inKeyboard)
-      expectEqual(PolishedCleanup.standard(hasAppleModel: false, hasTextEdit: true), .inApp)
-      expectEqual(PolishedCleanup.standard(hasAppleModel: false, hasTextEdit: false), .inKeyboard)
+      func standard(_ apple: Bool, _ textEdit: Bool, inKeyboard: Bool = false) -> PolishedCleanup {
+        .standard(hasAppleModel: apple, hasTextEdit: textEdit, hasTextEditInKeyboard: inKeyboard)
+      }
+      expectEqual(standard(true, true), .inKeyboard)
+      expectEqual(standard(true, false), .inKeyboard)
+      expectEqual(standard(false, true), .inApp)
+      expectEqual(standard(false, false), .inKeyboard)
+      expectEqual(standard(false, true, inKeyboard: true), .inKeyboard)
+      expectEqual(standard(true, true, inKeyboard: true), .inKeyboard)
+    }
+    await Harness.test("Text Edit's room in the keyboard") {
+      let mb = TextEditInKeyboard.megabyte
+      expect(TextEditInKeyboard.hasRoom(available: 0))  // no limit
+      expect(TextEditInKeyboard.hasRoom(available: TextEditInKeyboard.rise + TextEditInKeyboard.margin))
+      expect(!TextEditInKeyboard.hasRoom(available: TextEditInKeyboard.rise))
+      // The context waits for memory on its way back, then the margin will do.
+      expect(TextEditInKeyboard.hasRoomForContext(available: 80 * mb, waited: 0))
+      expect(!TextEditInKeyboard.hasRoomForContext(available: 58 * mb, waited: 1))
+      expect(TextEditInKeyboard.hasRoomForContext(available: 58 * mb, waited: 3))
+      expect(!TextEditInKeyboard.hasRoomForContext(available: 50 * mb, waited: 3))
+      expect(!TextEditInKeyboard.mustStop(available: 36 * mb))
+      expect(TextEditInKeyboard.mustStop(available: 15 * mb))
+      expect(TextEditInKeyboard.fits(limit: 176 * mb))
+      expect(!TextEditInKeyboard.fits(limit: 77 * mb) && !TextEditInKeyboard.fits(limit: 0))
+      let name = "TextEditInKeyboard-\(UUID().uuidString)", defaults = UserDefaults(suiteName: name)!
+      defer { defaults.removePersistentDomain(forName: name) }
+      expectEqual(TextEditInKeyboard.limit(in: defaults), 0)
+      TextEditInKeyboard.note(limit: 176 * mb, in: defaults)
+      expectEqual(TextEditInKeyboard.limit(in: defaults), 176 * mb)
     }
     await Harness.test("a cleanup model counts as downloaded once it is whole") {
       let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

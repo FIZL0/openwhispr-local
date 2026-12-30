@@ -99,7 +99,7 @@ struct SettingsView: View {
         if #available(iOS 26.0, *) {
           SettingsMenuRow(
             title: "With the app closed",
-            detail: "Opening this app keeps more of your words, but you leave your app and go back.",
+            detail: "The keyboard uses Text Edit 0.8B if you downloaded it, else Apple's model. Opening this app uses the model you picked here, but you leave your app and go back.",
             choices: PolishedCleanup.allCases, name: \.settingsName, selection: form.binding(\.polishedCleanup))
             .accessibilityIdentifier("polishedCleanup")
           SettingsDivider()

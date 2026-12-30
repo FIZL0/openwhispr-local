@@ -42,9 +42,11 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
   frameworks with llama.cpp's CPU code: `ggml_cpu_base` (A12), `ggml_cpu_dotprod` (A13) and `ggml_cpu_i8mm` (A15 and
   later). The release's CPU code uses none of the dot-product or matrix instructions. iOS refuses GPU work from the
   background, and a dictation is cleaned up in the background, so cleanup runs on the CPU and needs the chip's own
-  instructions. The Metal kernels are embedded as source, and it has the qwen35 architecture. The app embeds all four
-  in `OpenWhisprLocal.app/Frameworks/` (rpath `@executable_path/Frameworks`). Headers and Modules are removed from the
-  copy of `llama.framework`. `ios/llama.sh` says why in its header comment.
+  instructions. The Metal kernels are embedded as source, and it has the qwen35 architecture. The build makes a second
+  set for the dictation keyboard, without Metal: `llama_keyboard.framework` and `ggml_cpu_keyboard_{base,dotprod,i8mm}.framework`,
+  for Text Edit 0.8B in the keyboard (see "Recording in the keyboard"). The app keeps its own set. The app embeds all eight
+  in `OpenWhisprLocal.app/Frameworks/` (rpath `@executable_path/Frameworks`; the keyboard's is `@executable_path/../../Frameworks`).
+  Headers and Modules are removed from the copy of `llama.framework`. `ios/llama.sh` says why in its header comment.
 - Hex for iPhone, commit `d4d2827` (`hex_rev` in `build.sh`), MIT License, for the full keyboard only. The source is the
   GitHub tarball, checked by sha256 (`hex_sha`), about 97 MB. `build.sh` extracts the files that `ios/hex-files.txt`
   lists and the word lists of the eight languages, then patches them with `ios/patches/hex-*.patch`. The section "The full
@@ -54,7 +56,8 @@ The versions are pinned in `build.sh` and checked by sha256. Each one is downloa
 
 - `ios/build.sh --unsigned` (also the default with no argument) writes `ios/build/OpenWhisprLocal-unsigned.ipa`.
   It holds `Payload/OpenWhisprLocal.app` with `Frameworks/llama.framework`, `Frameworks/ggml_cpu_base.framework`,
-  `Frameworks/ggml_cpu_dotprod.framework`, `Frameworks/ggml_cpu_i8mm.framework`,
+  `Frameworks/ggml_cpu_dotprod.framework`, `Frameworks/ggml_cpu_i8mm.framework`, and the keyboard's set
+  `Frameworks/llama_keyboard.framework` with `Frameworks/ggml_cpu_keyboard_{base,dotprod,i8mm}.framework`,
   `PlugIns/OpenWhisprLocalKeyboard.appex` and `PlugIns/OpenWhisprLocalActivity.appex`.
   - rcodesign ad hoc signs each bundle with its entitlements embedded (the App Group from
     `ios/Bundle/*.entitlements`). AltStore or SideStore reads them to register the App Group for the user's
@@ -138,18 +141,27 @@ Layout:
     files for its language on the phone. It never downloads. Its call follows Hex's `ios/HEXKeyboard/KeyboardSpeech.swift`,
     with changes (`NOTICE`). Without its Speech part it holds nothing of Apple's, so `tests/KeyboardAppleSpeechTests.swift`
     runs it on Linux.
-  - `KeyboardCleanup.swift`: Polished in the keyboard. It cleans a take up with Apple's Foundation Models, with the app's
-    prompt and guards. Follows upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` (MIT, commit 2de8469), with
+  - `KeyboardCleanup.swift`: Apple's Foundation Models in the keyboard, with the app's prompt and guards. It is the cleaner
+    that `TextEditCleaner` falls back to when Text Edit 0.8B is not downloaded, does not fit, is set aside, or waits too
+    long for Ribbon 1's load. Follows upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` (MIT, commit 2de8469), with
     changes (`NOTICE`). Without its model part it holds nothing of Apple's, so `tests/KeyboardCleanupTests.swift` runs
     it on Linux.
+  - `TextEditCleaner.swift`: Polished in the keyboard by Text Edit 0.8B where it is usable (downloaded, fits this iPhone's
+    keyboard limit, not set aside), else by `KeyboardCleanup`. Whatever goes wrong, the raw text comes
+    back with a note that says why. It holds no llama.cpp, so `tests/KeyboardCleanupTests.swift` runs it on Linux.
+  - `KeyboardTextEdit.swift`: Text Edit 0.8B in the keyboard's own process, in `llama_keyboard.framework` (no Metal). It is
+    loaded only once the take's words are there, after Ribbon 1 and Metal let go of their memory (`makeRoom` waits up to
+    3 s for the room), and freed after each take. Its cleanups are counted by its own `RibbonKillGuard` (`.cleanup`).
+    `MemoryPeak.swift` runs beside it in a test build.
   - `KeyboardPrompt.swift`: the prompt for Apple's model in the keyboard: a short system prompt and 31 solved examples,
     given as earlier turns of the session (Transcript). Corrections and "nothing goes" texts are mixed. The person's own
     prompt does not use it.
   - `LostWords.swift`: compares the raw text and the reply word by word, and puts back words the model left out where
     nothing was said for them (a cue as emphasis, "instead of ...", "..., then ...", an opening "No ..." or "Sorry ...",
     a lost last sentence, a whole sentence). Not used with the person's own prompt, nor when the reply has line breaks. Checked on Linux.
-  - `RibbonKillGuard.swift`: the record of loads and transcriptions that ended the keyboard, and the memory budget for
-    Ribbon 1 there. Copied with changes from Hex (MIT, commit 0b15838).
+  - `RibbonKillGuard.swift`: the record of loads, transcriptions and Text Edit cleanups that ended the keyboard, and the
+    memory budget for Ribbon 1 there. A cleanup is counted apart, so that only Text Edit is set aside by it. Copied with
+    changes from Hex (MIT, commit 0b15838).
   - `KeyboardWebCapture.swift`: the hidden web view that records with `getUserMedia`. Copied with changes from Hex
     (MIT, commit 0b15838). It only records.
   - `HeardLoudness.swift`: the loudness at any moment, from the app's messages. It holds no UIKit, so
@@ -158,6 +170,8 @@ Layout:
   - `HostMemory.swift`: the apps the keyboards have been in, by process ID.
   - `HostArbiter.c`: switches UIKit's keyboard arbiter on while the keyboard is loaded.
     `build.sh` compiles it with clang.
+  - `MemoryPeak.swift`: the most memory the keyboard has used since its process started, looked at every 20 ms. A test
+    build logs each new peak of 2 MB or more as `memory peak N MB` in the speech category. Nothing else.
 - `Sources/FullKeyboard`: our files for the full keyboard's framework, beside Hex's. `FullKeyboardView+Swipe.swift`
   switches swipe typing on and off (see "The full keyboard's framework" below). `FullKeyboardView+Emoji.swift` is the
   emoji panel, after Hex's file of the same name (see "Emoji" there). `FullKeyboardView+Languages.swift` switches the
@@ -187,7 +201,8 @@ Layout:
     the keyboard or by the app (`owl.keyboard.outcome` in the App Group), for the setup's try-it step. It never holds the text.
   - `PendingResult.swift`: the dictations kept until the keyboard confirms inserting them, one file each.
   - `PolishedCleanup.swift`: where a Polished take that the keyboard recorded with the app closed is cleaned up, in the
-    keyboard (Apple's model, the default) or in the app (Text Edit). `standard` says which until the person picks.
+    keyboard (Text Edit 0.8B where it is downloaded and fits, else Apple's model) or in the app (Text Edit). `standard`
+    says which until the person picks. It also holds `TextEditInKeyboard`: the model, the memory it takes and the limit it needs.
   - `ReadyUntil.swift`: until when the app is ready for "Stay ready for", in the App Group (`owl.ready_until_ms`).
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
   - `SessionLink.swift`: the link the keyboard opens when no session is live. Only the app, in front, may turn the
@@ -574,11 +589,12 @@ the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes
 Ribbon 1 is at work, inserts nothing and keeps the take in Recent. The take is deleted once its text is in the field. If
 transcribing fails, it stays in Recent to try again, and the keyboard says so.
 
-Ribbon 1 turns a take into text inside the keyboard, with the app closed. The keyboard links FluidAudio, not
-llama.cpp. The speech gate is the app's, with the voice detector.
+Ribbon 1 turns a take into text inside the keyboard, with the app closed. The keyboard links FluidAudio, and for Text
+Edit 0.8B a llama.cpp without Metal (`llama_keyboard.framework`). The speech gate is the app's, with the voice detector.
 
-In Polished, by default the keyboard then cleans the text up with Apple's on-device model (Foundation Models, Apple Intelligence).
-It gets a prompt made for Apple's model (`KeyboardPrompt.swift`), or the person's own prompt alone, with no examples.
+In Polished, the keyboard cleans the text up with Text Edit 0.8B where it is downloaded and fits this iPhone's keyboard
+limit (`TextEditInKeyboard`, `TextEditCleaner.swift`). Otherwise it uses Apple's on-device model (Foundation Models, Apple
+Intelligence). Apple's model gets a prompt made for it (`KeyboardPrompt.swift`), or the person's own prompt alone, with no examples.
 The language line and the word list are added to either, at temperature 0. `LostWords.swift` then puts back words the
 model dropped, except with the person's own prompt or when the reply has line breaks. The text pass goes first. A long take is cut into parts of at most 150 words: of 600 words
 Apple's model left out a fifth. A 460-word take needs about 15 s. The model is warmed with the system prompt and the examples when the take starts, and that session answers the first
@@ -590,6 +606,20 @@ hiding the keyboard while it is being cleaned up, stops the cleanup: Cancel leav
 the next keyboard cleans it again. In a test build the keyboard also logs how long each part's cleanup took (characters,
 never the text).
 
+Text Edit runs in the keyboard's own process (`KeyboardTextEdit.swift`), in a llama.cpp without Metal. Its model is
+loaded only once the take's words are there, and freed after each take. Before the load, Ribbon 1 and Metal let go of
+their memory, and the load waits up to 3 s for the room they give back; the context waits for more. While Text Edit
+works, the dots are drawn without Metal. The raw text is written to the kept recording (`heard`, and `isCleaning`) before
+the cleanup starts. If the keyboard is hidden during the cleanup, the next keyboard cleans the take again, without
+transcribing it again. If iOS kills the keyboard during the cleanup, the next keyboard inserts the raw text (within 30 s
+of the take's end; later the take goes to Recent). Raw text is also inserted, with a note, when there is too little free
+memory ("Not enough free memory to clean up") or the take does not fit the context of 1024 tokens with its cleaned copy,
+roughly over 2 minutes of speech ("Too long to clean up in the keyboard"). Text Edit is set aside for a day after two
+keyboards in a row end in its cleanup. Apple's model then
+cleans the take, or the app opens where there is none and the person has not picked. While Ribbon 1 loads, a take waits
+1 s for Text Edit where Apple's model can do it instead, else 30 s. A memory warning stops Text Edit only below 16 MB free. Text Edit is used only when the keyboard's memory limit is high enough, which the keyboard notes in
+the App Group (`owl.keyboard.memoryLimit`).
+
 With "Open the app" under Settings > Cleanup > "With the app closed", the keyboard records and transcribes as above,
 saves the raw transcript (`PendingResultStore.saveRaw`), and sends the start message with the transcript in its `heard`
 field. It then opens `openwhisprlocal://dictate?...&for=cleanup`. The app cleans the text with Text Edit without turning
@@ -597,8 +627,9 @@ the microphone on, shows "Cleaning up your text…", and puts the text back thro
 person's app by itself when "Go back by itself" is on; otherwise it says "Your text is ready" and how to go back. If the
 app cannot be asked or opened, does not answer within 10 s, or its cleanup fails, the raw text is inserted with a hint.
 The app comes up only for a take the person just ended with Done (or the 5 minute limit). A take that an earlier closed
-keyboard left, or one a lost microphone ended, is cleaned in the keyboard. Until the person picks, an iPhone without
-Apple Intelligence (or with it off) that has a Text Edit model downloaded uses "Open the app" (`PolishedCleanup.standard`).
+keyboard left, or one a lost microphone ended, is cleaned in the keyboard. Until the person picks, Polished uses "In the
+keyboard" (Text Edit 0.8B where it fits, else Apple's model). An iPhone without Apple Intelligence (or with it off) uses
+"Open the app" when a Text Edit model is downloaded but Text Edit 0.8B does not fit the keyboard (`PolishedCleanup.standard`).
 The row is shown on iOS 26 and later only; before that every dictation opens the app.
 
 "Stay ready for" (Settings > Cleanup, shown with "Open the app": Off, 15 minutes, 1 hour by default, or 8 hours;
@@ -638,7 +669,8 @@ The kill guard (`RibbonKillGuard.swift`) counts the loads and transcriptions tha
 in a row of one kind did, Ribbon 1 is left alone in the keyboard for a day, or until a new build. The takes then go to
 Apple's speech files if they are on the phone, and otherwise Dictate opens the app.
 The two are counted apart: unlike Hex, a load that works does not forget a transcription that ended the keyboard. A
-hidden keyboard takes its mark away, as iOS ends hidden keyboards for other reasons.
+hidden keyboard takes its mark away, as iOS ends hidden keyboards for other reasons. Text Edit's cleanups are counted
+apart too (`.cleanup`): two in a row set only Text Edit aside for a day, and Ribbon 1 goes on.
 
 In a test build the keyboard logs its load and transcription times and the memory, never the text, under the subsystem
 `OpenWhisprLocal`, category `speech`. When Dictate opens the app, it logs `Dictate opens the app: <reason>` there too.

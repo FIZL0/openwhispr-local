@@ -24,7 +24,11 @@ extension AppSettings {
     get {
       if let picked = pickedPolishedCleanup { return picked }
       let models = (AppGroup.folder ?? URL.applicationSupportDirectory).appendingPathComponent("Models", isDirectory: true)
-      return .standard(hasAppleModel: AppleModel.isOn, hasTextEdit: !CleanupModel.downloaded(in: models).isEmpty)
+      let downloaded = CleanupModel.downloaded(in: models)
+      let limit = TextEditInKeyboard.limit(in: AppGroup.defaults ?? .standard)
+      return .standard(
+        hasAppleModel: AppleModel.isOn, hasTextEdit: !downloaded.isEmpty,
+        hasTextEditInKeyboard: downloaded.contains(TextEditInKeyboard.model) && TextEditInKeyboard.fits(limit: limit))
     }
     set { pickedPolishedCleanup = newValue }
   }

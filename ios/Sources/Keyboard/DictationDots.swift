@@ -32,7 +32,7 @@ final class DictationDots {
   func phaseEnds(_ phase: KeyboardViewModel.StagePhase, next: KeyboardViewModel.StagePhase) {
     if next == .starting { heard = HeardLoudness() }
     guard let log = Self.log else { return }
-    let shader = phase == .idle || phase == .failed ? "" : DotScopeMetalPipeline.shared == nil ? "shader FAILED, " : "shader ready, "
+    let shader = phase == .idle || phase == .failed || !DotScopeMetalPipeline.isMade ? "" : DotScopeMetalPipeline.shared == nil ? "shader FAILED, " : "shader ready, "
     log.notice("""
       \(String(describing: phase), privacy: .public) ends: \(shader, privacy: .public)\(self.frames.summary, privacy: .public), \
       memory \(Memory.footprint, format: .fixed(precision: 1)) MB, \

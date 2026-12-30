@@ -45,6 +45,13 @@ protocol TakeCleaner: AnyObject {
   func warm(language: String)
   /// The cleaned text, or nil and a note that says why there is none.
   func clean(_ text: String, language: String) async -> (text: String?, notes: [DictationNote])
+  func memoryWarning()
+  func disappear()
+}
+
+extension TakeCleaner {
+  func memoryWarning() {}
+  func disappear() {}
 }
 
 /// Records a dictation in the keyboard itself, with the app closed, and turns it into text there. The sound goes to disk
@@ -166,6 +173,8 @@ final class KeyboardDictation {
   private var jobs: [Job] = []
   /// The cleanup that is running, so that one nobody waits for any more is stopped.
   private var cleaning: Task<(text: String?, notes: [DictationNote]), Never>?
+  /// The recording whose words are being cleaned up, as it is noted on disk.
+  private var beingCleaned: KeptRecording?
   private var capture: TakeCapture?
   private var take: KeyboardTake?
   private var recording: KeptRecording?
@@ -195,11 +204,12 @@ final class KeyboardDictation {
     guard phase == .resting else { return }
     let waiting = recordings.list().filter { $0.waitsForKeyboard == true }
     let recent = waiting.filter { now().timeIntervalSince($0.recordedAt) < Self.waitingFor }
-    let isUsed = !recent.isEmpty && transcriber.canTranscribe
-    for recording in waiting where !isUsed || !recent.contains(recording) { stopWaiting(recording) }
-    if isUsed {
+    let canTranscribe = !recent.isEmpty && transcriber.canTranscribe
+    let used = recent.filter { canTranscribe || $0.heard != nil }
+    for recording in waiting where !used.contains(recording) { stopWaiting(recording) }
+    if !used.isEmpty {
       // In the order they were said.
-      turnIntoText(recent.reversed().map { Job(recording: $0, end: $0.isWhole == true ? .done : .keyboardHid, inserts: isFresh($0)) })
+      turnIntoText(used.reversed().map { Job(recording: $0, end: $0.isWhole == true ? .done : .keyboardHid, inserts: isFresh($0)) })
     } else if !recent.isEmpty {
       onHint?(End.keyboardHid.reason + Self.inRecent)
     }
@@ -218,13 +228,21 @@ final class KeyboardDictation {
       cleaning?.cancel()
       phase = .resting
     }
+    // iOS may end a hidden keyboard for reasons of its own: the next one cleans the text up again.
+    if var recording = beingCleaned {
+      beingCleaned = nil
+      recording.isCleaning = nil
+      try? recordings.note(recording)
+    }
     dropCapture()
     transcriber.disappear()
+    cleaner.disappear()
   }
 
   /// The page and the model can be made again; a recording goes on.
   func memoryWarning() {
     transcriber.memoryWarning()
+    cleaner.memoryWarning()
     if phase == .resting { dropCapture() }
   }
 
@@ -286,6 +304,7 @@ final class KeyboardDictation {
       recording = nil
       if take.finish(isWhole: true) { given.append(take.recording) }
     }
+    beingCleaned = nil
     given.forEach(stopWaiting)
     phase = .resting
     prepare()
@@ -392,8 +411,8 @@ final class KeyboardDictation {
     work = mine
     phase = .transcribing(id)
     Task { [weak self, recordings, transcriber] in
-      var heard: String?
-      if let audio = try? await Task.detached(operation: { try recordings.audio(of: id) }).value {
+      var heard = job.recording.heard
+      if heard == nil, let audio = try? await Task.detached(operation: { try recordings.audio(of: id) }).value {
         heard = try? await transcriber.text(of: audio, language: job.recording.language)
       }
       guard let self, self.work == mine else { return }
@@ -432,8 +451,22 @@ final class KeyboardDictation {
     guard recording.mode == .polished, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       return DictationOutcome(text: text, raw: heard, notes: [])
     }
+    if recording.isCleaning == true {
+      // The cleanup ended the last keyboard, and could end this one.
+      return DictationOutcome(text: text, raw: heard, notes: [.cleanupFailed])
+    }
     phase = .cleaning(recording.dictation)
-    return await cleanUp(heard, language: recording.language)
+    // On disk before a model is loaded: iOS ends a keyboard that takes too much memory.
+    var noted = recording
+    noted.heard = heard
+    noted.isCleaning = true
+    do { try recordings.note(noted) } catch {
+      return DictationOutcome(text: text, raw: heard, notes: [.cleanupFailed])
+    }
+    beingCleaned = noted
+    let outcome = await cleanUp(heard, language: recording.language)
+    if beingCleaned == noted { beingCleaned = nil }
+    return outcome
   }
 
   func warmCleanup(language: String) { cleaner.warm(language: language) }
@@ -488,6 +521,8 @@ final class KeyboardDictation {
   private func stopWaiting(_ recording: KeptRecording) {
     var recording = recording
     recording.waitsForKeyboard = nil
+    recording.heard = nil
+    recording.isCleaning = nil
     try? recordings.note(recording)
   }
 

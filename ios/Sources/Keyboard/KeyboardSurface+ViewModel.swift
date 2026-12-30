@@ -68,6 +68,8 @@ final class KeyboardViewModel: ObservableObject {
 
     /// iOS keeps a keyboard running after it goes: no dots move then.
     @Published var isOnScreen = false
+    /// Text Edit cleans up in the keyboard, or is about to: the dots are drawn without Metal.
+    @Published var savesMemory = false
     @Published var needsGlobeKey = true
     /// The bar's return key for the field's type, and whether it's on.
     @Published var returnKey = ReturnKeyStyle(.default)

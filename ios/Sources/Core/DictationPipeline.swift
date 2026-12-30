@@ -46,6 +46,9 @@ enum DictationNote: Codable, Equatable, Sendable {
   case appleModelNotReady
   case noAppleIntelligence
   case languageNotCleanedUp
+  /// Text Edit has too little room in the keyboard: for its memory, or for a dictation this long.
+  case noMemoryForCleanup
+  case tooLongForKeyboard
 
   var message: String {
     switch self {
@@ -58,6 +61,8 @@ enum DictationNote: Codable, Equatable, Sendable {
     case .appleModelNotReady: return "Apple Intelligence is not ready yet. Inserted the raw text."
     case .noAppleIntelligence: return "Apple Intelligence is not available. Inserted the raw text."
     case .languageNotCleanedUp: return "Apple Intelligence can't clean up this language. Inserted the raw text."
+    case .noMemoryForCleanup: return "Not enough free memory to clean up. Inserted the raw text."
+    case .tooLongForKeyboard: return "Too long to clean up in the keyboard. Inserted the raw text."
     }
   }
 }

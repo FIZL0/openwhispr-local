@@ -12,6 +12,10 @@ struct KeptRecording: Codable, Equatable, Sendable {
   var waitsForKeyboard: Bool?
   /// In the dictation keyboard: the person ended it, not the keyboard closing.
   var isWhole: Bool?
+  /// In the dictation keyboard: the words as heard, once they are, until the text is in the field.
+  var heard: String?
+  /// The dictation keyboard is cleaning them up. Still set when a later one reads it: that ended the keyboard.
+  var isCleaning: Bool?
 }
 
 /// The kept recordings, each a wav and a small file about it, until one gives its text or the person deletes it.

@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Build llama.cpp for iOS on Linux. Called by build.sh, which downloads and checks the source:
-#   ios/llama.sh SOURCE OUT SDK LLD   -> OUT/llama.framework and OUT/ggml_cpu_{base,dotprod,i8mm}.framework
+#   ios/llama.sh SOURCE OUT SDK LLD   -> OUT/llama.framework and OUT/ggml_cpu_{base,dotprod,i8mm}.framework, for the
+#                                        app, and the same for the dictation keyboard: OUT/llama_keyboard.framework and
+#                                        OUT/ggml_cpu_keyboard_{base,dotprod,i8mm}.framework
 #
 # Why not the release's xcframework: its CPU code is built for the oldest arm64 chip. iOS does not let an app use the
 # GPU from the background, where a dictation is cleaned up, so cleanup runs on the CPU and needs the chip's own
 # instructions. The CPU backend is therefore built three times, for the A12 (the oldest chip iOS 17 runs on), the A13
 # (dot product) and the A15 (matrix multiply), each as a framework of its own. The app loads the best one the phone
-# can run (LlamaBackend.swift). llama.framework holds all the rest: ggml, Metal, BLAS (Accelerate) and llama.
+# can run (LlamaBackend in LlamaCleaner.swift). llama.framework holds all the rest: ggml, Metal, BLAS (Accelerate) and llama.
+#
+# The dictation keyboard's has no Metal: ggml compiles Metal's kernels as soon as it starts, about 60 MB of the 176 MB
+# a keyboard may use (docs/research/text-edit-in-keyboard.md).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=$(realpath "$1") out=$2 sdk=$(realpath "$3") lld=$4
@@ -72,6 +77,7 @@ compile availability $a12 -- "$here/Sources/Shared/availability.c"
 compile base $a12 -- "$ggml"/{ggml.c,ggml.cpp,ggml-alloc.c,ggml-backend.cpp,ggml-backend-meta.cpp,ggml-opt.cpp} \
   "$ggml"/{ggml-threading.cpp,ggml-quants.c,gguf.cpp}
 compile reg $a12 -DGGML_USE_METAL -DGGML_USE_BLAS -- "$ggml"/{ggml-backend-dl.cpp,ggml-backend-reg.cpp}
+compile reg-keyboard $a12 -DGGML_USE_BLAS -- "$ggml"/{ggml-backend-dl.cpp,ggml-backend-reg.cpp}
 compile metal $a12 -DGGML_METAL_EMBED_LIBRARY -DGGML_METAL_NDEBUG -- "$ggml"/ggml-metal/*.{cpp,m} "${metal_asm[@]}"
 compile blas $a12 -DGGML_BLAS_USE_ACCELERATE -- "$ggml/ggml-blas/ggml-blas.cpp"
 # The models in batches of 16, as upstream's CMake does (UNITY_BUILD): some files lean on what the one before included.
@@ -106,6 +112,9 @@ framework() {
 EOF
 }
 framework llama "$out"/obj/{base,reg,metal,blas,llama}/*.o -framework Foundation -framework Metal -framework Accelerate
+framework llama_keyboard "$out"/obj/{base,reg-keyboard,blas,llama}/*.o -fapplication-extension -framework Foundation \
+  -framework Accelerate
+# The keyboard compiles with these headers too: they are the same.
 mkdir -p "$out/llama.framework/Headers" "$out/llama.framework/Modules"
 cp "$src/include/llama.h" "$src"/ggml/include/{ggml,ggml-alloc,ggml-backend,ggml-cpu,ggml-opt,gguf}.h "$out/llama.framework/Headers/"
 printf 'framework module llama {\n  header "llama.h"\n  header "ggml-backend.h"\n  link "c++"\n  export *\n}\n' > "$out/llama.framework/Modules/module.modulemap"
@@ -119,9 +128,11 @@ cpu() {
     -DGGML_USE_LLAMAFILE -DGGML_USE_CPU_REPACK -- "$c"/*.{c,cpp} "$c"/amx/*.cpp "$c"/tiled/*.cpp "$c"/llamafile/sgemm.cpp \
     "$c"/arch/arm/{quants.c,repack.cpp}
   compile "$name-feats" $a12 -DGGML_BACKEND_DL -DGGML_BACKEND_BUILD -DGGML_BACKEND_SHARED "$@" -- "$c/arch/arm/cpu-feats.cpp"
-  framework "$name" "$out/obj/$name"/*.o "$out/obj/$name-feats"/*.o -F "$out" -framework llama -framework Accelerate
+  framework "ggml_cpu_$name" "$out/obj/$name"/*.o "$out/obj/$name-feats"/*.o -F "$out" -framework llama -framework Accelerate
+  framework "ggml_cpu_keyboard_$name" "$out/obj/$name"/*.o "$out/obj/$name-feats"/*.o -F "$out" -fapplication-extension \
+    -framework llama_keyboard -framework Accelerate
 }
-cpu ggml_cpu_base apple-a12
-cpu ggml_cpu_dotprod apple-a13 -DGGML_USE_DOTPROD
-cpu ggml_cpu_i8mm apple-a15 -DGGML_USE_DOTPROD -DGGML_USE_MATMUL_INT8
+cpu base apple-a12
+cpu dotprod apple-a13 -DGGML_USE_DOTPROD
+cpu i8mm apple-a15 -DGGML_USE_DOTPROD -DGGML_USE_MATMUL_INT8
 rm -rf "$out/obj" "$out/gen"

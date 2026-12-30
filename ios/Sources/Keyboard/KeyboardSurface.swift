@@ -358,6 +358,8 @@ private struct KeyboardRestingDotBar: UIViewRepresentable {
     let isDark: Bool
     let leadingInset: CGFloat
     let trailingInset: CGFloat
+    /// The two strands turn, as the scope's do while the text is made.
+    var isWorking = false
 
     func makeUIView(context: Context) -> DotBarView {
         let view = DotBarView()
@@ -373,14 +375,41 @@ private struct KeyboardRestingDotBar: UIViewRepresentable {
     func updateUIView(_ uiView: DotBarView, context: Context) {
         uiView.dots = self
         uiView.setNeedsDisplay()
+        uiView.follow()
     }
+
+    static func dismantleUIView(_ uiView: DotBarView, coordinator: ()) { uiView.stop() }
 
     final class DotBarView: UIView {
         var dots: KeyboardRestingDotBar?
+        private var link: CADisplayLink?
+        private var began: CFTimeInterval = 0
+
+        func follow() {
+            guard dots?.isWorking == true, window != nil, !UIAccessibility.isReduceMotionEnabled else { return stop() }
+            guard link == nil else { return }
+            began = CACurrentMediaTime()
+            let link = CADisplayLink(target: self, selector: #selector(turn))
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 20, maximum: 30, preferred: 30)
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+
+        func stop() {
+            link?.invalidate()
+            link = nil
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            follow()
+        }
+
+        @objc private func turn() { setNeedsDisplay() }
 
         override func draw(_ rect: CGRect) {
             guard let dots, let context = UIGraphicsGetCurrentContext() else { return }
-            dots.draw(in: context, size: bounds.size)
+            dots.draw(in: context, size: bounds.size, time: link == nil ? 0 : CACurrentMediaTime() - began)
         }
     }
 
@@ -389,8 +418,11 @@ private struct KeyboardRestingDotBar: UIViewRepresentable {
     private static let fade: CGFloat = 26
     private static let braidCycles: Double = 2.1
     private static let restingAmplitude: Double = 0.9
+    private static let workingAmplitude: Double = 8
+    /// Radians a second.
+    private static let workingSpeed: Double = 4.2
 
-    private func draw(in context: CGContext, size: CGSize) {
+    private func draw(in context: CGContext, size: CGSize, time: Double) {
         let lead = Double(max(0, leadingInset))
         let trail = Double(max(0, trailingInset))
         let tint: (red: Double, green: Double, blue: Double) = isDark
@@ -404,6 +436,9 @@ private struct KeyboardRestingDotBar: UIViewRepresentable {
         let columns = max(3, Int(((lastX - firstX) / pitch).rounded(.down)) + 1)
         let midY = Double(size.height) * 0.5
         let halfRows = Double(Self.rows - 1) * 0.5
+        // It opens in a third of a second.
+        let opening = min(1, time * 3)
+        let amplitude = Self.restingAmplitude + (Self.workingAmplitude - Self.restingAmplitude) * opening * (2 - opening)
 
         for column in 0..<columns {
             let x = firstX + Double(column) * pitch
@@ -414,7 +449,7 @@ private struct KeyboardRestingDotBar: UIViewRepresentable {
             guard edge > 0.004 else { continue }
 
             // The live scope flattens to a faint mirrored braid at rest.
-            let wobble = sin(2.0 * .pi * Self.braidCycles * xn - 0.6) * Self.restingAmplitude
+            let wobble = sin(2.0 * .pi * Self.braidCycles * xn - 0.6 - time * Self.workingSpeed) * amplitude
             let upper = midY - wobble
             let lower = midY + wobble
 
@@ -423,7 +458,7 @@ private struct KeyboardRestingDotBar: UIViewRepresentable {
                 let litUpper = exp(-pow(y - upper, 2) / 2.2)
                 let litLower = exp(-pow(y - lower, 2) / 2.2)
                 let power = min(1.0, 1.0 - (1.0 - litUpper) * (1.0 - litLower))
-                let alpha = (0.05 + 0.40 * power) * edge
+                let alpha = (0.05 + (0.40 + 0.30 * opening) * power) * edge
                 guard alpha > 0.01 else { continue }
                 let radius = (0.16 + 0.21 * power) * pitch
                 context.setFillColor(red: tint.red, green: tint.green, blue: tint.blue, alpha: alpha)
@@ -972,11 +1007,13 @@ struct KeyboardSurfaceView: View {
             HexRecessedWell(isDark: p.isDark)
 
             // The Metal scope only while a dictation runs, and never in a keyboard that has gone.
-            if !isStageActive || !model.isOnScreen {
+            // Nor while Text Edit works in the keyboard: it needs the memory Metal takes.
+            if !isStageActive || !model.isOnScreen || model.savesMemory {
                 KeyboardRestingDotBar(
                     isDark: p.isDark,
                     leadingInset: CGFloat(leadInset),
-                    trailingInset: CGFloat(trailInset)
+                    trailingInset: CGFloat(trailInset),
+                    isWorking: isStageActive && model.isOnScreen
                 )
                 .clipShape(Capsule())
                 .allowsHitTesting(false)

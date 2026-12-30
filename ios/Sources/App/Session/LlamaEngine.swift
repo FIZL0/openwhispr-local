@@ -34,6 +34,8 @@ final class LlamaEngine {
     var batchSize = CleanupPrompt.batchSize
     /// The most words (tokens) guessed at once; 0 turns guessing off.
     var maxGuess = 12
+    /// The most tokens of a batch whose next word is asked for; 0: all of them. Guessing asks for each guess's.
+    var maxOutputs = 0
   }
 
   /// What a completion did, for the Debug screen.
@@ -60,7 +62,8 @@ final class LlamaEngine {
   private var prefixState: [UInt8] = []
   private(set) var stats = Stats()
 
-  init(path: String, settings: Settings) throws {
+  /// `beforeContext` runs once the model is loaded and before its context takes memory. What it throws ends the load.
+  init(path: String, settings: Settings, beforeContext: () throws -> Void = {}) throws {
     self.settings = settings
     var modelParams = llama_model_default_params()
     modelParams.n_gpu_layers = settings.gpu ? 99 : 0
@@ -68,12 +71,17 @@ final class LlamaEngine {
     modelParams.load_mode = LLAMA_LOAD_MODE_MMAP
     modelParams.use_extra_bufts = false
     guard let model = llama_model_load_from_file(path, modelParams) else { throw Failure.load }
+    do { try beforeContext() } catch {
+      llama_model_free(model)
+      throw error
+    }
     var params = llama_context_default_params()
     params.n_ctx = UInt32(settings.contextSize)
     params.n_batch = UInt32(settings.batchSize)
     params.n_ubatch = UInt32(settings.batchSize)
     params.n_seq_max = 1
     params.n_rs_seq = UInt32(settings.maxGuess)
+    params.n_outputs_max = UInt32(settings.maxOutputs)
     params.n_threads = settings.threads
     params.n_threads_batch = settings.threads
     params.offload_kqv = settings.gpu
@@ -119,6 +127,12 @@ final class LlamaEngine {
     prefixState = state
     prefix = tokens
     return true
+  }
+
+  /// Whether the prompt and a reply about as long as `source` have room in the context.
+  func hasRoom(for prompt: String, source: String) throws -> Bool {
+    let words = try tokenize(source, special: false).count
+    return try tokenize(prompt).count + words + words / 8 + 16 <= settings.contextSize
   }
 
   /// The model's reply at temperature 0. `source` is the text the reply is likely to repeat. With `isDone` the reply also

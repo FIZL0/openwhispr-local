@@ -13,7 +13,11 @@ struct RibbonKillGuard {
   static let setAsideFor: TimeInterval = 24 * 60 * 60
 
   /// What is counted.
-  enum Work: String, CaseIterable { case load, transcription }
+  enum Work: String, CaseIterable {
+    case load, transcription
+    /// Text Edit at work on a take. It is set aside by itself: Ribbon 1 goes on.
+    case cleanup
+  }
 
   private let runningKey: String
   private let countKey: String

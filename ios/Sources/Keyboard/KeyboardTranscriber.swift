@@ -101,6 +101,9 @@ final class KeyboardTranscriber: TakeTranscriber {
     ).problem(isAhead: isAhead)
   }
 
+  /// A load is under way. Core ML takes memory of its own for that, for a while.
+  var isLoading: Bool { loading != nil && !isLoaded }
+
   /// Until it is known whether it can, Apple's speech recognition counts: a take that gets no text stays in Recent.
   var appleHears: Bool { hasStandIn != false && misses < 2 }
 
@@ -296,9 +299,21 @@ final class KeyboardTranscriber: TakeTranscriber {
 
   /// iOS warned about memory. A transcription that is running keeps the model until it ends.
   func memoryWarning() {
+    // Nothing of it is there while Text Edit works: it has to come back after that.
+    guard loading != nil || isTranscribing else { return }
     warnedAt = Date()
     note("memory warning")
     if isTranscribing { dropsWhenDone = true } else { drop() }
+  }
+
+  /// Gives its memory to Text Edit, which works while this does not. `load` brings it back in 0.3 s.
+  func rest() async {
+    guard isLoaded, !isTranscribing, let old = loading else { return }
+    loading = nil
+    isLoaded = false
+    voice = nil
+    if let manager = try? await old.value { await manager.cleanup() }
+    note("Ribbon 1 let go of")
   }
 
   private func drop() {
