@@ -187,7 +187,8 @@ Layout:
   - `AppSettings.swift`: the settings the app and keyboard share, kept in the App Group's defaults.
   - `CleanupGuards.swift`: refuses a cleanup reply that is empty, doubled, far longer or far shorter than what was
     said, and strips reasoning blocks.
-  - `CleanupModel.swift`: the OpenWhispr Text Edit models, with their URLs, sizes, sha256s and memory needs.
+  - `CleanupModel.swift`: the OpenWhispr Text Edit models, with their URLs, sizes, sha256s and memory needs. 0.8B is
+    recommended on every iPhone, because the dictation keyboard can run only it (`TextEditInKeyboard`).
   - `CleanupPrompt.swift`: the cleanup request for the phone and for a server, and the parts a long transcript is
     cut into.
   - `CleanupPromptDefault.swift`: upstream's default cleanup prompt, word for word.
@@ -210,7 +211,7 @@ Layout:
   - `SpeechGate.swift`: decides before transcription whether a recording is dropped, holds no speech, or is
     transcribed, and cuts its long pauses.
   - `SummaryModel.swift`: the on-device models for meeting summaries (Summary model): Qwen 3.5 0.8B, 2B and 4B
-    instruct GGUFs from unsloth, in the same tiers as the cleanup models.
+    instruct GGUFs from unsloth. Recommended: 2B from 7.2 GiB, else 0.8B (not the cleanup recommendation).
   - `TextChunks.swift`: cuts a transcript at sentence ends, and joins the cleaned parts again.
 - `Bundle`: Info.plists with `@VERSION@`, `@BUILD@` and `@MIN@` placeholders, and entitlements with `@APP_GROUP@`.
 - `patches`, `tests`.

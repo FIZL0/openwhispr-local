@@ -66,8 +66,8 @@ enum SummaryModel: String, Codable, CaseIterable, Sendable {
     qwen2B.fits(memoryBytes: memoryBytes) ? .qwen2B : .qwen08B
   }
 
-  /// As `CleanupModel.choose`: the person's pick when it is downloaded, else the recommended one, else any downloaded
-  /// one that fits this phone, else any downloaded one.
+  /// As `CleanupModel.choose`: the person's pick when it is downloaded, else 2B, 4B or 0.8B, the first that is downloaded
+  /// and fits this phone, else any downloaded one.
   static func choose(picked: SummaryModel?, downloaded: Set<SummaryModel>, memoryBytes: UInt64) -> SummaryModel? {
     let peers = Set(downloaded.map(\.peer))
     let peer = CleanupModel.choose(picked: picked?.peer, downloaded: peers, memoryBytes: memoryBytes)
