@@ -87,10 +87,12 @@ also in `docs/research/text-edit-in-keyboard.md`.
 - Takes spoken into the microphone. The microphone's page ran beside the wav, but the words came from the wav.
 - Heat and Low Power Mode.
 - Apps other than Notes, and other languages.
-- A memory warning on the final code: none came. The rule for it is tested on Linux only.
+- A real memory warning on the final code: none came. A made one, in the middle of a 65 s take's cleanup, did not stop it.
 - On the iPhone: a take that waits for Ribbon 1's slow load (it was done before the take ended), and Text Edit set aside.
-- The kill, the long take and Full keyboard off ran just before the last small change (what a memory warning does), which
-  they do not touch. The five starts and the score set ran on the final code, the score set twice with the same result.
+- After merging main (B13b), three fresh starts (128.5 to 137.2 MB), the kill and the made memory warning ran again and
+  passed; the score set, the long take and Full keyboard off did not run again.
+- The long take and Full keyboard off ran just before the last small change (what a memory warning does), which
+  they do not touch. The five starts and the score set ran on the code as it was before the merge, the score set twice with the same result.
 - That R5a's tries with the jump were first keyboards after an install: inferred from the order of its logs.
 - Whether long takes lose words in general. One 104 s take was checked.
 - Whether Text Edit 0.8B or Apple's model is better on dictations outside the score set.

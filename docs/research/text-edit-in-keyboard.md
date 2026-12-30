@@ -24,7 +24,7 @@ Peaks, five fresh keyboards with Full keyboard on, final code. The table is the 
 | 4 | 30828 | 128.3 MB |
 | 5 | 30840 | 129.7 MB |
 
-The first keyboard after an install, whose Ribbon 1 took 15 s to load: 131.6 MB. In the run before, one such keyboard reached 141 MB: iOS sent a memory warning with 36 MB still free, which stopped the cleanup (raw text) and kept Ribbon 1 out for 5 minutes. Now a warning stops Text Edit only below 16 MB free, and one that comes while Text Edit works leaves Ribbon 1 alone. No warning came in the runs after that change, so this is tested on Linux only. 
+The first keyboard after an install, whose Ribbon 1 took 15 s to load: 131.6 MB. In the run before, one such keyboard reached 141 MB: iOS sent a memory warning with 36 MB still free, which stopped the cleanup (raw text) and kept Ribbon 1 out for 5 minutes. Now a warning stops Text Edit only below 16 MB free, and one that comes while Text Edit works leaves Ribbon 1 alone. No real warning came after that change; a made one in the middle of a cleanup did not stop it. After merging main, a first keyboard peaked at 137.2 MB. 
 
 Full keyboard off: 126.2 MB. The keyboard that cleaned the 46 transcripts of the score set one after the other: 136.0 MB, no warning. The highest of all, 141 MB, is 19 MB under the 160 MB gate.
 
