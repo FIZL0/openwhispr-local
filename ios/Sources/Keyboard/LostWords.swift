@@ -14,6 +14,9 @@ enum LostWords {
 
     var out = kept.map(\.text)
     let keptKeys = Set(kept.map(\.key))
+    let inPlace = Set(pairs.map(\.1))
+    /// Words the model moved. What holds one of them was not lost: its new version stands where the old one was.
+    let moved = Set(kept.indices.filter { !inPlace.contains($0) }.map { kept[$0].key })
     let ends = [(-1, -1)] + pairs + [(said.count, kept.count)]
     // From the end, so that the places before stay right.
     for i in (1..<ends.count).reversed() {
@@ -23,6 +26,8 @@ enum LostWords {
       guard !lost.isEmpty, after.1 == before.1 + 1 else { continue }
       let keys = lost.map(\.key)
       let isLast = after.0 == said.count
+      if !moved.isDisjoint(with: keys) || isSaidAgain(keys, after: said[after.0...].map(\.key)) { continue }
+      if keys.last == "then", lost.last?.text.last?.isPunctuation == true { continue }  // "Monday then."
       guard isMissed(keys, isFirst: before.0 < 0, isLast: isLast, kept: keptKeys) else { continue }
       // Said twice in a row, once is enough.
       if said[..<(before.0 + 1)].map(\.key).suffix(keys.count) == keys[...] { continue }
@@ -31,7 +36,7 @@ enum LostWords {
       if before.1 >= 0, let end = out[before.1].last, ".!?".contains(end), !endsSentence(said[before.0].text) {
         out[before.1] = said[before.0].text
       }
-      out.insert(contentsOf: lost.map(\.text), at: after.1)
+      out.insert(contentsOf: lost.filter { !sounds.contains($0.key) }.map(\.text), at: after.1)
     }
     return out.joined(separator: " ")
   }
@@ -40,9 +45,16 @@ enum LostWords {
   /// Words that announce a correction, or take back what was said.
   private static let cues: Set<String> = [
     "no", "wait", "sorry", "scratch", "actually", "mean", "meant", "rather", "correction", "forget", "never", "nevermind",
-    "instead", "oops", "delete",
+    "instead", "oops", "delete", "ignore", "strike",
   ]
-  private static let fillers: Set<String> = ["um", "uh", "er", "erm", "ah", "hmm", "like", "so", "you", "know", "okay", "ok"]
+  private static let sounds: Set<String> = ["um", "uh", "er", "erm", "ah", "hmm"]
+  private static let fillers = sounds.union(["like", "so", "you", "know", "okay", "ok"])
+
+  /// Whether the speaker began the same clause anew right after it ("Sorry, meet me at the bank. Meet me at the shop.").
+  private static func isSaidAgain(_ lost: [String], after next: [String]) -> Bool {
+    guard next.count >= 3 else { return false }
+    return lost.indices.contains { lost[$0...].starts(with: next.prefix(3)) }
+  }
 
   private static func isMissed(_ lost: [String], isFirst: Bool, isLast: Bool, kept: Set<String>) -> Bool {
     if lost.allSatisfy(emphasis.contains) { return true }
