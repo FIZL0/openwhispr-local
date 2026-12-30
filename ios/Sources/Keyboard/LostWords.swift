@@ -47,8 +47,8 @@ enum LostWords {
   private static func isMissed(_ lost: [String], isFirst: Bool, isLast: Bool, kept: Set<String>) -> Bool {
     if lost.allSatisfy(emphasis.contains) { return true }
     if lost.starts(with: ["instead", "of"]) { return lost.count > 2 }
-    // Before a "no" at the start there is nothing to take back: it is an answer.
-    if isFirst, lost.first == "no", cues.isDisjoint(with: lost.dropFirst()) { return true }
+    // Before a "no" or "sorry" at the start there is nothing to take back: it is an answer, or meant.
+    if isFirst, cues.contains(lost[0]), cues.isDisjoint(with: lost.dropFirst()) { return true }
     guard cues.isDisjoint(with: lost) else { return false }
     // "…, then …" between two things that both count. A "then" said twice is a stutter.
     if lost.last == "then", lost.count > 2, !lost.dropLast().contains("then") { return true }

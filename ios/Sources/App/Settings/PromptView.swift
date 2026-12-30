@@ -19,7 +19,7 @@ struct PromptView: View {
           .padding(.horizontal, 11)
           .padding(.vertical, 8)
       }
-      CardNote("This is OpenWhispr's prompt, for a model on your own server. Text Edit on this iPhone was made to work with one short line of its own, and gets that until you change the prompt here. Your own prompt then goes to both, and Text Edit usually does worse with it.")
+      CardNote("This is OpenWhispr's prompt, for a model on your own server. Text Edit on this iPhone, and Apple's model in the dictation keyboard, each get a prompt made for them until you change this one. Your own prompt then goes to all of them, and Text Edit usually does worse with it.")
       SettingsCard {
         Button { asking = true } label: { SettingsActionLabel(title: "Reset to default", isDestructive: true) }
           .buttonStyle(.plain)

@@ -1,0 +1,77 @@
+report-actually#1	0.82		Pick me up from Target at 3 PM.
+report-plain#1	0.63		Pick me up from Target at 3 PM.
+report-comma#1	0.59		Pick me up from Target at 3 PM.
+report-apple#1	0.61		Pick me up from Target at 3 p.m.
+report-no-wait#1	0.60		Let's do Target at 3 PM.
+time-no-wait#1	0.64		So I think we should meet on Wednesday at 3.
+time-actually#1	0.56		The call is at 11 AM.
+time-i-mean#1	0.60		Dinner is on Saturday at 7.
+time-no-cue#1	0.64		Let's leave at 6:30.
+time-make-that#1	0.54		Make that 8 PM.
+place-scratch#1	0.55		Let's meet at the coffee shop.
+place-instead#1	0.57		We're eating at Chipotle tonight.
+place-no#1	0.57		I'm parked on the third floor.
+place-apple#1	0.57		I'm at the South Gate.
+person-i-mean#1	0.53		Send the report to Daniel.
+person-wait#1	0.56		Can you ask Peter to call me?
+person-no-cue#1	0.63		I talked to Sarah and Emily about the garden project.
+amount-no-wait#1	0.57		We need thirty chairs for the party.
+amount-actually#1	0.57		It costs $350.
+amount-sorry#1	0.59		Buy three bottles of milk and some bread.
+two-actually#1	0.64		Tell Mark the meeting is on Tuesday at 10.
+two-scratch#1	0.57		Order four burgers from Wendy's.
+two-instead#1	0.59		Drop me off at the station at 6.
+two-no-cue#1	0.56		I'll fly to Boston on Sunday.
+many-first#1	0.76		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+many-middle#1	0.70		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+many-last#1	0.67		The kids are fine. The weather is great. We land at 5 PM.
+many-apple#1	0.91		The train leaves at 7:45 from platform 12. Meet on Wednesday at 3. And please bring the final report with you.
+keep-then#1	0.57		Pick me up at Walmart at 2, then Target at 3.
+keep-two-plans#1	0.70		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+keep-two-stops#1	0.76		Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+keep-actually-good#1	0.63		The movie was actually really good. You should see it on Friday.
+keep-actually-start#1	0.67		Actually, I love this place. The food is great and the staff are friendly.
+keep-no-answer#1	0.53		I can come on Wednesday.
+keep-wait#1	0.66		Wait for me at the station. I'll be there at 6.
+keep-i-mean-it#1	0.60		I mean it. This is the best pizza in town.
+keep-instead#1	0.63		I had tea instead of coffee this morning. Let's do lunch at noon.
+keep-two-people#1	0.59		Send the invoice to Maria. Send the contract to Daniel.
+report-actually#2	0.60		Pick me up from Target at 3 PM.
+report-plain#2	0.60		Pick me up from Target at 3 PM.
+report-comma#2	0.59		Pick me up from Target at 3 PM.
+report-apple#2	0.61		Pick me up from Target at 3 p.m.
+report-no-wait#2	0.56		Let's do Target at 3 PM.
+time-no-wait#2	0.63		So I think we should meet on Wednesday at 3.
+time-actually#2	0.54		The call is at 11 AM.
+time-i-mean#2	0.60		Dinner is on Saturday at 7.
+time-no-cue#2	0.61		Let's leave at 6:30.
+time-make-that#2	0.53		Make that 8 PM.
+place-scratch#2	0.56		Let's meet at the coffee shop.
+place-instead#2	0.55		We're eating at Chipotle tonight.
+place-no#2	0.57		I'm parked on the third floor.
+place-apple#2	0.53		I'm at the South Gate.
+person-i-mean#2	0.52		Send the report to Daniel.
+person-wait#2	0.58		Can you ask Peter to call me?
+person-no-cue#2	0.63		I talked to Sarah and Emily about the garden project.
+amount-no-wait#2	0.57		We need thirty chairs for the party.
+amount-actually#2	0.57		It costs $350.
+amount-sorry#2	0.60		Buy three bottles of milk and some bread.
+two-actually#2	0.62		Tell Mark the meeting is on Tuesday at 10.
+two-scratch#2	0.58		Order four burgers from Wendy's.
+two-instead#2	0.59		Drop me off at the station at 6.
+two-no-cue#2	0.56		I'll fly to Boston on Sunday.
+many-first#2	0.75		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+many-middle#2	0.72		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+many-last#2	0.65		The kids are fine. The weather is great. We land at 5 PM.
+many-apple#2	0.91		The train leaves at 7:45 from platform 12. Meet on Wednesday at 3. And please bring the final report with you.
+keep-then#2	0.57		Pick me up at Walmart at 2, then Target at 3.
+keep-two-plans#2	0.70		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+keep-two-stops#2	0.75		Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+keep-actually-good#2	0.62		The movie was actually really good. You should see it on Friday.
+keep-actually-start#2	0.67		Actually, I love this place. The food is great and the staff are friendly.
+keep-no-answer#2	0.54		I can come on Wednesday.
+keep-wait#2	0.68		Wait for me at the station. I'll be there at 6.
+keep-i-mean-it#2	0.60		I mean it. This is the best pizza in town.
+keep-instead#2	0.62		I had tea instead of coffee this morning. Let's do lunch at noon.
+keep-two-people#2	0.59		Send the invoice to Maria. Send the contract to Daniel.
+# done

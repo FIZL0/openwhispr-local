@@ -61,6 +61,7 @@ struct KeyboardCleanupTests {
         ("I had rice instead of bread today.", "I had rice today.", "I had rice instead of bread today."),
         ("Stop at the bank at two, then the shop at three.", "Stop at the shop at 3.", "Stop at the bank at two, then the shop at 3."),
         ("No, we can't leave today. We can leave soon.", "We can leave soon.", "No, we can't leave today. We can leave soon."),
+        ("Sorry I was late. The bus broke down.", "The bus broke down.", "Sorry I was late. The bus broke down."),
         ("No, the big one is fine. I don't want the small box.", "No, the big one is fine.", "No, the big one is fine. I don't want the small box."),
       ] {
         let model = FakeModel()
