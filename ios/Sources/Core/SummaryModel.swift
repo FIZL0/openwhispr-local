@@ -2,7 +2,7 @@ import Foundation
 
 /// The models that can write a meeting's summary on the phone: Qwen 3.5 as its makers tuned it to follow instructions
 /// (Apache-2.0), in unsloth's GGUF files. OpenWhispr Text Edit is made from the same models but only cleans up text, so
-/// the sizes, the memory each needs and the tiers are those of `CleanupModel`.
+/// the sizes and the memory each needs are those of `CleanupModel`.
 enum SummaryModel: String, Codable, CaseIterable, Sendable {
   case qwen08B = "qwen3.5-0.8b-q8_0"
   case qwen2B = "qwen3.5-2b-q4_k_m"
@@ -60,13 +60,14 @@ enum SummaryModel: String, Codable, CaseIterable, Sendable {
 
   func fits(memoryBytes: UInt64) -> Bool { peer.fits(memoryBytes: memoryBytes) }
 
+  /// 2B from 7.2 GiB, else 0.8B. A summary is written in the app, so the keyboard's room does not matter here. 4B is only
+  /// ever the person's own pick.
   static func recommended(memoryBytes: UInt64) -> SummaryModel {
-    let peer = CleanupModel.recommended(memoryBytes: memoryBytes)
-    return allCases.first { $0.peer == peer } ?? .qwen08B
+    qwen2B.fits(memoryBytes: memoryBytes) ? .qwen2B : .qwen08B
   }
 
-  /// As `CleanupModel.choose`: the person's pick when it is downloaded, else the recommended one, else any downloaded
-  /// one that fits this phone, else any downloaded one.
+  /// As `CleanupModel.choose`: the person's pick when it is downloaded, else 2B, 4B or 0.8B, the first that is downloaded
+  /// and fits this phone, else any downloaded one.
   static func choose(picked: SummaryModel?, downloaded: Set<SummaryModel>, memoryBytes: UInt64) -> SummaryModel? {
     let peers = Set(downloaded.map(\.peer))
     let peer = CleanupModel.choose(picked: picked?.peer, downloaded: peers, memoryBytes: memoryBytes)

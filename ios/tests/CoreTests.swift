@@ -351,9 +351,10 @@ struct CoreTests {
   // MARK: - Models
 
   static func models() async {
-    await Harness.test("the recommended model follows the phone's memory") {
-      expectEqual(CleanupModel.recommended(memoryBytes: eightGB), .textEdit2B)
-      expectEqual(CleanupModel.recommended(memoryBytes: sixGB), .textEdit08B)
+    await Harness.test("the recommended model is the one the keyboard can run; a summary's follows the phone's memory") {
+      expectEqual(CleanupModel.recommended, .textEdit08B)
+      expectEqual(SummaryModel.recommended(memoryBytes: eightGB), .qwen2B)
+      expectEqual(SummaryModel.recommended(memoryBytes: sixGB), .qwen08B)
       expect(!CleanupModel.textEdit4B.fits(memoryBytes: eightGB))
       expectEqual(CleanupModel.textEdit4B.smaller, [.textEdit2B, .textEdit08B])
     }
@@ -361,7 +362,10 @@ struct CoreTests {
       expectEqual(CleanupModel.choose(picked: .textEdit4B, downloaded: [.textEdit4B, .textEdit2B], memoryBytes: eightGB), .textEdit4B)
       expectEqual(CleanupModel.choose(picked: .textEdit2B, downloaded: [.textEdit08B], memoryBytes: eightGB), .textEdit08B)
       expectEqual(CleanupModel.choose(picked: nil, downloaded: [.textEdit4B, .textEdit08B], memoryBytes: eightGB), .textEdit08B)
+      expectEqual(CleanupModel.choose(picked: nil, downloaded: [.textEdit2B, .textEdit08B], memoryBytes: eightGB), .textEdit2B)
+      expectEqual(CleanupModel.choose(picked: nil, downloaded: [.textEdit2B, .textEdit08B], memoryBytes: sixGB), .textEdit08B)
       expect(CleanupModel.choose(picked: nil, downloaded: [], memoryBytes: eightGB) == nil)
+      expectEqual(SummaryModel.choose(picked: nil, downloaded: [.qwen2B, .qwen08B], memoryBytes: eightGB), .qwen2B)
     }
   }
 

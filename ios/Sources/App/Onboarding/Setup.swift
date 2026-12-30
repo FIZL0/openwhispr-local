@@ -98,7 +98,7 @@ final class Setup: ObservableObject {
     let settings = AppSettings.shared
     let items = SetupDownload.items(
       hasSpeechServer: settings.remoteTranscription != nil, hasCleanupServer: settings.remoteCleanup != nil,
-      memoryBytes: ProcessInfo.processInfo.physicalMemory, state: { self.state(of: $0).0 })
+      state: { self.state(of: $0).0 })
     return SetupDownload(parts: items.map {
       let (state, here) = state(of: $0)
       return .init(item: $0, state: state, here: here)

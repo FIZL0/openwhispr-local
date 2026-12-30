@@ -111,7 +111,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
     set { set(newValue, .returnsToHost) }
   }
 
-  /// The on-device cleanup model the person picked; nil uses the one recommended for the phone.
+  /// The on-device cleanup model the person picked; nil: see `CleanupModel.choose`.
   var cleanupModel: CleanupModel? {
     get { CleanupModel(rawValue: string(.cleanupModel)) }
     set { set(newValue?.rawValue, .cleanupModel) }

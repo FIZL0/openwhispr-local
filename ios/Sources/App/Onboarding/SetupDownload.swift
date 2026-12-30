@@ -23,11 +23,11 @@ struct SetupDownload: Equatable {
   /// Ribbon 1 and one cleanup model, less what the person's own servers do. A cleanup model that is here, or on its way,
   /// is taken in place of the recommended one.
   static func items(
-    hasSpeechServer: Bool, hasCleanupServer: Bool, memoryBytes: UInt64, state: (ModelItem) -> State
+    hasSpeechServer: Bool, hasCleanupServer: Bool, state: (ModelItem) -> State
   ) -> [ModelItem] {
     var items: [ModelItem] = hasSpeechServer ? [] : [.ribbon]
     if !hasCleanupServer {
-      let recommended = CleanupModel.recommended(memoryBytes: memoryBytes)
+      let recommended = CleanupModel.recommended
       let models = [recommended] + CleanupModel.allCases.filter { $0 != recommended }
       let begun = models.first { state(ModelItem($0)) == .installed } ?? models.first { state(ModelItem($0)) != .absent }
       items.append(ModelItem(begun ?? recommended))
