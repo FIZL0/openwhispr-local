@@ -65,6 +65,10 @@ enum TestInput {
   static var keyboardCleanupFails: Bool {
     isTestBuild && AppGroup.defaults?.string(forKey: keyboardCleanupKey) == "fails"
   }
+  /// `dies`: the dictation keyboard is killed in the middle of the cleanup, as iOS does with one over its memory limit.
+  static var keyboardCleanupDies: Bool {
+    isTestBuild && AppGroup.defaults?.string(forKey: keyboardCleanupKey) == "dies"
+  }
   static var keyboardCleanupIsMissing: Bool {
     isTestBuild && AppGroup.defaults?.string(forKey: keyboardCleanupKey) == "missing"
   }

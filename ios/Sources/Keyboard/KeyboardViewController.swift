@@ -15,7 +15,7 @@ final class KeyboardViewController: UIInputViewController {
 
   /// Records here, when no session is live in the app.
   private let transcriber = KeyboardTranscriber.shared
-  private lazy var own = KeyboardDictation(recordings: .shared, results: .shared, transcriber: transcriber, cleaner: KeyboardCleaner.onPhone(settings: settings))
+  private lazy var own = KeyboardDictation(recordings: .shared, results: .shared, transcriber: transcriber, cleaner: TextEditCleaner.onPhone(settings: settings))
 
   private let model = KeyboardViewModel()
   /// The letter keys, when the setting is on.
@@ -43,6 +43,10 @@ final class KeyboardViewController: UIInputViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     AppGroup.defaults?.set(Date().timeIntervalSince1970, forKey: AppGroup.keyboardSeenKey)
+    let available = MemoryProbe.availableBytes()
+    if available > 0 {
+      TextEditInKeyboard.note(limit: Int(MemoryProbe.footprintBytes() + available), in: AppGroup.defaults ?? .standard)
+    }
     connectSurface()
     showSurface()
 
@@ -65,7 +69,7 @@ final class KeyboardViewController: UIInputViewController {
     own.onHint = { [weak self] in self?.show(hint: $0) }
     own.onCannotRecord = { [weak self] in self?.remote.tapDictate() }
     own.makeCapture = { [weak self] in
-      if let wav = TestInput.keyboardWav { return KeyboardTestCapture(wav: wav) }
+      if let wav = TestInput.keyboardWav { return self.map { KeyboardTestCapture(wav: wav, beside: KeyboardWebCapture(host: $0.view)) } }
       return self.map { KeyboardWebCapture(host: $0.view) }
     }
     own.insert = { [weak self] in self?.insert([$0]) }
@@ -96,8 +100,9 @@ final class KeyboardViewController: UIInputViewController {
     transcriber.onChange = { [weak self] in self?.refresh() }  // the newest keyboard of this process shows it
     own.appear()
     if canRecord { own.prepare() }
-    TestInput.scoreCleanupInKeyboard(warm: { [own, settings] in own.warmCleanup(language: settings.language) }) { [own, settings] in
-      await own.cleanUp($0, language: settings.language)
+    TestInput.scoreCleanupInKeyboard(warm: { [own, settings] in own.warmCleanup(language: settings.language) }) { [own, settings, transcriber] in
+      while transcriber.isLoading { try? await Task.sleep(nanoseconds: 100_000_000) }  // Text Edit waits for no load
+      return await own.cleanUp($0, language: settings.language)
     }
     hostFinder.look()
     full?.part.didAppear()
@@ -150,6 +155,15 @@ final class KeyboardViewController: UIInputViewController {
   /// One of the two dictates at a time.
   private func followDictation() {
     let phase = own.phase == .resting ? remote.phase : own.phase
+    switch own.phase {
+    case .transcribing, .cleaning:
+      if !model.savesMemory, settings.mode == .polished, settings.polishedCleanup == .inKeyboard, KeyboardTextEdit.shared.isUsable {
+        model.savesMemory = true
+      }
+    case .starting, .recording: if model.savesMemory { model.savesMemory = false }
+    // Not when it has just ended: the dots still show for a moment.
+    case .resting: if model.savesMemory, remote.phase != .resting { model.savesMemory = false }
+    }
     machine.follow(phase, now: Date())
     if case .starting = phase { buzz.prepare() }
     refresh()

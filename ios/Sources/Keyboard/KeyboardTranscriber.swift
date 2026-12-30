@@ -93,6 +93,9 @@ final class KeyboardTranscriber: TakeTranscriber {
     return loading != nil || (Date().timeIntervalSince(warnedAt) >= Self.coolDown && hasRoom)
   }
 
+  /// A load is under way. Core ML takes memory of its own for that, for a while.
+  var isLoading: Bool { loading != nil && !isLoaded }
+
   /// The person has to wait for the first load.
   var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad && hasStandIn == false }
 
@@ -266,6 +269,16 @@ final class KeyboardTranscriber: TakeTranscriber {
     warnedAt = Date()
     note("memory warning")
     if isTranscribing { dropsWhenDone = true } else { drop() }
+  }
+
+  /// Gives its memory to Text Edit, which works while this does not. `load` brings it back in 0.3 s.
+  func rest() async {
+    guard isLoaded, !isTranscribing, let old = loading else { return }
+    loading = nil
+    isLoaded = false
+    voice = nil
+    if let manager = try? await old.value { await manager.cleanup() }
+    note("Ribbon 1 let go of")
   }
 
   private func drop() {

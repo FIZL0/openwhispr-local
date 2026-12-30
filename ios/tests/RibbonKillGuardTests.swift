@@ -59,6 +59,12 @@ struct RibbonKillGuardTests {
       expect(keyboard(.transcription).isSetAside)
       expect(!keyboard(.load).isSetAside)
     }
+    await Harness.test("cleanups that end the keyboard set only the cleanup aside") {
+      fresh()
+      for _ in 0..<2 { keyboard(.cleanup).begin() }
+      expect(keyboard(.cleanup).isSetAside)
+      expect(!keyboard(.load).isSetAside && !keyboard(.transcription).isSetAside)
+    }
     await Harness.test("a keyboard that was hidden does not count") {
       fresh()
       for _ in 0..<3 {

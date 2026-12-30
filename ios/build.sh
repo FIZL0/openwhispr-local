@@ -189,15 +189,17 @@ app_srcs+=(Sources/Keyboard/{AppGlyph,HexTheme,KeyboardAppleSpeech}.swift)
   -weak_framework FoundationModels -o "$out/$name"
 
 # The keyboard extension: it records and runs Ribbon 1 itself, so it links FluidAudio and takes the files about Ribbon 1
-# from the app; llama.cpp does not fit in a keyboard.
+# from the app. Text Edit 0.8B runs in it too, in a llama.cpp without Metal (llama.sh), whose headers are the app's: so
+# the import must not link the app's framework by itself.
 # FoundationModels (KeyboardCleanup.swift) is there from iOS 26 on: linked weakly, so that the keyboard still opens before.
 # An appex starts in Foundation's NSExtensionMain, not in main. HostArbiter.c has to run while the keyboard is loaded.
 clang "${c_flags[@]}" -c Sources/Keyboard/HostArbiter.c -o "$out/HostArbiter.o"
-kb_from_app=(Sources/App/MemoryProbe.swift Sources/App/Session/{RibbonFiles,RibbonFirstLoad,RibbonLoader}.swift)
-"$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension "${fa_cmods[@]}" -I "$fa_out" \
-  -module-name "$kb_name" -c Sources/Keyboard/*.swift "${kb_from_app[@]}" "${shared[@]}" -o "$out/$kb_name.o"
+kb_from_app=(Sources/App/MemoryProbe.swift Sources/App/Session/{Guesser,LlamaEngine,RibbonFiles,RibbonFirstLoad,RibbonLoader}.swift)
+"$swiftc" "${swift_flags[@]}" -swift-version 5 -application-extension "${fa_cmods[@]}" -I "$fa_out" -F "$llama" \
+  -Xfrontend -disable-autolink-framework -Xfrontend llama -module-name "$kb_name" -c Sources/Keyboard/*.swift "${kb_from_app[@]}" "${shared[@]}" -o "$out/$kb_name.o"
 "${link[@]}" -fapplication-extension -e _NSExtensionMain "$out/$kb_name.o" "$out/HostArbiter.o" "$out/availability.o" \
-  "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" "$fa_out/MachTaskSelf.o" -lc++ -lobjc \
+  "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" "$fa_out/MachTaskSelf.o" -F "$llama" -framework llama_keyboard \
+  -Wl,-rpath,@executable_path/../../Frameworks -lc++ -lobjc \
   -weak_framework FoundationModels -o "$out/$kb_name"
 
 # The full keyboard: a framework that the keyboard opens by name, and only when the setting is on (FullKeyboard.swift).
@@ -233,7 +235,7 @@ plist Bundle/Activity-Info.plist "$activity/Info.plist"
 python3 -I intent_metadata.py "$la_name" "$activity"
 python3 -I intent_metadata.py "$name" "$app"
 cp "$out/$name" "$app/$name"
-# With the ggml_cpu_* frameworks, of which the app opens the one for the phone's chip.
+# With the ggml_cpu_* frameworks, of which the app and the keyboard each open their one for the phone's chip.
 cp -R "$llama"/*.framework "$app/Frameworks/"
 rm -rf "$app/Frameworks/llama.framework/Headers" "$app/Frameworks/llama.framework/Modules"
 fk=$app/Frameworks/$fk_name.framework

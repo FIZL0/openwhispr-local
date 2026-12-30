@@ -597,6 +597,44 @@ struct KeyboardDictationTests {
       expectEqual(rig.inserted.map(\.text), ["Hello there."])
       expectEqual(rig.files(), 0)
     }
+    await Harness.test("the words are on disk before they are cleaned up, and a keyboard that the cleanup ended inserts them") {
+      let rig = Rig(), ended = rig.recording(1, mode: .polished)
+      rig.transcriber.hears = "um hello there"
+      try await cleaning(rig, ended)
+      expectEqual(rig.recordings.list().map(\.heard), ["um hello there"])
+      expectEqual(rig.recordings.list().map(\.isCleaning), [true])
+      // Nothing more of that keyboard: iOS killed it. The next one has no Ribbon 1 either.
+      let asked = rig.cleaner.log.count, transcribed = rig.transcriber.seconds.count
+      rig.transcriber.canTranscribe = false
+      await rig.settle(rig.keyboard())
+      expectEqual(rig.inserted.map(\.text), ["um hello there"])  // a German take: "um" is a word
+      expectEqual(rig.inserted.map(\.raw), ["um hello there"])
+      expectEqual(rig.inserted.map(\.notes), [[.cleanupFailed]])
+      expectEqual(rig.cleaner.log.count, asked)
+      expectEqual(rig.transcriber.seconds.count, transcribed)
+      expectEqual(rig.files(), 0)
+      ended.cancel()
+    }
+    await Harness.test("later than that its words go to Recent") {
+      let rig = Rig(), ended = rig.recording(1, mode: .polished)
+      try await cleaning(rig, ended)
+      rig.clock += 60
+      await rig.settle(rig.keyboard())
+      expectEqual(rig.inserted.count, 0)
+      expectEqual(rig.results.recent(now: rig.clock).map(\.text), ["um hello there"])
+      ended.cancel()
+    }
+    await Harness.test("hidden while it is cleaned up, the words need not be heard again") {
+      let rig = Rig(), keyboard = rig.recording(1, mode: .polished)
+      try await cleaning(rig, keyboard)
+      keyboard.disappear()
+      expectEqual(rig.recordings.list().map(\.isCleaning), [nil])
+      expectEqual(rig.recordings.list().map(\.heard), ["um hello there"])
+      rig.cleaner.isHeld = false
+      await rig.settle(rig.keyboard())
+      expectEqual(rig.transcriber.seconds.count, 1)
+      expectEqual(rig.inserted.map(\.text), ["Hello there."])
+    }
     await Harness.test("too late for the field, the cleaned text goes to Recent") {
       let rig = Rig()
       rig.recording(1, mode: .polished).disappear()

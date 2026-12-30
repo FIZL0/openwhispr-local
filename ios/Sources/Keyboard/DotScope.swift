@@ -1,7 +1,7 @@
 // Copied from Hex (https://github.com/anomalyco/hex), ios/HEXShared/DotScope.swift (commit 00ff25e).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
 // Changed: the shader is compiled on the phone from its source (DotScopeMetalPipeline), the pipelines' labels, no slow
-// motion for debugging, `onFrame`, and `skipsFrame`. KeyboardSurface.swift shows it.
+// motion for debugging, `onFrame`, `skipsFrame`, and the pipeline can be let go of. KeyboardSurface.swift shows it.
 import Metal
 import QuartzCore
 import SwiftUI
@@ -1176,7 +1176,16 @@ struct DotSwipeCueMetalUniforms {
 
 @MainActor
 final class DotScopeMetalPipeline {
-    static let shared: DotScopeMetalPipeline? = DotScopeMetalPipeline()
+    static var shared: DotScopeMetalPipeline? {
+        if made == nil { made = .some(DotScopeMetalPipeline()) }
+        return made ?? nil
+    }
+    private static var made: DotScopeMetalPipeline??
+    /// Whether it is there, without making it.
+    static var isMade: Bool { made != nil }
+
+    /// Gives Metal's memory back. The next dots make it again, from the shader the phone has compiled.
+    static func letGo() { made = nil }
 
     let device: MTLDevice
     let queue: MTLCommandQueue

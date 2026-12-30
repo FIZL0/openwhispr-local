@@ -1,6 +1,7 @@
 import Foundation
 // sources: Sources/Keyboard/DictationRemote.swift Sources/Keyboard/KeyboardDictation.swift Sources/Keyboard/KeyboardTake.swift
 // sources: Sources/Keyboard/KeyboardCleanup.swift Sources/Keyboard/KeyboardPrompt.swift Sources/Keyboard/LostWords.swift
+// sources: Sources/Keyboard/TextEditCleaner.swift
 
 @main
 @MainActor
@@ -163,6 +164,96 @@ struct KeyboardCleanupTests {
       expectEqual(await cleaner.clean(said, language: "bg").notes, [.languageNotCleanedUp])
       expect(model.warmed.isEmpty && model.asked.isEmpty)
     }
+    await textEdit()
     Harness.finish("KeyboardCleanupTests")
+  }
+
+  // MARK: - Text Edit 0.8B in the keyboard
+
+  final class FakeTextEdit: TextEditModel {
+    var isUsable = true
+    var asked: [(prompt: String, raw: String, maxTokens: Int)] = []
+    var reply: (String) async throws -> String = { $0 }
+    var log: [String] = []
+    func reply(to prompt: String, raw: String, maxTokens: Int) async throws -> String {
+      asked.append((prompt, raw, maxTokens))
+      return try await reply(raw)
+    }
+    func memoryWarning() { log.append("warning") }
+    func disappear() { log.append("disappear") }
+  }
+
+  static func textEdit(
+    _ model: FakeTextEdit, _ apple: FakeModel, words: [String] = [], customPrompt: String? = nil, timeout: TimeInterval = 20
+  ) -> TextEditCleaner {
+    TextEditCleaner(
+      model: model, other: cleaner(apple), words: { words }, customPrompt: { customPrompt }, timeout: { _ in timeout })
+  }
+
+  static func textEdit() async {
+    await Harness.test("Text Edit gets the prompt it has in the app, and Apple's model is not asked or warmed") {
+      let model = FakeTextEdit(), apple = FakeModel(), cleaner = textEdit(model, apple, words: ["Gizmo"])
+      model.reply = { _ in "I think we should meet on Wednesday at three." }
+      cleaner.warm(language: "de")
+      let (text, notes) = await cleaner.clean(said, language: "de")
+      expectEqual(text, "I think we should meet on Wednesday at three.")
+      expectEqual(notes, [])
+      let whole = CleanupPrompt.onDevice(said, language: "de", words: ["Gizmo"], customPrompt: nil)
+      expectEqual(model.asked.map(\.prompt), [whole.rendered(whole.parts[0])])
+      expectEqual(model.asked.map(\.raw), [said])
+      expect(apple.warmed.isEmpty && apple.asked.isEmpty)
+    }
+    await Harness.test("where Text Edit is not downloaded, or not usable, Apple's model does it") {
+      let model = FakeTextEdit(), apple = FakeModel(), cleaner = textEdit(model, apple)
+      model.isUsable = false
+      cleaner.warm(language: "en")
+      expectEqual(await cleaner.clean(said, language: "en").text, said)
+      expectEqual(apple.warmed.count, 1)
+      expectEqual(apple.asked.count, 1)
+      expect(model.asked.isEmpty)
+    }
+    await Harness.test("too little free memory: Text Edit is not loaded, and the raw text stays") {
+      let model = FakeTextEdit(), apple = FakeModel()
+      model.reply = { _ in throw TextEditProblem.noMemory }
+      let (text, notes) = await textEdit(model, apple).clean(said, language: "en")
+      expectEqual(text, nil)
+      expectEqual(notes, [.noMemoryForCleanup])
+      expect(apple.asked.isEmpty)
+    }
+    await Harness.test("a take too long for the context stays raw") {
+      let model = FakeTextEdit()
+      model.reply = { _ in throw TextEditProblem.tooLong }
+      expectEqual(await textEdit(model, FakeModel()).clean(said, language: "en").notes, [.tooLongForKeyboard])
+      let parts = FakeTextEdit(), long = (1...150).map { "This is sentence number \($0) of a long dictation." }.joined(separator: " ")
+      expectEqual(await textEdit(parts, FakeModel()).clean(long, language: "en").notes, [.tooLongForKeyboard])
+      expect(parts.asked.isEmpty)
+    }
+    await Harness.test("whatever goes wrong with Text Edit gives no text and says why") {
+      struct Refused: Error {}
+      @MainActor func notes(_ timeout: TimeInterval = 20, _ reply: @escaping (String) async throws -> String) async -> [DictationNote] {
+        let model = FakeTextEdit()
+        model.reply = reply
+        let (text, notes) = await textEdit(model, FakeModel(), timeout: timeout).clean(said, language: "en")
+        expectEqual(text, nil)
+        return notes
+      }
+      expectEqual(await notes { _ in throw Refused() }, [.cleanupFailed])
+      expectEqual(await notes { _ in "" }, [.cleanupFailed])
+      expectEqual(await notes { "\($0) \($0) \($0)" }, [.cleanupFailed])
+      expectEqual(await notes(0.05) { try await Task.sleep(nanoseconds: 60_000_000_000); return $0 }, [.cleanupTimedOut])
+    }
+    await Harness.test("the person's own prompt goes to Text Edit too") {
+      let model = FakeTextEdit()
+      model.reply = { _ in "Besprechung." }
+      let text = await textEdit(model, FakeModel(), customPrompt: "Summarize in German.").clean(said, language: "en").text
+      expectEqual(text, "Besprechung.")
+      expect(model.asked[0].prompt.contains("Summarize in German."))
+    }
+    await Harness.test("Text Edit hears of memory warnings and of the keyboard closing") {
+      let model = FakeTextEdit(), cleaner = textEdit(model, FakeModel())
+      cleaner.memoryWarning()
+      cleaner.disappear()
+      expectEqual(model.log, ["warning", "disappear"])
+    }
   }
 }
