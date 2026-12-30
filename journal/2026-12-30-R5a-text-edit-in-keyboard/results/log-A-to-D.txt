@@ -1,0 +1,380 @@
+1798604019.352 pid 16837 [mem 16 MB, free 160 MB] === try A-q8-c1024-b64 engine=llama ===
+1798604019.352 pid 16837 [mem 16 MB, free 160 MB] peak
+1798604019.753 pid 16837 [mem 18 MB, free 158 MB] peak
+1798604034.432 pid 16837 [mem 20 MB, free 156 MB] peak
+1798604034.452 pid 16837 [mem 22 MB, free 154 MB] peak
+1798604034.473 pid 16837 [mem 25 MB, free 151 MB] peak
+1798604034.495 pid 16837 [mem 27 MB, free 149 MB] peak
+1798604034.553 pid 16837 [mem 30 MB, free 146 MB] peak
+1798604034.673 pid 16837 [mem 32 MB, free 144 MB] peak
+1798604034.927 pid 16837 [mem 33 MB, free 143 MB] ribbon transcribed 16.9 s in 0.54 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798604034.927 pid 16837 [mem 33 MB, free 143 MB] before the cleanup model
+1798604034.930 pid 16837 [mem 33 MB, free 143 MB] opening ggml_cpu_i8mm
+1798604034.936 pid 16837 [mem 33 MB, free 143 MB] llama: ggml_metal_has_tensor: tensor API disabled for pre-M5 and pre-A19 devices
+1798604034.936 pid 16837 [mem 33 MB, free 143 MB] llama: ggml_metal_library_init: using embedded metal library
+1798604034.953 pid 16837 [mem 42 MB, free 134 MB] peak
+1798604035.013 pid 16837 [mem 44 MB, free 132 MB] peak
+1798604035.993 pid 16837 [mem 46 MB, free 130 MB] peak
+1798604038.593 pid 16837 [mem 49 MB, free 127 MB] peak
+1798604038.613 pid 16837 [mem 56 MB, free 120 MB] peak
+1798604038.673 pid 16837 [mem 61 MB, free 115 MB] peak
+1798604038.693 pid 16837 [mem 75 MB, free 101 MB] peak
+1798604038.713 pid 16837 [mem 77 MB, free 99 MB] peak
+1798604038.733 pid 16837 [mem 79 MB, free 97 MB] peak
+1798604039.453 pid 16837 [mem 81 MB, free 95 MB] peak
+1798604040.333 pid 16837 [mem 85 MB, free 91 MB] peak
+1798604044.333 pid 16837 [mem 87 MB, free 89 MB] peak
+1798604045.333 pid 16837 [mem 91 MB, free 85 MB] peak
+1798604046.313 pid 16837 [mem 93 MB, free 83 MB] peak
+1798604047.895 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_aux' library in 0.409 sec
+1798604047.895 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f8_e4m3' library in 1.057 sec
+1798604047.896 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f16' library in 2.281 sec
+1798604047.897 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f32' library in 2.281 sec
+1798604047.897 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_0' library in 1.037 sec
+1798604047.897 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_1' library in 2.040 sec
+1798604047.897 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_0' library in 1.928 sec
+1798604047.897 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_1' library in 2.382 sec
+1798604047.897 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q8_0' library in 12.613 sec
+1798604047.897 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_tensor' library in 12.613 sec
+1798604047.898 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f8_e4m3' library in 6.651 sec
+1798604047.898 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f16' library in 10.392 sec
+1798604047.898 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f32' library in 5.977 sec
+1798604047.898 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_0' library in 12.956 sec
+1798604047.898 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_1' library in 10.772 sec
+1798604047.898 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_0' library in 12.613 sec
+1798604047.898 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_1' library in 9.139 sec
+1798604047.899 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q8_0' library in 5.977 sec
+1798604047.899 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv' library in 5.977 sec
+1798604047.899 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv_mma' library in 5.977 sec
+1798604047.899 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm' library in 9.389 sec
+1798604047.899 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm_tensor' library in 5.973 sec
+1798604047.899 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'quantize' library in 5.973 sec
+1798604047.899 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'softmax' library in 5.973 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'norm' library in 5.966 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'unary' library in 5.966 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'binbcast' library in 5.966 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'reduce' library in 5.966 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'tri' library in 5.966 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'ssm' library in 2.386 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'wkv' library in 2.466 sec
+1798604047.900 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'gated_delta_net' library in 2.424 sec
+1798604047.901 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'solve_tri' library in 2.446 sec
+1798604047.901 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'rope' library in 2.466 sec
+1798604047.901 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'conv' library in 2.432 sec
+1798604047.901 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'upscale' library in 2.357 sec
+1798604047.901 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'argsort' library in 2.357 sec
+1798604047.901 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'pool' library in 2.357 sec
+1798604047.901 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: compiled 'misc' library in 2.358 sec
+1798604047.902 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_library_compile_all: loaded 39 libraries from embedded data in 12.959 sec (max single = 12.956 sec)
+1798604047.902 pid 16837 [mem 95 MB, free 81 MB] llama: ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+1798604047.904 pid 16837 [mem 96 MB, free 80 MB] llama: ggml_metal_device_init: GPU name:   MTL0 (Apple A17 Pro GPU)
+1798604047.904 pid 16837 [mem 96 MB, free 80 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyApple9  (1009)
+1798604047.904 pid 16837 [mem 101 MB, free 75 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyMetal4  (5002)
+1798604047.905 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: simdgroup reduction   = true
+1798604047.905 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: simdgroup matrix mul. = true
+1798604047.906 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: has unified memory    = true
+1798604047.906 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: has bfloat            = true
+1798604047.906 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: has tensor            = false
+1798604047.906 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: use residency sets    = true
+1798604047.906 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: use shared buffers    = true
+1798604047.906 pid 16837 [mem 120 MB, free 56 MB] llama: ggml_metal_device_init: recommendedMaxWorkingSetSize  =  5726.63 MB
+1798604047.912 pid 16837 [mem 120 MB, free 56 MB] peak
+1798604047.927 pid 16837 [mem 121 MB, free 55 MB] backend ggml_cpu_i8mm, metal devices=3
+1798604047.927 pid 16837 [mem 121 MB, free 55 MB] loading q8.gguf ctx=1024 batch=64/64 guess=0 threads=6 gpu=false
+1798604047.933 pid 16837 [mem 126 MB, free 50 MB] peak
+1798604047.953 pid 16837 [mem 128 MB, free 48 MB] peak
+1798604047.973 pid 16837 [mem 134 MB, free 42 MB] peak
+1798604047.988 pid 16837 [mem 135 MB, free 41 MB] llama: llama_model_loader: - kv   6:                         general.size_label str              = 0.8B
+1798604047.988 pid 16837 [mem 135 MB, free 41 MB] llama: llama_model_loader: - kv  26:                      qwen35.ssm.state_size u32              = 128
+1798604047.988 pid 16837 [mem 135 MB, free 41 MB] llama: llama_model_loader: - kv  29:                      qwen35.ssm.inner_size u32              = 2048
+1798604047.989 pid 16837 [mem 135 MB, free 41 MB] llama: print_info: file size   = 763.78 MiB (8.52 BPW) 
+1798604047.989 pid 16837 [mem 135 MB, free 41 MB] llama: llama_prepare_model_devices: using device MTL0 (Apple A17 Pro GPU) (unknown id) - 5460 MiB free
+1798604047.993 pid 16837 [mem 141 MB, free 35 MB] peak
+1798604048.013 pid 16837 [mem 162 MB, free 14 MB] peak
+1798604152.290 pid 16900 [mem 16 MB, free 160 MB] === try B-q8-c1024-b64-o1 engine=llama ===
+1798604152.290 pid 16900 [mem 16 MB, free 160 MB] peak
+1798604152.671 pid 16900 [mem 18 MB, free 158 MB] peak
+1798604167.371 pid 16900 [mem 21 MB, free 155 MB] peak
+1798604167.391 pid 16900 [mem 23 MB, free 153 MB] peak
+1798604167.414 pid 16900 [mem 25 MB, free 151 MB] peak
+1798604167.471 pid 16900 [mem 29 MB, free 147 MB] peak
+1798604167.611 pid 16900 [mem 32 MB, free 144 MB] peak
+1798604167.722 pid 16900 [mem 32 MB, free 144 MB] ribbon transcribed 16.9 s in 0.40 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798604167.722 pid 16900 [mem 32 MB, free 144 MB] before the cleanup model
+1798604167.724 pid 16900 [mem 32 MB, free 144 MB] opening ggml_cpu_i8mm
+1798604167.729 pid 16900 [mem 32 MB, free 144 MB] llama: ggml_metal_has_tensor: tensor API disabled for pre-M5 and pre-A19 devices
+1798604167.729 pid 16900 [mem 32 MB, free 144 MB] llama: ggml_metal_library_init: using embedded metal library
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_aux' library in 0.003 sec
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f8_e4m3' library in 0.002 sec
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f16' library in 0.005 sec
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f32' library in 0.003 sec
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_0' library in 0.003 sec
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_1' library in 0.003 sec
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] peak
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_0' library in 0.005 sec
+1798604167.751 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_1' library in 0.003 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q8_0' library in 0.002 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_tensor' library in 0.002 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f8_e4m3' library in 0.006 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f16' library in 0.014 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f32' library in 0.004 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_0' library in 0.006 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_1' library in 0.003 sec
+1798604167.752 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_0' library in 0.016 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_1' library in 0.014 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q8_0' library in 0.013 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv' library in 0.007 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv_mma' library in 0.009 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm' library in 0.005 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm_tensor' library in 0.002 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'quantize' library in 0.006 sec
+1798604167.753 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'softmax' library in 0.002 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'norm' library in 0.003 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'unary' library in 0.012 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'binbcast' library in 0.004 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'reduce' library in 0.012 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'tri' library in 0.009 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'ssm' library in 0.009 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'wkv' library in 0.008 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'gated_delta_net' library in 0.007 sec
+1798604167.754 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'solve_tri' library in 0.006 sec
+1798604167.755 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'rope' library in 0.007 sec
+1798604167.755 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'conv' library in 0.007 sec
+1798604167.755 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'upscale' library in 0.007 sec
+1798604167.755 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'argsort' library in 0.005 sec
+1798604167.755 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'pool' library in 0.006 sec
+1798604167.755 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: compiled 'misc' library in 0.002 sec
+1798604167.755 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_library_compile_all: loaded 39 libraries from embedded data in 0.021 sec (max single = 0.016 sec)
+1798604167.756 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+1798604167.757 pid 16900 [mem 63 MB, free 113 MB] llama: ggml_metal_device_init: GPU name:   MTL0 (Apple A17 Pro GPU)
+1798604167.757 pid 16900 [mem 76 MB, free 100 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyApple9  (1009)
+1798604167.758 pid 16900 [mem 86 MB, free 90 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyMetal4  (5002)
+1798604167.758 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: simdgroup reduction   = true
+1798604167.758 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: simdgroup matrix mul. = true
+1798604167.758 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: has unified memory    = true
+1798604167.758 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: has bfloat            = true
+1798604167.758 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: has tensor            = false
+1798604167.759 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: use residency sets    = true
+1798604167.759 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: use shared buffers    = true
+1798604167.759 pid 16900 [mem 88 MB, free 88 MB] llama: ggml_metal_device_init: recommendedMaxWorkingSetSize  =  5726.63 MB
+1798604167.761 pid 16900 [mem 88 MB, free 88 MB] backend ggml_cpu_i8mm, metal devices=3
+1798604167.761 pid 16900 [mem 88 MB, free 88 MB] loading q8.gguf ctx=1024 batch=64/64 guess=0 threads=6 gpu=false
+1798604167.771 pid 16900 [mem 94 MB, free 82 MB] peak
+1798604167.791 pid 16900 [mem 100 MB, free 76 MB] peak
+1798604167.803 pid 16900 [mem 101 MB, free 75 MB] llama: llama_model_loader: - kv   6:                         general.size_label str              = 0.8B
+1798604167.803 pid 16900 [mem 101 MB, free 75 MB] llama: llama_model_loader: - kv  26:                      qwen35.ssm.state_size u32              = 128
+1798604167.803 pid 16900 [mem 101 MB, free 75 MB] llama: llama_model_loader: - kv  29:                      qwen35.ssm.inner_size u32              = 2048
+1798604167.804 pid 16900 [mem 101 MB, free 75 MB] llama: print_info: file size   = 763.78 MiB (8.52 BPW) 
+1798604167.804 pid 16900 [mem 101 MB, free 75 MB] llama: llama_prepare_model_devices: using device MTL0 (Apple A17 Pro GPU) (unknown id) - 5460 MiB free
+1798604167.811 pid 16900 [mem 111 MB, free 65 MB] peak
+1798604167.831 pid 16900 [mem 141 MB, free 35 MB] peak
+1798604167.851 pid 16900 [mem 150 MB, free 26 MB] peak
+1798604167.862 pid 16900 [mem 152 MB, free 24 MB] llama: load: special tokens cache size = 33
+1798604167.870 pid 16900 [mem 157 MB, free 19 MB] peak
+1798604167.883 pid 16900 [mem 157 MB, free 19 MB] llama: load: token to piece cache size = 1.7581 MB
+1798604167.971 pid 16900 [mem 159 MB, free 17 MB] peak
+1798604168.569 pid 16900 [mem 160 MB, free 16 MB] llama: load_tensors:   CPU_Mapped model buffer size =   763.78 MiB
+1798604168.572 pid 16900 [mem 148 MB, free 28 MB] llama: ggml_metal_init: allocating
+1798604168.572 pid 16900 [mem 148 MB, free 28 MB] llama: ggml_metal_init: picking default device: Apple A17 Pro GPU
+1798604168.573 pid 16900 [mem 148 MB, free 28 MB] llama: ggml_metal_init: use fusion         = true
+1798604168.573 pid 16900 [mem 148 MB, free 28 MB] llama: ggml_metal_init: use concurrency    = true
+1798604168.573 pid 16900 [mem 148 MB, free 28 MB] llama: ggml_metal_init: use graph optimize = true
+1798604168.573 pid 16900 [mem 149 MB, free 27 MB] llama: llama_context:        CPU  output buffer size =     0.95 MiB
+1798604168.574 pid 16900 [mem 161 MB, free 15 MB] llama: llama_kv_cache:        CPU KV buffer size =    12.00 MiB
+1798604168.574 pid 16900 [mem 161 MB, free 15 MB] llama: llama_kv_cache: size =   12.00 MiB (  1024 cells,   6 layers,  1/1 seqs), K (f16):    6.00 MiB, V (f16):    6.00 MiB
+1798604276.876 pid 16957 [mem 16 MB, free 160 MB] === try C-q8-c512-b16-o1 engine=llama ===
+1798604276.876 pid 16957 [mem 16 MB, free 160 MB] peak
+1798604277.237 pid 16957 [mem 18 MB, free 158 MB] peak
+1798604292.261 pid 16957 [mem 19 MB, free 157 MB] ribbon transcribed 16.9 s in 0.35 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798604292.261 pid 16957 [mem 19 MB, free 157 MB] before the cleanup model
+1798604292.263 pid 16957 [mem 19 MB, free 157 MB] opening ggml_cpu_i8mm
+1798604292.269 pid 16957 [mem 19 MB, free 157 MB] llama: ggml_metal_has_tensor: tensor API disabled for pre-M5 and pre-A19 devices
+1798604292.269 pid 16957 [mem 19 MB, free 157 MB] llama: ggml_metal_library_init: using embedded metal library
+1798604292.277 pid 16957 [mem 35 MB, free 141 MB] peak
+1798604292.286 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_aux' library in 0.002 sec
+1798604292.286 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f8_e4m3' library in 0.002 sec
+1798604292.286 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f16' library in 0.001 sec
+1798604292.286 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f32' library in 0.002 sec
+1798604292.286 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_0' library in 0.003 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_1' library in 0.001 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_0' library in 0.001 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_1' library in 0.002 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q8_0' library in 0.001 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_tensor' library in 0.001 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f8_e4m3' library in 0.009 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f16' library in 0.011 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f32' library in 0.003 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_0' library in 0.003 sec
+1798604292.287 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_1' library in 0.002 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_0' library in 0.006 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_1' library in 0.005 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q8_0' library in 0.004 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv' library in 0.010 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv_mma' library in 0.005 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm' library in 0.012 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm_tensor' library in 0.003 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'quantize' library in 0.010 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'softmax' library in 0.003 sec
+1798604292.288 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'norm' library in 0.006 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'unary' library in 0.005 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'binbcast' library in 0.005 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'reduce' library in 0.005 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'tri' library in 0.005 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'ssm' library in 0.005 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'wkv' library in 0.004 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'gated_delta_net' library in 0.004 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'solve_tri' library in 0.004 sec
+1798604292.289 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'rope' library in 0.002 sec
+1798604292.290 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'conv' library in 0.002 sec
+1798604292.290 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'upscale' library in 0.004 sec
+1798604292.290 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'argsort' library in 0.004 sec
+1798604292.290 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'pool' library in 0.002 sec
+1798604292.290 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: compiled 'misc' library in 0.001 sec
+1798604292.290 pid 16957 [mem 50 MB, free 126 MB] llama: ggml_metal_library_compile_all: loaded 39 libraries from embedded data in 0.017 sec (max single = 0.012 sec)
+1798604292.290 pid 16957 [mem 51 MB, free 125 MB] llama: ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+1798604292.291 pid 16957 [mem 51 MB, free 125 MB] llama: ggml_metal_device_init: GPU name:   MTL0 (Apple A17 Pro GPU)
+1798604292.291 pid 16957 [mem 51 MB, free 125 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyApple9  (1009)
+1798604292.292 pid 16957 [mem 56 MB, free 120 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyMetal4  (5002)
+1798604292.292 pid 16957 [mem 62 MB, free 114 MB] llama: ggml_metal_device_init: simdgroup reduction   = true
+1798604292.292 pid 16957 [mem 66 MB, free 110 MB] llama: ggml_metal_device_init: simdgroup matrix mul. = true
+1798604292.292 pid 16957 [mem 71 MB, free 105 MB] llama: ggml_metal_device_init: has unified memory    = true
+1798604292.292 pid 16957 [mem 75 MB, free 101 MB] llama: ggml_metal_device_init: has bfloat            = true
+1798604292.292 pid 16957 [mem 75 MB, free 101 MB] llama: ggml_metal_device_init: has tensor            = false
+1798604292.292 pid 16957 [mem 75 MB, free 101 MB] llama: ggml_metal_device_init: use residency sets    = true
+1798604292.292 pid 16957 [mem 75 MB, free 101 MB] llama: ggml_metal_device_init: use shared buffers    = true
+1798604292.292 pid 16957 [mem 75 MB, free 101 MB] llama: ggml_metal_device_init: recommendedMaxWorkingSetSize  =  5726.63 MB
+1798604292.294 pid 16957 [mem 76 MB, free 100 MB] backend ggml_cpu_i8mm, metal devices=3
+1798604292.294 pid 16957 [mem 76 MB, free 100 MB] loading q8.gguf ctx=512 batch=16/16 guess=0 threads=6 gpu=false
+1798604292.297 pid 16957 [mem 81 MB, free 95 MB] peak
+1798604292.317 pid 16957 [mem 88 MB, free 88 MB] peak
+1798604292.334 pid 16957 [mem 89 MB, free 87 MB] llama: llama_model_loader: - kv   6:                         general.size_label str              = 0.8B
+1798604292.334 pid 16957 [mem 89 MB, free 87 MB] llama: llama_model_loader: - kv  26:                      qwen35.ssm.state_size u32              = 128
+1798604292.334 pid 16957 [mem 89 MB, free 87 MB] llama: llama_model_loader: - kv  29:                      qwen35.ssm.inner_size u32              = 2048
+1798604292.334 pid 16957 [mem 89 MB, free 87 MB] llama: print_info: file size   = 763.78 MiB (8.52 BPW) 
+1798604292.335 pid 16957 [mem 89 MB, free 87 MB] llama: llama_prepare_model_devices: using device MTL0 (Apple A17 Pro GPU) (unknown id) - 5460 MiB free
+1798604292.336 pid 16957 [mem 93 MB, free 83 MB] peak
+1798604292.357 pid 16957 [mem 131 MB, free 45 MB] peak
+1798604292.377 pid 16957 [mem 142 MB, free 34 MB] peak
+1798604292.385 pid 16957 [mem 142 MB, free 34 MB] llama: load: special tokens cache size = 33
+1798604292.397 pid 16957 [mem 148 MB, free 28 MB] peak
+1798604292.405 pid 16957 [mem 148 MB, free 28 MB] llama: load: token to piece cache size = 1.7581 MB
+1798604292.430 pid 16957 [mem 149 MB, free 27 MB] llama: load_tensors:   CPU_Mapped model buffer size =   763.78 MiB
+1798604292.431 pid 16957 [mem 136 MB, free 40 MB] llama: ggml_metal_init: allocating
+1798604292.432 pid 16957 [mem 136 MB, free 40 MB] llama: ggml_metal_init: picking default device: Apple A17 Pro GPU
+1798604292.432 pid 16957 [mem 136 MB, free 40 MB] llama: ggml_metal_init: use fusion         = true
+1798604292.432 pid 16957 [mem 136 MB, free 40 MB] llama: ggml_metal_init: use concurrency    = true
+1798604292.432 pid 16957 [mem 136 MB, free 40 MB] llama: ggml_metal_init: use graph optimize = true
+1798604292.432 pid 16957 [mem 137 MB, free 39 MB] llama: llama_context:        CPU  output buffer size =     0.95 MiB
+1798604292.433 pid 16957 [mem 143 MB, free 33 MB] llama: llama_kv_cache:        CPU KV buffer size =     6.00 MiB
+1798604292.433 pid 16957 [mem 143 MB, free 33 MB] llama: llama_kv_cache: size =    6.00 MiB (   512 cells,   6 layers,  1/1 seqs), K (f16):    3.00 MiB, V (f16):    3.00 MiB
+1798604292.434 pid 16957 [mem 162 MB, free 14 MB] llama: llama_memory_recurrent:        CPU RS buffer size =    19.27 MiB
+1798604292.435 pid 16957 [mem 162 MB, free 14 MB] llama: llama_memory_recurrent: size =   19.27 MiB (     1 cells,  24 layers,  1 seqs  0 rs_seq), R (f32):    1.27 MiB, S (f32):   18.00 MiB, P (f32):    0.00 MiB
+1798604292.435 pid 16957 [mem 162 MB, free 14 MB] llama: llama_context: backend_ptrs.size() = 3
+1798604292.436 pid 16957 [mem 172 MB, free 4 MB] peak
+1798604292.442 pid 16957 [mem 173 MB, free 3 MB] llama: sched_reserve:        CPU compute buffer size =     2.15 MiB
+1798604292.442 pid 16957 [mem 173 MB, free 3 MB] loaded in 0.15 s
+1798604292.457 pid 16957 [mem 176 MB, free 0 MB] peak
+1798604399.686 pid 17013 [mem 16 MB, free 160 MB] === try D-q4-c512-b16-o1 engine=llama ===
+1798604399.687 pid 17013 [mem 16 MB, free 160 MB] peak
+1798604400.048 pid 17013 [mem 18 MB, free 158 MB] peak
+1798604415.076 pid 17013 [mem 19 MB, free 157 MB] ribbon transcribed 16.9 s in 0.36 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798604415.076 pid 17013 [mem 19 MB, free 157 MB] before the cleanup model
+1798604415.079 pid 17013 [mem 19 MB, free 157 MB] opening ggml_cpu_i8mm
+1798604415.083 pid 17013 [mem 19 MB, free 157 MB] llama: ggml_metal_has_tensor: tensor API disabled for pre-M5 and pre-A19 devices
+1798604415.084 pid 17013 [mem 19 MB, free 157 MB] llama: ggml_metal_library_init: using embedded metal library
+1798604415.087 pid 17013 [mem 26 MB, free 150 MB] peak
+1798604415.101 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_aux' library in 0.001 sec
+1798604415.101 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f8_e4m3' library in 0.001 sec
+1798604415.101 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f16' library in 0.003 sec
+1798604415.101 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_f32' library in 0.002 sec
+1798604415.101 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_0' library in 0.001 sec
+1798604415.101 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q4_1' library in 0.002 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_0' library in 0.001 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q5_1' library in 0.009 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_q8_0' library in 0.004 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_tensor' library in 0.003 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f8_e4m3' library in 0.001 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f16' library in 0.010 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_f32' library in 0.008 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_0' library in 0.015 sec
+1798604415.102 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q4_1' library in 0.006 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_0' library in 0.003 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q5_1' library in 0.005 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'fa_vec_q8_0' library in 0.004 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv' library in 0.006 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mv_mma' library in 0.012 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm' library in 0.011 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'mul_mm_tensor' library in 0.008 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'quantize' library in 0.009 sec
+1798604415.103 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'softmax' library in 0.012 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'norm' library in 0.011 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'unary' library in 0.007 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'binbcast' library in 0.006 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'reduce' library in 0.010 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'tri' library in 0.010 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'ssm' library in 0.010 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'wkv' library in 0.004 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'gated_delta_net' library in 0.004 sec
+1798604415.104 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'solve_tri' library in 0.010 sec
+1798604415.105 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'rope' library in 0.009 sec
+1798604415.105 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'conv' library in 0.007 sec
+1798604415.105 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'upscale' library in 0.007 sec
+1798604415.105 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'argsort' library in 0.002 sec
+1798604415.105 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'pool' library in 0.003 sec
+1798604415.105 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: compiled 'misc' library in 0.003 sec
+1798604415.105 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_library_compile_all: loaded 39 libraries from embedded data in 0.017 sec (max single = 0.015 sec)
+1798604415.106 pid 17013 [mem 49 MB, free 127 MB] llama: ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+1798604415.107 pid 17013 [mem 50 MB, free 126 MB] llama: ggml_metal_device_init: GPU name:   MTL0 (Apple A17 Pro GPU)
+1798604415.107 pid 17013 [mem 50 MB, free 126 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyApple9  (1009)
+1798604415.107 pid 17013 [mem 54 MB, free 122 MB] llama: ggml_metal_device_init: GPU family: MTLGPUFamilyMetal4  (5002)
+1798604415.107 pid 17013 [mem 60 MB, free 116 MB] llama: ggml_metal_device_init: simdgroup reduction   = true
+1798604415.107 pid 17013 [mem 64 MB, free 111 MB] llama: ggml_metal_device_init: simdgroup matrix mul. = true
+1798604415.107 pid 17013 [mem 69 MB, free 107 MB] llama: ggml_metal_device_init: has unified memory    = true
+1798604415.107 pid 17013 [mem 73 MB, free 103 MB] llama: ggml_metal_device_init: has bfloat            = true
+1798604415.107 pid 17013 [mem 74 MB, free 102 MB] peak
+1798604415.108 pid 17013 [mem 74 MB, free 102 MB] llama: ggml_metal_device_init: has tensor            = false
+1798604415.108 pid 17013 [mem 74 MB, free 102 MB] llama: ggml_metal_device_init: use residency sets    = true
+1798604415.108 pid 17013 [mem 74 MB, free 102 MB] llama: ggml_metal_device_init: use shared buffers    = true
+1798604415.108 pid 17013 [mem 74 MB, free 102 MB] llama: ggml_metal_device_init: recommendedMaxWorkingSetSize  =  5726.63 MB
+1798604415.109 pid 17013 [mem 75 MB, free 101 MB] backend ggml_cpu_i8mm, metal devices=3
+1798604415.109 pid 17013 [mem 75 MB, free 101 MB] loading q4.gguf ctx=512 batch=16/16 guess=0 threads=6 gpu=false
+1798604415.127 pid 17013 [mem 86 MB, free 90 MB] peak
+1798604415.152 pid 17013 [mem 88 MB, free 88 MB] llama: llama_model_loader: - kv   6:                         general.size_label str              = 0.8B
+1798604415.152 pid 17013 [mem 88 MB, free 88 MB] llama: llama_model_loader: - kv  26:                      qwen35.ssm.state_size u32              = 128
+1798604415.152 pid 17013 [mem 88 MB, free 88 MB] llama: llama_model_loader: - kv  29:                      qwen35.ssm.inner_size u32              = 2048
+1798604415.153 pid 17013 [mem 88 MB, free 88 MB] llama: print_info: file size   = 494.32 MiB (5.51 BPW) 
+1798604415.153 pid 17013 [mem 88 MB, free 88 MB] llama: llama_prepare_model_devices: using device MTL0 (Apple A17 Pro GPU) (unknown id) - 5460 MiB free
+1798604415.168 pid 17013 [mem 113 MB, free 63 MB] peak
+1798604415.187 pid 17013 [mem 141 MB, free 35 MB] peak
+1798604415.203 pid 17013 [mem 141 MB, free 35 MB] llama: load: special tokens cache size = 33
+1798604415.207 pid 17013 [mem 147 MB, free 29 MB] peak
+1798604415.223 pid 17013 [mem 147 MB, free 29 MB] llama: load: token to piece cache size = 1.7581 MB
+1798604415.698 pid 17013 [mem 148 MB, free 28 MB] llama: load_tensors:   CPU_Mapped model buffer size =   494.32 MiB
+1798604415.701 pid 17013 [mem 134 MB, free 42 MB] llama: ggml_metal_init: allocating
+1798604415.701 pid 17013 [mem 134 MB, free 42 MB] llama: ggml_metal_init: picking default device: Apple A17 Pro GPU
+1798604415.701 pid 17013 [mem 134 MB, free 42 MB] llama: ggml_metal_init: use fusion         = true
+1798604415.701 pid 17013 [mem 134 MB, free 42 MB] llama: ggml_metal_init: use concurrency    = true
+1798604415.701 pid 17013 [mem 134 MB, free 42 MB] llama: ggml_metal_init: use graph optimize = true
+1798604415.702 pid 17013 [mem 135 MB, free 41 MB] llama: llama_context:        CPU  output buffer size =     0.95 MiB
+1798604415.703 pid 17013 [mem 141 MB, free 35 MB] llama: llama_kv_cache:        CPU KV buffer size =     6.00 MiB
+1798604415.703 pid 17013 [mem 141 MB, free 35 MB] llama: llama_kv_cache: size =    6.00 MiB (   512 cells,   6 layers,  1/1 seqs), K (f16):    3.00 MiB, V (f16):    3.00 MiB
+1798604415.705 pid 17013 [mem 161 MB, free 15 MB] llama: llama_memory_recurrent:        CPU RS buffer size =    19.27 MiB
+1798604415.705 pid 17013 [mem 161 MB, free 15 MB] llama: llama_memory_recurrent: size =   19.27 MiB (     1 cells,  24 layers,  1 seqs  0 rs_seq), R (f32):    1.27 MiB, S (f32):   18.00 MiB, P (f32):    0.00 MiB
+1798604415.705 pid 17013 [mem 161 MB, free 15 MB] llama: llama_context: backend_ptrs.size() = 3
+1798604415.707 pid 17013 [mem 171 MB, free 5 MB] peak
+1798604415.712 pid 17013 [mem 171 MB, free 5 MB] llama: sched_reserve:        CPU compute buffer size =     2.15 MiB
+1798604415.713 pid 17013 [mem 171 MB, free 5 MB] loaded in 0.60 s
+1798604415.727 pid 17013 [mem 175 MB, free 1 MB] peak
+1798604416.333 pid 17013 [mem 151 MB, free 25 MB] reply: 100 prompt in 0.46 s, 10 tokens in 0.16 s
+1798604416.334 pid 17013 [mem 151 MB, free 25 MB] did report-actually#1 in 1.26 
+1798604417.122 pid 17013 [mem 151 MB, free 25 MB] reply: 98 prompt in 0.47 s, 19 tokens in 0.31 s
+1798604417.123 pid 17013 [mem 151 MB, free 25 MB] did report-plain#1 in 0.79 
+1798604417.737 pid 17013 [mem 151 MB, free 25 MB] reply: 98 prompt in 0.46 s, 10 tokens in 0.16 s
+1798604417.738 pid 17013 [mem 151 MB, free 25 MB] did report-comma#1 in 0.62 
+1798604417.991 pid 17013 [mem 151 MB, free 25 MB] ribbon transcribed 16.9 s in 0.25 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798604417.991 pid 17013 [mem 151 MB, free 25 MB] finished
+1798604417.991 pid 17013 [mem 151 MB, free 25 MB] llama: ~llama_context:       MTL0 compute buffer size is   0.0000 MiB, matches expectation of   0.0000 MiB
+1798604417.992 pid 17013 [mem 151 MB, free 25 MB] llama: ~llama_context:        CPU compute buffer size is   2.1492 MiB, matches expectation of   2.1492 MiB
+1798604417.992 pid 17013 [mem 151 MB, free 25 MB] llama: ~llama_context:        CPU compute buffer size is   0.0000 MiB, matches expectation of   0.0000 MiB
+1798604417.992 pid 17013 [mem 147 MB, free 29 MB] llama: ggml_metal_free: deallocating
+1798604418.007 pid 17013 [mem 53 MB, free 123 MB] === end D-q4-c512-b16-o1 ===

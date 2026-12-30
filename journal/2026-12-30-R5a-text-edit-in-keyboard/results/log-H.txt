@@ -1,0 +1,110 @@
+1798607473.995 pid 17860 [mem 16 MB, free 160 MB] === try H-coreml-ane-stateless engine=coreml ===
+1798607473.995 pid 17860 [mem 16 MB, free 160 MB] peak
+1798607474.455 pid 17860 [mem 18 MB, free 158 MB] peak
+1798607489.076 pid 17860 [mem 20 MB, free 156 MB] peak
+1798607489.096 pid 17860 [mem 22 MB, free 154 MB] peak
+1798607489.116 pid 17860 [mem 25 MB, free 151 MB] peak
+1798607489.176 pid 17860 [mem 30 MB, free 146 MB] peak
+1798607489.456 pid 17860 [mem 32 MB, free 144 MB] peak
+1798607489.596 pid 17860 [mem 34 MB, free 142 MB] peak
+1798607490.453 pid 17860 [mem 34 MB, free 142 MB] ribbon transcribed 16.9 s in 1.42 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798607490.453 pid 17860 [mem 34 MB, free 142 MB] before the cleanup model
+1798607499.375 pid 17860 [mem 37 MB, free 139 MB] peak
+1798607499.395 pid 17860 [mem 41 MB, free 135 MB] peak
+1798607499.435 pid 17860 [mem 49 MB, free 127 MB] peak
+1798607499.455 pid 17860 [mem 63 MB, free 113 MB] peak
+1798607499.475 pid 17860 [mem 65 MB, free 111 MB] peak
+1798607501.877 pid 17860 [mem 56 MB, free 120 MB] coreml part 0 loaded at 11.42 s
+1798607503.595 pid 17860 [mem 55 MB, free 121 MB] coreml part 1 loaded at 13.14 s
+1798607505.280 pid 17860 [mem 59 MB, free 117 MB] coreml part 2 loaded at 14.82 s
+1798607507.102 pid 17860 [mem 60 MB, free 116 MB] coreml part 3 loaded at 16.65 s
+1798607508.863 pid 17860 [mem 65 MB, free 111 MB] coreml head loaded at 18.41 s
+1798607508.863 pid 17860 [mem 65 MB, free 111 MB] embedding mapped
+1798607508.895 pid 17860 [mem 71 MB, free 105 MB] peak
+1798607508.935 pid 17860 [mem 77 MB, free 99 MB] peak
+1798607508.955 pid 17860 [mem 117 MB, free 59 MB] peak
+1798607508.975 pid 17860 [mem 129 MB, free 47 MB] peak
+1798607508.996 pid 17860 [mem 135 MB, free 41 MB] peak
+1798607509.008 pid 17860 [mem 123 MB, free 53 MB] tokenizer loaded in 0.14 s
+1798607509.015 pid 17860 [mem 144 MB, free 32 MB] peak
+1798607509.075 pid 17860 [mem 156 MB, free 20 MB] peak
+1798607511.173 pid 17860 [mem 156 MB, free 20 MB] reply: 100 prompt in 1.85 s, 10 tokens in 0.31 s
+1798607511.179 pid 17860 [mem 156 MB, free 20 MB] did report-actually#1 in 20.72 
+1798607511.195 pid 17860 [mem 158 MB, free 18 MB] peak
+1798607513.417 pid 17860 [mem 156 MB, free 20 MB] reply: 98 prompt in 1.69 s, 19 tokens in 0.54 s
+1798607513.418 pid 17860 [mem 156 MB, free 20 MB] did report-plain#1 in 2.24 
+1798607515.410 pid 17860 [mem 156 MB, free 20 MB] reply: 98 prompt in 1.70 s, 10 tokens in 0.29 s
+1798607515.411 pid 17860 [mem 156 MB, free 20 MB] did report-comma#1 in 1.99 
+1798607517.450 pid 17860 [mem 156 MB, free 20 MB] reply: 101 prompt in 1.72 s, 11 tokens in 0.31 s
+1798607517.451 pid 17860 [mem 156 MB, free 20 MB] did report-apple#1 in 2.04 
+1798607519.453 pid 17860 [mem 156 MB, free 20 MB] reply: 101 prompt in 1.71 s, 10 tokens in 0.29 s
+1798607519.454 pid 17860 [mem 156 MB, free 20 MB] did report-no-wait#1 in 2.00 
+1798607521.404 pid 17860 [mem 156 MB, free 20 MB] reply: 96 prompt in 1.63 s, 11 tokens in 0.32 s
+1798607521.405 pid 17860 [mem 156 MB, free 20 MB] did time-no-wait#1 in 1.95 
+1798607523.291 pid 17860 [mem 156 MB, free 20 MB] reply: 95 prompt in 1.62 s, 9 tokens in 0.27 s
+1798607523.292 pid 17860 [mem 156 MB, free 20 MB] did time-actually#1 in 1.89 
+1798607525.115 pid 17860 [mem 156 MB, free 20 MB] reply: 92 prompt in 1.56 s, 9 tokens in 0.26 s
+1798607525.116 pid 17860 [mem 156 MB, free 20 MB] did time-i-mean#1 in 1.82 
+1798607526.942 pid 17860 [mem 156 MB, free 20 MB] reply: 89 prompt in 1.51 s, 11 tokens in 0.32 s
+1798607526.943 pid 17860 [mem 156 MB, free 20 MB] did time-no-cue#1 in 1.83 
+1798607528.756 pid 17860 [mem 156 MB, free 20 MB] reply: 93 prompt in 1.58 s, 8 tokens in 0.24 s
+1798607528.757 pid 17860 [mem 156 MB, free 20 MB] did time-make-that#1 in 1.81 
+1798607530.636 pid 17860 [mem 156 MB, free 20 MB] reply: 97 prompt in 1.64 s, 8 tokens in 0.23 s
+1798607530.637 pid 17860 [mem 156 MB, free 20 MB] did place-scratch#1 in 1.88 
+1798607532.661 pid 17860 [mem 156 MB, free 20 MB] reply: 94 prompt in 1.59 s, 15 tokens in 0.43 s
+1798607532.662 pid 17860 [mem 156 MB, free 20 MB] did place-instead#1 in 2.03 
+1798607534.489 pid 17860 [mem 156 MB, free 20 MB] reply: 93 prompt in 1.59 s, 8 tokens in 0.24 s
+1798607534.490 pid 17860 [mem 156 MB, free 20 MB] did place-no#1 in 1.83 
+1798607536.301 pid 17860 [mem 156 MB, free 20 MB] reply: 94 prompt in 1.60 s, 7 tokens in 0.21 s
+1798607536.302 pid 17860 [mem 156 MB, free 20 MB] did place-apple#1 in 1.81 
+1798607538.009 pid 17860 [mem 156 MB, free 20 MB] reply: 90 prompt in 1.53 s, 6 tokens in 0.18 s
+1798607538.010 pid 17860 [mem 156 MB, free 20 MB] did person-i-mean#1 in 1.71 
+1798607539.862 pid 17860 [mem 156 MB, free 20 MB] reply: 95 prompt in 1.62 s, 8 tokens in 0.24 s
+1798607539.863 pid 17860 [mem 156 MB, free 20 MB] did person-wait#1 in 1.85 
+1798607541.674 pid 17860 [mem 156 MB, free 20 MB] reply: 91 prompt in 1.54 s, 9 tokens in 0.27 s
+1798607541.675 pid 17860 [mem 156 MB, free 20 MB] did person-no-cue#1 in 1.81 
+1798607543.542 pid 17860 [mem 156 MB, free 20 MB] reply: 93 prompt in 1.57 s, 10 tokens in 0.29 s
+1798607543.543 pid 17860 [mem 156 MB, free 20 MB] did amount-no-wait#1 in 1.87 
+1798607545.358 pid 17860 [mem 156 MB, free 20 MB] reply: 95 prompt in 1.61 s, 7 tokens in 0.21 s
+1798607545.358 pid 17860 [mem 156 MB, free 20 MB] did amount-actually#1 in 1.82 
+1798607547.231 pid 17860 [mem 156 MB, free 20 MB] reply: 95 prompt in 1.61 s, 9 tokens in 0.26 s
+1798607547.232 pid 17860 [mem 156 MB, free 20 MB] did amount-sorry#1 in 1.87 
+1798607549.220 pid 17860 [mem 156 MB, free 20 MB] reply: 100 prompt in 1.70 s, 10 tokens in 0.29 s
+1798607549.221 pid 17860 [mem 156 MB, free 20 MB] did two-actually#1 in 1.99 
+1798607551.062 pid 17860 [mem 156 MB, free 20 MB] reply: 96 prompt in 1.63 s, 7 tokens in 0.21 s
+1798607551.063 pid 17860 [mem 156 MB, free 20 MB] did two-scratch#1 in 1.84 
+1798607553.221 pid 17860 [mem 156 MB, free 20 MB] reply: 97 prompt in 1.64 s, 18 tokens in 0.51 s
+1798607553.222 pid 17860 [mem 156 MB, free 20 MB] did two-instead#1 in 2.16 
+1798607555.070 pid 17860 [mem 156 MB, free 20 MB] reply: 95 prompt in 1.61 s, 8 tokens in 0.24 s
+1798607555.071 pid 17860 [mem 156 MB, free 20 MB] did two-no-cue#1 in 1.85 
+1798607557.483 pid 17860 [mem 156 MB, free 20 MB] reply: 107 prompt in 1.82 s, 21 tokens in 0.59 s
+1798607557.484 pid 17860 [mem 156 MB, free 20 MB] did many-first#1 in 2.41 
+1798607559.895 pid 17860 [mem 156 MB, free 20 MB] reply: 107 prompt in 1.82 s, 21 tokens in 0.59 s
+1798607559.896 pid 17860 [mem 156 MB, free 20 MB] did many-middle#1 in 2.41 
+1798607562.118 pid 17860 [mem 156 MB, free 20 MB] reply: 102 prompt in 1.73 s, 17 tokens in 0.49 s
+1798607562.119 pid 17860 [mem 156 MB, free 20 MB] did many-last#1 in 2.22 
+1798607565.053 pid 17860 [mem 156 MB, free 20 MB] reply: 118 prompt in 2.00 s, 33 tokens in 0.94 s
+1798607565.054 pid 17860 [mem 156 MB, free 20 MB] did many-apple#1 in 2.93 
+1798607567.078 pid 17860 [mem 156 MB, free 20 MB] reply: 94 prompt in 1.59 s, 15 tokens in 0.43 s
+1798607567.079 pid 17860 [mem 156 MB, free 20 MB] did keep-then#1 in 2.02 
+1798607569.282 pid 17860 [mem 156 MB, free 20 MB] reply: 98 prompt in 1.66 s, 19 tokens in 0.54 s
+1798607569.283 pid 17860 [mem 156 MB, free 20 MB] did keep-two-plans#1 in 2.20 
+1798607571.495 pid 17860 [mem 156 MB, free 20 MB] reply: 98 prompt in 1.66 s, 19 tokens in 0.55 s
+1798607571.496 pid 17860 [mem 156 MB, free 20 MB] did keep-two-stops#1 in 2.21 
+1798607573.468 pid 17860 [mem 156 MB, free 20 MB] reply: 93 prompt in 1.57 s, 14 tokens in 0.40 s
+1798607573.469 pid 17860 [mem 156 MB, free 20 MB] did keep-actually-good#1 in 1.97 
+1798607575.590 pid 17860 [mem 156 MB, free 20 MB] reply: 96 prompt in 1.63 s, 17 tokens in 0.49 s
+1798607575.591 pid 17860 [mem 156 MB, free 20 MB] did keep-actually-start#1 in 2.12 
+1798607577.415 pid 17860 [mem 156 MB, free 20 MB] reply: 94 prompt in 1.59 s, 8 tokens in 0.24 s
+1798607577.416 pid 17860 [mem 156 MB, free 20 MB] did keep-no-answer#1 in 1.82 
+1798607579.399 pid 17860 [mem 156 MB, free 20 MB] reply: 93 prompt in 1.58 s, 14 tokens in 0.41 s
+1798607579.400 pid 17860 [mem 156 MB, free 20 MB] did keep-wait#1 in 1.98 
+1798607581.285 pid 17860 [mem 156 MB, free 20 MB] reply: 91 prompt in 1.54 s, 12 tokens in 0.35 s
+1798607581.286 pid 17860 [mem 156 MB, free 20 MB] did keep-i-mean-it#1 in 1.89 
+1798607583.351 pid 17860 [mem 156 MB, free 20 MB] reply: 95 prompt in 1.61 s, 16 tokens in 0.45 s
+1798607583.352 pid 17860 [mem 156 MB, free 20 MB] did keep-instead#1 in 2.07 
+1798607585.237 pid 17860 [mem 156 MB, free 20 MB] reply: 91 prompt in 1.54 s, 12 tokens in 0.34 s
+1798607585.238 pid 17860 [mem 156 MB, free 20 MB] did keep-two-people#1 in 1.89 
+1798607585.665 pid 17860 [mem 156 MB, free 20 MB] ribbon transcribed 16.9 s in 0.42 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798607585.665 pid 17860 [mem 156 MB, free 20 MB] finished
+1798607585.671 pid 17860 [mem 87 MB, free 89 MB] === end H-coreml-ane-stateless ===

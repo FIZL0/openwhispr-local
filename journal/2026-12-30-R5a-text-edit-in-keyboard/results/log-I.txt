@@ -1,0 +1,44 @@
+1798608317.090 pid 17982 [mem 16 MB, free 160 MB] === try I-q4-long engine=llama ===
+1798608317.090 pid 17982 [mem 16 MB, free 160 MB] peak
+1798608317.490 pid 17982 [mem 18 MB, free 158 MB] peak
+1798608332.170 pid 17982 [mem 20 MB, free 156 MB] peak
+1798608332.191 pid 17982 [mem 22 MB, free 154 MB] peak
+1798608332.211 pid 17982 [mem 25 MB, free 151 MB] peak
+1798608332.230 pid 17982 [mem 27 MB, free 149 MB] peak
+1798608332.271 pid 17982 [mem 29 MB, free 147 MB] peak
+1798608332.451 pid 17982 [mem 31 MB, free 145 MB] peak
+1798608332.591 pid 17982 [mem 33 MB, free 143 MB] peak
+1798608332.811 pid 17982 [mem 35 MB, free 141 MB] peak
+1798608333.575 pid 17982 [mem 34 MB, free 142 MB] ribbon transcribed 16.9 s in 1.45 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798608333.575 pid 17982 [mem 34 MB, free 142 MB] before the cleanup model
+1798608333.577 pid 17982 [mem 34 MB, free 142 MB] opening ggml_cpu_i8mm
+1798608333.585 pid 17982 [mem 35 MB, free 141 MB] backend ggml_cpu_i8mm, metal devices=2
+1798608333.585 pid 17982 [mem 35 MB, free 141 MB] loading q4.gguf ctx=2048 batch=16/16 guess=0 threads=6 gpu=false
+1798608333.591 pid 17982 [mem 40 MB, free 136 MB] peak
+1798608333.611 pid 17982 [mem 47 MB, free 129 MB] peak
+1798608333.627 pid 17982 [mem 47 MB, free 129 MB] llama: llama_model_loader: - kv   6:                         general.size_label str              = 0.8B
+1798608333.628 pid 17982 [mem 47 MB, free 129 MB] llama: llama_model_loader: - kv  26:                      qwen35.ssm.state_size u32              = 128
+1798608333.628 pid 17982 [mem 47 MB, free 129 MB] llama: llama_model_loader: - kv  29:                      qwen35.ssm.inner_size u32              = 2048
+1798608333.628 pid 17982 [mem 47 MB, free 129 MB] llama: print_info: file size   = 494.32 MiB (5.51 BPW) 
+1798608333.631 pid 17982 [mem 52 MB, free 124 MB] peak
+1798608333.651 pid 17982 [mem 87 MB, free 89 MB] peak
+1798608333.670 pid 17982 [mem 98 MB, free 78 MB] peak
+1798608333.681 pid 17982 [mem 98 MB, free 78 MB] llama: load: special tokens cache size = 33
+1798608333.691 pid 17982 [mem 104 MB, free 72 MB] peak
+1798608333.702 pid 17982 [mem 104 MB, free 72 MB] llama: load: token to piece cache size = 1.7581 MB
+1798608334.265 pid 17982 [mem 104 MB, free 72 MB] llama: load_tensors:   CPU_Mapped model buffer size =   494.32 MiB
+1798608334.268 pid 17982 [mem 93 MB, free 83 MB] llama: llama_context:        CPU  output buffer size =     0.95 MiB
+1798608334.270 pid 17982 [mem 117 MB, free 59 MB] llama: llama_kv_cache:        CPU KV buffer size =    24.00 MiB
+1798608334.270 pid 17982 [mem 117 MB, free 59 MB] llama: llama_kv_cache: size =   24.00 MiB (  2048 cells,   6 layers,  1/1 seqs), K (f16):   12.00 MiB, V (f16):   12.00 MiB
+1798608334.270 pid 17982 [mem 117 MB, free 59 MB] peak
+1798608334.272 pid 17982 [mem 136 MB, free 40 MB] llama: llama_memory_recurrent:        CPU RS buffer size =    19.27 MiB
+1798608334.272 pid 17982 [mem 136 MB, free 40 MB] llama: llama_memory_recurrent: size =   19.27 MiB (     1 cells,  24 layers,  1 seqs  0 rs_seq), R (f32):    1.27 MiB, S (f32):   18.00 MiB, P (f32):    0.00 MiB
+1798608334.272 pid 17982 [mem 136 MB, free 40 MB] llama: llama_context: backend_ptrs.size() = 2
+1798608334.280 pid 17982 [mem 147 MB, free 29 MB] llama: sched_reserve:        CPU compute buffer size =     2.20 MiB
+1798608334.281 pid 17982 [mem 147 MB, free 29 MB] loaded in 0.70 s
+1798608334.291 pid 17982 [mem 150 MB, free 26 MB] peak
+1798608335.034 pid 17982 [mem 151 MB, free 25 MB] reply: 100 prompt in 0.54 s, 10 tokens in 0.22 s
+1798608335.035 pid 17982 [mem 151 MB, free 25 MB] did report-actually#1 in 1.46 
+1798608336.271 pid 17982 [mem 157 MB, free 19 MB] peak
+1798608336.291 pid 17982 [mem 162 MB, free 14 MB] peak
+1798608336.331 pid 17982 [mem 181 MB, free 0 MB] peak

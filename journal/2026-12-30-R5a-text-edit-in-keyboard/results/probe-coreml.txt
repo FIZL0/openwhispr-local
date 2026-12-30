@@ -1,0 +1,15 @@
+compiling tex-part0.mlpackage
+compiled tex-part0.mlmodelc in 0.1309950351715088 s
+probe te-head.mlmodelc ane: ok, 12.481045722961426 ms a step, first after 0.016433000564575195 s
+probe te-head.mlmodelc cpu: ok, 11.091697216033936 ms a step, first after 0.01932704448699951 s
+probe te-part0.mlmodelc ane: FAILED Error Domain=com.apple.CoreML Code=0 "Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model." UserInfo={NSLocalizedDescription=Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model., NSU
+probe te-part0.mlmodelc cpu: ok, 6.587296724319458 ms a step
+probe te-part1.mlmodelc ane: FAILED Error Domain=com.apple.CoreML Code=0 "Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model." UserInfo={NSLocalizedDescription=Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model., NSU
+probe te-part1.mlmodelc cpu: ok, 6.458395719528198 ms a step
+probe te-part2.mlmodelc ane: FAILED Error Domain=com.apple.CoreML Code=0 "Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model." UserInfo={NSLocalizedDescription=Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model., NSU
+probe te-part2.mlmodelc cpu: ok, 6.589901447296143 ms a step
+probe te-part3.mlmodelc ane: FAILED Error Domain=com.apple.CoreML Code=0 "Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model." UserInfo={NSLocalizedDescription=Unable to compute the prediction using ML Program. It can be an invalid input data or broken/unsupported model., NSU
+probe te-part3.mlmodelc cpu: ok, 6.469649076461792 ms a step
+probe tex-part0.mlmodelc ane: ok, 4.197847843170166 ms a step, first after 0.009817004203796387 s
+probe tex-part0.mlmodelc cpu: ok, 6.688952445983887 ms a step, first after 0.01655590534210205 s
+probe done

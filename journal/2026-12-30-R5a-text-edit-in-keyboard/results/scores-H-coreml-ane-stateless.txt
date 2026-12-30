@@ -1,0 +1,39 @@
+report-actually#1	20.72		Pick me up from Walmart at 3 PM.
+report-plain#1	2.24		Pick me up from Walmart at 2 PM. Let's do Target at 3 PM.
+report-comma#1	1.99		Pick me up from Walmart at 3 PM.
+report-apple#1	2.04		Pick me up from Target at 3 p.m.
+report-no-wait#1	2.00		Pick me up from Walmart at 3 PM.
+time-no-wait#1	1.95		So I think we should meet on Wednesday at three.
+time-actually#1	1.89		The call is at 11 AM.
+time-i-mean#1	1.82		Dinner is on Saturday, at seven.
+time-no-cue#1	1.83		Let's leave at six, at six: thirty.
+time-make-that#1	1.81		Book the table for 8 PM.
+place-scratch#1	1.88		Let's meet at the coffee shop.
+place-instead#1	2.02		We're eating at Olive Garden tonight. Let's do Chipotle instead.
+place-no#1	1.83		I'm parked on the third floor.
+place-apple#1	1.81		I'm at the South Gate.
+person-i-mean#1	1.71		Send the report to Daniel.
+person-wait#1	1.85		Can you ask Peter to call me?
+person-no-cue#1	1.81		I talked to Sarah about the garden project.
+amount-no-wait#1	1.87		We need 30 chairs for the party.
+amount-actually#1	1.82		It costs $350.
+amount-sorry#1	1.87		Buy three bottles of milk and some bread.
+two-actually#1	1.99		Tell Anna the meeting is on Tuesday at ten.
+two-scratch#1	1.84		Order four burgers from Wendy's.
+two-instead#1	2.16		Drop me off at the gym at five. Let's do the station at six instead.
+two-no-cue#1	1.85		I'll fly to Denver on Sunday.
+many-first#1	2.41		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+many-middle#1	2.41		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+many-last#1	2.22		The kids are fine. The weather is great. We land at 5 PM.
+many-apple#1	2.93		The train leaves at 745 from platform 12. We should. Meet on Wednesday at 3. And please bring the final report with you.
+keep-then#1	2.02		Pick me up at Walmart at 2, then Target at 3.
+keep-two-plans#1	2.20		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+keep-two-stops#1	2.21		Pick up the kids from school at three. Pick up the cake from the bakery at four.
+keep-actually-good#1	1.97		The movie was actually really good. You should see it on Friday.
+keep-actually-start#1	2.12		Actually, I love this place. The food is great and the staff are friendly.
+keep-no-answer#1	1.82		No, I can come on Wednesday.
+keep-wait#1	1.98		Wait for me at the station. I'll be there at six.
+keep-i-mean-it#1	1.89		I mean it, this is the best pizza in town.
+keep-instead#1	2.07		I had tea instead of coffee this morning. Let's do lunch at noon.
+keep-two-people#1	1.89		Send the invoice to Maria. Send the contract to Daniel.
+# done
