@@ -24,7 +24,8 @@ source.
   - a strip: the dots and a grey **Dictate** capsule (microphone); while recording, **Done** and a round X
     (**Discard**); while processing, the same round X as **Cancel**;
   - a key row (`,` `.` `?` `!` `'` `"` `space` `⌫` `⏎`), and the system globe key when iOS asks for it
-    (`needsInputModeSwitchKey`).
+    (`needsInputModeSwitchKey`). Space held still becomes a trackpad for the cursor, as on Apple's keyboard, with
+    haptics when Full Access is on. The full keyboard's space bar does the same.
 
   This is the default. With the setting "Full keyboard" on, the keyboard shows the full keyboard instead (see below).
 - Speech to text on the phone with **Ribbon 1** (the desktop's model), through **FluidAudio** (Core ML / Neural
@@ -74,7 +75,7 @@ source.
 
 - Letter keys, autocorrect, swipe typing and emoji are not in the default keyboard, the dictate bar only. The full
   keyboard, a choice, has Hex's letters, autocorrect, suggestions, swipe typing and emoji, in eight languages (see "The
-  full keyboard"). A trackpad beyond the space bar, which slides the cursor as in Hex.
+  full keyboard"). A trackpad for the cursor without holding the space bar first.
 - Notes, chat, calendar, cloud sync, sharing links, voice enrollment/profiles,
   tones, translation, snippets.
 - Android. iPad layout polish.
@@ -163,8 +164,8 @@ suggestions. The keys follow the dictation language. With Auto-detect, or a dict
 they stay on the language typed last, else the iPhone's first language that has word lists, else English. A quick slide
 on the space bar goes to the next language, or the one before, when there are two or more; the space bar then shows the
 language's name. The slide changes the dictation language too, unless that is Auto-detect or a language the keys do not
-have. Holding the space bar still moves the cursor. The keyboard tells the app being typed in its language, so that
-app's spell check follows.
+have. Held without sliding, the space bar becomes a trackpad for the cursor (see "Goals"). The keyboard tells the app
+being typed in its language, so that app's spell check follows.
 
 Swipe typing is Hex's, in English and Spanish, not in the others. A person slides one finger over the letters of a word and lifts it, and the
 word is typed; other readings of the slide are among the suggestions. It is switched on each time the keyboard appears,

@@ -268,3 +268,9 @@ _Said_: how Polished is cleaned
 _On screen_: With the app closed
 _In code_: PolishedCleanup, AppSettings.polishedCleanup
 _Avoid_: background cleanup, handover, offline mode
+
+**Space trackpad**:
+The space bar held still: the keys go blank and the cursor follows the finger until it lifts
+_Said_: holding space moves the cursor
+_In code_: SpaceTrackpad, TrackpadCursor, SpaceTrackpadFeedback
+_Avoid_: cursor mode, joystick

@@ -99,6 +99,13 @@ Layout:
   - `HexTheme.swift`: Hex's colours and motion, copied from Hex, without its mark or its Live Activity badge.
   - `HexKeyGesture.swift` and `ReturnKeyStyle.swift`: from Hex's `FullKeyboard/`, unchanged below their headers. The
     first is the press and hold of Dictate; the second is the return key.
+  - `TrackpadCursor.swift` and `TrackpadHaptics.swift`: Hex's (MIT, commit d4d2827), where the cursor goes and when it
+    ticks. `build.sh` compiles them into both keyboards, so they are not in `hex-files.txt`. Ours in them: ticks that got
+    lost (a slow finger; a line the field shows only once the cursor is in it), marked "Ours".
+  - `SpaceTrackpad.swift`: the dictation keyboard's space bar: tap, hold, move, cancel. After Hex's
+    `FullKeyboardEngine+Trackpad.swift`, without its engine. `tests/SpaceTrackpadTests.swift` runs all three on Linux.
+  - `SpaceTrackpadFeedback.swift`: the haptics of both keyboards, silent without Full Access; a test build logs each one
+    ("trackpad haptic: latch", category `trackpad`).
   - `AppGlyph.swift`: our icon as a one-colour glyph for the top row. It has no Hex logo.
   - `KeyboardLanguages.swift`: the languages the picker offers, and the recent and removed ones. After the idea of Hex's
     `DictationLanguageSwitch.swift`, rewritten. It holds no UIKit, so `tests/KeyboardLanguagesTests.swift` runs it on
@@ -441,7 +448,7 @@ below). It starts and stops a dictation in the app, and it inserts the text the 
   is Cancel, in the same place at 44 pt, while the app processes;
 - the keys, 42 pt: Comma, Period, Question mark, Exclamation mark, Apostrophe, Quotation mark, Space, Delete and Return,
   and the globe key when iOS asks for one. @ and # show where there is room, and narrow iPhones show fewer marks.
-  Space slides the cursor when it is held or slid. Return is blue for Send, Go, Search and the like, as Apple's.
+  Space held still is a trackpad for the cursor. Return is blue for Send, Go, Search and the like, as Apple's.
 
 Ribbon 1 knows only some languages. The other languages show in the language picker only when a transcription server
 is set, or when one is the language set now.
@@ -610,8 +617,8 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
   lists, else English. A quick slide on the space bar goes to the next language, or the one before, when there are two
   or more: the dictation language, the ones offered beside it, and the iPhone's own. The space bar then shows the
   language's name. The slide changes the dictation language too, unless that is Auto-detect or a language the keys do
-  not have. Holding the space bar still moves the cursor. The last language is kept in the keyboard's settings
-  (`owl.keyboard.keysLanguage`). `FullKeyboardView+Languages.swift` reports the language to the app being typed in
+  not have. Held without sliding, the space bar becomes a trackpad for the cursor. The last language is kept in the
+  keyboard's settings (`owl.keyboard.keysLanguage`). `FullKeyboardView+Languages.swift` reports the language to the app being typed in
   (`primaryLanguage`), so that app's spell check follows. German uses Hex's German typing model always; in Hex it
   waits for an experiment. The seven languages beside English add about 34 MB to the installed app and 15 MB to the IPA.
   Autocorrect in two languages at once is left out. `tests/KeysLanguagesTests.swift` runs
@@ -663,7 +670,10 @@ code or word lists load. The app's own code for the setting is in `Sources/Core/
   `-application-extension`, and links it as a dynamic library with the install name
   `@rpath/FullKeyboard.framework/FullKeyboard`. `Bundle/FullKeyboard-Info.plist` is its `Info.plist`. Where Hex's files
   name a type that this build leaves out, `NotIncluded.swift` has a stand-in with the same shape that is never made, and
-  `HexNames.swift` has the few names that Hex takes from the rest of Hex.
+  `HexNames.swift` has the few names that Hex takes from the rest of Hex. Four files from `Sources/Keyboard` are
+  compiled in too (`fk_from_kb` in `build.sh`): `FullKeyboardDoor.swift`, `SpaceTrackpadFeedback.swift`,
+  `TrackpadCursor.swift` and `TrackpadHaptics.swift`. The end of Hex's `TrackpadCursor.swift`, two extensions about the
+  text field, is in `HexNames.swift`.
 - The door: `Sources/Keyboard/FullKeyboardDoor.swift` is compiled into both the keyboard and the framework. It holds the
   two protocols, `FullKeyboardPart` (what the keyboard asks of the keys) and `FullKeyboardHost` (what the keys ask of the
   keyboard: Dictate, its hold and its slide, typing, and the languages: `fullKeyboardDictationLanguage`,
