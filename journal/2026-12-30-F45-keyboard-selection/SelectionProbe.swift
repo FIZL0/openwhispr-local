@@ -48,7 +48,6 @@ enum SelectionProbe {
     ("careful-back-and-forth", backAndForth),
     ("careful-mixed-bold", { c in careful(c, over: Array("eight ").map(String.init).reversed(), every: 0.15) }),
     ("careful-then-undo", { c in careful(c, over: Array("eight ").map(String.init).reversed(), every: 0.15) }),
-    ("range-before-mark", { c in c.textDocumentProxy.setMarkedText("x", selectedRange: NSRange(location: -4, length: 5)) }),
   ]
 
   static func run(in controller: UIInputViewController) {

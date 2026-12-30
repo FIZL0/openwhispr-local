@@ -1,0 +1,515 @@
+== what the keyboard was told (runs 2, 3 and 4)
+START what-the-proxy-is
+what-the-proxy-is [before] before="seven eight nine" selected=nil after=nil
+proxy class _UITextDocumentInterface, is UITextInput: false, is UIResponder: false
+responder chain: KeyboardViewController > UIView > _UIViewServiceViewControllerOperator > _UIDropShadowClippingView > UIDropShadowView > UITransitionView > _UIHostedWindow > _UIScreenBasedWindowScene > UIApplication
+what-the-proxy-is [at once] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [0.6 s] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [2 s] before="seven eight nine" selected=nil after=nil
+START selectedTextRange
+selectedTextRange [before] before="seven eight nine" selected=nil after=nil
+no UITextInput to set a range on
+selectedTextRange [at once] before="seven eight nine" selected=nil after=nil
+selectedTextRange [0.6 s] before="seven eight nine" selected=nil after=nil
+selectedTextRange [2 s] before="seven eight nine" selected=nil after=nil
+START edit-actions
+edit-actions [before] before="seven eight nine" selected=nil after=nil
+select:: can false, target none, sent to nil: false
+selectAll:: can false, target none, sent to nil: false
+edit-actions [at once] before="seven eight nine" selected=nil after=nil
+edit-actions [0.6 s] before="seven eight nine" selected=nil after=nil
+edit-actions [2 s] before="seven eight nine" selected=nil after=nil
+START arrow-characters
+arrow-characters [before] before="seven eight nine" selected=nil after=nil
+arrow-characters [at once] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [0.6 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [2 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+START marked
+marked [before] before="seven eight nine" selected=nil after=nil
+marked [at once] before="seven eight " selected="nine" after=nil
+marked [0.6 s] before="seven eight " selected="nine" after=nil
+marked [2 s] before="seven eight " selected="nine" after=nil
+START marked-then-unmarked
+marked-then-unmarked [before] before="seven eight nine" selected=nil after=nil
+marked-then-unmarked [at once] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [0.6 s] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [2 s] before="seven eight " selected="nine" after=nil
+START marked-unmarked-at-once
+marked-unmarked-at-once [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-at-once [at once] before="seven eight " selected="nine" after=nil
+marked-unmarked-at-once [0.6 s] before="seven eight " selected=nil after="nine"
+marked-unmarked-at-once [2 s] before="seven eight " selected=nil after="nine"
+START marked-unmarked-part
+marked-unmarked-part [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-part [at once] before="seven eight " selected="in" after=nil
+marked-unmarked-part [0.6 s] before="seven eight " selected="in" after=nil
+marked-unmarked-part [2 s] before="seven eight n" selected="in" after="e"
+START marked-inserted-over
+marked-inserted-over [before] before="seven eight nine" selected=nil after=nil
+marked-inserted-over [at once] before="seven eight " selected="nine" after=nil
+marked-inserted-over [0.6 s] before="seven eight " selected="nine" after=nil
+marked-inserted-over [2 s] before="seven eight nine" selected=nil after=nil
+START range-past-empty-mark
+range-past-empty-mark [before] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [at once] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [0.6 s] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [2 s] before="seven eight nine" selected=nil after=nil
+START range-before-mark
+range-before-mark [before] before="seven eight nine" selected=nil after=nil
+START what-the-proxy-is
+what-the-proxy-is [before] before="seven eight nine" selected=nil after=nil
+proxy class _UITextDocumentInterface, is UITextInput: false, is UIResponder: false
+responder chain: KeyboardViewController > UIView > _UIViewServiceViewControllerOperator > _UIDropShadowClippingView > UIDropShadowView > UITransitionView > _UIHostedWindow > _UIScreenBasedWindowScene > UIApplication
+what-the-proxy-is [at once] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [0.6 s] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [2 s] before="seven eight nine" selected=nil after=nil
+START selectedTextRange
+selectedTextRange [before] before="seven eight nine" selected=nil after=nil
+no UITextInput to set a range on
+selectedTextRange [at once] before="seven eight nine" selected=nil after=nil
+selectedTextRange [0.6 s] before="seven eight nine" selected=nil after=nil
+selectedTextRange [2 s] before="seven eight nine" selected=nil after=nil
+START edit-actions
+edit-actions [before] before="seven eight nine" selected=nil after=nil
+select:: can false, target none, sent to nil: false
+selectAll:: can false, target none, sent to nil: false
+edit-actions [at once] before="seven eight nine" selected=nil after=nil
+edit-actions [0.6 s] before="seven eight nine" selected=nil after=nil
+edit-actions [2 s] before="seven eight nine" selected=nil after=nil
+START arrow-characters
+arrow-characters [before] before="seven eight nine" selected=nil after=nil
+arrow-characters [at once] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [0.6 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [2 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+START marked
+marked [before] before="seven eight nine" selected=nil after=nil
+marked [at once] before="seven eight " selected="nine" after=nil
+marked [0.6 s] before="seven eight " selected="nine" after=nil
+marked [2 s] before="seven eight " selected="nine" after=nil
+START marked-then-unmarked
+marked-then-unmarked [before] before="seven eight nine" selected=nil after=nil
+marked-then-unmarked [at once] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [0.6 s] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [2 s] before="seven eight " selected="nine" after=nil
+START marked-unmarked-at-once
+marked-unmarked-at-once [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-at-once [at once] before="seven eight " selected="nine" after=nil
+marked-unmarked-at-once [0.6 s] before="seven eight " selected=nil after="nine"
+marked-unmarked-at-once [2 s] before="seven eight " selected=nil after="nine"
+START marked-unmarked-part
+marked-unmarked-part [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-part [at once] before="seven eight " selected="in" after=nil
+marked-unmarked-part [0.6 s] before="seven eight " selected="in" after=nil
+marked-unmarked-part [2 s] before="seven eight n" selected="in" after="e"
+START marked-inserted-over
+marked-inserted-over [before] before="seven eight nine" selected=nil after=nil
+marked-inserted-over [at once] before="seven eight " selected="nine" after=nil
+marked-inserted-over [0.6 s] before="seven eight " selected="nine" after=nil
+marked-inserted-over [2 s] before="seven eight nine" selected=nil after=nil
+START range-past-empty-mark
+range-past-empty-mark [before] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [at once] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [0.6 s] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [2 s] before="seven eight nine" selected=nil after=nil
+START range-before-mark
+range-before-mark [before] before="seven eight nine" selected=nil after=nil
+START what-the-proxy-is
+what-the-proxy-is [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+proxy class _UITextDocumentInterface, is UITextInput: false, is UIResponder: false
+responder chain: KeyboardViewController > UIView > _UIViewServiceViewControllerOperator > _UIDropShadowClippingView > UIDropShadowView > UITransitionView > _UIHostedWindow > _UIScreenBasedWindowScene > UIApplication
+what-the-proxy-is [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+what-the-proxy-is [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+what-the-proxy-is [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START selectedTextRange
+selectedTextRange [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+no UITextInput to set a range on
+selectedTextRange [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+selectedTextRange [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+selectedTextRange [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START edit-actions
+edit-actions [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+select:: can false, target none, sent to nil: false
+selectAll:: can false, target none, sent to nil: false
+edit-actions [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+edit-actions [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+edit-actions [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START arrow-characters
+arrow-characters [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+arrow-characters [at once] before="two three\nfour five six\nseven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [0.6 s] before="two three\nfour five six\nseven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [2 s] before="two three\nfour five six\nseven eight nine\u{1B}[1;2D" selected=nil after=nil
+START marked
+marked [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START marked-then-unmarked
+marked-then-unmarked [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-then-unmarked [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-then-unmarked [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-then-unmarked [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START marked-unmarked-at-once
+marked-unmarked-at-once [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-unmarked-at-once [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-unmarked-at-once [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-unmarked-at-once [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START marked-unmarked-part
+marked-unmarked-part [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-unmarked-part [at once] before="two three\nfour five six\nseven eight " selected="in" after=nil
+marked-unmarked-part [0.6 s] before="two three\nfour five six\nseven eight " selected="in" after=nil
+marked-unmarked-part [2 s] before="two three\nfour five six\nseven eight n" selected="in" after="e"
+START marked-inserted-over
+marked-inserted-over [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-inserted-over [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-inserted-over [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-inserted-over [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START range-past-empty-mark
+range-past-empty-mark [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+range-past-empty-mark [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+range-past-empty-mark [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+range-past-empty-mark [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START range-before-mark
+range-before-mark [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START what-the-proxy-is
+what-the-proxy-is [before] before="seven eight nine" selected=nil after=nil
+proxy class _UITextDocumentInterface, is UITextInput: false, is UIResponder: false
+responder chain: KeyboardViewController > UIView > _UIViewServiceViewControllerOperator > _UIDropShadowClippingView > UIDropShadowView > UITransitionView > _UIHostedWindow > _UIScreenBasedWindowScene > UIApplication
+what-the-proxy-is [at once] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [0.6 s] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [2 s] before="seven eight nine" selected=nil after=nil
+START selectedTextRange
+selectedTextRange [before] before="seven eight nine" selected=nil after=nil
+no UITextInput to set a range on
+selectedTextRange [at once] before="seven eight nine" selected=nil after=nil
+selectedTextRange [0.6 s] before="seven eight nine" selected=nil after=nil
+selectedTextRange [2 s] before="seven eight nine" selected=nil after=nil
+START edit-actions
+edit-actions [before] before="seven eight nine" selected=nil after=nil
+select:: can false, target none, sent to nil: false
+selectAll:: can false, target none, sent to nil: false
+edit-actions [at once] before="seven eight nine" selected=nil after=nil
+edit-actions [0.6 s] before="seven eight nine" selected=nil after=nil
+edit-actions [2 s] before="seven eight nine" selected=nil after=nil
+START arrow-characters
+arrow-characters [before] before="seven eight nine" selected=nil after=nil
+arrow-characters [at once] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [0.6 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [2 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+START marked
+marked [before] before="seven eight nine" selected=nil after=nil
+marked [at once] before="seven eight " selected="nine" after=nil
+marked [0.6 s] before="seven eight " selected="nine" after=nil
+marked [2 s] before="seven eight " selected="nine" after=nil
+START marked-then-unmarked
+marked-then-unmarked [before] before="seven eight nine" selected=nil after=nil
+marked-then-unmarked [at once] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [0.6 s] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [2 s] before="seven eight " selected="nine" after=nil
+START marked-unmarked-at-once
+marked-unmarked-at-once [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-at-once [at once] before="seven eight " selected="nine" after=nil
+marked-unmarked-at-once [0.6 s] before="seven eight " selected=nil after="nine"
+marked-unmarked-at-once [2 s] before="seven eight " selected=nil after="nine"
+START marked-unmarked-part
+marked-unmarked-part [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-part [at once] before="seven eight " selected="in" after=nil
+marked-unmarked-part [0.6 s] before="seven eight " selected="in" after=nil
+marked-unmarked-part [2 s] before="seven eight n" selected="in" after="e"
+START marked-inserted-over
+marked-inserted-over [before] before="seven eight nine" selected=nil after=nil
+marked-inserted-over [at once] before="seven eight " selected="nine" after=nil
+marked-inserted-over [0.6 s] before="seven eight " selected="nine" after=nil
+marked-inserted-over [2 s] before="seven eight nine" selected=nil after=nil
+START range-past-empty-mark
+range-past-empty-mark [before] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [at once] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [0.6 s] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [2 s] before="seven eight nine" selected=nil after=nil
+START move-from-marked
+move-from-marked [before] before="seven eight nine" selected=nil after=nil
+move-from-marked [at once] before="seven eight " selected="nine" after=nil
+move-from-marked [0.6 s] before="seven eight " selected="nine" after=nil
+move-from-marked [2 s] before="seven eight " selected=nil after=nil
+START delegate-calls
+delegate-calls [before] before="seven eight nine" selected=nil after=nil
+delegate-calls [at once] before="seven eight " selected=nil after="nine"
+delegate-calls [0.6 s] before="seven eight " selected=nil after="nine"
+delegate-calls [2 s] before="seven eight " selected=nil after="nine"
+START extend-left
+extend-left [before] before="seven eight nine" selected=nil after=nil
+extend-left [at once] before="seven eight " selected="nine" after=nil
+extend-left [0.6 s] before="seven ei" selected="ght nine" after=nil
+extend-left [2 s] before="seven " selected="eight nine" after=nil
+START extend-over-line-break
+extend-over-line-break [before] before="seven eight nine" selected=nil after=nil
+extend-over-line-break [at once] before="seven eight " selected="nine" after=nil
+extend-over-line-break [0.6 s] before=nil selected="\nseven eight nine" after=nil
+extend-over-line-break [2 s] before="four fiv" selected="five six\nseven eight nine" after=nil
+START then-tapped
+then-tapped [before] before="seven eight nine" selected=nil after=nil
+then-tapped [at once] before="seven eight " selected="nine" after=nil
+then-tapped [0.6 s] before="seven eight " selected="nine" after=nil
+then-tapped [2 s] before="seven eight " selected="nine" after=nil
+START then-handle-dragged
+then-handle-dragged [before] before="seven eight nine" selected=nil after=nil
+then-handle-dragged [at once] before="seven eight " selected="nine" after=nil
+then-handle-dragged [0.6 s] before="seven eight " selected="nine" after=nil
+then-handle-dragged [2 s] before="seven eight " selected="nine" after=nil
+START then-undone
+then-undone [before] before="seven eight nine" selected=nil after=nil
+then-undone [at once] before="seven eight " selected="nine" after=nil
+then-undone [0.6 s] before="seven eight " selected="nine" after=nil
+then-undone [2 s] before="seven eight " selected="nine" after=nil
+START bold-word
+bold-word [before] before="seven eight nine" selected=nil after=nil
+bold-word [at once] before="seven eight " selected="nine" after=nil
+bold-word [0.6 s] before="seven eight " selected="nine" after=nil
+bold-word [2 s] before="seven eight " selected="nine" after=nil
+START range-before-mark
+range-before-mark [before] before="seven eight nine" selected=nil after=nil
+START what-the-proxy-is
+what-the-proxy-is [before] before="seven eight nine" selected=nil after=nil
+proxy class _UITextDocumentInterface, is UITextInput: false, is UIResponder: false
+responder chain: KeyboardViewController > UIView > _UIViewServiceViewControllerOperator > _UIDropShadowClippingView > UIDropShadowView > UITransitionView > _UIHostedWindow > _UIScreenBasedWindowScene > UIApplication
+what-the-proxy-is [at once] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [0.6 s] before="seven eight nine" selected=nil after=nil
+what-the-proxy-is [2 s] before="seven eight nine" selected=nil after=nil
+START selectedTextRange
+selectedTextRange [before] before="seven eight nine" selected=nil after=nil
+no UITextInput to set a range on
+selectedTextRange [at once] before="seven eight nine" selected=nil after=nil
+selectedTextRange [0.6 s] before="seven eight nine" selected=nil after=nil
+selectedTextRange [2 s] before="seven eight nine" selected=nil after=nil
+START edit-actions
+edit-actions [before] before="seven eight nine" selected=nil after=nil
+select:: can false, target none, sent to nil: false
+selectAll:: can false, target none, sent to nil: false
+edit-actions [at once] before="seven eight nine" selected=nil after=nil
+edit-actions [0.6 s] before="seven eight nine" selected=nil after=nil
+edit-actions [2 s] before="seven eight nine" selected=nil after=nil
+START arrow-characters
+arrow-characters [before] before="seven eight nine" selected=nil after=nil
+arrow-characters [at once] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [0.6 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [2 s] before="seven eight nine\u{1B}[1;2D" selected=nil after=nil
+START marked
+marked [before] before="seven eight nine" selected=nil after=nil
+marked [at once] before="seven eight " selected="nine" after=nil
+marked [0.6 s] before="seven eight " selected="nine" after=nil
+marked [2 s] before="seven eight " selected="nine" after=nil
+START marked-then-unmarked
+marked-then-unmarked [before] before="seven eight nine" selected=nil after=nil
+marked-then-unmarked [at once] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [0.6 s] before="seven eight " selected="nine" after=nil
+marked-then-unmarked [2 s] before="seven eight " selected="nine" after=nil
+START marked-unmarked-at-once
+marked-unmarked-at-once [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-at-once [at once] before="seven eight " selected="nine" after=nil
+marked-unmarked-at-once [0.6 s] before="seven eight " selected=nil after="nine"
+marked-unmarked-at-once [2 s] before="seven eight " selected=nil after="nine"
+START marked-unmarked-part
+marked-unmarked-part [before] before="seven eight nine" selected=nil after=nil
+marked-unmarked-part [at once] before="seven eight " selected="in" after=nil
+marked-unmarked-part [0.6 s] before="seven eight " selected="in" after=nil
+marked-unmarked-part [2 s] before="seven eight n" selected="in" after="e"
+START marked-inserted-over
+marked-inserted-over [before] before="seven eight nine" selected=nil after=nil
+marked-inserted-over [at once] before="seven eight " selected="nine" after=nil
+marked-inserted-over [0.6 s] before="seven eight " selected="nine" after=nil
+marked-inserted-over [2 s] before="seven eight nine" selected=nil after=nil
+START range-past-empty-mark
+range-past-empty-mark [before] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [at once] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [0.6 s] before="seven eight nine" selected=nil after=nil
+range-past-empty-mark [2 s] before="seven eight nine" selected=nil after=nil
+START move-from-marked
+move-from-marked [before] before="seven eight nine" selected=nil after=nil
+move-from-marked [at once] before="seven eight " selected="nine" after=nil
+move-from-marked [0.6 s] before="seven eight " selected="nine" after=nil
+move-from-marked [2 s] before="seven eight " selected=nil after=nil
+START delegate-calls
+delegate-calls [before] before="seven eight nine" selected=nil after=nil
+delegate-calls [at once] before="seven eight " selected=nil after="nine"
+delegate-calls [0.6 s] before="seven eight " selected=nil after="nine"
+delegate-calls [2 s] before="seven eight " selected=nil after="nine"
+START extend-left
+extend-left [before] before="seven eight nine" selected=nil after=nil
+extend-left [at once] before="seven eight " selected="nine" after=nil
+extend-left [0.6 s] before="seven ei" selected="ght nine" after=nil
+extend-left [2 s] before="seven " selected="eight nine" after=nil
+START extend-over-line-break
+extend-over-line-break [before] before="seven eight nine" selected=nil after=nil
+extend-over-line-break [at once] before="seven eight " selected="nine" after=nil
+extend-over-line-break [0.6 s] before=nil selected="\nseven eight nine" after=nil
+extend-over-line-break [2 s] before="four fiv" selected="five six\nseven eight nine" after=nil
+START then-tapped
+then-tapped [before] before="seven eight nine" selected=nil after=nil
+then-tapped [at once] before="seven eight " selected="nine" after=nil
+then-tapped [0.6 s] before="seven eight " selected="nine" after=nil
+then-tapped [2 s] before="seven eight " selected="nine" after=nil
+START then-handle-dragged
+then-handle-dragged [before] before="seven eight nine" selected=nil after=nil
+then-handle-dragged [at once] before="seven eight " selected="nine" after=nil
+then-handle-dragged [0.6 s] before="seven eight " selected="nine" after=nil
+then-handle-dragged [2 s] before="seven eight " selected="nine" after=nil
+START then-undone
+then-undone [before] before="seven eight nine" selected=nil after=nil
+then-undone [at once] before="seven eight " selected="nine" after=nil
+then-undone [0.6 s] before="seven eight " selected="nine" after=nil
+then-undone [2 s] before="seven eight " selected="nine" after=nil
+START bold-word
+bold-word [before] before="seven eight nine" selected=nil after=nil
+bold-word [at once] before="seven eight " selected="nine" after=nil
+bold-word [0.6 s] before="seven eight " selected="nine" after=nil
+bold-word [2 s] before="seven eight " selected="nine" after=nil
+START range-before-mark
+range-before-mark [before] before="seven eight nine" selected=nil after=nil
+START what-the-proxy-is
+what-the-proxy-is [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+proxy class _UITextDocumentInterface, is UITextInput: false, is UIResponder: false
+responder chain: KeyboardViewController > UIView > _UIViewServiceViewControllerOperator > _UIDropShadowClippingView > UIDropShadowView > UITransitionView > _UIHostedWindow > _UIScreenBasedWindowScene > UIApplication
+what-the-proxy-is [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+what-the-proxy-is [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+what-the-proxy-is [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START selectedTextRange
+selectedTextRange [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+no UITextInput to set a range on
+selectedTextRange [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+selectedTextRange [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+selectedTextRange [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START edit-actions
+edit-actions [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+select:: can false, target none, sent to nil: false
+selectAll:: can false, target none, sent to nil: false
+edit-actions [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+edit-actions [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+edit-actions [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START arrow-characters
+arrow-characters [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+arrow-characters [at once] before="two three\nfour five six\nseven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [0.6 s] before="two three\nfour five six\nseven eight nine\u{1B}[1;2D" selected=nil after=nil
+arrow-characters [2 s] before="two three\nfour five six\nseven eight nine\u{1B}[1;2D" selected=nil after=nil
+START marked
+marked [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START marked-then-unmarked
+marked-then-unmarked [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-then-unmarked [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-then-unmarked [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-then-unmarked [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START marked-unmarked-at-once
+marked-unmarked-at-once [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-unmarked-at-once [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-unmarked-at-once [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-unmarked-at-once [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START marked-unmarked-part
+marked-unmarked-part [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-unmarked-part [at once] before="two three\nfour five six\nseven eight " selected="in" after=nil
+marked-unmarked-part [0.6 s] before="two three\nfour five six\nseven eight " selected="in" after=nil
+marked-unmarked-part [2 s] before="two three\nfour five six\nseven eight n" selected="in" after="e"
+START marked-inserted-over
+marked-inserted-over [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+marked-inserted-over [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-inserted-over [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+marked-inserted-over [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START range-past-empty-mark
+range-past-empty-mark [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+range-past-empty-mark [at once] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+range-past-empty-mark [0.6 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+range-past-empty-mark [2 s] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START move-from-marked
+move-from-marked [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+move-from-marked [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+move-from-marked [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+move-from-marked [2 s] before="one two three\nfour five six\nseven eight " selected=nil after=nil
+START delegate-calls
+delegate-calls [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+delegate-calls [at once] before="two three\nfour five six\nseven eight " selected=nil after="nine"
+delegate-calls [0.6 s] before="one two three\nfour five six\nseven eight " selected=nil after="nine"
+delegate-calls [2 s] before="one two three\nfour five six\nseven eight " selected=nil after="nine"
+START extend-left
+extend-left [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+extend-left [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+extend-left [0.6 s] before="two three\nfour five six\nseven ei" selected="ght nine" after=nil
+extend-left [2 s] before="two three\nfour five six\nseven " selected="eight nine" after=nil
+START extend-over-line-break
+extend-over-line-break [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+extend-over-line-break [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+extend-over-line-break [0.6 s] before="two three\nfour five six" selected="\nseven eight nine" after=nil
+extend-over-line-break [2 s] before="two three\nfour " selected="five six\nseven eight nine" after=nil
+START then-tapped
+then-tapped [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+then-tapped [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+then-tapped [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+then-tapped [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START then-handle-dragged
+then-handle-dragged [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+then-handle-dragged [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+then-handle-dragged [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+then-handle-dragged [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START then-undone
+then-undone [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+then-undone [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+then-undone [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+then-undone [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START bold-word
+bold-word [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+bold-word [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+bold-word [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+bold-word [2 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+START range-before-mark
+range-before-mark [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+START careful-left
+careful-left [before] before="seven eight nine" selected=nil after=nil
+careful-left [at once] before="seven eight " selected="nine" after=nil
+careful-left [0.6 s] before="seven ei" selected="ght nine" after=nil
+careful-left [2 s] before="seven " selected="eight nine" after=nil
+START careful-over-line-break
+careful-over-line-break [before] before="seven eight nine" selected=nil after=nil
+careful-over-line-break [at once] before="seven eight " selected="nine" after=nil
+careful-over-line-break [0.6 s] before=nil selected="\nseven eight nine" after=nil
+careful-over-line-break [2 s] before="four " selected="five six\nseven eight nine" after=nil
+START careful-back-and-forth
+careful-back-and-forth [before] before="seven eight nine" selected=nil after=nil
+careful-back-and-forth [at once] before="seven eight " selected="nine" after=nil
+careful-back-and-forth [0.6 s] before="seven eight " selected="nine" after=nil
+careful-back-and-forth [2 s] before="seven ei" selected="ght nine" after=nil
+START careful-mixed-bold
+careful-mixed-bold [before] before="seven eight nine" selected=nil after=nil
+careful-mixed-bold [at once] before="seven eight " selected="nine" after=nil
+careful-mixed-bold [0.6 s] before="seven ei" selected="ght nine" after=nil
+careful-mixed-bold [2 s] before="seven " selected="eight nine" after=nil
+START careful-then-undo
+careful-then-undo [before] before="seven eight nine" selected=nil after=nil
+careful-then-undo [at once] before="seven eight " selected="nine" after=nil
+careful-then-undo [0.6 s] before="seven ei" selected="ght nine" after=nil
+careful-then-undo [2 s] before="seven " selected="eight nine" after=nil
+START range-before-mark
+range-before-mark [before] before="seven eight nine" selected=nil after=nil
+START careful-left
+careful-left [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+careful-left [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+careful-left [0.6 s] before="two three\nfour five six\nseven ei" selected="ght nine" after=nil
+careful-left [2 s] before="two three\nfour five six\nseven " selected="eight nine" after=nil
+START careful-over-line-break
+careful-over-line-break [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+careful-over-line-break [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+careful-over-line-break [0.6 s] before="two three\nfour five six" selected="\nseven eight nine" after=nil
+careful-over-line-break [2 s] before="two three\nfour " selected="five six\nseven eight nine" after=nil
+START careful-back-and-forth
+careful-back-and-forth [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+careful-back-and-forth [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+careful-back-and-forth [0.6 s] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+careful-back-and-forth [2 s] before="two three\nfour five six\nseven ei" selected="ght nine" after=nil
+START careful-mixed-bold
+careful-mixed-bold [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+careful-mixed-bold [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+careful-mixed-bold [0.6 s] before="two three\nfour five six\nseven ei" selected="ght nine" after=nil
+careful-mixed-bold [2 s] before="two three\nfour five six\nseven " selected="eight nine" after=nil
+START careful-then-undo
+careful-then-undo [before] before="two three\nfour five six\nseven eight nine" selected=nil after=nil
+careful-then-undo [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
+careful-then-undo [0.6 s] before="two three\nfour five six\nseven ei" selected="ght nine" after=nil
+careful-then-undo [2 s] before="two three\nfour five six\nseven " selected="eight nine" after=nil
