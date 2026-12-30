@@ -103,6 +103,14 @@ struct SettingsView: View {
             choices: PolishedCleanup.allCases, name: \.settingsName, selection: form.binding(\.polishedCleanup))
             .accessibilityIdentifier("polishedCleanup")
           SettingsDivider()
+          if form.settings.polishedCleanup == .inApp {
+            SettingsMenuRow(
+              title: "Stay ready for",
+              detail: "Later dictations are cleaned up without opening this app. The microphone stays off; it uses a little battery.",
+              choices: AppSettings.readyTimes, name: Self.name(ofTimeout:), selection: form.binding(\.staysReadyFor))
+              .accessibilityIdentifier("staysReadyFor")
+            SettingsDivider()
+          }
         }
         link("Cleanup prompt", form.settings.customCleanupPrompt == nil ? "Default" : "Your own") { PromptView() }
         SettingsDivider()
@@ -165,7 +173,9 @@ struct SettingsView: View {
   }
 
   private static func name(ofTimeout seconds: TimeInterval) -> String {
+    if seconds == 0 { return "Off" }
     if seconds == 3600 { return "1 hour" }
+    if seconds > 3600 { return "\((seconds / 3600).formatted()) hours" }
     let minutes = seconds / 60
     return minutes == 1 ? "1 minute" : "\(minutes.formatted()) minutes"
   }

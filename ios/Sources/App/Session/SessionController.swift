@@ -58,6 +58,8 @@ final class SessionController {
     /// Lets go of a voice detector that hangs, so that the next dictation loads it afresh.
     var giveUpVoiceDetector: @Sendable () async -> Void = {}
     var limits = SpeechLimits()
+    /// Keeps the app running after a cleanup for the keyboard; nil: it does not stay ready.
+    var silence: Silence?
 
     /// `voiceScores` for a limited time. Without them the speech gate goes by loudness.
     func timedVoiceScores(_ audio: DictationAudio) async -> [Float]? {
@@ -128,12 +130,20 @@ final class SessionController {
   private var teardown: Task<Void, Never>?
   private var lastUse = Date.distantPast
   private let warm = WarmMic()
+  private var ready: StayReady?
   private var resuming = false
   /// Between two tries to get the microphone back.
   var retryDelay: TimeInterval = 1
 
   init(_ parts: Parts) {
     self.parts = parts
+    if let silence = parts.silence {
+      let settings = parts.settings
+      ready = StayReady(
+        sound: silence, defaults: parts.defaults,
+        duration: { settings.pickedPolishedCleanup == .inKeyboard ? 0 : settings.staysReadyFor },
+        stayAwake: parts.stayAwake)
+    }
     parts.capture.onLevels = { [weak self] in self?.add(levels: $0) }
     parts.capture.onLost = { [weak self] in self?.lostMicrophone() }
     parts.capture.onBack = { [weak self] in self?.microphoneIsBack() }
@@ -148,6 +158,13 @@ final class SessionController {
     tell(.off)
   }
 
+  /// The app keeps running for the keyboard's next cleanup, with no session.
+  var isStayingReady: Bool { ready?.isOn ?? false }
+  var onLog: ((String) -> Void)? {
+    get { ready?.onLog }
+    set { ready?.onLog = newValue }
+  }
+
   // MARK: - Opening and ending
 
   /// The keyboard opened the app, or the person started a session in it. A start message that came with it begins its
@@ -160,8 +177,8 @@ final class SessionController {
     await openMicrophone()
   }
 
-  /// The keyboard opened the app to have a transcript cleaned up, for which the microphone stays off. False when there is
-  /// none: any app or page can open the link.
+  /// The keyboard has a transcript to clean up, for which the microphone stays off. It opened the app for that, unless the
+  /// app stayed ready. False when there is none: any app or page can open the link.
   func openForCleanup() async -> Bool {
     // The last session's end would take the cleanup model away again.
     if let teardown { try? await withDeadline(parts.limits.teardown) { await teardown.value } }
@@ -178,6 +195,7 @@ final class SessionController {
           cancelled: false)
         else { return false }
         closesWhenDone = true
+        ready?.use(at: now())
         SessionHeartbeat.beat(in: parts.defaults, now: now())
         cleanUp(start.message, heard: heard)
       }
@@ -190,6 +208,8 @@ final class SessionController {
   private func openMicrophone(byItself: Bool = false) async {
     guard !opening else { return }
     opening = true
+    // The microphone keeps the app running from here on.
+    ready?.end()
     if !byItself { failure = nil }
     // Not for ever: what hangs in the last session was let go of at its end, and does not touch this one.
     if let teardown { try? await withDeadline(parts.limits.teardown) { await teardown.value } }
@@ -224,6 +244,7 @@ final class SessionController {
 
   /// Ends the session. A recording that is running is transcribed first.
   func end() {
+    ready?.end()
     if warm.isAway { stopWaiting() }
     finishSession()
   }
@@ -242,7 +263,8 @@ final class SessionController {
   private func close() {
     take = nil
     gate.reset()
-    if warm.isAway { parts.capture.pause() } else { parts.capture.close() }
+    // Closing it would end the silence too, and after a cleanup alone it was never open.
+    if warm.isAway { parts.capture.pause() } else if !isStayingReady { parts.capture.close() }
     SessionHeartbeat.stop(in: parts.defaults)
     phase = .off
     tell(.off)
@@ -296,9 +318,14 @@ final class SessionController {
     if phase == .off { parts.capture.close() }
   }
 
-  /// Once a second while a session runs (`SessionHeartbeat.interval`).
+  /// Once a second while a session runs or the app stays ready (`SessionHeartbeat.interval`).
   func tick() {
-    guard phase != .off else { return }
+    ready?.tick(now: now())
+    guard phase != .off else {
+      // A Darwin notification can get lost.
+      if isStayingReady { look(for: StartDictation.self, retry: false) }
+      return
+    }
     SessionHeartbeat.beat(in: parts.defaults, now: now())
     switch phase {
     case .recording:
@@ -376,6 +403,10 @@ final class SessionController {
   }
 
   private func startPending() {
+    if phase == .off, isStayingReady, pendingStart?.message.heard != nil {
+      Task { await openForCleanup() }
+      return
+    }
     guard phase == .ready, let start = pendingStart?.message else { return }
     pendingStart = nil
     guard gate.release(
@@ -526,6 +557,7 @@ final class SessionController {
     if let take, take.isSaved, !take.isKept { try? parts.recordings?.delete(work.dictation) }
     take = nil
     lastUse = now()
+    if isStayingReady { ready?.use(at: lastUse) }
     if closesWhenDone {
       let waiting = pendingStart?.message.dictation
       pendingStart = nil

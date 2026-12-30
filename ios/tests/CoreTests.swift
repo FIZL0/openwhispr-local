@@ -141,6 +141,7 @@ struct CoreTests {
       expect(s.returnsToHost)
       expect(!s.cleansWhileTalking)
       expect(s.pickedPolishedCleanup == nil)
+      expectEqual(s.staysReadyFor, 3600)
       expect(!s.usesFullKeyboard, "the dictate bar only, until the person turns the full keyboard on")
       expect(s.cleanupModel == nil && s.remoteCleanup == nil && s.remoteTranscription == nil)
       expectEqual(s.cleanupPrompt, CleanupPrompt.upstreamDefault)
@@ -157,6 +158,7 @@ struct CoreTests {
       app.cleansWhileTalking = true
       app.usesFullKeyboard = true
       app.pickedPolishedCleanup = .inApp
+      app.staysReadyFor = 0
       app.cleanupModel = .textEdit08B
       app.remoteCleanupURL = "desk:1234"
       app.remoteCleanupKey = "secret"
@@ -177,6 +179,7 @@ struct CoreTests {
       expect(keyboard.cleansWhileTalking)
       expect(keyboard.usesFullKeyboard)
       expectEqual(keyboard.pickedPolishedCleanup, .inApp)
+      expectEqual(keyboard.staysReadyFor, 0)
       expectEqual(defaults.string(forKey: "owl.settings.polishedCleanup"), "inApp")
       app.pickedPolishedCleanup = .inKeyboard
       expectEqual(keyboard.pickedPolishedCleanup, .inKeyboard)

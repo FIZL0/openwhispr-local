@@ -188,11 +188,12 @@ final class DictationRemote {
   }
 
   /// The keyboard recorded and transcribed this one itself; the app cleans it up, and is opened for that when no session
-  /// is live. False when the app can't be asked: then nothing is left behind.
+  /// is live and it did not stay ready. False when the app can't be asked: then nothing is left behind.
   func handOver(_ outcome: DictationOutcome, dictation id: UUID, language: String) -> Bool {
     guard phase == .resting else { return false }
     forgetError()
-    let isAlive = isAppAlive
+    // One that stayed ready but gives no answer is opened after all (`tick`).
+    let isListening = isAppAlive || ReadyUntil.isReady(in: defaults, now: now())
     // First: from here on the words are there, whatever becomes of the app and this keyboard.
     do { try results.saveRaw(outcome.raw, text: outcome.text, dictation: id, now: now()) } catch { return false }
     guard send(StartDictation(dictation: id, language: language, mode: .polished, heard: outcome.raw)) else {
@@ -204,7 +205,7 @@ final class DictationRemote {
     isLeaving = false
     handedOver = id
     phase = .cleaning(id)
-    if !isAlive { open(for: id, .cleanUp) }
+    if !isListening { open(for: id, .cleanUp) }
     return true
   }
 

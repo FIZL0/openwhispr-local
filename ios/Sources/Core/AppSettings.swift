@@ -12,6 +12,9 @@ enum DictationMode: String, Codable, CaseIterable, Sendable {
 final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   static let defaultIdleTimeout: TimeInterval = 5 * 60
   static let defaultCleanupIdleTimeout: TimeInterval = 5 * 60
+  /// The choices of `staysReadyFor`; 0 is off.
+  static let readyTimes: [TimeInterval] = [0, 15 * 60, 3600, 8 * 3600]
+  static let defaultReadyTime: TimeInterval = 3600
 
   private let defaults: UserDefaults
 
@@ -20,7 +23,7 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   private enum Key: String {
     case summaryModel, remoteTranscriptionModel
     case language, mode, cleanupPrompt, wordList, idleTimeout, cleanupIdleTimeout, cleanupModel, returnsToHost
-    case cleansWhileTalking, usesFullKeyboard, polishedCleanup
+    case cleansWhileTalking, usesFullKeyboard, polishedCleanup, staysReadyFor
     case remoteCleanupURL, remoteCleanupKey, remoteCleanupModel
     case remoteTranscriptionURL, remoteTranscriptionKey
     var name: String { "owl.settings." + rawValue }
@@ -93,6 +96,13 @@ final class AppSettings: @unchecked Sendable {  // UserDefaults is thread-safe
   var pickedPolishedCleanup: PolishedCleanup? {
     get { PolishedCleanup(rawValue: string(.polishedCleanup)) }
     set { set(newValue?.rawValue, .polishedCleanup) }
+  }
+
+  /// How long the app keeps running after its last cleanup for the keyboard, in seconds, so that it is not opened for the
+  /// next one; 0 is not at all.
+  var staysReadyFor: TimeInterval {
+    get { defaults.object(forKey: Key.staysReadyFor.name) as? Double ?? Self.defaultReadyTime }
+    set { set(newValue, .staysReadyFor) }
   }
 
   /// Whether the app sends the person back to the app they were in, once the keyboard has opened it.

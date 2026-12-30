@@ -441,6 +441,46 @@ struct KeyboardTests {
       expectEqual(rig.inserted, ["Clean words."])
       expectEqual(keyboard.phase, .resting)
     }
+    await Harness.test("an app that stayed ready cleans up in the background, and is not opened") {
+      let rig = Rig()
+      ReadyUntil.set(rig.clock + 60, in: rig.defaults)
+      let keyboard = rig.keyboard(), id = UUID()
+      expect(!keyboard.isAppAlive, "no session: the keyboard records itself")
+      _ = keyboard.handOver(raw, dictation: id, language: "de")
+      rig.clock += 2
+      keyboard.tick()  // iOS is still waking it
+      expectEqual(keyboard.phase, .cleaning(id))
+      try rig.say(.cleaning, id)
+      rig.clock += 4
+      rig.beat()
+      keyboard.tick()
+      try rig.deliver("Clean words.", id)
+      expectEqual(rig.inserted, ["Clean words."])
+      expectEqual(rig.opened, 0)
+      expectEqual(keyboard.phase, .resting)
+    }
+    await Harness.test("an app that should be ready but is gone is opened; with no answer then, the raw text is inserted") {
+      let rig = Rig()
+      ReadyUntil.set(rig.clock + 60, in: rig.defaults)
+      let keyboard = rig.keyboard(), id = UUID()
+      _ = keyboard.handOver(raw, dictation: id, language: "de")
+      expectEqual(rig.opened, 0)
+      rig.clock += 3
+      keyboard.tick()
+      expectEqual(rig.opened, 1)
+      expectEqual(rig.purpose, .cleanUp)
+      expectEqual(rig.inserted, [])
+      rig.clock += 8
+      keyboard.tick()
+      expectEqual(rig.inserted, ["Raw words"])
+      expectEqual(keyboard.phase, .resting)
+    }
+    await Harness.test("once the time to stay ready has passed, the app is opened at once") {
+      let rig = Rig()
+      ReadyUntil.set(rig.clock - 1, in: rig.defaults)
+      _ = rig.keyboard().handOver(raw, dictation: UUID(), language: "de")
+      expectEqual(rig.opened, 1)
+    }
     await Harness.test("a cancel while the app is asked: nothing is inserted, and the words are in Recent") {
       let rig = Rig()
       let keyboard = rig.keyboard(), id = UUID()

@@ -59,13 +59,18 @@ final class DictationSession: ObservableObject {
       giveUpVoiceDetector: {
         await ribbon.giveUpVoiceDetector()
         log("the voice detector took too long")
-      }))
+      }, silence: SilentSound()))
+    controller.onLog = log
     controller.onChange = { [weak self] in self?.changed() }
     controller.onTimings = { [weak self] timings in
       self?.timings.insert(timings, at: 0)
       self?.timings.removeLast(max(0, (self?.timings.count ?? 0) - 20))
       AppLog.shared.add(timings.line + " | " + memory())
     }
+    // The person closed the app in the app switcher: the keyboard must not count on it.
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.willTerminateNotification, object: nil, queue: .main
+    ) { [weak self] _ in MainActor.assumeIsolated { self?.controller.end() } }
     NotificationCenter.default.addObserver(
       forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
     ) { [weak self] _ in
@@ -129,12 +134,19 @@ final class DictationSession: ObservableObject {
       // A memory warning may have dropped it since the session opened. While the person speaks there is time.
       Task { try? await RibbonTranscriber.shared.reload() }
     }
-    if phase == .off {
+    keepTime()
+  }
+
+  private func keepTime() {
+    if phase == .off, !controller.isStayingReady {
       heartbeat?.invalidate()
       heartbeat = nil
     } else if heartbeat == nil {
       let timer = Timer(timeInterval: SessionHeartbeat.interval, repeats: true) { [weak self] _ in
-        MainActor.assumeIsolated { self?.controller.tick() }
+        MainActor.assumeIsolated {
+          self?.controller.tick()
+          self?.keepTime()
+        }
       }
       // .common: it must go on while the person scrolls.
       RunLoop.main.add(timer, forMode: .common)

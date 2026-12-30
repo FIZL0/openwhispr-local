@@ -1,4 +1,4 @@
-// sources: Sources/App/Session/SessionController.swift Sources/App/Session/LiveChunks.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift Sources/App/Session/ModelResidency.swift
+// sources: Sources/App/Session/SessionController.swift Sources/App/Session/LiveChunks.swift Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift Sources/App/Session/StayReady.swift Sources/App/Session/ModelResidency.swift
 import Foundation
 
 @MainActor
@@ -69,6 +69,14 @@ final class Loopback: IPCNotifier {
   func observe(_ name: String, _ handler: @escaping () -> Void) { handlers[name, default: []].append(handler) }
 }
 
+final class FakeSilence: Silence {
+  var isAllowed = true, isPlaying = false
+  var onLost: (() -> Void)?
+  var onBack: (() -> Void)?
+  func play() -> Bool { isPlaying = true; return true }
+  func stop() { isPlaying = false }
+}
+
 /// The app's session, and a keyboard at the other end of the channel.
 @MainActor
 final class Rig {
@@ -78,6 +86,7 @@ final class Rig {
   let capture = FakeCapture(), speech = Speech(), cleaner = Cleaner()
   let channel: IPCChannel, results: PendingResultStore, settings: AppSettings
   let session: SessionController
+  let silence = FakeSilence()
   var states: [SessionState.Phase] = [], texts: [DictationResult] = [], errors: [DictationError] = []
   var timings: [DictationTimings] = []
   var awake = 0
@@ -104,7 +113,8 @@ final class Rig {
       defaults: defaults, settings: settings, results: results, canTranscribe: { box.hasModel() }, warmUp: {},
       coolDown: { await box.coolDown() }, voiceScores: { _ in await box.voice(); return nil },
       voiceFrame: 4096, stayAwake: { hold?(1); return { hold?(-1) } }, recordings: recordings,
-      giveUpVoiceDetector: { await box.giveUpVoice() }, limits: limits))
+      giveUpVoiceDetector: { await box.giveUpVoice() }, limits: limits,
+      silence: silence))
     hold = { [weak self] in self?.awake += $0 }
     box.hasModel = { [weak self] in MainActor.assumeIsolated { self?.hasModel ?? true } }
     box.coolDown = { [weak self] in await self?.coolDown?() }
@@ -208,6 +218,69 @@ struct SessionControllerTests {
       rig.start()
       await rig.session.open()
       expectEqual(rig.session.phase, .recording)
+    }
+
+    await Harness.test("after a cleanup the app stays ready, and cleans up the next one with no link") {
+      let rig = Rig()
+      rig.handOver("um hello there my friend")
+      _ = await rig.session.openForCleanup()
+      await rig.wait(for: .off)
+      expect(rig.silence.isPlaying)
+      expect(!rig.isAlive, "no session: the keyboard goes on recording itself")
+      expect(ReadyUntil.isReady(in: rig.defaults, now: rig.clock + 3590))
+      expectEqual(rig.capture.closes, 0)
+      for _ in 0..<2 {
+        rig.clock += 3000
+        rig.session.tick()
+        let id = rig.handOver("um hello there my friend")
+        for _ in 0..<400 where rig.texts.last?.dictation != id || rig.session.phase != .off {
+          try await Task.sleep(nanoseconds: 5_000_000)
+        }
+        expectEqual(rig.texts.last?.dictation, id)
+      }
+      expectEqual(rig.texts.count, 3)
+      expectEqual(rig.capture.opens, 0)
+      expect(ReadyUntil.isReady(in: rig.defaults, now: rig.clock + 3590), "each cleanup starts the time anew")
+      rig.clock += 3601
+      rig.session.tick()
+      expect(!rig.session.isStayingReady)
+      expect(!rig.silence.isPlaying)
+      expect(!ReadyUntil.isReady(in: rig.defaults, now: rig.clock))
+      expectEqual(rig.awake, 0)
+    }
+
+    await Harness.test("a start message whose notification got lost is found while the app stays ready") {
+      let rig = Rig()
+      rig.handOver("hello there my friend")
+      _ = await rig.session.openForCleanup()
+      await rig.wait(for: .off)
+      let id = UUID()
+      try IPCChannel(defaults: rig.defaults, notifier: Loopback()).send(
+        StartDictation(dictation: id, language: "en", mode: .polished, heard: "hello there my friend"), at: rig.clock)
+      rig.session.tick()
+      for _ in 0..<400 where rig.texts.count < 2 { try await Task.sleep(nanoseconds: 5_000_000) }
+      expectEqual(rig.texts.last?.dictation, id)
+    }
+
+    await Harness.test("the app does not stay ready when that is off, or once a session or the person ends it") {
+      let off = Rig()
+      off.settings.staysReadyFor = 0
+      off.handOver("hello there my friend")
+      _ = await off.session.openForCleanup()
+      await off.wait(for: .off)
+      expect(!off.session.isStayingReady)
+      expectEqual(off.capture.closes, 1)
+      for opens in [true, false] {
+        let rig = Rig()
+        rig.handOver("hello there my friend")
+        _ = await rig.session.openForCleanup()
+        await rig.wait(for: .off)
+        expect(rig.session.isStayingReady)
+        if opens { await rig.session.open() } else { rig.session.end() }
+        expect(!rig.session.isStayingReady)
+        expect(!rig.silence.isPlaying)
+        expectEqual(rig.session.phase, opens ? .ready : .off)
+      }
     }
 
     await Harness.test("a handed over transcript whose cleanup fails comes back raw, with a note") {

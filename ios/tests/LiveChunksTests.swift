@@ -1,5 +1,5 @@
 // sources: Sources/App/Session/LiveChunks.swift Sources/App/Session/SessionController.swift
-// sources: Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift Sources/App/Session/ModelResidency.swift
+// sources: Sources/App/Session/DictationTimings.swift Sources/App/Session/WarmMic.swift Sources/App/Session/StayReady.swift Sources/App/Session/ModelResidency.swift
 import Foundation
 
 /// Speech made of tones: each word is one, and how loud it is says which word. So the fake transcriber hears the words
