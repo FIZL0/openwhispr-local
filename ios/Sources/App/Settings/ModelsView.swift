@@ -18,7 +18,7 @@ extension CleanupModel {
   fileprivate var comparison: String {
     switch self {
     case .textEdit08B: return "Fastest, and works in the keyboard too. Makes more mistakes"
-    case .textEdit2B: return "Best balance of speed and accuracy"
+    case .textEdit2B: return "Makes fewer mistakes, but only works in this app"
     case .textEdit4B: return "Slowest, about as accurate as 2B"
     }
   }
@@ -45,7 +45,7 @@ struct ModelsView: View {
           if model != models.first { SettingsDivider() }
           ModelRow(
             item: ModelItem(model),
-            notes: notes(recommended: model == .recommended(memoryBytes: memory), fits: model.fits(memoryBytes: memory)) + [model.comparison],
+            notes: notes(recommended: model == .recommended, fits: model.fits(memoryBytes: memory)) + [model.comparison],
             isUsed: model == cleanupInUse, use: { form.binding(\.cleanupModel).wrappedValue = model })
         }
       }

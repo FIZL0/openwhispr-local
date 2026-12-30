@@ -34,8 +34,7 @@ struct SetupFixture {
 
   var download: SetupDownload {
     let items = SetupDownload.items(
-      hasSpeechServer: false, hasCleanupServer: false, memoryBytes: ProcessInfo.processInfo.physicalMemory,
-      state: { _ in .absent })
+      hasSpeechServer: false, hasCleanupServer: false, state: { _ in .absent })
     return SetupDownload(parts: items.map { item in
       let here = Int64(Double(item.bytes) * downloaded)
       let state: SetupDownload.State = downloaded == 0 ? .absent : downloaded == 1 ? .installed : problem == nil ? .running : .stopped(problem)

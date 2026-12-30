@@ -8,8 +8,7 @@ struct OnboardingTests {
       hasAskedForModels: models, isMicrophoneAllowed: microphone, isKeyboardAdded: keyboard, hasDictated: dictated))
   }
 
-  static let eightGB: UInt64 = 8_000_000_000
-  static let cleanup = ModelItem(CleanupModel.textEdit2B)
+  static let cleanup = ModelItem(CleanupModel.textEdit08B)
 
   static func download(_ ribbon: SetupDownload.State, _ ribbonHere: Int64, _ model: SetupDownload.State, _ modelHere: Int64)
     -> SetupDownload
@@ -20,10 +19,9 @@ struct OnboardingTests {
   }
 
   static func items(
-    speechServer: Bool = false, cleanupServer: Bool = false, memory: UInt64 = eightGB,
-    _ states: [String: SetupDownload.State] = [:]
+    speechServer: Bool = false, cleanupServer: Bool = false, _ states: [String: SetupDownload.State] = [:]
   ) -> [ModelItem] {
-    SetupDownload.items(hasSpeechServer: speechServer, hasCleanupServer: cleanupServer, memoryBytes: memory) {
+    SetupDownload.items(hasSpeechServer: speechServer, hasCleanupServer: cleanupServer) {
       states[$0.id] ?? .absent
     }
   }
@@ -46,15 +44,14 @@ struct OnboardingTests {
       expectEqual(next(keyboard: false, dictated: true), .keyboard)
     }
 
-    await Harness.test("one tap gets Ribbon 1 and the model that suits the iPhone") {
-      expectEqual(items(), [.ribbon, cleanup])
-      expectEqual(items(memory: 6_000_000_000), [.ribbon, ModelItem(CleanupModel.textEdit08B)])
+    await Harness.test("one tap gets Ribbon 1 and the cleanup model that works in the keyboard") {
+      expectEqual(items(), [.ribbon, ModelItem(TextEditInKeyboard.model)])
     }
     await Harness.test("a cleanup model that is here or on its way is kept") {
-      let small = ModelItem(CleanupModel.textEdit08B)
-      expectEqual(items([small.id: .installed]), [.ribbon, small])
-      expectEqual(items([small.id: .running]), [.ribbon, small])
-      expectEqual(items([small.id: .running, cleanup.id: .installed]), [.ribbon, cleanup])
+      let large = ModelItem(CleanupModel.textEdit2B)
+      expectEqual(items([large.id: .installed]), [.ribbon, large])
+      expectEqual(items([large.id: .running]), [.ribbon, large])
+      expectEqual(items([large.id: .running, cleanup.id: .installed]), [.ribbon, cleanup])
     }
     await Harness.test("nothing is downloaded for what an own server does") {
       expectEqual(items(speechServer: true), [cleanup])

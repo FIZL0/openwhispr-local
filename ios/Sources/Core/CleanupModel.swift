@@ -72,22 +72,21 @@ enum CleanupModel: String, Codable, CaseIterable, Sendable {
 
   func fits(memoryBytes: UInt64) -> Bool { Double(memoryBytes) >= minMemoryGiB * 1_073_741_824 }
 
-  /// Upstream's tiers: 2B from 7.2 GiB, else 0.8B. 4B is only ever the person's own pick.
-  static func recommended(memoryBytes: UInt64) -> CleanupModel {
-    CleanupModel.textEdit2B.fits(memoryBytes: memoryBytes) ? .textEdit2B : .textEdit08B
-  }
+  /// 0.8B on every iPhone: the one the dictation keyboard can run, so Polished does not open the app, and it does the
+  /// self-correction set as well as 2B (docs/research/text-edit-in-keyboard.md). Upstream recommends 2B from 7.2 GiB.
+  static let recommended = TextEditInKeyboard.model
 
   /// The models to step down to when this one can't be used, largest first.
   var smaller: [CleanupModel] {
     CleanupModel.allCases.filter { $0.sizeBytes < sizeBytes }.sorted { $0.sizeBytes > $1.sizeBytes }
   }
 
-  /// The model to use: the person's pick when it is downloaded, else the recommended one, else any downloaded one
-  /// that fits this phone, else any downloaded one.
+  /// The model the app uses: the person's pick when it is downloaded, else 2B, 4B or 0.8B, the first that is downloaded
+  /// and fits this phone, else any downloaded one. 2B goes before the recommended one: whoever has both has it for the
+  /// app, where it makes fewer mistakes (journal/2026-12-27-F28-which-cleanup-model).
   static func choose(picked: CleanupModel?, downloaded: Set<CleanupModel>, memoryBytes: UInt64) -> CleanupModel? {
     if let picked, downloaded.contains(picked) { return picked }
-    let order = [recommended(memoryBytes: memoryBytes), .textEdit2B, .textEdit4B, .textEdit08B]
-      .filter { downloaded.contains($0) }
+    let order = [CleanupModel.textEdit2B, .textEdit4B, .textEdit08B].filter { downloaded.contains($0) }
     return order.first { $0.fits(memoryBytes: memoryBytes) } ?? order.first
   }
 }
