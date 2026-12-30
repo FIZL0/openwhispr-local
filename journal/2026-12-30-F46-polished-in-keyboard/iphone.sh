@@ -46,7 +46,7 @@ if part first; then
 fi
 
 if part starts; then
-  for i in 1 2 3 4 5; do
+  for i in $(seq "${STARTS:-5}"); do
     say "fresh keyboard $i"
     fresh; clean_note
     take 7; sleep 0.3; shot "1$i-cleaning"; sleep 7
@@ -81,6 +81,15 @@ fi
 if part long; then
   say "a take of about 2 minutes"
   clean_note; take 105; sleep 2; shot 40-long-cleaning; sleep 25; note_text > "$out/long.txt"; wc -w "$out/long.txt"; cat "$out/long.txt"; speech 6; shot 41-long
+fi
+
+if part warning; then
+  say "a memory warning in the middle of a long cleanup, with room left"
+  clean_note; take 60; sleep 3
+  pymobiledevice3 notification post --udid "$udid" com.ryha.openwhisprlocal.test.memory-warning >/dev/null
+  sleep 15; text=$(note_text); say "text: $text"; speech 12; cleaned "$text"
+  speech 12 | grep -q 'memory warning for Text Edit' || fail "Text Edit was not at work when the warning came"
+  speech 3 | grep -q 'Ribbon 1 loaded' || fail "Ribbon 1 did not come back"
 fi
 
 if part bar; then

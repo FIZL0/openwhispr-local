@@ -1,0 +1,20 @@
+  line 179: got Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.notHere))
+    want nil
+FAILED: Ribbon 1 not downloaded: the keyboard records when Apple's speech recognition can hear it
+  line 179: got Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.didNotLoad))
+    want nil
+FAILED: a load that failed: the keyboard records when Apple's speech recognition can hear it
+  line 179: got Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.setAside))
+    want nil
+FAILED: Ribbon 1 set aside by the kill guard: the keyboard records when Apple's speech recognition can hear it
+  line 179: got Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.noRoom))
+    want nil
+FAILED: no room for Ribbon 1: the keyboard records when Apple's speech recognition can hear it
+  line 187: got Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.memoryWarning))
+    want nil
+  line 188: got Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.memoryWarning))
+    want nil
+  line 191: got Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.memoryWarning))
+    want Optional(KeyboardDictationTests.KeyboardDictation.AppReason.noSpeech(KeyboardDictationTests.KeyboardDictation.RibbonProblem.noRoom))
+FAILED: a memory warning in the last 5 minutes: the keyboard records, and Ribbon 1 is not loaded ahead
+KeyboardDictationTests: 7 failures in 37 tests

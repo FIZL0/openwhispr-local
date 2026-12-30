@@ -562,13 +562,21 @@ it (`docs/device-testing.md`, section 1).
 
 ### Recording in the keyboard
 
-On iOS 26 and later, with Full Access, the microphone allowed and at least 32 MB free, the keyboard records by itself
-with the app closed. A hidden web view with `getUserMedia` records (Hex's method). The sound goes to the App Group as
-it comes, among the kept recordings, so it is in Recent whatever happens. A lost microphone (muted, track ended, audio
-context not running, or 2 s without samples) ends the take, and what was said until then is transcribed and inserted at
-once. Hiding the keyboard ends it too. The next keyboard transcribes it: within 30 s of the take's end the text is
-inserted; later, up to 24 h, it goes to Recent, since the field may be another one; after 24 h the recording just stays
-in Recent.
+Dictate opens the app, instead of the keyboard recording, only when:
+- before iOS 26, without Full Access, or with the microphone not allowed;
+- Polished with the person's own cleanup server;
+- under 32 MB free;
+- the microphone does not open within 3 s, or fails;
+- neither Ribbon 1 nor Apple's speech files can do the take. A Ribbon 1 problem alone (not downloaded, an older chip
+  than A14, did not load or hung, set aside by the kill guard, no room) does not open it while Apple's speech files for
+  the language are on the iPhone: Apple's speech recognition does the takes then.
+
+Otherwise, on iOS 26 and later, the keyboard records by itself with the app closed. A hidden web view with
+`getUserMedia` records (Hex's method). The sound goes to the App Group as it comes, among the kept recordings, so it is
+in Recent whatever happens. A lost microphone (muted, track ended, audio context not running, or 2 s without samples)
+ends the take, and what was said until then is transcribed and inserted at once. Hiding the keyboard ends it too. The next
+keyboard transcribes it: within 30 s of the take's end the text is inserted; later, up to 24 h, it goes to Recent, since
+the field may be another one; after 24 h the recording just stays in Recent.
 
 If the microphone does not open within 3 s, or fails, the app is opened as before. A live session still records in
 the app. A take lasts 5 min at most; one under 0.3 s is dropped. Discard deletes it. Cancel after Done, also while
@@ -623,23 +631,31 @@ A live session still records and cleans up in the app, with Text Edit.
 
 Ribbon 1 is loaded when the keyboard appears, or when the person picks Raw or Polished, if the keyboard can record: iOS
 26 and later, Full Access, microphone allowed, Ribbon 1 downloaded and whole, an A14 chip or later, enough free memory
-(`KeyboardRibbonBudget`), and not set aside by the kill guard. If one of these is missing, a tap on Dictate opens the
-app as before. It stays loaded for the life of the keyboard's process, or until a memory warning; then it is not loaded
-early for 5 min.
+(`KeyboardRibbonBudget`), and not set aside by the kill guard. If one of these is missing, Ribbon 1 is not loaded ahead,
+and a take goes to Apple's speech files or waits for Ribbon 1 as below. It stays loaded for the life of the keyboard's
+process, or until a memory warning. After one it is not loaded early for 5 min, but Dictate stays in the keyboard:
+Apple's speech recognition does the take, or, without Apple's speech files, Ribbon 1 is loaded when the take ends, if
+there is room.
 
 The first load takes about 12 s, once per build, iOS version and download, since the keyboard has a Core ML cache of its
 own. A take that ends before the load is done is transcribed by Apple's speech recognition, if the files for its language
 are on the phone (`KeyboardAppleSpeech.swift`), and the load goes on for the next take. Only when Apple cannot stand in
 does the take wait: the top row says "Getting ready for the first time…" meanwhile, and the text comes when the load ends.
 
+Apple's text that is not sure enough (below `KeyboardAppleSpeech.sureEnough`), or an Apple error, is a miss. After
+two misses in a row Apple does not count until the keyboard opens again or the language changes. Until it is known whether Apple's speech files are there, Apple
+counts. If neither Ribbon 1 nor Apple gives text, the take stays in Recent; if Apple gives none and nobody spoke, the
+keyboard says No speech was heard.
+
 The kill guard (`RibbonKillGuard.swift`) counts the loads and transcriptions that ended the keyboard's process. When two
-in a row of one kind did, Ribbon 1 is left alone in the keyboard for a day, or until a new build, and the app is opened.
+in a row of one kind did, Ribbon 1 is left alone in the keyboard for a day, or until a new build. The takes then go to
+Apple's speech files if they are on the phone, and otherwise Dictate opens the app.
 The two are counted apart: unlike Hex, a load that works does not forget a transcription that ended the keyboard. A
 hidden keyboard takes its mark away, as iOS ends hidden keyboards for other reasons. Text Edit's cleanups are counted
 apart too (`.cleanup`): two in a row set only Text Edit aside for a day, and Ribbon 1 goes on.
 
 In a test build the keyboard logs its load and transcription times and the memory, never the text, under the subsystem
-`OpenWhisprLocal`, category `speech`.
+`OpenWhisprLocal`, category `speech`. When Dictate opens the app, it logs `Dictate opens the app: <reason>` there too.
 
 A test app opened once with `-testKeyboardInput NAME` (a launch argument, test builds only) makes the keyboard record
 that wav from the app bundle in place of its microphone, until the next `-testReset` or an empty NAME
