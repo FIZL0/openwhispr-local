@@ -213,7 +213,7 @@ The settings and the model downloads are in `Sources/App/Settings`.
   languages Apple does not support. "There" means `SpeechTranscriber.installedLocales` through `KeyboardAppleSpeech.locale(for:)`,
   the question the keyboard asks (that file is compiled into the app as well, by `build.sh`), not
   `AssetInventory.status`. The download goes on when the page is left, not guaranteed when the app is closed. iOS lets
-  an app hold only some languages, so older ones are released when the limit is reached.
+  an app hold only some languages, so one of the others is released when the limit is reached.
 - `ServerView` and `ServerTest`: a server's address, key and model name, and a Test button. `ServerTest` sends a small
   real request, so a wrong key shows here and not in the middle of a dictation.
 - `KeyboardSetupView`: how far the person is with adding the Dictation keyboard.

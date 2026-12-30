@@ -35,14 +35,17 @@ The same script on the iPhone.
   downloaded", still so after 90 s and after opening the page again. Tapped at 05:10:10; "there" at 05:10:25. The
   keyboard's French take, quoted: "Le train part à 7h45 du quai numéro 12. J'ai parlé du projet de jardin avec Marie."
 - Run 2 (Italian): "not downloaded" for 90 s, then after the tap 0, 5, 25, 50, 70, 96 %, and "there" after 14 s.
-- Run 3 (Spanish), with the code as committed: French and Italian "on this iPhone" from the runs before, although the app
+- Run 3 (Spanish), with the language alone in the row: French and Italian "on this iPhone" from the runs before, although the app
   had been removed in between. Spanish "not downloaded" for 90 s and after opening the page again, tapped at 05:32:39,
   "on this iPhone" at 05:32:54.
+- Run 4 (Portuguese), after the review's two fixes (one language released at the limit, not all; no row until a newly
+  picked language is looked up), the code as committed: "not downloaded" until the tap at 05:54:10, "on this iPhone" at
+  05:54:25. `tools/check.sh` passed on the same code.
 
 `iphone.jpg`: main; then run 3's Auto-detect, Estonian, Spanish before, during and after the download; then run 1's
 French take in the keyboard.
 
-The Test iPhone keeps Apple's files for French, Italian and Spanish: the app has no way to delete them. For another run,
+The Test iPhone keeps Apple's files for French, Italian, Spanish and Portuguese: the app has no way to delete them. For another run,
 give `LANGUAGES` one that is not there.
 
 Simulator pictures (iPhone 15 Pro, iOS 27.2; each state set with `-testAppleSpeech`): `light.jpg`, `dark.jpg`,
@@ -77,7 +80,7 @@ Simulator pictures (iPhone 15 Pro, iOS 27.2; each state set with `-testAppleSpee
 
 - A real failed download (only the picture of it, by `-testAppleSpeech failed`).
 - Closing the app or leaving it during a download.
-- The limit on how many languages an app holds, and the release of older ones.
+- The limit on how many languages an app holds, and the release of another one to make room.
 - iOS 26.
 - iOS 17 to 25: the row is behind `#available`, and Speech's new symbols are weakly linked (checked with llvm-nm).
 - The iPhone 18 Pro.

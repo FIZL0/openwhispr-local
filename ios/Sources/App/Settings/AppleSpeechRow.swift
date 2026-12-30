@@ -18,6 +18,8 @@ final class AppleSpeechFiles: ObservableObject {
 
   /// The language the files are for; nil when Apple does not hear the dictation language, or not on this iPhone.
   @Published private(set) var locale: Locale?
+  /// The dictation language that was looked up last: what is here says nothing about another one.
+  private(set) var language: String?
   @Published private var isInstalled = false
   // By language: the person may pick another one during a download.
   @Published private var downloads: [String: Double] = [:]
@@ -39,6 +41,7 @@ final class AppleSpeechFiles: ObservableObject {
     var found = installed
     if found == nil { found = await KeyboardAppleSpeech.supportedLocale(for: language) }
     guard language == AppSettings.shared.language else { return }
+    self.language = language
     locale = found
     isInstalled = installed != nil
   }
@@ -57,10 +60,11 @@ final class AppleSpeechFiles: ObservableObject {
   }
 
   private func install(_ locale: Locale, id: String) async throws {
-    // iOS lets an app hold a few languages only: the ones from before make room.
+    // iOS lets an app hold a few languages only: one from before makes room.
     let held = await AssetInventory.reservedLocales
-    if held.count >= AssetInventory.maximumReservedLocales, !held.contains(where: { $0.identifier(.bcp47) == id }) {
-      for old in held where downloads[old.identifier(.bcp47)] == nil { await AssetInventory.release(reservedLocale: old) }
+    if held.count >= AssetInventory.maximumReservedLocales, !held.contains(where: { $0.identifier(.bcp47) == id }),
+      let old = held.first(where: { downloads[$0.identifier(.bcp47)] == nil }) {
+      await AssetInventory.release(reservedLocale: old)
     }
     // As the keyboard makes it (KeyboardAppleSpeech.transcript).
     let transcriber = SpeechTranscriber(
@@ -83,6 +87,7 @@ final class AppleSpeechFiles: ObservableObject {
     let args = ProcessInfo.processInfo.arguments
     guard TestInput.isTestBuild, let i = args.firstIndex(of: "-testAppleSpeech"), i + 1 < args.count else { return false }
     let german = Locale(identifier: "de-DE"), id = german.identifier(.bcp47)
+    language = AppSettings.shared.language
     locale = german
     isInstalled = args[i + 1] == "installed"
     downloads = args[i + 1] == "downloading" ? [id: 0.4] : [:]
@@ -103,7 +108,7 @@ struct AppleSpeechRow: View {
   var body: some View {
     // Around the condition: an empty view would never run the task.
     VStack(alignment: .leading, spacing: 0) {
-      if let locale = files.locale {
+      if let locale = files.locale, files.language == AppSettings.shared.language {
         SettingsDivider()
         row(name(of: locale))
       }
