@@ -1,7 +1,7 @@
 # B15b: self-corrections in the dictation keyboard (2026-12-29)
 
-Outcome: on the Test iPhone (iPhone 15 Pro, iOS 27), the keyboard's Polished now keeps only the new plan in 27 of 28
-corrections (B15a: 11 of 28), and keeps 10 of 10 texts whole (B15a: 8 of 10).
+Outcome: on the Test iPhone (iPhone 15 Pro, iOS 27), the keyboard's Polished now keeps only the new plan in 35 of 36
+corrections (B15a: 11 of the first 28), and keeps 10 of 10 texts whole (B15a: 8 of 10).
 Average time is 0.65 s, warm (B15a: about 1.07-1.33 s, not warmed). No raw text was inserted.
 The keyboard stays the default. The fix is in `ios/Sources/Keyboard/KeyboardPrompt.swift` and `LostWords.swift`.
 
@@ -16,7 +16,7 @@ The same check passes after the fix: report-actually gives "Pick me up from Targ
 
 ## What changed
 
-- `KeyboardPrompt.swift`: a short system prompt and 30 solved examples, given as earlier turns of the session (Transcript).
+- `KeyboardPrompt.swift`: a short system prompt and 31 solved examples, given as earlier turns of the session (Transcript).
   Corrections and "nothing goes" texts are mixed.
 - `LostWords.swift`: compares the raw text and the reply word by word, and puts back words the model left out where nothing
   was said for them: "actually" or "eigentlich" as emphasis, "instead of ...", "..., then ...", an opening "No ..." or
@@ -45,7 +45,7 @@ Raw outputs are in `trials/` (r2 to r5, r7; the variants are `variants*.py`). Co
 
 ## Held-out texts
 
-`trials/holdout.tsv` has 41 texts, not in the prompt, and one long take. Result: 23 of 23 corrections, 17 of 18 kept whole on the first run with 27/28. The one miss, an opening
+`trials/holdout.tsv` had 41 texts, not in the prompt, and one long take. Result: 23 of 23 corrections, 17 of 18 kept whole on the first run with 27/28. The one miss, an opening
 "Sorry I missed your call." dropped, led to the opening-word rule. On the final build: 23 of 23 and 18 of 18. The held-out set was not used to choose the wording at first, but failures seen there did lead to rules
 in `LostWords` and to the shape of the examples. A 118-word text took about 2 s. German, Spanish and French corrections
 were right (one sentence each, Auto-detect). Final holdout output: `trials/holdout-final.txt`.
@@ -70,11 +70,18 @@ sentences too, though many share those shapes.
 460 words of F40's speech, in parts of 150 words. The build before the last lost two whole sentences ("Somebody should bring
 a second grill ..."). With the rule for whole sentences the final build has them all. It took 14 s (F40: about 20 s for 766 words).
 
+## What the speech engines write
+
+B15a1 landed during this task and added 8 texts to the set, as Ribbon 1 and Apple's engine wrote them. The build that had 27 of
+28 failed one of them, said-ribbon-plain: "Pick me up from Walmart at 2 PM, let's do target at 3 PM." (`trials/before-commas.md`,
+34 of 36). Ribbon 1 joins the two plans with a comma, and no example did. Now two examples do: one correction, one to keep.
+
 ## Final run
 
-The final code, iPhone 15 Pro, warm: 27 of 28 corrections, 10 of 10 kept whole, 0.67 s on average, 1.57 s at most, no raw
-text inserted. Text Edit 2B in the same run: 25 of 28, 10 of 10. One run of each transcript (the run before it had two, with
-the same scores). This run took the app and its data off the Test iPhone.
+The final code, iPhone 15 Pro, warm: 35 of 36 corrections (97%), 10 of 10 kept whole, 0.66 s on average, 0.98 s at most, no raw
+text inserted. Every form of the reported sentence is right, also as both engines wrote it.
+The only miss is person-no-cue. Text Edit 2B in the same run: 32 of 36, 10 of 10. Held-out texts (47 now): 26
+of 26 and 21 of 21. The 460-word take: 17 s, all sentences there. One run of each. It took the app off the Test iPhone.
 
 ## Not verified
 

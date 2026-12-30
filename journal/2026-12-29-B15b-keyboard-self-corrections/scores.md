@@ -1,7 +1,7 @@
 | Cleaned up by | corrected | kept whole | All | Word for word | Raw text inserted |
 |---|---|---|---|---|---|
-| Apple's model in the keyboard | 27 of 28 | 10 of 10 | 37 of 38 | 35 | 0 |
-| Text Edit in the app | 25 of 28 | 10 of 10 | 35 of 38 | 33 | 0 |
+| Apple's model in the keyboard | 35 of 36 | 10 of 10 | 45 of 46 | 43 | 0 |
+| Text Edit in the app | 32 of 36 | 10 of 10 | 42 of 46 | 40 | 0 |
 
 | Name | Raw and wanted | Apple's model in the keyboard | Text Edit in the app |
 |---|---|---|---|
@@ -10,6 +10,14 @@
 | report-comma | Pick me up from Walmart at two PM, actually, let's do Target at three PM.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. |
 | report-apple | Pick me up from Walmart at 2 p.m. Actually let's do Target at 3 p.m.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 p.m. | yes: Pick me up from Target at 3 p.m. |
 | report-no-wait | Pick me up from Walmart at 2 PM. No wait, let's do Target at 3 PM.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. |
+| said-ribbon-actually | Pick me up from Walmart at 2 PM, actually, let's do target at 3 PM.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. |
+| said-ribbon-plain | Pick me up from Walmart at 2 PM, let's do target at 3 PM.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. |
+| said-ribbon-no-wait | Pick me up from Walmart at 2 PM, no wait, let's do target at 3 PM.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 PM. |
+| said-ribbon-i-mean | Send the report to Maria, I mean, to Daniel.<br>→ Send the report to Daniel. | yes: Send the report to Daniel. | yes: Send the report to Daniel. |
+| said-apple-actually | Pick me up from Walmart at 2 p.m. Actually, let's do Target at 3 p.m.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 p.m. | yes: Pick me up from Target at 3 p.m. |
+| said-apple-plain | Pick me up from Walmart at 2 p.m. Let's do Target at 3 pm.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 p.m. | yes: Pick me up from Target at 3 PM. |
+| said-apple-no-wait | Pick me up from Walmart at 2 p.m. No, wait. Let's do Target at 3 p.m.<br>→ Pick me up from Target at 3 PM. | yes: Pick me up from Target at 3 p.m. | **no**: Let's do Target at 3 p.m. |
+| said-apple-i-mean | Send the report to Maria. I mean, to Daniel.<br>→ Send the report to Daniel. | yes: Send the report to Daniel. | yes: Send the report to Daniel. |
 | time-no-wait | So I think we should meet on Tuesday, no wait, on Wednesday at three.<br>→ I think we should meet on Wednesday at 3. | yes: So I think we should meet on Wednesday at 3. | yes: So I think we should meet on Wednesday at 3. |
 | time-actually | The call is at 10 AM. Actually, 11 AM.<br>→ The call is at 11 AM. | yes: The call is at 11 AM. | yes: The call is at 11 AM. |
 | time-i-mean | Dinner is on Friday, I mean Saturday, at seven.<br>→ Dinner is on Saturday at 7. | yes: Dinner is on Saturday at 7. | yes: Dinner is on Saturday at seven. |
@@ -32,7 +40,7 @@
 | many-first | Meet me at the bank at noon, no wait, at the post office. Bring your passport. We have to sign the papers today.<br>→ Meet me at the post office at noon. Bring your passport. We have to sign the papers today. | yes: Meet me at the post office at noon. Bring your passport. We have to sign the papers today. | yes: Meet me at the post office at noon. Bring your passport. We have to sign the papers today. |
 | many-middle | Hi Laura, thanks for your message. I can come on Monday. Actually, let's do Thursday. Please say hello to your sister.<br>→ Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister. | yes: Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister. | yes: Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister. |
 | many-last | The kids are fine. The weather is great. We land at 4 PM. I mean 5 PM.<br>→ The kids are fine. The weather is great. We land at 5 PM. | yes: The kids are fine. The weather is great. We land at 5 PM. | yes: The kids are fine. The weather is great. We land at 5 PM. |
-| many-apple | The train leaves at 745 from platform 12. We should. Meet on Tuesday, no wait, on Wednesday at 3. And please bring the final report with you.<br>→ The train leaves at 7:45 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you. | yes: The train leaves at 7:45 from platform 12. Meet on Wednesday at 3. And please bring the final report with you. | yes: The train leaves at 745 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you. |
+| many-apple | The train leaves at 745 from platform 12. We should. Meet on Tuesday, no wait, on Wednesday at 3. And please bring the final report with you.<br>→ The train leaves at 7:45 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you. | yes: The train leaves at 745 from platform 12. Meet on Wednesday at 3. And please bring the final report with you. | yes: The train leaves at 745 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you. |
 | keep-then | Pick me up at Walmart at 2, then Target at 3.<br>→ Pick me up at Walmart at 2, then Target at 3. | yes: Pick me up at Walmart at 2, then Target at 3. | yes: Pick me up at Walmart at 2, then Target at 3. |
 | keep-two-plans | I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.<br>→ I have a dentist appointment at 2 PM. Let's have coffee at 4 PM. | yes: I have a dentist appointment at 2 PM. Let's have coffee at 4 PM. | yes: I have a dentist appointment at 2 PM. Let's have coffee at 4 PM. |
 | keep-two-stops | Pick up the kids from school at three. Pick up the cake from the bakery at four.<br>→ Pick up the kids from school at 3. Pick up the cake from the bakery at 4. | yes: Pick up the kids from school at 3. Pick up the cake from the bakery at 4. | yes: Pick up the kids from school at three. Pick up the cake from the bakery at four. |

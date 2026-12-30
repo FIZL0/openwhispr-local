@@ -129,7 +129,7 @@ Layout:
     prompt and guards. Follows upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` (MIT, commit 2de8469), with
     changes (`NOTICE`). Without its model part it holds nothing of Apple's, so `tests/KeyboardCleanupTests.swift` runs
     it on Linux.
-  - `KeyboardPrompt.swift`: the prompt for Apple's model in the keyboard: a short system prompt and 30 solved examples,
+  - `KeyboardPrompt.swift`: the prompt for Apple's model in the keyboard: a short system prompt and 31 solved examples,
     given as earlier turns of the session (Transcript). Corrections and "nothing goes" texts are mixed. The person's own
     prompt does not use it.
   - `LostWords.swift`: compares the raw text and the reply word by word, and puts back words the model left out where
@@ -547,7 +547,7 @@ In Polished, by default the keyboard then cleans the text up with Apple's on-dev
 It gets a prompt made for Apple's model (`KeyboardPrompt.swift`), or the person's own prompt alone, with no examples.
 The language line and the word list are added to either, at temperature 0. `LostWords.swift` then puts back words the
 model dropped, except with the person's own prompt or when the reply has line breaks. The text pass goes first. A long take is cut into parts of at most 150 words: of 600 words
-Apple's model left out a fifth. A 460-word take needs about 14 s. The model is warmed with the system prompt and the examples when the take starts, and that session answers the first
+Apple's model left out a fifth. A 460-word take needs about 15 s. The model is warmed with the system prompt and the examples when the take starts, and that session answers the first
 part. The replies pass the app's cleanup guards, and the guardrails are Apple's `permissiveContentTransformations`,
 meant for changing a given text. If cleanup fails, reaches a time limit (`CleanupPrompt.timeout`, 12 s or more), Apple
 Intelligence is not available, or the language is one Apple's model does not support, the raw text after the text pass

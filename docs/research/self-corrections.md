@@ -10,26 +10,27 @@ The report: on build 0.1.490, Polished gave "Pick me up from Walmart at 2 PM. Le
 
 ## After the fix (B15b)
 
-The keyboard's Polished now has its own prompt for Apple's model and a word check, `LostWords`. Same 38 transcripts, same
-Test iPhone (iPhone 15 Pro, iOS 27), Auto-detect, 2 runs, both runs the same. Folder: `journal/2026-12-29-B15b-keyboard-self-corrections/`.
+The keyboard's Polished now has its own prompt for Apple's model and a word check, `LostWords`. The set is the first 38 transcripts and the 8
+of B15a1. Same Test iPhone (iPhone 15 Pro, iOS 27), Auto-detect. Folder: `journal/2026-12-29-B15b-keyboard-self-corrections/`.
 
 | Run | Corrections | Kept whole | All | Time per transcript | Raw text inserted |
 |---|---|---|---|---|---|
 | Apple's model in the keyboard, B15a (not warmed) | 11 of 28 | 8 of 10 | 19 of 38 | about 1.07-1.33 s | 0 |
-| Apple's model in the keyboard, B15b (warm) | 27 of 28 (96%) | 10 of 10 | 37 of 38 | 0.65-0.67 s average, 1.57 s at most | 0 |
-| Text Edit 2B in the app, same B15b run | 25 of 28 | 10 of 10 | 35 of 38 | 1.21 s average, 2.49 s at most | - |
+| Apple's model in the keyboard, B15b, all 46 (warm) | 35 of 36 (97%) | 10 of 10 | 45 of 46 | 0.66 s average, 0.98 s at most | 0 |
+| of these, the first 38 | 27 of 28 | 10 of 10 | 37 of 38 | | 0 |
+| Text Edit 2B in the app, same B15b run | 32 of 36 | 10 of 10 | 42 of 46 | about 1.3 s average | 0 |
 
 Misses:
 
 - Keyboard: person-no-cue is the one correction still missed ("Sarah, to Emily" comes out as "Sarah and Emily"). Text Edit misses it too.
 - Held-out set (41 transcripts, not in the prompt): 23 of 23 corrections, 17 of 18 kept whole on the first run with 27/28. The one miss, an opening
-  "Sorry I missed your call." dropped, led to the opening-word rule. On the final build: 23 of 23 and 18 of 18. The held-out set was not used to choose the wording at first, but failures seen there did lead to
+  "Sorry I missed your call." dropped, led to the opening-word rule. On the final build, with 6 more texts: 26 of 26 and 21 of 21. The held-out set was not used to choose the wording at first, but failures seen there did lead to
   rules in `LostWords` and to the shape of the examples.
 - A 118-word text took about 2 s. German, Spanish and French corrections were right (one sentence each, Auto-detect).
 
 What the fix is:
 
-- `ios/Sources/Keyboard/KeyboardPrompt.swift`: a short system prompt and 30 solved examples, given as earlier turns of the
+- `ios/Sources/Keyboard/KeyboardPrompt.swift`: a short system prompt and 31 solved examples, given as earlier turns of the
   session (Transcript). Corrections and "nothing goes" texts are mixed.
 - `ios/Sources/Keyboard/LostWords.swift`: compares the raw text and the reply word by word, and puts back words the model
   left out where nothing was said for them: "actually" or "eigentlich" as emphasis, "instead of ...", "..., then ...", an
@@ -49,6 +50,7 @@ Trials (38 set, corrections / kept whole; raw outputs in the journal's `trials/`
 - More example shapes: 27/28, 7/10. Dropped words stayed whatever the prompt said, hence `LostWords`.
 - First real build: 25/28, 9/10. Three more examples and the opening-No rule: 27/28, 10/10.
 - r6 was cut off by low memory and has no result.
+- With B15a1's 8 texts: 34/36. Ribbon 1 joins two plans with a comma, which no example did. With two such examples: 35/36, 10/10.
 
 Decision: the target is met, so the keyboard stays the default (`PolishedCleanup.standard` is unchanged). No second model
 step.
@@ -56,8 +58,8 @@ step.
 Limits:
 
 - Test iPhone only (iPhone 15 Pro). Not the iPhone 18 Pro.
-- The set goes through the same code as a take, but nothing was spoken. What the speech engines write is B15a1.
-- One long take was tried (460 words, 14 s): all its sentences are in the text. The model had left out two; `LostWords` put them back.
+- The set goes through the same code as a take, but nothing was spoken. The 8 `said-` texts are what the engines wrote (B15a1).
+- One long take was tried (460 words, 14-17 s): all its sentences are in the text. The model had left out two; `LostWords` put them back.
 - Some examples in the prompt have the shape of a line in the set, with other words. No sentence is the same.
 - `LostWords` covers only the cases above. A sentence lost from the middle that has "no", "never" or "sorry" in it is not noticed.
 - The word list and the person's own prompt were checked on Linux only.
@@ -66,7 +68,7 @@ Limits:
 
 `docs/research/self-corrections.tsv` has 46 raw transcripts. 36 are corrections. 10 are where nothing may
 be removed (the names start with `keep-`). The first 38 were written by hand. The 8 whose names start with `said-` are what
-the two speech engines wrote for the four sentences in B15a1, one Raw take each. They are not scored yet, so the first scores
+the two speech engines wrote for the four sentences in B15a1, one Raw take each. The B15a scores
 cover the first 38 only. The columns are name, kind, raw, wanted, must have and must not have. In the last
 two, "|" separates the parts. A text passes when it has every "must have" and none of the "must not have", whatever its
 case, marks or way of writing numbers. One where nothing may be removed needs every wanted word besides. `tools/cleanup_score.py` does the check.

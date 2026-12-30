@@ -1,39 +1,47 @@
-report-actually#1	13.52		Pick me up from Target at 3 PM.
-report-plain#1	0.97		Pick me up from Target at 3 PM.
-report-comma#1	1.06		Pick me up from Target at 3 PM.
-report-apple#1	0.96		Pick me up from Target at 3 p.m.
-report-no-wait#1	0.97		Pick me up from Target at 3 PM.
-time-no-wait#1	1.14		So I think we should meet on Wednesday at 3.
-time-actually#1	1.05		The call is at 11 AM.
-time-i-mean#1	0.97		Dinner is on Saturday at seven.
-time-no-cue#1	0.98		Let's leave at 6:30.
-time-make-that#1	0.85		Book the table for 8 PM.
+report-actually#1	12.69		Pick me up from Target at 3 PM.
+report-plain#1	1.11		Pick me up from Target at 3 PM.
+report-comma#1	1.18		Pick me up from Target at 3 PM.
+report-apple#1	1.10		Pick me up from Target at 3 p.m.
+report-no-wait#1	1.07		Pick me up from Target at 3 PM.
+said-ribbon-actually#1	1.14		Pick me up from Target at 3 PM.
+said-ribbon-plain#1	1.13		Pick me up from Target at 3 PM.
+said-ribbon-no-wait#1	1.16		Pick me up from Target at 3 PM.
+said-ribbon-i-mean#1	0.93		Send the report to Daniel.
+said-apple-actually#1	1.09		Pick me up from Target at 3 p.m.
+said-apple-plain#1	1.14		Pick me up from Target at 3 PM.
+said-apple-no-wait#1	1.10		Let's do Target at 3 p.m.
+said-apple-i-mean#1	0.88		Send the report to Daniel.
+time-no-wait#1	1.26		So I think we should meet on Wednesday at 3.
+time-actually#1	1.17		The call is at 11 AM.
+time-i-mean#1	1.09		Dinner is on Saturday at seven.
+time-no-cue#1	1.13		Let's leave at 6:30.
+time-make-that#1	0.87		Book the table for 8 PM.
 place-scratch#1	0.90		Let's meet at the coffee shop.
-place-instead#1	0.93		We're eating at Chipotle tonight.
-place-no#1	0.87		I'm parked on the third floor.
-place-apple#1	0.86		I'm at the South Gate.
-person-i-mean#1	0.81		Send the report to Daniel.
-person-wait#1	1.05		Can you ask Peter to call me?
-person-no-cue#1	0.97		I talked to Sarah and Emily about the garden project.
-amount-no-wait#1	1.14		We need 30 chairs for the party.
-amount-actually#1	0.87		It costs $350.
-amount-sorry#1	1.00		Buy three bottles of milk and some bread.
+place-instead#1	0.94		We're eating at Chipotle tonight.
+place-no#1	0.85		I'm parked on the third floor.
+place-apple#1	0.87		I'm at the South Gate.
+person-i-mean#1	0.90		Send the report to Daniel.
+person-wait#1	1.10		Can you ask Peter to call me?
+person-no-cue#1	0.99		I talked to Sarah and Emily about the garden project.
+amount-no-wait#1	1.08		We need 30 chairs for the party.
+amount-actually#1	0.88		It costs $350.
+amount-sorry#1	0.97		Buy three bottles of milk and some bread.
 two-actually#1	1.36		Tell Mark the meeting is on Tuesday at 10.
-two-scratch#1	0.95		Order four burgers from Wendy's.
-two-instead#1	1.14		Drop me off at the gym at six.
-two-no-cue#1	1.02		I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
-many-first#1	1.41		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
-many-middle#1	1.27		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
-many-last#1	1.14		The kids are fine. The weather is great. We land at 5 PM.
-many-apple#1	1.78		The train leaves at 745 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you.
-keep-then#1	1.02		Pick me up at Walmart at 2, then Target at 3.
-keep-two-plans#1	1.16		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
-keep-two-stops#1	1.39		Pick up the kids from school at three. Pick up the cake from the bakery at four.
-keep-actually-good#1	1.47		The movie was actually really good. You should see it on Friday.
-keep-actually-start#1	1.57		Actually, I love this place. The food is great and the staff are friendly.
-keep-no-answer#1	1.50		No, I can't come on Tuesday. I can come on Wednesday.
-keep-wait#1	1.37		Wait for me at the station. I'll be there at six.
-keep-i-mean-it#1	1.35		I mean it, this is the best pizza in town.
-keep-instead#1	1.46		I had tea instead of coffee this morning. Let's do lunch at noon.
-keep-two-people#1	1.38		Send the invoice to Maria. Send the contract to Daniel.
+two-scratch#1	0.96		Order four burgers from Wendy's.
+two-instead#1	1.32		Drop me off at the gym at six.
+two-no-cue#1	1.60		I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
+many-first#1	2.23		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+many-middle#1	1.87		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+many-last#1	1.64		The kids are fine. The weather is great. We land at 5 PM.
+many-apple#1	2.51		The train leaves at 745 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you.
+keep-then#1	1.52		Pick me up at Walmart at 2, then Target at 3.
+keep-two-plans#1	1.67		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+keep-two-stops#1	1.64		Pick up the kids from school at three. Pick up the cake from the bakery at four.
+keep-actually-good#1	1.37		The movie was actually really good. You should see it on Friday.
+keep-actually-start#1	1.48		Actually, I love this place. The food is great and the staff are friendly.
+keep-no-answer#1	1.48		No, I can't come on Tuesday. I can come on Wednesday.
+keep-wait#1	1.42		Wait for me at the station. I'll be there at six.
+keep-i-mean-it#1	1.34		I mean it, this is the best pizza in town.
+keep-instead#1	1.47		I had tea instead of coffee this morning. Let's do lunch at noon.
+keep-two-people#1	1.42		Send the invoice to Maria. Send the contract to Daniel.
 # done
