@@ -1,0 +1,111 @@
+diff --git i/ios/Sources/Keyboard/KeyboardViewController.swift w/ios/Sources/Keyboard/KeyboardViewController.swift
+index d1a95c4..6bed724 100644
+--- i/ios/Sources/Keyboard/KeyboardViewController.swift
++++ w/ios/Sources/Keyboard/KeyboardViewController.swift
+@@ -95,7 +95,7 @@ final class KeyboardViewController: UIInputViewController {
+     transcriber.onChange = { [weak self] in self?.refresh() }  // the newest keyboard of this process shows it
+     own.appear()
+     if canRecord { own.prepare() }
+-    TestInput.scoreCleanupInKeyboard { [own, settings] in await own.cleanUp($0, language: settings.language) }
++    TestInput.scoreCleanupInKeyboard { [own, settings] in await SPIKE.clean($0) { await own.cleanUp($0, language: settings.language) } }
+     hostFinder.look()
+     full?.part.didAppear()
+   }
+diff --git i/ios/Sources/Keyboard/SPIKE.swift w/ios/Sources/Keyboard/SPIKE.swift
+new file mode 100644
+index 0000000..19331ff
+--- /dev/null
++++ w/ios/Sources/Keyboard/SPIKE.swift
+@@ -0,0 +1,73 @@
++import Foundation
++#if canImport(FoundationModels)
++import FoundationModels
++#endif
++
++/// Temporary (B15b): tries prompts from spike.json. A line's text is "VARIANT|raw"; "main|raw" is the app's own cleanup.
++struct SpikeVariant: Decodable {
++  var system: String
++  var turns: [[String]]?
++  var template: String?
++  /// Fields of the reply, each a name and a description; the last is the text.
++  var fields: [[String]]?
++  /// Variant that gets the reply as its text.
++  var then: String?
++  /// Run only when the raw text matches.
++  var onlyIf: String?
++  /// The reply only picks the variant that gets the same text: its lowercased first word is the key.
++  var pick: [String: String]?
++}
++
++@MainActor
++enum SPIKE {
++  static var variants: [String: SpikeVariant] = {
++    guard let folder = AppGroup.folder, let data = try? Data(contentsOf: folder.appendingPathComponent("spike.json")) else { return [:] }
++    return (try? JSONDecoder().decode([String: SpikeVariant].self, from: data)) ?? [:]
++  }()
++
++  static func clean(_ line: String, _ own: (String) async -> DictationOutcome) async -> DictationOutcome {
++    guard let bar = line.firstIndex(of: "|") else { return await own(line) }
++    let name = String(line[..<bar]), raw = String(line[line.index(after: bar)...])
++    guard name != "main" else { return await own(raw) }
++    guard #available(iOS 26.0, *) else { return DictationOutcome(text: "?", raw: raw, notes: []) }
++    var text = raw, next: String? = name
++    while let current = next {
++      guard let v = variants[current] else { return DictationOutcome(text: "no variant \(current)", raw: raw, notes: [.cleanupFailed]) }
++      next = v.then
++      if let only = v.onlyIf, text.range(of: only, options: [.regularExpression, .caseInsensitive]) == nil { continue }
++      do {
++        let reply = try await ask(v, text)
++        if let pick = v.pick {
++          let word = reply.lowercased().split(whereSeparator: { !$0.isLetter }).first.map(String.init) ?? ""
++          next = pick[word] ?? pick["else"]
++        } else { text = reply }
++      } catch {
++        return DictationOutcome(text: "ERROR \(error)", raw: raw, notes: [.cleanupFailed])
++      }
++    }
++    return DictationOutcome(text: text, raw: raw, notes: [])
++  }
++
++  @available(iOS 26.0, *)
++  static func ask(_ v: SpikeVariant, _ raw: String) async throws -> String {
++    func seg(_ s: String) -> [Transcript.Segment] { [.text(.init(content: s))] }
++    func user(_ s: String) -> String { (v.template ?? "{}").replacingOccurrences(of: "{}", with: s) }
++    var entries: [Transcript.Entry] = [.instructions(.init(segments: seg(v.system), toolDefinitions: []))]
++    for t in v.turns ?? [] {
++      entries.append(.prompt(.init(segments: seg(user(t[0])))))
++      entries.append(.response(.init(assetIDs: [], segments: seg(t[1]))))
++    }
++    let session = LanguageModelSession(
++      model: SystemLanguageModel(guardrails: .permissiveContentTransformations), transcript: Transcript(entries: entries))
++    let options = GenerationOptions(temperature: 0, maximumResponseTokens: 512)
++    if let fields = v.fields {
++      let schema = try GenerationSchema(
++        root: DynamicGenerationSchema(name: "Cleaned", properties: fields.map {
++          .init(name: $0[0], description: $0[1], schema: DynamicGenerationSchema(type: String.self))
++        }), dependencies: [])
++      let c = try await session.respond(to: Prompt(user(raw)), schema: schema, options: options).content
++      return try c.value(String.self, forProperty: fields.last![0])
++    }
++    return try await session.respond(to: Prompt(user(raw)), options: options).content.trimmingCharacters(in: .whitespacesAndNewlines)
++  }
++}
+diff --git i/ios/Sources/Shared/TestInput.swift w/ios/Sources/Shared/TestInput.swift
+index 7d0fa96..25e762e 100644
+--- i/ios/Sources/Shared/TestInput.swift
++++ w/ios/Sources/Shared/TestInput.swift
+@@ -122,8 +122,13 @@ enum TestInput {
+     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+     let set = (try? String(contentsOf: documents.appendingPathComponent("cleanup-set.tsv"), encoding: .utf8)) ?? ""
+     try? set.write(to: folder.appendingPathComponent(cleanupSet), atomically: true, encoding: .utf8)
++    if let v = try? Data(contentsOf: documents.appendingPathComponent("spike.json")) {
++      try? v.write(to: folder.appendingPathComponent("spike.json"))
++    }
+     Task {
+-      await score(set, into: documents.appendingPathComponent("cleanup-app.txt"), clean)
++      if !FileManager.default.fileExists(atPath: documents.appendingPathComponent("spike.json").path) {
++        await score(set, into: documents.appendingPathComponent("cleanup-app.txt"), clean)
++      }
+       // Nothing outside the app can read the App Group's files for sure, so the app hands the keyboard's on.
+       while true {
+         try? await Task.sleep(nanoseconds: 1_000_000_000)

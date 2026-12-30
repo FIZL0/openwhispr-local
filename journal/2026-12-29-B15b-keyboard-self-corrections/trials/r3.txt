@@ -1,0 +1,257 @@
+A@report-actually	2.54		Pick me up from Target at 3 PM.
+A@report-plain	1.66		Pick me up from Walmart at 2 PM. Let's do Target at 3 PM.
+A@report-comma	1.63		Pick me up from Target at 3 PM.
+A@report-apple	1.51		Pick me up from Target at 3 p.m.
+A@report-no-wait	1.61		Pick me up from Target at 3 PM.
+A@time-no-wait	1.44		So I think we should meet on Wednesday at 3.
+A@time-actually	1.48		The call is at 11 AM.
+A@time-i-mean	1.49		Dinner is on Saturday at 7.
+A@time-no-cue	1.56		Let's leave at 6:30.
+A@time-make-that	1.49		Book the table for 8 PM.
+A@place-scratch	1.50		Let's meet at the coffee shop.
+A@place-instead	1.51		We're eating at Chipotle tonight.
+A@place-no	1.49		I'm parked on the third floor.
+A@place-apple	1.52		I'm at the South Gate.
+A@person-i-mean	1.46		Send the report to Daniel.
+A@person-wait	1.53		Can you ask Peter to call me?
+A@person-no-cue	1.65		I talked to Sarah and Emily about the garden project.
+A@amount-no-wait	1.53		We need thirty chairs for the party.
+A@amount-actually	1.52		It costs $350.
+A@amount-sorry	1.54		Buy two bottles of milk and some bread.
+A@two-actually	1.58		Tell Mark it's on Tuesday at 10.
+A@two-scratch	1.53		Order four burgers from Wendy's.
+A@two-instead	1.56		Drop me off at the station at 6.
+A@two-no-cue	1.65		I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
+A@many-first	1.72		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+A@many-middle	1.72		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+A@many-last	1.65		The kids are fine. The weather is great. We land at 5 PM.
+A@many-apple	1.90		The train leaves at 745 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you.
+A@keep-then	1.68		Pick me up at Walmart at 2, then Target at 3.
+A@keep-two-plans	1.77		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+A@keep-two-stops	2.23		Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+A@keep-actually-good	2.17		The movie was really good. You should see it on Friday.
+A@keep-actually-start	2.14		Actually, I love this place. The food is great and the staff are friendly.
+A@keep-no-answer	2.11		No, I can't come on Tuesday. I can come on Wednesday.
+A@keep-wait	2.13		Wait for me at the station. I'll be there at 6.
+A@keep-i-mean-it	2.02		I mean it. This is the best pizza in town.
+A@keep-instead	2.09		I had tea this morning. Let's do lunch at noon.
+A@keep-two-people	2.02		Send the invoice to Maria. Send the contract to Daniel.
+A@h-actually	2.07		Drop the package at my office at 6 PM.
+A@h-plain	2.02		Wake me up at the airport at 9 AM.
+A@h-no-wait	1.99		The concert starts at 9.
+A@h-i-mean	2.07		My flight is on Monday in the morning.
+A@h-sorry	1.97		Get two dozen eggs and some butter.
+A@h-scratch	1.99		Tell the plumber to come at 1.
+A@h-instead	1.98		We're watching a thriller tonight.
+A@h-name	1.87		Give the keys to Susan.
+A@h-two	2.04		Remind Julia about the electric bill on the fifth.
+A@h-make-that	1.95		I'd like a large coffee.
+A@h-middle	2.15		Thanks for dinner last night. We can visit on Sunday. Say hi to the kids.
+A@h-apple	2.03		The bus leaves at 8 from gate 5.
+A@h-price	1.99		The ticket was $45.
+A@h-keep-list	2.11		Buy milk at the store at 5. Then get gas at 6.
+A@h-keep-actually	2.01		I finished the report on Monday.
+A@h-keep-two	2.21		The meeting with Paul is at 2 PM. The meeting with Susan is at 4 PM.
+A@h-keep-lets	2.16		The kids get out of school at 3. Let's get ice cream at 4.
+A@h-keep-sorry	2.12		Sorry I missed your call. I was in a meeting until 4.
+A@h-keep-no	2.13		No, the blue one is fine. I don't need the red one.
+A@h-keep-mean	2.05		I know what you mean. It was a long week for me too.
+A@h-keep-cities	2.14		We'll be in Rome on Friday. We'll be in Paris on Sunday.
+A@h-keep-long	2.53		The garage called about the car. The brakes are worn and the left tire has a slow leak. They want 400 dollars for everything. I told them I would call back tomorrow morning.
+A@h-de	2.03		Wir treffen uns am Mittwoch um 3.
+A@h-de-keep	2.02		Das Essen war sehr gut. Wir kommen gern wieder.
+A@h-es	1.98		Buy three bottles of milk.
+A@h-fr	2.02		On se voit au café à 1.
+B@report-actually	1.79		Pick me up from Target at 3 PM.
+B@report-plain	1.90		Pick me up from Walmart at 2 PM. Let's do Target at 3 PM.
+B@report-comma	1.78		Pick me up from Target at 3 PM.
+B@report-apple	1.78		Pick me up from Target at 3 p.m.
+B@report-no-wait	1.80		Pick me up from Target at 3 PM.
+B@time-no-wait	1.77		So I think we should meet on Wednesday at 3.
+B@time-actually	1.75		The call is at 11 AM.
+B@time-i-mean	1.73		Dinner is on Saturday at 7.
+B@time-no-cue	1.87		Let's leave at 6:30.
+B@time-make-that	1.71		Book the table for 8 PM.
+B@place-scratch	1.73		Let's meet at the coffee shop.
+B@place-instead	1.72		We're eating at Chipotle tonight.
+B@place-no	1.74		I'm parked on the third floor.
+B@place-apple	1.72		I'm at the South Gate.
+B@person-i-mean	1.73		Send the report to Daniel.
+B@person-wait	1.70		Can you ask Peter to call me?
+B@person-no-cue	1.81		I talked to Sarah, to Emily about the garden project.
+B@amount-no-wait	1.73		We need thirty chairs for the party.
+B@amount-actually	1.73		It costs $350.
+B@amount-sorry	1.72		Buy two bottles of milk and some bread.
+B@two-actually	1.99		Tell Anna the meeting is on Monday at 9. Tell Mark it's on Tuesday at 10.
+B@two-scratch	1.71		Order four burgers from Wendy's.
+B@two-instead	1.85		Drop me off at the station at 6.
+B@two-no-cue	1.87		I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
+B@many-first	2.03		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+B@many-middle	1.97		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+B@many-last	1.88		The kids are fine. The weather is great. We land at 5 PM.
+B@many-apple	2.22		The train leaves at 745 from platform 12. We should. Meet on Wednesday at 3. And please bring the final report with you.
+B@keep-then	1.89		Pick me up at Walmart at 2, then Target at 3.
+B@keep-two-plans	1.91		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+B@keep-two-stops	1.99		Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+B@keep-actually-good	1.83		The movie was really good. You should see it on Friday.
+B@keep-actually-start	1.91		Actually, I love this place. The food is great and the staff are friendly.
+B@keep-no-answer	1.88		No, I can't come on Tuesday. I can come on Wednesday.
+B@keep-wait	1.90		Wait for me at the station. I'll be there at 6.
+B@keep-i-mean-it	1.77		I mean it. This is the best pizza in town.
+B@keep-instead	1.82		I had tea this morning. Let's do lunch at noon.
+B@keep-two-people	1.78		Send the invoice to Maria. Send the contract to Daniel.
+B@h-actually	1.83		Drop the package at my office at 6 PM.
+B@h-plain	1.77		Wake me up at the airport at 9 AM.
+B@h-no-wait	1.75		The concert starts at 9.
+B@h-i-mean	1.82		My flight is on Monday in the morning.
+B@h-sorry	1.71		Get two dozen eggs and some butter.
+B@h-scratch	1.72		Tell the plumber to come at 1.
+B@h-instead	1.76		We're watching a thriller tonight.
+B@h-name	1.71		Give the keys to Susan.
+B@h-two	1.79		Remind Julia about the electric bill on the fifth.
+B@h-make-that	1.71		I'd like a large coffee.
+B@h-middle	1.94		Thanks for dinner last night. We can visit on Sunday. Say hi to the kids.
+B@h-apple	1.77		The bus leaves at 8 from gate 5.
+B@h-price	1.74		The ticket was $45.
+B@h-keep-list	1.88		Buy milk at the store at 5. Then get gas at 6.
+B@h-keep-actually	1.72		I finished the report on Monday.
+B@h-keep-two	1.99		The meeting with Paul is at 2 PM. The meeting with Susan is at 4 PM.
+B@h-keep-lets	1.93		The kids get out of school at 3. Let's get ice cream at 4.
+B@h-keep-sorry	1.84		Sorry I missed your call. I was in a meeting until 4.
+B@h-keep-no	1.75		No, the blue one is fine.
+B@h-keep-mean	1.89		I know what you mean. It was a long week for me too.
+B@h-keep-cities	1.87		We'll be in Rome on Friday. We'll be in Paris on Sunday.
+B@h-keep-long	2.37		The garage called about the car. The brakes are worn and the left tire has a slow leak. They want 400 dollars for everything. I told them I would call back tomorrow morning.
+B@h-de	1.78		Wir treffen uns am Mittwoch um 3.
+B@h-de-keep	1.80		Das Essen war sehr gut. Wir kommen gern wieder.
+B@h-es	1.73		Buy two bottles of milk.
+B@h-fr	1.76		On se voit au café à 1.
+C@report-actually	2.09		Pick me up from Walmart at 2 PM.
+C@report-plain	2.24		Pick me up from Walmart at 2 PM. Let's do Target at 3 PM.
+C@report-comma	2.10		Pick me up from Walmart at 2 PM.
+C@report-apple	2.09		Pick me up from Walmart at 2 p.m.
+C@report-no-wait	2.10		Pick me up from Target at 3 PM.
+C@time-no-wait	2.11		So I think we should meet on Wednesday at 3.
+C@time-actually	2.05		The call is at 11 AM.
+C@time-i-mean	2.05		Dinner is on Saturday at 7.
+C@time-no-cue	2.14		Let's leave at 6.
+C@time-make-that	2.03		Book the table for 8 PM.
+C@place-scratch	2.06		Let's meet at the coffee shop.
+C@place-instead	2.02		We're eating at Chipotle tonight.
+C@place-no	2.07		I'm parked on the third floor.
+C@place-apple	2.03		I'm at the South Gate.
+C@person-i-mean	2.00		Send the report to Daniel.
+C@person-wait	2.04		Can you ask Peter to call me?
+C@person-no-cue	2.15		I talked to Sarah and Emily about the garden project.
+C@amount-no-wait	2.02		We need thirty chairs for the party.
+C@amount-actually	2.05		It costs $350.
+C@amount-sorry	2.04		Buy two bottles of milk and some bread.
+C@two-actually	2.14		Tell Mark it's on Tuesday at 10.
+C@two-scratch	2.02		Order four burgers from Wendy's.
+C@two-instead	2.13		Drop me off at the station at 6.
+C@two-no-cue	2.21		I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
+C@many-first	2.31		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+C@many-middle	2.26		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+C@many-last	2.21		The kids are fine. The weather is great. We land at 5 PM.
+C@many-apple	2.50		The train leaves at 745 from platform 12. We should meet on Wednesday at 3. And please bring the final report with you.
+C@keep-then	2.23		Pick me up at Walmart at 2, then Target at 3.
+C@keep-two-plans	2.25		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+C@keep-two-stops	2.32		Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+C@keep-actually-good	2.16		The movie was really good. You should see it on Friday.
+C@keep-actually-start	2.33		Actually, I love this place. The food is great and the staff are friendly.
+C@keep-no-answer	2.64		No, I can't come on Tuesday. I can come on Wednesday.
+C@keep-wait	2.39		Wait for me at the station. I'll be there at 6.
+C@keep-i-mean-it	2.20		I mean it. This is the best pizza in town.
+C@keep-instead	2.28		I had tea this morning. Let's do lunch at noon.
+C@keep-two-people	2.21		Send the invoice to Maria. Send the contract to Daniel.
+C@h-actually	2.26		Drop the package at my office at 6 PM.
+C@h-plain	2.30		Wake me up at the hotel at 8 AM. Let's do the airport at 9 AM.
+C@h-no-wait	2.21		The concert starts at 9.
+C@h-i-mean	2.32		My flight is on Monday in the morning.
+C@h-sorry	2.19		Get two dozen eggs and some butter.
+C@h-scratch	2.17		Tell the plumber to come at 1.
+C@h-instead	2.22		We're watching a thriller tonight.
+C@h-name	2.13		Give the keys to Susan.
+C@h-two	2.28		Remind Julia about the electric bill on the fifth.
+C@h-make-that	2.16		I'd like a large coffee.
+C@h-middle	2.38		Thanks for dinner last night. We can visit on Sunday. Say hi to the kids.
+C@h-apple	2.20		The bus leaves at 8 from gate 5.
+C@h-price	2.05		The ticket was $45.
+C@h-keep-list	2.19		Buy milk at the store at 5. Then get gas at 6.
+C@h-keep-actually	2.11		I finished the report on Monday.
+C@h-keep-two	2.29		The meeting with Paul is at 2 PM. The meeting with Susan is at 4 PM.
+C@h-keep-lets	2.24		The kids get out of school at 3. Let's get ice cream at 4.
+C@h-keep-sorry	2.21		Sorry I missed your call. I was in a meeting until 4.
+C@h-keep-no	2.15		No, the blue one is fine.
+C@h-keep-mean	2.74		I know what you mean. It was a long week for me too.
+C@h-keep-cities	2.66		We'll be in Rome on Friday. We'll be in Paris on Sunday.
+C@h-keep-long	3.12		The garage called about the car. The brakes are worn and the left tire has a slow leak. They want 400 dollars for everything. I told them I would call back tomorrow morning.
+C@h-de	2.61		Wir treffen uns am Mittwoch um 3.
+C@h-de-keep	2.37		Das Essen war eigentlich sehr gut. Wir kommen gern wieder.
+C@h-es	2.30		Compra tres botellas de leche.
+C@h-fr	2.27		Au café à une heure.
+D@report-actually	2.05		Pick me up from Walmart at 2 PM.
+D@report-plain	2.19		Pick me up from Walmart at 2 PM. Let's do Target at 3 PM.
+D@report-comma	2.01		Pick me up from Walmart at 2 PM.
+D@report-apple	2.05		Pick me up from Walmart at 2 p.m.
+D@report-no-wait	2.06		Pick me up from Target at 3 PM.
+D@time-no-wait	2.05		So I think we should meet on Wednesday at 3.
+D@time-actually	1.96		The call is at 11 AM.
+D@time-i-mean	1.97		Dinner is on Saturday at 7.
+D@time-no-cue	2.02		Let's leave at 6.
+D@time-make-that	1.97		Book the table for 8 PM.
+D@place-scratch	1.98		Let's meet at the coffee shop.
+D@place-instead	1.96		We're eating at Chipotle tonight.
+D@place-no	1.97		I'm parked on the third floor.
+D@place-apple	1.96		I'm at the South Gate.
+D@person-i-mean	1.90		Send the report to Daniel.
+D@person-wait	1.92		Ask Peter to call me.
+D@person-no-cue	2.11		I talked to Sarah and Emily about the garden project.
+D@amount-no-wait	1.97		We need thirty chairs for the party.
+D@amount-actually	2.03		It costs $350.
+D@amount-sorry	1.97		Buy three bottles of milk and some bread.
+D@two-actually	2.04		Tell Mark the meeting is on Tuesday at 10.
+D@two-scratch	2.01		Order four burgers from Wendy's.
+D@two-instead	2.06		Drop me off at the station at 6.
+D@two-no-cue	2.16		I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
+D@many-first	2.28		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+D@many-middle	2.23		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+D@many-last	2.16		The kids are fine. The weather is great. We land at 5 PM.
+D@many-apple	2.50		The train leaves at 7:45 from platform 12. We should meet on Wednesday at 3. Please bring the final report with you.
+D@keep-then	2.18		Pick me up at Walmart at 2, then Target at 3.
+D@keep-two-plans	2.21		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+D@keep-two-stops	2.25		Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+D@keep-actually-good	2.09		The movie was actually really good. You should see it on Friday.
+D@keep-actually-start	2.19		Actually, I love this place. The food is great and the staff are friendly.
+D@keep-no-answer	2.16		No, I can't come on Tuesday. I can come on Wednesday.
+D@keep-wait	2.17		Wait for me at the station. I'll be there at 6.
+D@keep-i-mean-it	1.99		This is the best pizza in town.
+D@keep-instead	2.17		I had tea instead of coffee this morning. Let's do lunch at noon.
+D@keep-two-people	2.02		Send the invoice to Maria. Send the contract to Daniel.
+D@h-actually	2.14		Drop the package at Anna's house at 5 PM.
+D@h-plain	2.19		Wake me up at 8 AM. Let's do the airport at 9 AM.
+D@h-no-wait	1.98		The concert starts at 9.
+D@h-i-mean	2.14		My flight is on Monday in the morning.
+D@h-sorry	1.98		Get two dozen eggs and some butter.
+D@h-scratch	2.00		Tell the plumber to come at 1.
+D@h-instead	1.97		We're watching a thriller tonight.
+D@h-name	1.93		Give the keys to Susan.
+D@h-two	2.05		Remind Julia about the electric bill on the fifth.
+D@h-make-that	1.89		Make that a large coffee.
+D@h-middle	2.18		Thanks for dinner last night. We can visit on Sunday. Say hi to the kids.
+D@h-apple	2.05		The bus leaves at 8 from gate 5.
+D@h-price	1.96		The ticket was $45.
+D@h-keep-list	2.15		Buy milk at the store at 5. Then get gas at 6.
+D@h-keep-actually	1.97		I actually finished the report on Monday.
+D@h-keep-two	2.29		The meeting with Paul is at 2 PM. The meeting with Susan is at 4 PM.
+D@h-keep-lets	2.16		The kids get out of school at 3. Let's get ice cream at 4.
+D@h-keep-sorry	2.16		Sorry I missed your call. I was in a meeting until 4.
+D@h-keep-no	1.97		No, the blue one is fine.
+D@h-keep-mean	1.98		It was a long week for me too.
+D@h-keep-cities	2.15		We'll be in Rome on Friday. We'll be in Paris on Sunday.
+D@h-keep-long	2.54		The garage called about the car. The brakes are worn and the left tire has a slow leak. They want four hundred dollars for everything. I told them I would call back tomorrow morning.
+D@h-de	2.04		Wir treffen uns am Mittwoch um drei.
+D@h-de-keep	2.06		Das Essen war eigentlich sehr gut. Wir kommen gern wieder.
+D@h-es	2.11		Buy three bottles of milk.
+D@h-fr	1.97		Au café à une heure.
+# done

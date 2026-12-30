@@ -1,0 +1,193 @@
+G@report-actually	2.66		Pick me up from Target at 3 PM.
+G@report-plain	1.77		Pick me up from Target at 3 PM.
+G@report-comma	1.85		Pick me up from Target at 3 PM.
+G@report-apple	1.73		Pick me up from Target at 3 p.m.
+G@report-no-wait	1.79		Pick me up from Target at 3 PM.
+G@time-no-wait	1.75		So I think we should meet on Wednesday at 3.
+G@time-actually	1.68		The call is at 11 AM.
+G@time-i-mean	1.68		Dinner is on Saturday at 7.
+G@time-no-cue	1.74		Let's leave at 6.
+G@time-make-that	1.70		Book the table for 8 PM.
+G@place-scratch	1.71		Let's meet at the coffee shop.
+G@place-instead	1.72		We're eating at Chipotle tonight.
+G@place-no	1.75		I'm parked on the third floor.
+G@place-apple	1.74		I'm at the South Gate.
+G@person-i-mean	1.71		Send the report to Daniel.
+G@person-wait	1.75		Can you ask Peter to call me?
+G@person-no-cue	1.85		I talked to Sarah and Emily about the garden project.
+G@amount-no-wait	1.76		We need thirty chairs for the party.
+G@amount-actually	1.78		It costs $350.
+G@amount-sorry	1.77		Buy three bottles of milk and some bread.
+G@two-actually	1.83		Tell Mark it's on Tuesday at 10.
+G@two-scratch	1.90		Order four burgers from Wendy's.
+G@two-instead	1.80		Drop me off at the station at 6.
+G@two-no-cue	2.00		I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
+G@many-first	2.01		Meet me at the post office at noon. Bring your passport. We have to sign the papers today.
+G@many-middle	1.94		Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+G@many-last	1.89		The kids are fine. The weather is great. We land at 5 PM.
+G@many-apple	2.19		The train leaves at 745 from platform 12. We should. Meet on Wednesday at 3. And please bring the final report with you.
+G@keep-then	1.84		Pick me up at Walmart at 2, then Target at 3.
+G@keep-two-plans	1.92		I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+G@keep-two-stops	1.98		Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+G@keep-actually-good	1.87		The movie was really good. You should see it on Friday.
+G@keep-actually-start	1.90		Actually, I love this place. The food is great and the staff are friendly.
+G@keep-no-answer	1.92		No, I can't come on Tuesday. I can come on Wednesday.
+G@keep-wait	1.92		Wait for me at the station. I'll be there at 6.
+G@keep-i-mean-it	1.83		I mean it. This is the best pizza in town.
+G@keep-instead	1.88		I had tea this morning. Let's do lunch at noon.
+G@keep-two-people	1.83		Send the invoice to Maria. Send the contract to Daniel.
+G@h-actually	1.93		Drop the package at my office at 6 PM.
+G@h-plain	2.11		Wake me up at the airport at 9 AM.
+G@h-no-wait	2.34		The concert starts at 9.
+G@h-i-mean	2.39		My flight is on Monday in the morning.
+G@h-sorry	2.33		Get two dozen eggs and some butter.
+G@h-scratch	2.30		Tell the plumber to come at 1.
+G@h-instead	2.28		We're watching a thriller tonight.
+G@h-name	2.26		Give the keys to Susan.
+G@h-two	2.35		Remind Julia about the electric bill on the fifth.
+G@h-make-that	2.24		I'd like a large coffee.
+G@h-middle	2.42		Thanks for dinner last night. We can visit on Sunday. Say hi to the kids.
+G@h-apple	2.29		The bus leaves at 8 from gate 5.
+G@h-price	2.27		The ticket was $45.
+G@h-keep-list	2.42		Buy milk at the store at 5. Then get gas at 6.
+G@h-keep-actually	2.29		I actually finished the report on Monday.
+G@h-keep-two	2.51		The meeting with Paul is at 2 PM. The meeting with Susan is at 4 PM.
+G@h-keep-lets	2.48		The kids get out of school at 3. Let's get ice cream at 4.
+G@h-keep-sorry	2.42		Sorry I missed your call. I was in a meeting until 4.
+G@h-keep-no	2.41		No, the blue one is fine. I don't need the red one.
+G@h-keep-mean	2.33		I know what you mean. It was a long week for me too.
+G@h-keep-cities	2.40		We'll be in Rome on Friday. We'll be in Paris on Sunday.
+G@h-keep-long	2.99		The garage called about the car. The brakes are worn and the left tire has a slow leak. They want 400 dollars for everything. I told them I would call back tomorrow morning.
+G@h-de	2.50		Wir treffen uns am Mittwoch um drei.
+G@h-de-keep	2.39		Das Essen war sehr gut. Wir kommen gern wieder.
+G@h-es	2.34		Compra tres botellas de leche.
+G@h-fr	2.34		On se voit au café à 1 PM.
+E@report-actually	3.28		Replaced: "Pick me up from Walmart at 2 PM" by "Target at 3 PM"\nText: Let's do Target at 3 PM.
+E@report-plain	3.15		Replaced: "Walmart at 2 PM" by "Target at 3 PM"\nText: Pick me up from Target at 3 PM.
+E@report-comma	3.08		Replaced: "two PM" by "three PM"\nText: Pick me up from Walmart at 3 PM.
+E@report-apple	3.37		Replaced: "Pick me up from Walmart at 2 p.m." by "Target at 3 p.m."\nText: Let's do Target at 3 p.m.
+E@report-no-wait	3.30		Replaced: "Pick me up from Walmart at 2 PM" by "Target at 3 PM"\nText: Let's do Target at 3 PM.
+E@time-no-wait	3.06		Replaced: "Tuesday" by "Wednesday"\nText: So I think we should meet on Wednesday at 3.
+E@time-actually	3.12		Replaced: "10 AM" by "11 AM"\nText: The call is at 11 AM.
+E@time-i-mean	3.01		Replaced: "Friday" by "Saturday"\nText: Dinner is on Saturday at 7.
+E@time-no-cue	3.31		Replaced: "six, at six thirty" by "6:30"\nText: Let's leave at 6:30.
+E@time-make-that	2.96		Replaced: "7 PM" by "8 PM"\nText: Book the table for 8 PM.
+E@place-scratch	3.01		Replaced: "the library" by "the coffee shop"\nText: Let's meet at the coffee shop.
+E@place-instead	3.05		Replaced: "Olive Garden tonight" by "Chipotle"\nText: We're eating at Chipotle tonight.
+E@place-no	3.01		Replaced: "second floor" by "third floor"\nText: I'm parked on the third floor.
+E@place-apple	3.01		Replaced: "North Gate" by "South Gate"\nText: I'm at the South Gate.
+E@person-i-mean	2.94		Replaced: "to Maria" by "to Daniel"\nText: Send the report to Daniel.
+E@person-wait	2.99		Replaced: "John" by "Peter"\nText: Can you ask Peter to call me?
+E@person-no-cue	3.09		Replaced: "Sarah, to Emily" by "Emily"\nText: I talked to Emily about the garden project.
+E@amount-no-wait	2.97		Replaced: "twenty" by "thirty"\nText: We need thirty chairs for the party.
+E@amount-actually	3.02		Replaced: "$300" by "$350"\nText: It costs $350.
+E@amount-sorry	3.04		Replaced: "two bottles of milk" by "three bottles of milk"\nText: Buy three bottles of milk and some bread.
+E@two-actually	3.20		Replaced: "Anna ... Monday at nine" by "Mark ... Tuesday at ten"\nText: Tell Mark it's on Tuesday at 10.
+E@two-scratch	3.09		Replaced: "two pizzas from Domino's" by "four burgers from Wendy's"\nText: Order four burgers from Wendy's.
+E@two-instead	3.33		Replaced: "the station at six" by "the station at five"\nText: Drop me off at the gym at 5. Let's do the station at 5.
+E@two-no-cue	3.01		Replaced: nothing\nText: I'll fly to Denver on Thursday. I'll fly to Boston on Sunday.
+E@many-first	3.27		Replaced: "the bank at noon" by "the post office"\nText: Meet me at the post office. Bring your passport. We have to sign the papers today.
+E@many-middle	3.13		Replaced: "Monday" by "Thursday"\nText: Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+E@many-last	3.17		Replaced: "4 PM" by "5 PM"\nText: The kids are fine. The weather is great. We land at 5 PM.
+E@many-apple	3.41		Replaced: "745" by "3"\nText: The train leaves at 3 from platform 12. We should. Meet on Wednesday at 3. And please bring the final report with you.
+E@keep-then	3.23		Replaced: "Pick me up at Walmart at 2" by "Pick me up at Target at 3"\nText: Then Target at 3.
+E@keep-two-plans	3.05		Replaced: nothing\nText: I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+E@keep-two-stops	3.10		Replaced: nothing\nText: Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+E@keep-actually-good	2.93		Replaced: nothing\nText: The movie was really good. You should see it on Friday.
+E@keep-actually-start	3.02		Replaced: nothing\nText: Actually, I love this place. The food is great and the staff are friendly.
+E@keep-no-answer	2.99		Replaced: nothing\nText: No, I can't come on Tuesday. I can come on Wednesday.
+E@keep-wait	3.01		Replaced: nothing\nText: Wait for me at the station. I'll be there at 6.
+E@keep-i-mean-it	2.86		Replaced: nothing\nText: I mean it, this is the best pizza in town.
+E@keep-instead	3.15		Replaced: "tea instead of coffee" by "lunch at noon"\nText: Let's do lunch at noon.
+E@keep-two-people	2.90		Replaced: nothing\nText: Send the invoice to Maria. Send the contract to Daniel.
+E@h-actually	3.26		Replaced: "Anna's house at 5 PM" by "my office at 6 PM"\nText: Drop the package at my office at 6 PM.
+E@h-plain	3.18		Replaced: "the hotel at 8 AM" by "the airport at 9 AM"\nText: Wake me up at the airport at 9 AM.
+E@h-no-wait	3.00		Replaced: "eight" by "nine"\nText: The concert starts at 9.
+E@h-i-mean	3.13		Replaced: "Sunday, I mean Monday" by "Monday"\nText: My flight is on Monday in the morning.
+E@h-sorry	3.16		Replaced: "a dozen eggs" by "two dozen eggs"\nText: Get two dozen eggs and some butter.
+E@h-scratch	3.09		Replaced: "come at noon" by "come at one"\nText: Tell the plumber to come at 1.
+E@h-instead	3.07		Replaced: "a comedy tonight" by "a thriller"\nText: We're watching a thriller tonight.
+E@h-name	2.86		Replaced: "Paul" by "Susan"\nText: Give the keys to Susan.
+E@h-two	3.29		Replaced: "Kevin ... the first" by "Julia ... the fifth"\nText: Remind Julia about the electric bill on the 5th.
+E@h-make-that	3.01		Replaced: "small coffee" by "large coffee"\nText: I'd like a large coffee.
+E@h-middle	3.27		Replaced: "last night" by "Sunday"\nText: Thanks for dinner last night. We can visit on Saturday. Sunday is better. Say hi to the kids.
+E@h-apple	3.04		Replaced: "gate 4" by "gate 5"\nText: The bus leaves at 8 from gate 5.
+E@h-price	3.00		Replaced: "$40" by "$45"\nText: The ticket was $45.
+E@h-keep-list	2.98		Replaced: nothing\nText: Buy milk at the store at 5. Then get gas at 6.
+E@h-keep-actually	2.85		Replaced: nothing\nText: I actually finished the report on Monday.
+E@h-keep-two	3.04		Replaced: nothing\nText: The meeting with Paul is at 2 PM. The meeting with Susan is at 4 PM.
+E@h-keep-lets	3.03		Replaced: nothing\nText: The kids get out of school at 3. Let's get ice cream at 4.
+E@h-keep-sorry	2.94		Replaced: nothing\nText: Sorry I missed your call. I was in a meeting until 4.
+E@h-keep-no	3.42		Replaced: nothing\nText: No, the blue one is fine. I don't need the red one.
+E@h-keep-mean	3.22		Replaced: nothing\nText: I know what you mean. It was a long week for me too.
+E@h-keep-cities	3.30		Replaced: nothing\nText: We'll be in Rome on Friday. We'll be in Paris on Sunday.
+E@h-keep-long	3.54		Replaced: "four hundred dollars" by "two hundred fifty dollars"\nText: The garage called about the car. The brakes are worn and the left tire has a slow leak. They want two hundred fifty dollars for everything. I told them I would call back tomorrow morning.
+E@h-de	3.11		Replaced: "Dienstag" by "Mittwoch"\nText: Wir treffen uns am Mittwoch um 3.
+E@h-de-keep	2.87		Replaced: nothing\nText: Das Essen war eigentlich sehr gut. Wir kommen gern wieder.
+E@h-es	3.03		Replaced: "dos" by "tres"\nText: Compra tres botellas de leche.
+E@h-fr	3.08		Replaced: "à midi" by "à une heure"\nText: On se voit à la gare à une heure.
+F@report-actually	3.12		Replaced: "Pick me up from Walmart at 2 PM" by "go to Target at 3 PM"\nText: Go to Target at 3 PM.
+F@report-plain	3.06		Replaced: "2 PM" by "3 PM"\nText: Pick me up from Walmart at 3 PM. Let's do Target at 3 PM.
+F@report-comma	2.53		Replaced: "two PM" by "three PM"\nText: Pick me up from Walmart at 3 PM.
+F@report-apple	2.75		Replaced: "2 p.m." by "3 p.m."\nText: Pick me up from Walmart at 3 p.m.
+F@report-no-wait	2.73		Replaced: "Walmart at 2 PM" by "Target at 3 PM"\nText: Pick me up from Target at 3 PM.
+F@time-no-wait	2.64		Replaced: "Tuesday" by "Wednesday"\nText: So I think we should meet on Wednesday at 3.
+F@time-actually	2.80		Replaced: "10 AM" by "11 AM"\nText: The call is at 11 AM.
+F@time-i-mean	2.80		Replaced: "Friday" by "Saturday"\nText: Dinner is on Saturday at 7.
+F@time-no-cue	2.73		Replaced: nothing\nText: Let's leave at 6.
+F@time-make-that	2.78		Replaced: "8 PM" by "7 PM"\nText: Book the table for 7 PM.
+F@place-scratch	2.94		Replaced: "the library" by "the coffee shop"\nText: Let's meet at the coffee shop.
+F@place-instead	2.85		Replaced: "Olive Garden" by "Chipotle"\nText: We're eating at Chipotle tonight.
+F@place-no	2.91		Replaced: "second" by "third"\nText: I'm parked on the third floor.
+F@place-apple	2.89		Replaced: "North Gate" by "South Gate"\nText: I'm at the South Gate.
+F@person-i-mean	2.90		Replaced: "to Maria" by "to Daniel"\nText: Send the report to Daniel.
+F@person-wait	2.87		Replaced: "John" by "Peter"\nText: Can you ask Peter to call me?
+F@person-no-cue	2.76		Replaced: nothing\nText: I talked to Sarah, to Emily about the garden project.
+F@amount-no-wait	2.82		Replaced: "twenty" by "thirty"\nText: We need thirty chairs for the party.
+F@amount-actually	2.89		Replaced: "$300" by "$350"\nText: It costs $350.
+F@amount-sorry	2.88		Replaced: "two bottles of milk" by "three bottles of milk"\nText: Buy three bottles of milk and some bread.
+F@two-actually	3.17		Replaced: "Anna ... Monday at nine" by "Mark ... Tuesday at 10"\nText: Tell Mark it's on Tuesday at 10.
+F@two-scratch	2.95		Replaced: "two pizzas from Domino's" by "four burgers from Wendy's"\nText: Order four burgers from Wendy's.
+F@two-instead	3.04		Replaced: "the station at six" by "the gym at 5"\nText: Drop me off at the gym at 5.
+F@two-no-cue	2.78		Replaced: "Denver" by "Boston"\nText: I'll fly to Boston on Thursday.
+F@many-first	3.09		Replaced: "the bank at noon" by "the post office"\nText: Meet me at the post office. Bring your passport. We have to sign the papers today.
+F@many-middle	3.03		Replaced: "Monday" by "Thursday"\nText: Hi Laura, thanks for your message. I can come on Thursday. Please say hello to your sister.
+F@many-last	3.07		Replaced: "4 PM" by "5 PM"\nText: The kids are fine. The weather is great. We land at 5 PM.
+F@many-apple	3.69		Replaced: "745" by "3", "platform 12" by "3", "Tuesday" by "Wednesday"\nText: The train leaves at 3 on 3. We should. Meet on Wednesday at 3. And please bring the final report with you.
+F@keep-then	3.14		Replaced: "Pick me up at Walmart at 2" by "Pick me up at Target at 3"\nText: Pick me up at Target at 3.
+F@keep-two-plans	2.86		Replaced: nothing\nText: I have a dentist appointment at 2 PM. Let's have coffee at 4 PM.
+F@keep-two-stops	2.94		Replaced: nothing\nText: Pick up the kids from school at 3. Pick up the cake from the bakery at 4.
+F@keep-actually-good	2.65		Replaced: nothing\nText: The movie was really good. You should see it on Friday.
+F@keep-actually-start	2.94		Replaced: nothing\nText: Actually, I love this place. The food is great and the staff are friendly.
+F@keep-no-answer	2.83		Replaced: "Tuesday" by "Wednesday"\nText: No, I can't come on Wednesday.
+F@keep-wait	2.87		Replaced: nothing\nText: Wait for me at the station. I'll be there at 6.
+F@keep-i-mean-it	2.67		Replaced: nothing\nText: I mean it. This is the best pizza in town.
+F@keep-instead	3.02		Replaced: "tea instead of coffee this morning" by "lunch at noon"\nText: Let's do lunch at noon.
+F@keep-two-people	2.75		Replaced: "Maria" by "Daniel"\nText: Send the invoice to Daniel.
+F@h-actually	3.18		Replaced: "Anna's house at 5 PM" by "my office at 6 PM"\nText: Drop the package at my office at 6 PM.
+F@h-plain	3.04		Replaced: "the hotel at 8 AM" by "the airport at 9 AM"\nText: Wake me up at the airport at 9 AM.
+F@h-no-wait	2.65		Replaced: "eight" by "nine"\nText: The concert starts at 9.
+F@h-i-mean	2.89		Replaced: "Sunday, I mean Monday" by "Monday"\nText: My flight is on Monday in the morning.
+F@h-sorry	2.88		Replaced: "a dozen eggs" by "two dozen eggs"\nText: Get two dozen eggs and some butter.
+F@h-scratch	2.85		Replaced: "at noon" by "at one"\nText: Tell the plumber to come at 1.
+F@h-instead	2.85		Replaced: "a comedy tonight" by "a thriller"\nText: We're watching a thriller tonight.
+F@h-name	2.64		Replaced: "Paul" by "Susan"\nText: Give the keys to Susan.
+F@h-two	3.17		Replaced: "Kevin ... the first" by "Julia ... the fifth"\nText: Remind Julia about the electric bill on the 5th.
+F@h-make-that	2.80		Replaced: "small coffee" by "large coffee"\nText: I'd like a large coffee.
+F@h-middle	3.14		Replaced: "last night" by "Sunday"\nText: Thanks for dinner last night. We can visit on Saturday. Sunday is better. Say hi to the kids.
+F@h-apple	2.87		Replaced: "gate 4" by "gate 5"\nText: The bus leaves at 8 from gate 5.
+F@h-price	2.86		Replaced: "$40" by "$45"\nText: The ticket was $45.
+F@h-keep-list	2.82		Replaced: nothing\nText: Buy milk at the store at 5. Then get gas at 6.
+F@h-keep-actually	2.79		Replaced: "Monday" by "today"\nText: I finished the report today.
+F@h-keep-two	2.93		Replaced: nothing\nText: The meeting with Paul is at 2 PM. The meeting with Susan is at 4 PM.
+F@h-keep-lets	2.92		Replaced: nothing\nText: The kids get out of school at 3. Let's get ice cream at 4.
+F@h-keep-sorry	2.92		Replaced: "four" by "five"\nText: Sorry I missed your call. I was in a meeting until 5.
+F@h-keep-no	2.87		Replaced: nothing\nText: No, the blue one is fine. I don't need the red one.
+F@h-keep-mean	3.04		Replaced: nothing\nText: I know what you mean. It was a long week for me too.
+F@h-keep-cities	2.87		Replaced: nothing\nText: We'll be in Rome on Friday. We'll be in Paris on Sunday.
+F@h-keep-long	3.52		Replaced: "four hundred dollars" by "two hundred fifty dollars"\nText: The garage called about the car. The brakes are worn and the left tire has a slow leak. They want two hundred fifty dollars for everything. I told them I would call back tomorrow morning.
+F@h-de	2.97		Replaced: "Dienstag" by "Mittwoch"\nText: Wir treffen uns am Mittwoch um 3.
+F@h-de-keep	2.68		Replaced: nothing\nText: Das Essen war sehr gut. Wir kommen gern wieder.
+F@h-es	2.89		Replaced: "dos" by "tres"\nText: Compra tres botellas de leche.
+F@h-fr	2.90		Replaced: "à midi" by "à une heure"\nText: On se voit à la gare à une heure.
+# done
