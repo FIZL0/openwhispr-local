@@ -35,12 +35,20 @@ pymobiledevice3 syslog live --udid "$udid" -pn OpenWhisprLocalKeyboard --label -
 syslog=$!
 full on; option
 
+if part first; then
+  say "Text Edit in the first keyboard after an install, whose Ribbon 1 loads slowly; as without Apple Intelligence"
+  option -testKeyboardCleanup missing
+  fresh; ui install "$root/ios/build/OpenWhisprLocal-device.ipa" --as-is
+  clean_note; take 6; sleep 1; shot 05-first-waiting; sleep 30
+  text=$(note_text); say "text: $text"; shot 06-first; speech 60 | grep -v 'peak [0-9]\{1,2\}\.'
+  cleaned "$text"
+  option -testKeyboardCleanup works
+fi
+
 if part starts; then
   for i in 1 2 3 4 5; do
     say "fresh keyboard $i"
     fresh; clean_note
-    # The first after an install loads Ribbon 1 for 12 s: the second take of it is Text Edit's.
-    if [ $i = 1 ]; then take 6; sleep 8; say "while Ribbon 1 loads: $(note_text)"; sleep 12; clean_note; fi
     take 7; sleep 0.3; shot "1$i-cleaning"; sleep 7
     text=$(note_text); say "text: $text"; cleaned "$text"
   done

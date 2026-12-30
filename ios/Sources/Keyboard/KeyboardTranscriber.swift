@@ -266,6 +266,8 @@ final class KeyboardTranscriber: TakeTranscriber {
 
   /// iOS warned about memory. A transcription that is running keeps the model until it ends.
   func memoryWarning() {
+    // Nothing of it is there while Text Edit works: it has to come back after that.
+    guard loading != nil || isTranscribing else { return }
     warnedAt = Date()
     note("memory warning")
     if isTranscribing { dropsWhenDone = true } else { drop() }

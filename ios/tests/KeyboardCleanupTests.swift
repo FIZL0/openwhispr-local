@@ -172,6 +172,7 @@ struct KeyboardCleanupTests {
 
   final class FakeTextEdit: TextEditModel {
     var isUsable = true
+    var isReady = true
     var asked: [(prompt: String, raw: String, maxTokens: Int)] = []
     var reply: (String) async throws -> String = { $0 }
     var log: [String] = []
@@ -184,10 +185,12 @@ struct KeyboardCleanupTests {
   }
 
   static func textEdit(
-    _ model: FakeTextEdit, _ apple: FakeModel, words: [String] = [], customPrompt: String? = nil, timeout: TimeInterval = 20
+    _ model: FakeTextEdit, _ apple: FakeModel, words: [String] = [], customPrompt: String? = nil, timeout: TimeInterval = 20,
+    readyWait: TimeInterval = 20
   ) -> TextEditCleaner {
     TextEditCleaner(
-      model: model, other: cleaner(apple), words: { words }, customPrompt: { customPrompt }, timeout: { _ in timeout })
+      model: model, other: cleaner(apple), words: { words }, customPrompt: { customPrompt }, timeout: { _ in timeout },
+      readyWait: { readyWait })
   }
 
   static func textEdit() async {
@@ -211,6 +214,25 @@ struct KeyboardCleanupTests {
       expectEqual(apple.warmed.count, 1)
       expectEqual(apple.asked.count, 1)
       expect(model.asked.isEmpty)
+    }
+    await Harness.test("while Ribbon 1 loads, a take waits for Text Edit, and after that wait Apple's model does it") {
+      let model = FakeTextEdit(), apple = FakeModel()
+      model.isReady = false
+      let waiting = Task { await textEdit(model, apple).clean(said, language: "en") }
+      try? await Task.sleep(nanoseconds: 100_000_000)
+      expect(model.asked.isEmpty)
+      model.isReady = true
+      _ = await waiting.value
+      expectEqual(model.asked.count, 1)
+      expect(apple.asked.isEmpty)
+
+      model.isReady = false
+      let late = textEdit(model, apple, readyWait: 0.05)
+      late.warm(language: "en")
+      expectEqual(await late.clean(said, language: "en").text, said)
+      expectEqual(apple.warmed.count, 1)
+      expectEqual(apple.asked.count, 1)
+      expectEqual(model.asked.count, 1)
     }
     await Harness.test("too little free memory: Text Edit is not loaded, and the raw text stays") {
       let model = FakeTextEdit(), apple = FakeModel()

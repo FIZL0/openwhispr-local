@@ -5,6 +5,8 @@ import Foundation
 protocol TextEditModel: AnyObject {
   /// It is downloaded, fits in this iPhone's keyboard, and did not end the last ones.
   var isUsable: Bool { get }
+  /// False while Ribbon 1 loads, which needs the room.
+  var isReady: Bool { get }
   /// Loads the model, gives its reply and lets the model go again. Throws `TextEditProblem`.
   func reply(to prompt: String, raw: String, maxTokens: Int) async throws -> String
   func memoryWarning()
@@ -29,25 +31,39 @@ final class TextEditCleaner: TakeCleaner {
   private let words: () -> [String]
   private let customPrompt: () -> String?
   private let timeout: (String) -> TimeInterval
+  private let readyWait: () -> TimeInterval
 
+  /// `readyWait`: how long a take waits for `isReady` before `other` gets it.
   init(
     model: TextEditModel, other: TakeCleaner, words: @escaping () -> [String], customPrompt: @escaping () -> String?,
-    timeout: @escaping (String) -> TimeInterval = CleanupPrompt.timeout(for:)
+    timeout: @escaping (String) -> TimeInterval = CleanupPrompt.timeout(for:), readyWait: @escaping () -> TimeInterval
   ) {
     self.model = model
     self.other = other
     self.words = words
     self.customPrompt = customPrompt
     self.timeout = timeout
+    self.readyWait = readyWait
   }
 
   /// Text Edit is loaded only once the text is there: its load is short, and the recording needs memory too.
   func warm(language: String) {
-    if !model.isUsable { other.warm(language: language) }
+    if !model.isUsable || !model.isReady { other.warm(language: language) }
+  }
+
+  /// Whether Text Edit can do it, now or in a moment.
+  private func canUseModel() async -> Bool {
+    guard model.isUsable else { return false }
+    let start = Date(), longest = readyWait()
+    while !model.isReady {
+      guard !Task.isCancelled, -start.timeIntervalSinceNow < longest else { return false }
+      try? await Task.sleep(nanoseconds: 50_000_000)
+    }
+    return true
   }
 
   func clean(_ text: String, language: String) async -> (text: String?, notes: [DictationNote]) {
-    guard model.isUsable else { return await other.clean(text, language: language) }
+    guard await canUseModel() else { return await other.clean(text, language: language) }
     let prompt = CleanupPrompt.onDevice(text, language: language, words: words(), customPrompt: customPrompt())
     // More than one part does not even fit the app's context.
     guard prompt.parts.count == 1, let part = prompt.parts.first else { return (nil, [.tooLongForKeyboard]) }

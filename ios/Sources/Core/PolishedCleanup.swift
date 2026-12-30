@@ -39,6 +39,9 @@ enum TextEditInKeyboard {
     available == 0 || available >= contextRise + (waited < longestWait ? 35 * megabyte : margin)
   }
 
+  /// Whether a memory warning ends the cleanup.
+  static func mustStop(available: Int) -> Bool { available != 0 && available < margin }
+
   /// Whether a keyboard with this limit can ever have the room. 0: it is not known yet.
   static func fits(limit: Int) -> Bool { limit >= keyboard + rise + margin }
 

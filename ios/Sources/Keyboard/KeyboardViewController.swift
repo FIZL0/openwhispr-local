@@ -45,7 +45,7 @@ final class KeyboardViewController: UIInputViewController {
     AppGroup.defaults?.set(Date().timeIntervalSince1970, forKey: AppGroup.keyboardSeenKey)
     let available = MemoryProbe.availableBytes()
     if available > 0 {
-      TextEditInKeyboard.note(limit: Int(MemoryProbe.footprintBytes() + available), in: AppGroup.defaults ?? .standard)
+      KeyboardTextEdit.shared.note(limit: Int(MemoryProbe.footprintBytes() + available))
     }
     connectSurface()
     showSurface()

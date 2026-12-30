@@ -415,7 +415,9 @@ final class KeyboardDictation {
     var noted = recording
     noted.heard = heard
     noted.isCleaning = true
-    try? recordings.note(noted)
+    do { try recordings.note(noted) } catch {
+      return DictationOutcome(text: text, raw: heard, notes: [.cleanupFailed])
+    }
     beingCleaned = noted
     let outcome = await cleanUp(heard, language: recording.language)
     if beingCleaned == noted { beingCleaned = nil }

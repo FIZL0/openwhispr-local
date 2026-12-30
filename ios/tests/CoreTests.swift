@@ -218,6 +218,8 @@ struct CoreTests {
       expect(!TextEditInKeyboard.hasRoomForContext(available: 58 * mb, waited: 1))
       expect(TextEditInKeyboard.hasRoomForContext(available: 58 * mb, waited: 3))
       expect(!TextEditInKeyboard.hasRoomForContext(available: 50 * mb, waited: 3))
+      expect(!TextEditInKeyboard.mustStop(available: 36 * mb))
+      expect(TextEditInKeyboard.mustStop(available: 15 * mb))
       expect(TextEditInKeyboard.fits(limit: 176 * mb))
       expect(!TextEditInKeyboard.fits(limit: 77 * mb) && !TextEditInKeyboard.fits(limit: 0))
       let name = "TextEditInKeyboard-\(UUID().uuidString)", defaults = UserDefaults(suiteName: name)!

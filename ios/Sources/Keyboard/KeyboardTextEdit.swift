@@ -33,8 +33,14 @@ final class KeyboardTextEdit: TextEditModel {
     guard let models = Self.models, CleanupModel.downloaded(in: models).contains(TextEditInKeyboard.model) else { return false }
     return TextEditInKeyboard.fits(limit: TextEditInKeyboard.limit(in: AppGroup.defaults ?? .standard))
       && !guardian.isSetAside
-      // Core ML needs the room while it loads Ribbon 1.
-      && !KeyboardTranscriber.shared.isLoading
+  }
+
+  /// Core ML needs the room while it loads Ribbon 1.
+  var isReady: Bool { !KeyboardTranscriber.shared.isLoading }
+
+  /// For `AppSettings.polishedCleanup`. Set aside, Text Edit does not fit here for now, and the app may be opened again.
+  func note(limit: Int) {
+    TextEditInKeyboard.note(limit: guardian.isSetAside ? 0 : limit, in: AppGroup.defaults ?? .standard)
   }
 
   /// How long to wait for the memory that Ribbon 1 and Metal give back.
@@ -123,7 +129,13 @@ final class KeyboardTextEdit: TextEditModel {
     note(String(format: "Text Edit's model there, waited %.2f s for memory", -start.timeIntervalSinceNow))
   }
 
-  func memoryWarning() { running?.raise() }
+  /// iOS warns from about 140 MB on, which the first keyboard after an update reaches. Once loaded, Text Edit takes a few
+  /// MB more at most, so it goes on while the margin is there.
+  func memoryWarning() {
+    guard let running else { return }
+    note("memory warning for Text Edit")
+    if TextEditInKeyboard.mustStop(available: Int(MemoryProbe.availableBytes())) { running.raise() }
+  }
 
   /// The take's own cancel stops the work. iOS ends hidden keyboards for reasons of its own.
   func disappear() { guardian.pause() }
@@ -141,7 +153,9 @@ extension TextEditCleaner {
   static func onPhone(settings: AppSettings) -> TextEditCleaner {
     TextEditCleaner(
       model: KeyboardTextEdit.shared, other: KeyboardCleaner.onPhone(settings: settings), words: { settings.wordList },
-      customPrompt: { settings.customCleanupPrompt })
+      customPrompt: { settings.customCleanupPrompt },
+      // Ribbon 1 loads in 0.4 s, but for 12 to 26 s after an update. Apple's model can do it meanwhile, where there is one.
+      readyWait: { AppleModel.isOn ? 1 : 30 })
   }
 }
 

@@ -14,17 +14,19 @@ What the build does:
 
 The wait exists for one failure. An earlier version without it reached 161 MB in one fresh keyboard: the model loaded in 0.19 s, before Metal's memory was back. iOS sent a memory warning, cleanup stopped and the raw text was inserted.
 
-Peaks, five fresh keyboards with Full keyboard on, final code. The table is the highest memory each keyboard logged (`journal/2026-12-30-F46-polished-in-keyboard/memory-log.txt`). The first keyboard's Text Edit take is its second take, since its first came while Ribbon 1 loaded.
+Peaks, five fresh keyboards with Full keyboard on, final code. The table is the highest memory each keyboard logged (`journal/2026-12-30-F46-polished-in-keyboard/memory-log.txt`).
 
 | fresh keyboard | process ID | highest memory |
 |---|---|---|
-| 1 | 29682 | 130.7 MB |
-| 2 | 29697 | 129.6 MB |
-| 3 | 29707 | 128.9 MB |
-| 4 | 29717 | 128.5 MB |
-| 5 | 29727 | 128.8 MB |
+| 1 | 30797 | 130.1 MB |
+| 2 | 30808 | 127.5 MB |
+| 3 | 30818 | 128.1 MB |
+| 4 | 30828 | 128.3 MB |
+| 5 | 30840 | 129.7 MB |
 
-Full keyboard off: 125.7 MB. The highest seen with the final code is 136.0 MB, in the keyboard that cleaned the 46 transcripts of the score set one after the other, with no memory warning. That is 24 MB under the 160 MB gate.
+The first keyboard after an install, whose Ribbon 1 took 15 s to load: 131.6 MB. In the run before, one such keyboard reached 141 MB: iOS sent a memory warning with 36 MB still free, which stopped the cleanup (raw text) and kept Ribbon 1 out for 5 minutes. Now a warning stops Text Edit only below 16 MB free, and one that comes while Text Edit works leaves Ribbon 1 alone. No warning came in the runs after that change, so this is tested on Linux only. 
+
+Full keyboard off: 126.2 MB. The keyboard that cleaned the 46 transcripts of the score set one after the other: 136.0 MB, no warning. The highest of all, 141 MB, is 19 MB under the 160 MB gate.
 
 Speed: for an 8 to 12 s take, from words ready to text, about 2.2 s in a fresh keyboard and 1.6 to 1.9 s for later takes.
 
@@ -36,7 +38,9 @@ Skips, all in the keyboard:
 
 - Too little free memory: "Not enough free memory to clean up. Inserted the raw text."
 - A take that does not fit the context of 1024 tokens with its cleaned copy (roughly over 2 minutes of speech): "Too long to clean up in the keyboard. Inserted the raw text."
-- Text Edit set aside for a day after ending the keyboard twice in a row, or Ribbon 1 still loading: Apple's model cleans the take, as before.
+- Ribbon 1 still loading (0.4 s, 12 to 26 s after an install): the take waits for it, 1 s where Apple's model can do it instead, else 30 s.
+- Text Edit set aside for a day after ending the keyboard twice in a row: Apple's model cleans the take. Without Apple Intelligence and with no pick, the app opens again, as before F46.
+- The raw text could not be written down first: no model is loaded and the raw text goes in.
 
 Use: Text Edit 0.8B is used only when it is downloaded and the keyboard's memory limit on this iPhone is high enough. The keyboard notes that limit in the App Group (`owl.keyboard.memoryLimit`). Without a pick, an iPhone without Apple Intelligence now uses "In the keyboard" when that holds, else "Open the app". A pick already made stays.
 
@@ -48,7 +52,7 @@ Apple's model in the keyboard scores a little higher on the same set since B15b:
 
 ## Answer
 
-Yes, build it, as F46. Run Text Edit in the dictation keyboard, with llama.cpp built without Metal there. It fits: with Full keyboard on, five fresh keyboards peaked at 128.5 to 131 MB, under the 160 MB gate (see "Built (F46)").
+Yes, build it, as F46. Run Text Edit in the dictation keyboard, with llama.cpp built without Metal there. It fits: with Full keyboard on, five fresh keyboards peaked at 127.5 to 130.1 MB, under the 160 MB gate (see "Built (F46)").
 
 Use Text Edit 0.8B Q8_0, the 36/38 file that the app already downloads. The mapped weights do not count against the limit, so Q4 does not save memory: without Metal, Q4 peaked at 142, 172, 172 and 147 MB (F, J, K, L) and Q8 at 172 MB (E), so the spread between runs is larger than any difference between the two. Q4 is a little faster (median about 0.7 s against 0.8 s) but gets one sentence more wrong and would be a second download. Q8 was measured in one run only, at 172 MB, which is above F46's 160 MB gate. The 172 MB runs of the jump (E, J, K) were first keyboards after an install; F46 lets go of Ribbon 1 and Metal before Text Edit loads, so the final build stays under the gate (see "Built (F46)").
 
@@ -99,7 +103,7 @@ llama.cpp with Metal, of 176 MB:
 
 In E, J and K, and in I (which it killed), memory rose by 30-36 MB about 1-2 s after the load, roughly 18-20 s after the keyboard started. In E, J and K it fell back a few sentences later. F (+20 MB) and L (model loaded 30 s later) did not show it.
 
-The cause is now known. It is Ribbon 1 finishing its first load after an install: that load takes 12 s, and then Core ML holds about 29 MB of IOSurface buffers (memory tag 88), plus some more while it loads. E, I, J and K were each the first keyboard after an install; F and L the second. In R5a, the "Ribbon" text at 15 s most likely came from Apple's speech recognition standing in (inference, not checked).
+The cause is now known. It is Ribbon 1 finishing its first load after an install: that load takes 12 s, and then Core ML holds about 29 MB of IOSurface buffers (memory tag 88), plus some more while it loads (`journal/2026-12-30-F46-polished-in-keyboard/first-load.txt`: +29 MB at the end of the load, and none in the next keyboard). By the order of R5a's logs, E, I, J and K were each the first keyboard after an install, and F and L the second; that is an inference, as those logs do not show the load. In R5a, the "Ribbon" text at 15 s most likely came from Apple's speech recognition standing in (inference, not checked).
 
 ## Longer takes
 

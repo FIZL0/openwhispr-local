@@ -1,298 +1,343 @@
-08:53:38.785 29682 memory peak 9.2 MB
-08:53:38.825 29682 memory peak 14.1 MB
-08:53:38.918 29682 memory peak 16.2 MB
-08:53:38.959 29682 memory peak 19.1 MB
-08:53:38.971 29682 memory peak 21.3 MB
-08:53:38.986 29682 memory peak 23.7 MB
-08:53:39.042 29682 memory peak 27.3 MB
-08:53:39.111 29682 memory peak 30.4 MB
-08:53:39.139 29682 memory peak 33.9 MB
-08:53:39.163 29682 memory peak 36.3 MB
-08:53:39.226 29682 memory peak 56.0 MB
-08:53:39.337 29682 Ribbon 1 loaded in 0.36 s, memory 57 MB, free 120 MB
-08:53:49.877 29682 memory peak 93.5 MB
-08:54:01.006 29682 memory peak 96.6 MB
-08:54:01.446 29682 memory peak 109.3 MB
-08:54:01.591 29682 transcribed 11.1 s in 0.58 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:54:01.602 29682 Ribbon 1 let go of, memory 94 MB, free 83 MB
-08:54:01.657 29682 room for Text Edit after 0.05 s, memory 60 MB, free 117 MB
-08:54:01.746 29682 memory peak 114.8 MB
-08:54:01.766 29682 memory peak 118.3 MB
-08:54:01.786 29682 memory peak 124.0 MB
-08:54:02.470 29682 Text Edit's model there, waited 0.00 s for memory, memory 84 MB, free 93 MB
-08:54:02.479 29682 Text Edit loaded in 0.81 s, memory 127 MB, free 50 MB
-08:54:02.486 29682 memory peak 128.0 MB
-08:54:03.111 29682 memory peak 130.7 MB
-08:54:03.811 29682 Text Edit cleaned 146 characters to 112 in 1.33 s, 118 prompt tokens in 0.66 s, 27 reply tokens in 0.67 s, highest memory 130.7 MB, memory 131 MB, free 46 MB
-08:54:04.004 29682 Ribbon 1 loaded in 0.18 s, memory 62 MB, free 115 MB
-08:54:53.874 29682 transcribed 12.1 s in 0.25 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:54:53.886 29682 Ribbon 1 let go of, memory 95 MB, free 82 MB
-08:54:53.970 29682 room for Text Edit after 0.10 s, memory 63 MB, free 114 MB
-08:54:54.107 29682 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
-08:54:54.112 29682 Text Edit loaded in 0.14 s, memory 119 MB, free 58 MB
-08:54:55.922 29682 Text Edit cleaned 153 characters to 116 in 1.81 s, 121 prompt tokens in 1.08 s, 29 reply tokens in 0.73 s, highest memory 130.7 MB, memory 93 MB, free 84 MB
-08:54:56.098 29682 Ribbon 1 loaded in 0.15 s, memory 63 MB, free 114 MB
-08:55:12.534 29697 memory peak 9.1 MB
-08:55:12.575 29697 memory peak 12.6 MB
-08:55:12.600 29697 memory peak 15.1 MB
-08:55:12.622 29697 memory peak 17.9 MB
-08:55:12.696 29697 memory peak 21.0 MB
-08:55:12.739 29697 memory peak 24.1 MB
-08:55:12.760 29697 memory peak 26.3 MB
-08:55:12.833 29697 memory peak 29.2 MB
-08:55:12.858 29697 memory peak 31.4 MB
-08:55:12.907 29697 memory peak 34.3 MB
-08:55:12.944 29697 memory peak 38.4 MB
-08:55:13.035 29697 memory peak 54.1 MB
-08:55:13.095 29697 memory peak 56.2 MB
-08:55:13.107 29697 Ribbon 1 loaded in 0.39 s, memory 56 MB, free 121 MB
-08:55:23.678 29697 memory peak 91.6 MB
-08:55:23.701 29697 memory peak 94.0 MB
-08:55:35.974 29697 memory peak 96.4 MB
-08:55:36.035 29697 memory peak 106.6 MB
-08:55:36.247 29697 transcribed 12.2 s in 0.24 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:55:36.258 29697 Ribbon 1 let go of, memory 95 MB, free 82 MB
-08:55:36.259 29697 room for Text Edit after 0.00 s, memory 60 MB, free 117 MB
-08:55:36.375 29697 memory peak 118.7 MB
-08:55:36.394 29697 memory peak 124.4 MB
-08:55:36.758 29697 Text Edit's model there, waited 0.33 s for memory, memory 82 MB, free 95 MB
-08:55:36.775 29697 Text Edit loaded in 0.54 s, memory 126 MB, free 51 MB
-08:55:36.800 29697 memory peak 126.8 MB
-08:55:37.738 29697 memory peak 129.6 MB
-08:55:38.506 29697 Text Edit cleaned 153 characters to 116 in 1.73 s, 121 prompt tokens in 1.01 s, 29 reply tokens in 0.72 s, highest memory 129.6 MB, memory 129 MB, free 48 MB
-08:55:38.679 29697 Ribbon 1 loaded in 0.15 s, memory 61 MB, free 116 MB
-08:55:55.790 29707 memory peak 9.5 MB
-08:55:55.831 29707 memory peak 12.4 MB
-08:55:55.851 29707 memory peak 16.5 MB
-08:55:55.952 29707 memory peak 19.4 MB
-08:55:55.979 29707 memory peak 21.8 MB
-08:55:55.992 29707 memory peak 23.9 MB
-08:55:56.074 29707 memory peak 26.9 MB
-08:55:56.108 29707 memory peak 31.8 MB
-08:55:56.173 29707 memory peak 36.2 MB
-08:55:56.251 29707 memory peak 56.2 MB
-08:55:56.334 29707 Ribbon 1 loaded in 0.38 s, memory 56 MB, free 121 MB
-08:56:06.955 29707 memory peak 93.5 MB
-08:56:19.148 29707 memory peak 97.2 MB
-08:56:19.170 29707 memory peak 105.2 MB
-08:56:19.278 29707 memory peak 107.4 MB
-08:56:19.385 29707 transcribed 12.1 s in 0.23 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:56:19.395 29707 Ribbon 1 let go of, memory 95 MB, free 82 MB
-08:56:19.395 29707 room for Text Edit after 0.00 s, memory 61 MB, free 116 MB
-08:56:19.511 29707 memory peak 120.3 MB
-08:56:19.531 29707 memory peak 126.0 MB
-08:56:19.892 29707 Text Edit's model there, waited 0.32 s for memory, memory 82 MB, free 95 MB
-08:56:19.908 29707 Text Edit loaded in 0.53 s, memory 125 MB, free 52 MB
-08:56:20.831 29707 memory peak 128.9 MB
-08:56:21.594 29707 Text Edit cleaned 153 characters to 116 in 1.69 s, 121 prompt tokens in 0.97 s, 29 reply tokens in 0.71 s, highest memory 128.9 MB, memory 129 MB, free 48 MB
-08:56:21.759 29707 Ribbon 1 loaded in 0.15 s, memory 61 MB, free 116 MB
-08:56:38.188 29717 memory peak 9.4 MB
-08:56:38.209 29717 memory peak 11.6 MB
-08:56:38.229 29717 memory peak 15.7 MB
-08:56:38.291 29717 memory peak 17.9 MB
-08:56:38.325 29717 memory peak 20.5 MB
-08:56:38.362 29717 memory peak 22.9 MB
-08:56:38.401 29717 memory peak 26.5 MB
-08:56:38.472 29717 memory peak 29.9 MB
-08:56:38.516 29717 memory peak 33.9 MB
-08:56:38.550 29717 memory peak 38.5 MB
-08:56:38.564 29717 memory peak 41.6 MB
-08:56:38.610 29717 memory peak 61.7 MB
-08:56:38.700 29717 Ribbon 1 loaded in 0.37 s, memory 57 MB, free 120 MB
-08:56:49.280 29717 memory peak 94.3 MB
-08:57:01.429 29717 memory peak 97.3 MB
-08:57:01.489 29717 memory peak 104.9 MB
-08:57:01.656 29717 memory peak 107.1 MB
-08:57:01.662 29717 transcribed 12.1 s in 0.22 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:57:01.687 29717 Ribbon 1 let go of, memory 93 MB, free 84 MB
-08:57:01.687 29717 room for Text Edit after 0.00 s, memory 61 MB, free 116 MB
-08:57:01.829 29717 memory peak 113.9 MB
-08:57:01.848 29717 memory peak 116.7 MB
-08:57:01.868 29717 memory peak 122.4 MB
-08:57:02.162 29717 Text Edit's model there, waited 0.27 s for memory, memory 81 MB, free 96 MB
-08:57:02.178 29717 Text Edit loaded in 0.51 s, memory 124 MB, free 53 MB
-08:57:02.190 29717 memory peak 125.7 MB
-08:57:03.112 29717 memory peak 128.5 MB
-08:57:03.877 29717 Text Edit cleaned 153 characters to 116 in 1.70 s, 121 prompt tokens in 0.98 s, 29 reply tokens in 0.71 s, highest memory 128.5 MB, memory 128 MB, free 49 MB
-08:57:04.051 29717 Ribbon 1 loaded in 0.16 s, memory 61 MB, free 116 MB
-08:57:21.104 29727 memory peak 9.3 MB
-08:57:21.125 29727 memory peak 11.4 MB
-08:57:21.144 29727 memory peak 15.6 MB
-08:57:21.211 29727 memory peak 17.8 MB
-08:57:21.245 29727 memory peak 20.4 MB
-08:57:21.276 29727 memory peak 22.9 MB
-08:57:21.295 29727 memory peak 25.6 MB
-08:57:21.331 29727 memory peak 27.8 MB
-08:57:21.404 29727 memory peak 31.2 MB
-08:57:21.421 29727 memory peak 34.9 MB
-08:57:21.460 29727 memory peak 41.3 MB
-08:57:21.545 29727 memory peak 59.0 MB
-08:57:21.625 29727 Ribbon 1 loaded in 0.37 s, memory 57 MB, free 120 MB
-08:57:32.168 29727 memory peak 73.3 MB
-08:57:32.194 29727 memory peak 94.6 MB
-08:57:44.504 29727 memory peak 97.1 MB
-08:57:44.573 29727 memory peak 107.1 MB
-08:57:44.754 29727 transcribed 12.2 s in 0.20 s, after 0.00 s for the load, memory 106 MB, free 71 MB
-08:57:44.770 29727 Ribbon 1 let go of, memory 93 MB, free 84 MB
-08:57:44.807 29727 room for Text Edit after 0.05 s, memory 61 MB, free 116 MB
-08:57:44.924 29727 memory peak 110.1 MB
-08:57:44.944 29727 memory peak 117.0 MB
-08:57:44.964 29727 memory peak 122.7 MB
-08:57:45.236 29727 Text Edit's model there, waited 0.24 s for memory, memory 82 MB, free 95 MB
-08:57:45.253 29727 Text Edit loaded in 0.48 s, memory 125 MB, free 52 MB
-08:57:45.267 29727 memory peak 127.8 MB
-08:57:47.004 29727 Text Edit cleaned 153 characters to 116 in 1.75 s, 121 prompt tokens in 1.03 s, 29 reply tokens in 0.72 s, highest memory 128.8 MB, memory 129 MB, free 48 MB
-08:57:47.183 29727 Ribbon 1 loaded in 0.16 s, memory 62 MB, free 115 MB
-08:58:26.098 29727 transcribed 12.3 s in 0.23 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:58:26.108 29727 Ribbon 1 let go of, memory 95 MB, free 82 MB
-08:58:26.237 29727 room for Text Edit after 0.16 s, memory 62 MB, free 115 MB
-08:58:26.373 29727 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
-08:58:26.378 29727 Text Edit loaded in 0.14 s, memory 119 MB, free 58 MB
-08:58:27.797 29727 Text Edit cleaned 152 characters to 116 in 1.42 s, 120 prompt tokens in 0.68 s, 29 reply tokens in 0.74 s, highest memory 128.8 MB, memory 93 MB, free 84 MB
-08:58:27.955 29727 Ribbon 1 loaded in 0.14 s, memory 63 MB, free 114 MB
-08:58:57.403 29727 transcribed 12.2 s in 0.17 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:58:57.420 29727 Ribbon 1 let go of, memory 95 MB, free 82 MB
-08:58:57.577 29727 room for Text Edit after 0.16 s, memory 62 MB, free 115 MB
-08:58:57.740 29727 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
-08:58:57.745 29727 Text Edit loaded in 0.17 s, memory 119 MB, free 58 MB
-08:58:59.145 29727 Text Edit cleaned 153 characters to 116 in 1.40 s, 121 prompt tokens in 0.67 s, 29 reply tokens in 0.73 s, highest memory 128.8 MB, memory 93 MB, free 84 MB
-08:58:59.288 29727 Ribbon 1 loaded in 0.13 s, memory 62 MB, free 115 MB
-08:59:29.151 29727 transcribed 12.5 s in 0.23 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-08:59:29.164 29727 Ribbon 1 let go of, memory 95 MB, free 82 MB
-08:59:29.202 29727 room for Text Edit after 0.05 s, memory 62 MB, free 115 MB
-08:59:29.368 29727 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
-08:59:29.373 29727 Text Edit loaded in 0.18 s, memory 119 MB, free 58 MB
-08:59:30.781 29727 Text Edit cleaned 156 characters to 116 in 1.41 s, 123 prompt tokens in 0.67 s, 29 reply tokens in 0.73 s, highest memory 128.8 MB, memory 93 MB, free 84 MB
-08:59:30.924 29727 Ribbon 1 loaded in 0.12 s, memory 63 MB, free 114 MB
-09:00:09.063 29727 transcribed 12.3 s in 0.26 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-09:00:09.071 29727 Ribbon 1 let go of, memory 96 MB, free 81 MB
-09:00:09.176 29727 room for Text Edit after 0.11 s, memory 63 MB, free 114 MB
-09:00:09.310 29727 Text Edit's model there, waited 0.00 s for memory, memory 77 MB, free 100 MB
-09:00:09.315 29727 Text Edit loaded in 0.14 s, memory 120 MB, free 57 MB
-09:00:10.978 29727 Ribbon 1 loaded in 0.35 s, memory 62 MB, free 115 MB
-09:00:21.070 29727 Ribbon 1 let go of, memory 39 MB, free 138 MB
-09:00:21.070 29727 room for Text Edit after 0.00 s, memory 39 MB, free 138 MB
-09:00:21.356 29727 Text Edit's model there, waited 0.00 s for memory, memory 48 MB, free 129 MB
-09:00:21.361 29727 Text Edit loaded in 0.35 s, memory 90 MB, free 87 MB
-09:00:22.968 29727 Text Edit cleaned 152 characters to 116 in 1.61 s, 120 prompt tokens in 0.77 s, 29 reply tokens in 0.84 s, highest memory 128.8 MB, memory 94 MB, free 83 MB
-09:00:23.126 29727 Ribbon 1 loaded in 0.14 s, memory 67 MB, free 110 MB
-09:00:55.499 29760 memory peak 9.2 MB
-09:00:55.539 29760 memory peak 14.2 MB
-09:00:55.596 29760 memory peak 17.7 MB
-09:00:55.631 29760 memory peak 20.3 MB
-09:00:55.641 29760 memory peak 22.6 MB
-09:00:55.668 29760 memory peak 25.0 MB
-09:00:55.703 29760 memory peak 28.3 MB
-09:00:55.773 29760 memory peak 31.8 MB
-09:00:55.820 29760 memory peak 34.5 MB
-09:00:55.877 29760 memory peak 38.3 MB
-09:00:55.960 29760 memory peak 59.8 MB
-09:00:56.040 29760 Ribbon 1 loaded in 0.38 s, memory 57 MB, free 120 MB
-09:01:08.100 29760 memory peak 93.3 MB
-09:01:08.153 29760 memory peak 95.8 MB
-09:01:20.233 29760 memory peak 98.3 MB
-09:01:20.259 29760 memory peak 107.6 MB
-09:01:20.465 29760 transcribed 12.0 s in 0.24 s, after 0.00 s for the load, memory 106 MB, free 71 MB
-09:01:20.477 29760 Ribbon 1 let go of, memory 94 MB, free 83 MB
-09:01:20.477 29760 room for Text Edit after 0.00 s, memory 62 MB, free 115 MB
-09:01:20.599 29760 memory peak 112.2 MB
-09:01:20.619 29760 memory peak 119.3 MB
-09:01:20.639 29760 memory peak 125.0 MB
-09:01:20.972 29760 Text Edit's model there, waited 0.30 s for memory, memory 84 MB, free 93 MB
-09:01:20.979 29760 memory peak 127.1 MB
-09:01:20.984 29760 Text Edit loaded in 0.53 s, memory 127 MB, free 50 MB
-09:01:20.999 29760 memory peak 129.2 MB
-09:11:51.234 30026 memory peak 9.2 MB
-09:11:51.267 30026 memory peak 12.8 MB
-09:11:51.296 30026 memory peak 15.2 MB
-09:11:51.413 30026 memory peak 18.4 MB
-09:11:51.450 30026 memory peak 20.9 MB
-09:11:51.496 30026 memory peak 24.2 MB
-09:11:51.582 30026 memory peak 27.8 MB
-09:11:51.669 30026 memory peak 36.0 MB
-09:11:51.742 30026 memory peak 56.4 MB
-09:11:51.827 30026 Ribbon 1 loaded in 0.41 s, memory 57 MB, free 120 MB
-09:12:05.765 30026 memory peak 93.6 MB
-09:12:19.693 30026 memory peak 96.8 MB
-09:12:20.128 30026 memory peak 105.4 MB
-09:12:20.284 30026 transcribed 13.8 s in 0.61 s, after 0.00 s for the load, memory 105 MB, free 72 MB
-09:12:20.294 30026 Ribbon 1 let go of, memory 95 MB, free 82 MB
-09:12:20.349 30026 room for Text Edit after 0.05 s, memory 60 MB, free 117 MB
-09:12:20.427 30026 memory peak 107.5 MB
-09:12:20.447 30026 memory peak 121.0 MB
-09:12:20.468 30026 memory peak 126.7 MB
-09:12:21.170 30026 Text Edit's model there, waited 0.00 s for memory, memory 83 MB, free 94 MB
-09:12:21.179 30026 Text Edit loaded in 0.82 s, memory 126 MB, free 51 MB
-09:12:21.188 30026 memory peak 129.2 MB
-09:12:26.614 30033 memory peak 9.3 MB
-09:12:26.634 30033 memory peak 11.3 MB
-09:12:26.655 30033 memory peak 15.8 MB
-09:12:26.757 30033 memory peak 17.8 MB
-09:12:26.776 30033 memory peak 20.3 MB
-09:12:26.802 30033 memory peak 23.2 MB
-09:12:26.850 30033 memory peak 26.3 MB
-09:12:26.867 30033 memory peak 29.6 MB
-09:12:26.905 30033 memory peak 34.8 MB
-09:12:26.949 30033 memory peak 40.0 MB
-09:12:27.035 30033 memory peak 60.9 MB
-09:12:27.131 30033 Ribbon 1 loaded in 0.37 s, memory 61 MB, free 116 MB
-09:12:54.665 30048 memory peak 9.2 MB
-09:12:54.690 30048 memory peak 14.0 MB
-09:12:54.824 30048 memory peak 17.0 MB
-09:12:54.862 30048 memory peak 20.9 MB
-09:12:54.943 30048 memory peak 24.4 MB
-09:12:54.979 30048 memory peak 27.7 MB
-09:12:55.041 30048 memory peak 32.5 MB
-09:12:55.081 30048 memory peak 39.4 MB
-09:12:55.133 30048 memory peak 56.4 MB
-09:12:55.205 30048 Ribbon 1 loaded in 0.39 s, memory 57 MB, free 120 MB
-09:13:05.762 30048 memory peak 94.5 MB
-09:13:17.730 30048 memory peak 97.1 MB
-09:13:17.822 30048 memory peak 107.1 MB
-09:13:18.024 30048 transcribed 11.9 s in 0.25 s, after 0.00 s for the load, memory 106 MB, free 71 MB
-09:13:18.061 30048 Ribbon 1 let go of, memory 93 MB, free 84 MB
-09:13:18.064 30048 room for Text Edit after 0.00 s, memory 61 MB, free 116 MB
-09:13:18.190 30048 memory peak 112.2 MB
-09:13:18.210 30048 memory peak 116.5 MB
-09:13:18.230 30048 memory peak 122.2 MB
-09:13:18.521 30048 Text Edit's model there, waited 0.24 s for memory, memory 82 MB, free 95 MB
-09:13:18.535 30048 Text Edit loaded in 0.52 s, memory 125 MB, free 52 MB
-09:13:18.555 30048 memory peak 127.9 MB
-09:13:19.949 30048 Text Edit cleaned 153 characters to 116 in 1.41 s, 121 prompt tokens in 0.68 s, 29 reply tokens in 0.73 s, highest memory 128.9 MB, memory 129 MB, free 48 MB
-09:13:20.131 30048 Ribbon 1 loaded in 0.17 s, memory 62 MB, free 115 MB
-09:15:36.639 30048 transcribed 109.8 s in 1.15 s, after 0.00 s for the load, memory 82 MB, free 95 MB
-09:15:36.652 30048 Ribbon 1 let go of, memory 65 MB, free 112 MB
-09:15:36.653 30048 room for Text Edit after 0.00 s, memory 62 MB, free 115 MB
-09:15:36.783 30048 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
-09:15:36.788 30048 Text Edit loaded in 0.14 s, memory 119 MB, free 58 MB
-09:15:48.672 30048 Text Edit cleaned 1518 characters to 1423 in 11.88 s, 438 prompt tokens in 2.78 s, 333 reply tokens in 9.10 s, highest memory 128.9 MB, memory 93 MB, free 84 MB
-09:15:48.914 30048 Ribbon 1 loaded in 0.22 s, memory 62 MB, free 115 MB
-09:16:33.920 30069 memory peak 8.1 MB
-09:16:33.955 30069 memory peak 10.8 MB
-09:16:33.974 30069 memory peak 13.7 MB
-09:16:34.015 30069 memory peak 16.7 MB
-09:16:34.136 30069 memory peak 18.8 MB
-09:16:34.219 30069 memory peak 21.0 MB
-09:16:34.258 30069 memory peak 23.3 MB
-09:16:34.278 30069 memory peak 25.8 MB
-09:16:34.305 30069 memory peak 31.6 MB
-09:16:34.390 30069 memory peak 51.8 MB
-09:16:34.455 30069 memory peak 54.6 MB
-09:16:34.465 30069 Ribbon 1 loaded in 0.38 s, memory 55 MB, free 122 MB
-09:16:45.047 30069 memory peak 91.9 MB
-09:16:57.259 30069 memory peak 94.6 MB
-09:16:57.275 30069 memory peak 102.8 MB
-09:16:57.488 30069 transcribed 12.1 s in 0.28 s, after 0.00 s for the load, memory 101 MB, free 76 MB
-09:16:57.502 30069 Ribbon 1 let go of, memory 90 MB, free 87 MB
-09:16:57.503 30069 room for Text Edit after 0.00 s, memory 57 MB, free 120 MB
-09:16:57.634 30069 memory peak 115.6 MB
-09:16:57.654 30069 memory peak 119.0 MB
-09:16:58.006 30069 Text Edit's model there, waited 0.32 s for memory, memory 79 MB, free 98 MB
-09:16:58.014 30069 memory peak 121.7 MB
-09:16:58.015 30069 Text Edit loaded in 0.52 s, memory 122 MB, free 55 MB
-09:16:58.038 30069 memory peak 124.8 MB
-09:17:00.036 30069 Text Edit cleaned 153 characters to 116 in 2.02 s, 121 prompt tokens in 1.27 s, 29 reply tokens in 0.75 s, highest memory 125.7 MB, memory 126 MB, free 51 MB
-09:17:00.221 30069 Ribbon 1 loaded in 0.17 s, memory 59 MB, free 118 MB
+# Final code: the first keyboard after an install (30783), then the 5 fresh starts
+10:02:40.439 30783 memory peak 7.5 MB
+10:02:40.505 30783 memory peak 11.1 MB
+10:02:40.526 30783 memory peak 15.4 MB
+10:02:40.579 30783 memory peak 17.8 MB
+10:02:40.633 30783 memory peak 20.7 MB
+10:02:40.693 30783 memory peak 23.4 MB
+10:02:40.706 30783 memory peak 25.4 MB
+10:02:40.776 30783 memory peak 28.9 MB
+10:02:40.827 30783 memory peak 31.1 MB
+10:02:40.856 30783 memory peak 36.1 MB
+10:02:40.868 30783 memory peak 38.3 MB
+10:02:50.745 30783 memory peak 73.9 MB
+10:02:50.788 30783 memory peak 76.2 MB
+10:02:55.305 30783 memory peak 93.4 MB
+10:02:55.390 30783 memory peak 96.0 MB
+10:02:55.503 30783 Ribbon 1 loaded in 14.84 s, memory 96 MB, free 81 MB
+10:03:02.365 30783 memory peak 104.8 MB
+10:03:02.463 30783 transcribed 11.1 s in 0.52 s, after 0.01 s for the load, memory 105 MB, free 72 MB
+10:03:02.473 30783 Ribbon 1 let go of, memory 93 MB, free 84 MB
+10:03:02.474 30783 room for Text Edit after 0.00 s, memory 61 MB, free 116 MB
+10:03:02.565 30783 memory peak 115.1 MB
+10:03:02.585 30783 memory peak 117.9 MB
+10:03:02.605 30783 memory peak 123.6 MB
+10:03:03.305 30783 Text Edit's model there, waited 0.00 s for memory, memory 81 MB, free 96 MB
+10:03:03.312 30783 Text Edit loaded in 0.83 s, memory 125 MB, free 52 MB
+10:03:03.325 30783 memory peak 128.3 MB
+10:03:03.427 30783 memory peak 130.5 MB
+10:03:05.046 30783 Text Edit cleaned 146 characters to 112 in 1.73 s, 118 prompt tokens in 1.00 s, 27 reply tokens in 0.74 s, highest memory 131.6 MB, memory 131 MB, free 46 MB
+10:03:05.248 30783 Ribbon 1 loaded in 0.18 s, memory 64 MB, free 113 MB
+10:03:58.533 30797 memory peak 7.6 MB
+10:03:58.581 30797 memory peak 11.5 MB
+10:03:58.600 30797 memory peak 14.4 MB
+10:03:58.663 30797 memory peak 18.4 MB
+10:03:58.718 30797 memory peak 21.2 MB
+10:03:58.742 30797 memory peak 23.5 MB
+10:03:58.761 30797 memory peak 26.4 MB
+10:03:58.825 30797 memory peak 28.5 MB
+10:03:58.876 30797 memory peak 32.7 MB
+10:03:58.915 30797 memory peak 34.7 MB
+10:03:58.954 30797 memory peak 41.1 MB
+10:03:59.040 30797 memory peak 54.0 MB
+10:03:59.101 30797 memory peak 56.3 MB
+10:03:59.111 30797 Ribbon 1 loaded in 0.38 s, memory 56 MB, free 121 MB
+10:04:09.717 30797 memory peak 93.5 MB
+10:04:21.885 30797 memory peak 96.6 MB
+10:04:21.920 30797 memory peak 109.0 MB
+10:04:22.113 30797 transcribed 12.1 s in 0.24 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+10:04:22.138 30797 Ribbon 1 let go of, memory 95 MB, free 82 MB
+10:04:22.138 30797 room for Text Edit after 0.00 s, memory 62 MB, free 116 MB
+10:04:22.260 30797 memory peak 118.5 MB
+10:04:22.280 30797 memory peak 122.3 MB
+10:04:22.300 30797 memory peak 126.8 MB
+10:04:22.638 30797 Text Edit's model there, waited 0.31 s for memory, memory 83 MB, free 94 MB
+10:04:22.660 30797 Text Edit loaded in 0.52 s, memory 126 MB, free 51 MB
+10:04:22.700 30797 memory peak 129.1 MB
+10:04:24.450 30797 Text Edit cleaned 153 characters to 116 in 1.79 s, 121 prompt tokens in 1.05 s, 29 reply tokens in 0.74 s, highest memory 130.1 MB, memory 130 MB, free 47 MB
+10:04:24.616 30797 Ribbon 1 loaded in 0.15 s, memory 61 MB, free 116 MB
+10:04:41.399 30808 memory peak 7.7 MB
+10:04:41.466 30808 memory peak 9.7 MB
+10:04:41.476 30808 memory peak 13.9 MB
+10:04:41.514 30808 memory peak 17.6 MB
+10:04:41.571 30808 memory peak 21.7 MB
+10:04:41.629 30808 memory peak 25.4 MB
+10:04:41.656 30808 memory peak 28.5 MB
+10:04:41.695 30808 memory peak 34.3 MB
+10:04:41.741 30808 memory peak 37.2 MB
+10:04:41.862 30808 memory peak 57.5 MB
+10:04:41.922 30808 Ribbon 1 loaded in 0.30 s, memory 60 MB, free 117 MB
+10:04:41.925 30808 memory peak 60.3 MB
+10:04:53.205 30808 memory peak 91.2 MB
+10:04:53.240 30808 memory peak 93.6 MB
+10:05:05.403 30808 memory peak 96.1 MB
+10:05:05.446 30808 memory peak 106.1 MB
+10:05:05.643 30808 transcribed 12.1 s in 0.24 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+10:05:05.662 30808 Ribbon 1 let go of, memory 94 MB, free 83 MB
+10:05:05.662 30808 room for Text Edit after 0.00 s, memory 60 MB, free 117 MB
+10:05:05.786 30808 memory peak 115.8 MB
+10:05:05.806 30808 memory peak 121.5 MB
+10:05:06.155 30808 Text Edit's model there, waited 0.31 s for memory, memory 80 MB, free 97 MB
+10:05:06.174 30808 Text Edit loaded in 0.53 s, memory 123 MB, free 54 MB
+10:05:06.187 30808 memory peak 125.0 MB
+10:05:07.168 30808 memory peak 127.5 MB
+10:05:08.019 30808 Text Edit cleaned 153 characters to 116 in 1.84 s, 121 prompt tokens in 1.04 s, 29 reply tokens in 0.81 s, highest memory 127.5 MB, memory 127 MB, free 50 MB
+10:05:08.206 30808 Ribbon 1 loaded in 0.17 s, memory 61 MB, free 116 MB
+10:05:25.149 30818 memory peak 11.4 MB
+10:05:25.260 30818 memory peak 20.0 MB
+10:05:25.292 30818 memory peak 22.5 MB
+10:05:25.308 30818 memory peak 24.8 MB
+10:05:25.381 30818 memory peak 31.7 MB
+10:05:25.446 30818 memory peak 58.2 MB
+10:05:25.530 30818 Ribbon 1 loaded in 0.36 s, memory 57 MB, free 120 MB
+10:05:36.228 30818 memory peak 93.6 MB
+10:05:48.425 30818 memory peak 96.8 MB
+10:05:48.508 30818 memory peak 106.8 MB
+10:05:48.637 30818 memory peak 109.0 MB
+10:05:48.643 30818 transcribed 12.2 s in 0.22 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+10:05:48.684 30818 Ribbon 1 let go of, memory 93 MB, free 84 MB
+10:05:48.686 30818 room for Text Edit after 0.00 s, memory 61 MB, free 116 MB
+10:05:48.844 30818 memory peak 115.5 MB
+10:05:48.865 30818 memory peak 120.8 MB
+10:05:48.885 30818 memory peak 124.4 MB
+10:05:49.166 30818 Text Edit's model there, waited 0.26 s for memory, memory 81 MB, free 96 MB
+10:05:49.183 30818 Text Edit loaded in 0.52 s, memory 124 MB, free 53 MB
+10:05:49.228 30818 memory peak 127.1 MB
+10:05:50.884 30818 Text Edit cleaned 153 characters to 116 in 1.70 s, 121 prompt tokens in 0.96 s, 29 reply tokens in 0.74 s, highest memory 128.1 MB, memory 128 MB, free 49 MB
+10:05:51.050 30818 Ribbon 1 loaded in 0.15 s, memory 62 MB, free 115 MB
+10:06:07.326 30828 memory peak 7.6 MB
+10:06:07.374 30828 memory peak 11.4 MB
+10:06:07.395 30828 memory peak 14.9 MB
+10:06:07.437 30828 memory peak 17.4 MB
+10:06:07.488 30828 memory peak 21.3 MB
+10:06:07.548 30828 memory peak 24.7 MB
+10:06:07.577 30828 memory peak 28.4 MB
+10:06:07.647 30828 memory peak 31.9 MB
+10:06:07.674 30828 memory peak 34.8 MB
+10:06:07.702 30828 memory peak 38.0 MB
+10:06:07.778 30828 memory peak 58.5 MB
+10:06:07.861 30828 Ribbon 1 loaded in 0.36 s, memory 57 MB, free 120 MB
+10:06:18.501 30828 memory peak 94.4 MB
+10:06:30.694 30828 memory peak 97.0 MB
+10:06:30.734 30828 memory peak 106.9 MB
+10:06:30.945 30828 transcribed 12.1 s in 0.25 s, after 0.00 s for the load, memory 106 MB, free 71 MB
+10:06:30.960 30828 Ribbon 1 let go of, memory 95 MB, free 82 MB
+10:06:30.963 30828 room for Text Edit after 0.00 s, memory 62 MB, free 115 MB
+10:06:31.055 30828 memory peak 110.2 MB
+10:06:31.074 30828 memory peak 118.9 MB
+10:06:31.095 30828 memory peak 124.6 MB
+10:06:31.436 30828 Text Edit's model there, waited 0.31 s for memory, memory 81 MB, free 96 MB
+10:06:31.452 30828 Text Edit loaded in 0.52 s, memory 124 MB, free 53 MB
+10:06:31.478 30828 memory peak 127.3 MB
+10:06:33.223 30828 Text Edit cleaned 153 characters to 116 in 1.77 s, 121 prompt tokens in 1.00 s, 29 reply tokens in 0.77 s, highest memory 128.3 MB, memory 128 MB, free 49 MB
+10:06:33.414 30828 Ribbon 1 loaded in 0.17 s, memory 62 MB, free 115 MB
+10:06:49.126 30840 memory peak 7.9 MB
+10:06:49.175 30840 memory peak 11.0 MB
+10:06:49.228 30840 memory peak 15.8 MB
+10:06:49.278 30840 memory peak 18.9 MB
+10:06:49.332 30840 memory peak 23.6 MB
+10:06:49.377 30840 memory peak 26.6 MB
+10:06:49.449 30840 memory peak 29.6 MB
+10:06:49.505 30840 memory peak 35.4 MB
+10:06:49.548 30840 memory peak 38.2 MB
+10:06:49.618 30840 memory peak 58.7 MB
+10:06:49.694 30840 Ribbon 1 loaded in 0.37 s, memory 57 MB, free 120 MB
+10:07:00.235 30840 memory peak 93.1 MB
+10:07:00.286 30840 memory peak 95.1 MB
+10:07:12.510 30840 memory peak 97.3 MB
+10:07:12.555 30840 memory peak 105.3 MB
+10:07:12.644 30840 memory peak 107.3 MB
+10:07:12.751 30840 transcribed 12.2 s in 0.24 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+10:07:12.760 30840 Ribbon 1 let go of, memory 95 MB, free 82 MB
+10:07:12.761 30840 room for Text Edit after 0.00 s, memory 61 MB, free 116 MB
+10:07:12.841 30840 memory peak 120.7 MB
+10:07:12.855 30840 memory peak 126.4 MB
+10:07:13.251 30840 Text Edit's model there, waited 0.36 s for memory, memory 83 MB, free 94 MB
+10:07:13.265 30840 Text Edit loaded in 0.52 s, memory 126 MB, free 51 MB
+10:07:13.296 30840 memory peak 128.8 MB
+10:07:14.927 30840 Text Edit cleaned 153 characters to 116 in 1.66 s, 121 prompt tokens in 0.93 s, 29 reply tokens in 0.73 s, highest memory 129.7 MB, memory 130 MB, free 47 MB
+10:07:15.106 30840 Ribbon 1 loaded in 0.16 s, memory 62 MB, free 115 MB
+# The run before it (same code but for the memory warning): first keyboard with the warning (30378), three takes and hidden (30434), killed (30466, then 30475), long take (30488), full keyboard off (30512)
+09:41:39.532 30378 memory peak 7.8 MB
+09:41:39.611 30378 memory peak 10.5 MB
+09:41:39.627 30378 memory peak 14.7 MB
+09:41:39.718 30378 memory peak 19.0 MB
+09:41:39.771 30378 memory peak 23.2 MB
+09:41:39.837 30378 memory peak 26.8 MB
+09:41:39.903 30378 memory peak 29.7 MB
+09:41:39.946 30378 memory peak 35.5 MB
+09:41:39.999 30378 memory peak 41.5 MB
+09:41:49.879 30378 memory peak 75.9 MB
+09:41:54.706 30378 memory peak 93.3 MB
+09:41:54.786 30378 memory peak 98.0 MB
+09:41:54.908 30378 Ribbon 1 loaded in 15.13 s, memory 96 MB, free 81 MB
+09:42:01.425 30378 memory peak 105.9 MB
+09:42:01.529 30378 transcribed 11.1 s in 0.53 s, after 0.01 s for the load, memory 106 MB, free 71 MB
+09:42:01.539 30378 Ribbon 1 let go of, memory 96 MB, free 81 MB
+09:42:01.542 30378 room for Text Edit after 0.00 s, memory 61 MB, free 116 MB
+09:42:01.646 30378 memory peak 117.4 MB
+09:42:01.666 30378 memory peak 123.1 MB
+09:42:02.380 30378 Text Edit's model there, waited 0.00 s for memory, memory 93 MB, free 84 MB
+09:42:02.385 30378 memory peak 137.5 MB
+09:42:02.386 30378 Text Edit loaded in 0.83 s, memory 139 MB, free 38 MB
+09:42:02.407 30378 memory peak 139.8 MB
+09:42:02.436 30378 memory warning, memory 141 MB, free 36 MB
+09:45:47.340 30434 memory peak 7.7 MB
+09:45:47.381 30434 memory peak 11.3 MB
+09:45:47.401 30434 memory peak 15.6 MB
+09:45:47.451 30434 memory peak 17.8 MB
+09:45:47.507 30434 memory peak 20.8 MB
+09:45:47.541 30434 memory peak 23.0 MB
+09:45:47.582 30434 memory peak 26.2 MB
+09:45:47.666 30434 memory peak 29.7 MB
+09:45:47.724 30434 memory peak 35.9 MB
+09:45:47.747 30434 memory peak 41.6 MB
+09:45:47.805 30434 memory peak 62.2 MB
+09:45:47.885 30434 Ribbon 1 loaded in 0.35 s, memory 57 MB, free 120 MB
+09:45:58.348 30434 memory peak 94.2 MB
+09:46:10.525 30434 memory peak 97.3 MB
+09:46:10.581 30434 memory peak 106.7 MB
+09:46:10.762 30434 transcribed 12.1 s in 0.23 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+09:46:10.789 30434 Ribbon 1 let go of, memory 94 MB, free 83 MB
+09:46:10.789 30434 room for Text Edit after 0.00 s, memory 60 MB, free 117 MB
+09:46:10.921 30434 memory peak 120.0 MB
+09:46:10.941 30434 memory peak 125.7 MB
+09:46:11.292 30434 Text Edit's model there, waited 0.31 s for memory, memory 85 MB, free 92 MB
+09:46:11.301 30434 memory peak 127.9 MB
+09:46:11.309 30434 Text Edit loaded in 0.53 s, memory 128 MB, free 49 MB
+09:46:11.344 30434 memory peak 130.9 MB
+09:46:13.087 30434 Text Edit cleaned 153 characters to 116 in 1.78 s, 121 prompt tokens in 1.03 s, 29 reply tokens in 0.75 s, highest memory 131.9 MB, memory 132 MB, free 45 MB
+09:46:13.287 30434 Ribbon 1 loaded in 0.18 s, memory 61 MB, free 116 MB
+09:46:51.156 30434 transcribed 12.1 s in 0.22 s, after 0.00 s for the load, memory 104 MB, free 73 MB
+09:46:51.178 30434 Ribbon 1 let go of, memory 95 MB, free 82 MB
+09:46:51.226 30434 room for Text Edit after 0.05 s, memory 62 MB, free 115 MB
+09:46:51.419 30434 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
+09:46:51.424 30434 Text Edit loaded in 0.20 s, memory 119 MB, free 58 MB
+09:46:52.858 30434 Text Edit cleaned 153 characters to 116 in 1.43 s, 121 prompt tokens in 0.68 s, 29 reply tokens in 0.75 s, highest memory 131.9 MB, memory 93 MB, free 84 MB
+09:46:53.043 30434 Ribbon 1 loaded in 0.17 s, memory 62 MB, free 115 MB
+09:47:22.643 30434 transcribed 12.3 s in 0.20 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+09:47:22.656 30434 Ribbon 1 let go of, memory 95 MB, free 82 MB
+09:47:22.860 30434 room for Text Edit after 0.21 s, memory 62 MB, free 115 MB
+09:47:22.996 30434 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
+09:47:23.001 30434 Text Edit loaded in 0.14 s, memory 119 MB, free 58 MB
+09:47:24.443 30434 Text Edit cleaned 152 characters to 116 in 1.44 s, 120 prompt tokens in 0.71 s, 29 reply tokens in 0.73 s, highest memory 131.9 MB, memory 93 MB, free 84 MB
+09:47:24.586 30434 Ribbon 1 loaded in 0.13 s, memory 63 MB, free 114 MB
+09:47:54.110 30434 transcribed 12.5 s in 0.25 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+09:47:54.119 30434 Ribbon 1 let go of, memory 95 MB, free 82 MB
+09:47:54.194 30434 room for Text Edit after 0.10 s, memory 63 MB, free 114 MB
+09:47:54.329 30434 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
+09:47:54.334 30434 Text Edit loaded in 0.14 s, memory 119 MB, free 58 MB
+09:47:55.713 30434 Text Edit cleaned 153 characters to 116 in 1.38 s, 121 prompt tokens in 0.66 s, 29 reply tokens in 0.72 s, highest memory 131.9 MB, memory 93 MB, free 84 MB
+09:47:55.856 30434 Ribbon 1 loaded in 0.13 s, memory 62 MB, free 115 MB
+09:48:33.785 30434 transcribed 12.2 s in 0.23 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+09:48:33.811 30434 Ribbon 1 let go of, memory 95 MB, free 82 MB
+09:48:34.068 30434 room for Text Edit after 0.26 s, memory 62 MB, free 115 MB
+09:48:34.224 30434 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
+09:48:34.229 30434 Text Edit loaded in 0.16 s, memory 119 MB, free 58 MB
+09:48:35.733 30434 Ribbon 1 loaded in 0.32 s, memory 62 MB, free 115 MB
+09:48:45.813 30434 Ribbon 1 let go of, memory 37 MB, free 140 MB
+09:48:45.813 30434 room for Text Edit after 0.00 s, memory 37 MB, free 140 MB
+09:48:46.089 30434 Text Edit's model there, waited 0.00 s for memory, memory 48 MB, free 129 MB
+09:48:46.094 30434 Text Edit loaded in 0.35 s, memory 90 MB, free 87 MB
+09:48:47.650 30434 Text Edit cleaned 153 characters to 116 in 1.56 s, 121 prompt tokens in 0.79 s, 29 reply tokens in 0.76 s, highest memory 131.9 MB, memory 94 MB, free 83 MB
+09:48:47.823 30434 Ribbon 1 loaded in 0.15 s, memory 67 MB, free 110 MB
+09:49:20.115 30466 memory peak 7.6 MB
+09:49:20.161 30466 memory peak 11.1 MB
+09:49:20.181 30466 memory peak 14.6 MB
+09:49:20.225 30466 memory peak 17.2 MB
+09:49:20.282 30466 memory peak 20.0 MB
+09:49:20.302 30466 memory peak 22.4 MB
+09:49:20.350 30466 memory peak 25.9 MB
+09:49:20.417 30466 memory peak 29.5 MB
+09:49:20.465 30466 memory peak 35.5 MB
+09:49:20.486 30466 memory peak 38.1 MB
+09:49:20.561 30466 memory peak 58.6 MB
+09:49:20.646 30466 Ribbon 1 loaded in 0.36 s, memory 57 MB, free 120 MB
+09:49:31.283 30466 memory peak 93.6 MB
+09:49:43.461 30466 memory peak 96.6 MB
+09:49:43.541 30466 memory peak 107.8 MB
+09:49:43.750 30466 transcribed 12.1 s in 0.22 s, after 0.00 s for the load, memory 105 MB, free 72 MB
+09:49:43.861 30466 memory peak 116.7 MB
+09:49:43.881 30466 memory peak 122.4 MB
+09:49:43.901 30466 memory peak 128.1 MB
+09:49:44.219 30466 Text Edit's model there, waited 0.29 s for memory, memory 84 MB, free 93 MB
+09:49:44.234 30466 Text Edit loaded in 0.52 s, memory 127 MB, free 50 MB
+09:49:44.261 30466 memory peak 130.6 MB
+09:49:50.367 30475 memory peak 7.8 MB
+09:49:50.408 30475 memory peak 11.4 MB
+09:49:50.427 30475 memory peak 15.0 MB
+09:49:50.485 30475 memory peak 17.8 MB
+09:49:50.520 30475 memory peak 20.5 MB
+09:49:50.531 30475 memory peak 23.3 MB
+09:49:50.596 30475 memory peak 26.9 MB
+09:49:50.628 30475 memory peak 30.7 MB
+09:49:50.690 30475 memory peak 35.0 MB
+09:49:50.691 30475 memory peak 38.9 MB
+09:49:50.787 30475 memory peak 61.0 MB
+09:49:50.868 30475 Ribbon 1 loaded in 0.32 s, memory 61 MB, free 116 MB
+09:50:17.819 30488 memory peak 7.6 MB
+09:50:17.872 30488 memory peak 11.3 MB
+09:50:17.892 30488 memory peak 14.8 MB
+09:50:17.935 30488 memory peak 17.3 MB
+09:50:17.989 30488 memory peak 20.1 MB
+09:50:18.023 30488 memory peak 22.5 MB
+09:50:18.060 30488 memory peak 26.0 MB
+09:50:18.134 30488 memory peak 29.3 MB
+09:50:18.181 30488 memory peak 32.8 MB
+09:50:18.200 30488 memory peak 35.4 MB
+09:50:18.224 30488 memory peak 40.9 MB
+09:50:18.312 30488 memory peak 59.0 MB
+09:50:18.382 30488 Ribbon 1 loaded in 0.38 s, memory 57 MB, free 120 MB
+09:50:29.438 30488 memory peak 94.6 MB
+09:50:41.753 30488 memory peak 97.2 MB
+09:50:41.811 30488 memory peak 106.4 MB
+09:50:42.001 30488 transcribed 12.2 s in 0.23 s, after 0.01 s for the load, memory 105 MB, free 72 MB
+09:50:42.022 30488 Ribbon 1 let go of, memory 95 MB, free 82 MB
+09:50:42.026 30488 room for Text Edit after 0.00 s, memory 60 MB, free 117 MB
+09:50:42.132 30488 memory peak 112.6 MB
+09:50:42.151 30488 memory peak 118.2 MB
+09:50:42.172 30488 memory peak 123.9 MB
+09:50:42.505 30488 Text Edit's model there, waited 0.31 s for memory, memory 83 MB, free 94 MB
+09:50:42.523 30488 Text Edit loaded in 0.51 s, memory 126 MB, free 51 MB
+09:50:42.532 30488 memory peak 127.6 MB
+09:50:43.153 30488 memory peak 130.1 MB
+09:50:43.935 30488 Text Edit cleaned 153 characters to 116 in 1.41 s, 121 prompt tokens in 0.67 s, 29 reply tokens in 0.74 s, highest memory 130.1 MB, memory 130 MB, free 47 MB
+09:50:44.116 30488 Ribbon 1 loaded in 0.16 s, memory 62 MB, free 115 MB
+09:53:00.027 30488 transcribed 110.1 s in 1.08 s, after 0.00 s for the load, memory 112 MB, free 65 MB
+09:53:00.040 30488 Ribbon 1 let go of, memory 95 MB, free 82 MB
+09:53:00.202 30488 room for Text Edit after 0.16 s, memory 62 MB, free 115 MB
+09:53:00.351 30488 Text Edit's model there, waited 0.00 s for memory, memory 76 MB, free 101 MB
+09:53:00.356 30488 Text Edit loaded in 0.15 s, memory 119 MB, free 58 MB
+09:53:11.947 30488 Text Edit cleaned 1518 characters to 1423 in 11.59 s, 438 prompt tokens in 2.74 s, 333 reply tokens in 8.85 s, highest memory 130.1 MB, memory 93 MB, free 84 MB
+09:53:12.169 30488 Ribbon 1 loaded in 0.20 s, memory 62 MB, free 115 MB
+09:53:57.542 30512 memory peak 8.1 MB
+09:53:57.566 30512 memory peak 10.7 MB
+09:53:57.607 30512 memory peak 14.8 MB
+09:53:57.646 30512 memory peak 17.5 MB
+09:53:57.755 30512 memory peak 20.9 MB
+09:53:57.816 30512 memory peak 23.8 MB
+09:53:57.843 30512 memory peak 26.1 MB
+09:53:57.875 30512 memory peak 32.3 MB
+09:53:57.969 30512 memory peak 52.2 MB
+09:53:58.046 30512 Ribbon 1 loaded in 0.34 s, memory 55 MB, free 122 MB
+09:53:58.047 30512 memory peak 54.8 MB
+09:54:08.856 30512 memory peak 90.8 MB
+09:54:08.872 30512 memory peak 93.0 MB
+09:54:21.170 30512 memory peak 95.4 MB
+09:54:21.183 30512 memory peak 103.6 MB
+09:54:21.350 30512 transcribed 12.2 s in 0.22 s, after 0.00 s for the load, memory 102 MB, free 75 MB
+09:54:21.374 30512 Ribbon 1 let go of, memory 92 MB, free 85 MB
+09:54:21.375 30512 room for Text Edit after 0.00 s, memory 58 MB, free 119 MB
+09:54:21.507 30512 memory peak 106.1 MB
+09:54:21.526 30512 memory peak 116.7 MB
+09:54:21.546 30512 memory peak 119.6 MB
+09:54:21.855 30512 Text Edit's model there, waited 0.27 s for memory, memory 79 MB, free 98 MB
+09:54:21.864 30512 Text Edit loaded in 0.51 s, memory 122 MB, free 55 MB
+09:54:21.866 30512 memory peak 122.2 MB
+09:54:21.907 30512 memory peak 125.3 MB
+09:54:23.936 30512 Text Edit cleaned 153 characters to 116 in 2.07 s, 121 prompt tokens in 1.35 s, 29 reply tokens in 0.72 s, highest memory 126.2 MB, memory 126 MB, free 51 MB
+09:54:24.104 30512 Ribbon 1 loaded in 0.15 s, memory 59 MB, free 118 MB
+# The score set (30170)
 09:28:07.617 30170 memory peak 8.2 MB
 09:28:07.647 30170 memory peak 10.6 MB
 09:28:07.687 30170 memory peak 14.2 MB
