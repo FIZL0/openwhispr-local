@@ -1,0 +1,11 @@
+The PyTorch model (spike/te.py) on the build machine, first three sentences: name, seconds, cleaned text.
+
+spike/run_fake.py (large weights rounded to 8 bits per channel):
+report-actually#1	9.90	Pick me up from Target at 3 PM.
+report-plain#1	6.11	Pick me up from Target at 3 PM.
+report-comma#1	6.32	Pick me up from Target at 3 PM.
+
+spike/run_half.py (16-bit floats):
+report-actually#1	45.73	Pick me up from Target at 3 PM.
+report-plain#1	34.07	Pick me up from Target at 3 PM.
+report-comma#1	34.16	Pick me up from Target at 3 PM.
