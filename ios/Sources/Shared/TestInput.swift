@@ -61,6 +61,20 @@ enum TestInput {
     guard isTestBuild, let i = args.firstIndex(of: "-testKeyboardInput"), i + 1 < args.count else { return }
     AppGroup.defaults?.set(args[i + 1], forKey: keyboardInputKey)
   }
+  /// Two Darwin notifications that change `-testKeyboardInput` while the app runs (test builds only): opening the app
+  /// again would end what it is at. The first gives the keyboard its real microphone back, the second the bundled sample.
+  @MainActor static func switchKeyboardInputIfAsked() {
+    guard isTestBuild else { return }
+    let notifier = DarwinNotifier()
+    inputNotifier = notifier
+    for (name, wav) in [("microphone", ""), ("sample", "ribbon-sample.wav")] {
+      notifier.observe("com.ryha.openwhisprlocal.test.keyboard-" + name) {
+        AppGroup.defaults?.set(wav, forKey: keyboardInputKey)
+        AppGroup.defaults?.synchronize()
+      }
+    }
+  }
+  @MainActor private static var inputNotifier: DarwinNotifier?
   private static let keyboardInputKey = AppGroup.keyPrefix + "test.keyboardInput"
   /// `-testKeyboardCleanup fails` (test builds only): each cleanup in the dictation keyboard fails, until the next
   /// `-testReset` or another word. With `missing` it is as on an iPhone without Apple Intelligence.
