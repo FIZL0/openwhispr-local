@@ -28,16 +28,18 @@ off. The table and the reasons are in [the research note](../../docs/research/ke
 ## Files in this folder
 
 - `iphone.sh`: runs the probe through `--then <file>`. `CAREFUL=1` for the careful cases, `APPS=...` to pick apps.
-- `SelectionProbe.swift`: for a test build only, in `ios/Sources/Keyboard/`. It starts at careful-left; set `next` to 0
-  for the whole list.
+- `SelectionProbe.swift`: for a test build only, in `ios/Sources/Keyboard/`. It starts at careful-left, for `CAREFUL=1`;
+  set `first` to 0 for the other cases.
 - `probe.patch`: the probe's hook on space.
 - `results.txt`: the field's text after each attempt.
 - `probe-log.txt`: what the keyboard was told.
+- `unmarked.jpg` (after `unmarkText`; Notes, Messages, Safari: 1 s later, at once, and with a part selected).
 - `marked.jpg` (Notes, Messages, Safari), `safari-extending.jpg`, `notes-bold.jpg`.
 
 ## Not verified
 
 - An iPhone 18 Pro.
+- The probe and script after their last tidy (where the list starts over, the crash case out of the names): not run again.
 - Apple's own two-finger gesture as a comparison. WebDriverAgent's two fingers typed letters instead.
 - What one Undo does after it. A press in Notes changed nothing visible.
 - Mixed bold and Undo in the careful version in Messages.

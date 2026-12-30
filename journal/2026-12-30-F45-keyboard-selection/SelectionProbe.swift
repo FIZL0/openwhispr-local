@@ -6,7 +6,8 @@ import os
 @MainActor
 enum SelectionProbe {
   private static let log = Logger(subsystem: "com.ryha.openwhisprlocal", category: "probe")
-  private static var next = cases.firstIndex { $0.0 == "careful-left" } ?? 0  // 0 for the whole list
+  private static let first = cases.firstIndex { $0.0 == "careful-left" } ?? 0  // 0 for the list without CAREFUL
+  private static var next = first
   private static let cases: [(String, (UIInputViewController) -> Void)] = [
     ("what-the-proxy-is", describe),
     ("selectedTextRange", selectRange),
@@ -51,8 +52,8 @@ enum SelectionProbe {
   ]
 
   static func run(in controller: UIInputViewController) {
-    let (name, attempt) = cases[next % cases.count]
-    next += 1
+    let (name, attempt) = cases[next]
+    next = next + 1 < cases.count ? next + 1 : first  // the next app starts over
     say("START \(name)")
     state(controller, name, "before")
     attempt(controller)

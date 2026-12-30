@@ -5,7 +5,7 @@ udid=${IFIZBOX_15_UDID:-00008130-0018450C3661001C}
 text=$'one two three\nfour five six\nseven eight nine'
 names=(what-the-proxy-is selectedTextRange edit-actions arrow-characters marked marked-then-unmarked marked-unmarked-at-once
   marked-unmarked-part marked-inserted-over range-past-empty-mark move-from-marked delegate-calls extend-left
-  extend-over-line-break then-tapped then-handle-dragged then-undone bold-word range-before-mark)
+  extend-over-line-break then-tapped then-handle-dragged then-undone bold-word)
 [ -z "${CAREFUL:-}" ] || names=(careful-left careful-over-line-break careful-back-and-forth careful-mixed-bold careful-then-undo)
 wda_id() {
   local sid; sid=$(curl -s -m 20 http://127.0.0.1:8100/status | python3 -Ic 'import json, sys; print(json.load(sys.stdin)["sessionId"])')

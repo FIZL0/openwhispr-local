@@ -31,6 +31,8 @@ The SDK's `UITextDocumentProxy` has only `adjustTextPosition(byCharacterOffset:)
 | `setMarkedText` with a negative range location | Keyboard crashed | Same | Same |
 | Delete "nine", `setMarkedText("nine")` on the whole range | Highlight, handles, underline, Cut and Copy menu | Highlight, handles, underline | Highlight, handles, underline |
 | `unmarkText()`, at once or 1 s later | Highlight gone, cursor only | Same | Same |
+| Mark "nine" with only "in" selected, then `unmarkText()` | Highlight gone, cursor only | Same | Same |
+| Mark "nine", then `insertText("nine")` | Plain text again, nothing selected | Same | Same |
 | `adjustTextPosition` while marked | Marked word deleted from the text | Same | Same |
 | Extend, first version (empty the mark, delete, mark longer) | Damaged text | Damaged text | Damaged text |
 | Extend, careful version (insert plainly, delete the longer piece, mark that) | Right text, steady highlight | Right text, steady highlight | Words vanish; text changed |
@@ -43,10 +45,12 @@ Notes on the rows:
 - Marked text, once: the app's own highlight and handles appeared in all three (`marked.jpg`), with the underline of
   provisional text. In Safari a drag on a handle extended the highlight. In Notes and Messages a drag did nothing (one
   try each). In Messages a tap on the highlight removed it and left the underline.
+- After `unmarkText()` the proxy's `selectedText` can still say "nine" or "in" 1 s later (`probe-log.txt`). It is out of
+  date: the screenshots taken just after show a cursor and no highlight in all three apps (`unmarked.jpg`).
 - Extending, first version: a delete after an emptied mark is lost, so part of this is our code's fault. Example:
   "seven eight eight nine".
 - Extending, careful version: Notes and Messages kept the right text and a steady highlight in 12 of 12 screenshots,
-  while a letter was added or taken every 50 ms, also over a line break. In Safari the highlight was gone
+  while a letter was added or taken every 50 ms. Over a line break, at 0.3 s a step, the end result was right too. In Safari the highlight was gone
   in 4 of 12 screenshots, and in 3 of those words were missing from the page too (`safari-extending.jpg`). The text came out changed: "four ffive six" over a line break, and
   "seven eeight nine" back and forth.
 - Bold: with only "nine" bold in Notes, selecting "eight nine" made "eight" bold too (`notes-bold.jpg`).
@@ -66,6 +70,6 @@ The probe, its results and screenshots are in [the journal folder](../../journal
 
 - `iphone.sh` runs the probe on the Test iPhone with `--then <file>`. `CAREFUL=1` runs the careful cases, and `APPS=...`
   picks the apps.
-- `SelectionProbe.swift` goes in `ios/Sources/Keyboard/`, for a test build only. It starts at careful-left. Set `next`
-  to 0 to run the whole list.
+- `SelectionProbe.swift` goes in `ios/Sources/Keyboard/`, for a test build only. It starts at careful-left, for
+  `CAREFUL=1`. Without that, set `first` to 0. The careful cases follow the others, so run one app at a time then.
 - The negative-range case was taken out of the probe.

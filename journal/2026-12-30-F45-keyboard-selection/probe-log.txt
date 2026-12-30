@@ -1,4 +1,4 @@
-== what the keyboard was told (runs 2, 3 and 4)
+== what the keyboard was told (runs 2, 3, 4 and 6). After unmarkText, `selected` can be out of date: unmarked.jpg is the screen
 START what-the-proxy-is
 what-the-proxy-is [before] before="seven eight nine" selected=nil after=nil
 proxy class _UITextDocumentInterface, is UITextInput: false, is UIResponder: false
@@ -513,3 +513,32 @@ careful-then-undo [before] before="two three\nfour five six\nseven eight nine" s
 careful-then-undo [at once] before="two three\nfour five six\nseven eight " selected="nine" after=nil
 careful-then-undo [0.6 s] before="two three\nfour five six\nseven ei" selected="ght nine" after=nil
 careful-then-undo [2 s] before="two three\nfour five six\nseven " selected="eight nine" after=nil
+== run 6: Messages, the careful version
+START careful-left
+careful-left [before] before="seven eight nine" selected=nil after=nil
+careful-left [at once] before="seven eight " selected="nine" after=nil
+careful-left [0.6 s] before="seven ei" selected="ght nine" after=nil
+careful-left [2 s] before="seven " selected="eight nine" after=nil
+START careful-over-line-break
+careful-over-line-break [before] before="seven eight nine" selected=nil after=nil
+careful-over-line-break [at once] before="seven eight " selected="nine" after=nil
+careful-over-line-break [0.6 s] before=nil selected="\nseven eight nine" after=nil
+careful-over-line-break [2 s] before="four " selected="five six\nseven eight nine" after=nil
+START careful-back-and-forth
+careful-back-and-forth [before] before="seven eight nine" selected=nil after=nil
+careful-back-and-forth [at once] before="seven eight " selected="nine" after=nil
+careful-back-and-forth [0.6 s] before="seven eight " selected="nine" after=nil
+careful-back-and-forth [2 s] before="seven ei" selected="ght nine" after=nil
+== run 2: what the proxy responds to (the first app; the same in the others)
+proxy responds to selectedTextRange: false
+proxy responds to setSelectedTextRange:: false
+proxy responds to beginningOfDocument: false
+proxy responds to textRangeFromPosition:toPosition:: false
+proxy responds to positionFromPosition:offset:: false
+proxy responds to replaceRange:withText:: false
+proxy responds to setMarkedText:selectedRange:: true
+proxy responds to select:: false
+proxy responds to selectAll:: false
+proxy responds to canPerformAction:withSender:: false
+proxy responds to nextResponder: false
+proxy responds to keyCommands: false
