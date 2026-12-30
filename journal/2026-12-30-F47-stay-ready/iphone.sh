@@ -97,7 +97,8 @@ if part expiry; then
   while [ $(($(date +%s) - from)) -lt 930 ]; do still_ours; sleep 30; done
   ui wake; sleep 2; app_log; tail -3 "$out/app-log.txt"
   grep -q 'no longer staying ready' "$out/app-log.txt" || fail "it did not end after 15 minutes"
+  had=$(count 'return: ')
   take 31-expired
-  grep -q "$app" "$out/31-expired-front.txt" || say "the app was not seen in front (the log says)"
+  [ "$(count 'return: ')" -gt "$had" ] || fail "the app was not opened after the time had passed"
   app_log; tail -8 "$out/app-log.txt"
 fi

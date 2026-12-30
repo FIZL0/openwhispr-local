@@ -1,0 +1,58 @@
+2026-12-30 10:56:57.638 silence plays
+2026-12-30 10:56:57.641 session cleaning
+2026-12-30 10:56:57.675 staying ready for 60 min
+2026-12-30 10:57:12.119 Text Edit 2B loaded in 1.26 s, ggml_cpu_i8mm, 6 threads
+2026-12-30 10:57:15.769 cleanup: 0+114 prompt tokens in 1.60 s, 35 reply tokens in 2.06 s (4 steps, 31 of 31 guesses right)
+2026-12-30 10:57:15.771 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 18.13 s | text 18.13 s after stop | no voice model | heard by the keyboard | memory 316 MB, 3060 MB free
+2026-12-30 10:57:15.772 session off
+2026-12-30 10:57:15.782 Text Edit 2B dropped
+2026-12-30 10:57:15.833 return: Notes opened
+2026-12-30 10:58:07.396 session cleaning
+2026-12-30 10:58:07.634 Text Edit 2B loaded in 0.22 s, ggml_cpu_i8mm, 6 threads
+2026-12-30 10:58:13.828 cleanup: 0+114 prompt tokens in 2.59 s, 35 reply tokens in 3.60 s (4 steps, 31 of 31 guesses right)
+2026-12-30 10:58:13.829 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 6.43 s | text 6.43 s after stop | no voice model | heard by the keyboard | memory 267 MB, 3109 MB free
+2026-12-30 10:58:13.830 session off
+2026-12-30 10:58:13.833 Text Edit 2B dropped
+2026-12-30 10:58:48.870 silence: interruption began
+2026-12-30 10:59:36.471 silence: interruption ended
+2026-12-30 10:59:36.554 silence plays
+2026-12-30 11:00:32.259 session cleaning
+2026-12-30 11:00:32.560 Text Edit 2B loaded in 0.29 s, ggml_cpu_i8mm, 6 threads
+2026-12-30 11:00:38.224 cleanup: 0+114 prompt tokens in 2.59 s, 35 reply tokens in 3.07 s (4 steps, 31 of 31 guesses right)
+2026-12-30 11:00:38.225 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 5.97 s | text 5.97 s after stop | no voice model | heard by the keyboard | memory 265 MB, 3111 MB free
+2026-12-30 11:00:38.226 session off
+2026-12-30 11:00:38.228 Text Edit 2B dropped
+2026-12-30 11:04:56.527 silence plays
+2026-12-30 11:04:56.530 session cleaning
+2026-12-30 11:04:56.552 staying ready for 480 min
+2026-12-30 11:04:57.949 Text Edit 2B loaded in 1.32 s, ggml_cpu_i8mm, 6 threads
+2026-12-30 11:05:01.892 cleanup: 0+114 prompt tokens in 1.80 s, 35 reply tokens in 2.15 s (4 steps, 31 of 31 guesses right)
+2026-12-30 11:05:01.895 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 5.36 s | text 5.36 s after stop | no voice model | heard by the keyboard | memory 313 MB, 3063 MB free
+2026-12-30 11:05:01.895 session off
+2026-12-30 11:05:01.908 Text Edit 2B dropped
+2026-12-30 11:05:01.953 return: Notes opened
+2026-12-30 12:11:04.342 session cleaning
+2026-12-30 12:11:05.654 Text Edit 2B loaded in 1.30 s, ggml_cpu_i8mm, 6 threads
+2026-12-30 12:11:10.772 cleanup: 0+114 prompt tokens in 2.12 s, 35 reply tokens in 3.00 s (4 steps, 31 of 31 guesses right)
+2026-12-30 12:11:10.774 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 6.43 s | text 6.43 s after stop | no voice model | heard by the keyboard | memory 292 MB, 3084 MB free
+2026-12-30 12:11:10.775 session off
+2026-12-30 12:11:10.777 Text Edit 2B dropped
+2026-12-30 12:12:33.059 silence plays
+2026-12-30 12:12:33.062 session cleaning
+2026-12-30 12:12:33.083 staying ready for 15 min
+2026-12-30 12:12:33.679 Text Edit 2B loaded in 0.56 s, ggml_cpu_i8mm, 6 threads
+2026-12-30 12:12:37.092 cleanup: 0+114 prompt tokens in 1.75 s, 35 reply tokens in 1.66 s (4 steps, 31 of 31 guesses right)
+2026-12-30 12:12:37.094 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 4.03 s | text 4.03 s after stop | no voice model | heard by the keyboard | memory 318 MB, 3058 MB free
+2026-12-30 12:12:37.094 session off
+2026-12-30 12:12:37.099 Text Edit 2B dropped
+2026-12-30 12:12:37.150 return: Notes opened
+2026-12-30 12:27:38.095 no longer staying ready
+2026-12-30 12:29:07.801 silence plays
+2026-12-30 12:29:07.803 session cleaning
+2026-12-30 12:29:07.818 staying ready for 15 min
+2026-12-30 12:29:08.945 Text Edit 2B loaded in 1.12 s, ggml_cpu_i8mm, 6 threads
+2026-12-30 12:29:12.075 cleanup: 0+114 prompt tokens in 1.42 s, 35 reply tokens in 1.71 s (4 steps, 31 of 31 guesses right)
+2026-12-30 12:29:12.077 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 4.27 s | text 4.27 s after stop | no voice model | heard by the keyboard | memory 316 MB, 3060 MB free
+2026-12-30 12:29:12.077 session off
+2026-12-30 12:29:12.082 Text Edit 2B dropped
+2026-12-30 12:29:12.135 return: Notes opened

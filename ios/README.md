@@ -611,6 +611,7 @@ text is inserted. The silence ends when the time passes, when a session starts, 
 person closes the app in the app switcher, or when the setting is turned off or changed to "In the keyboard". After an
 interruption (the keyboard's own recording, a call, Siri) it starts again. While it runs the session counts as off, so
 the keyboard records by itself (`StayReady`, `SilentSound`, wired in `SessionController` and `DictationSession`).
+On the Test iPhone only the keyboard's own recording was tried as an interruption, not a call or Siri.
 
 When the person has set their own cleanup server, Polished opens the app for the whole dictation, whatever the setting.
 A live session still records and cleans up in the app, with Text Edit.

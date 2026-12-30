@@ -70,15 +70,16 @@ that page now leads to its Apple Intelligence overview. An adapter also fits one
 
 After a trip, keep the app running by playing silence, for a time the person picks (1 hour by default, or off).
 It is public API, needs no window and no microphone dot, and in the model above turns 30 openings on a normal day into
-5. The 1-hour default is untested: the longest the silent app was seen alive is about 6 minutes, so whether iOS leaves
-it running for an hour is the build task's to check.
+5. F47 built it. On the Test iPhone the silent app was still alive and cleaning after 65 minutes locked
+(`journal/2026-12-30-F47-stay-ready/`).
 The raw transcript is still inserted if the app does not answer. Built by F47. The first take after the time has
 passed still opens the app once.
 
 ## Not verified
 
 - A phone call, Siri or another app's audio while the app waits in silence, and whether it comes back.
-- Low memory or many hours: whether iOS ends the silent app. The longest run was about 6 minutes.
+- Low memory or many hours: whether iOS ends the silent app. The longest run was 65 minutes locked (F47, Test
+  iPhone, `journal/2026-12-30-F47-stay-ready/`).
 - The iPhone 18 Pro.
 - Battery over a real day.
 - A SwiftUI `Button(intent:)` in the keyboard as another public way to start the app.
