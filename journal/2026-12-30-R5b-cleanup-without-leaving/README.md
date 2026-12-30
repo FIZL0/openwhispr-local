@@ -22,7 +22,8 @@ writing anything. The second session (2026-12-30) wrote the findings from its lo
 `tools/device-test.sh` without `--keep`, on the throwaway copy and then on the unchanged app, left the app and its
 keyboard uninstalled and no `OpenWhisprLocal` folder in the App Group. The spike's partial download in the group's
 `Library/Caches` needed one added line in the throwaway `TestInput.resetIfAsked`. The group's settings file holds no
-spike keys. `owl-aside/Models/fake.bin` is still in the group: it is not the spike's.
+spike keys. `owl-aside/Models/fake.bin` is still in the group: it is not the spike's (it is
+from T4's device test rig, see its journal).
 
 Filed: F47 (build the recommendation).
 

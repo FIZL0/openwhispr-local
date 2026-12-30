@@ -16,8 +16,8 @@ the dictation keyboard opens the app, Text Edit cleans up, and the app goes back
 | Picture in Picture from the keyboard | No | Supported, audio session active, `isPictureInPicturePossible` false, never active | n/a | Nothing |
 | Background URLSession from the keyboard, keyboard process stays | No | A 60 MB download in the App Group ran in `nsurlsessiond`; the app was not launched | n/a | Nothing |
 | The same, keyboard process ends right after (`exit(0)`) | The app starts in the background | 5 of 5 times "URL session events for app, state=2" | 1.9 to 3.1 s after the keyboard ended (public API: `application(_:handleEventsForBackgroundURLSession:)`) | The keyboard goes away: it ended itself |
-| The whole way: the app not running, the keyboard asks for a background request to `127.0.0.1` and stays up (public `URLSessionConfiguration.background`, `sessionSendsLaunchEvents`) | **No, 0 of 6** (2026-12-30) | "keyboard asked iOS to start the app", then no app launch at all | Raw text inserted after 10 s | Notes stays in front; 10 s of waiting, then the raw words |
-| Adapter trained for Apple's model | No | See below | n/a | n/a |
+| The whole way: the app not running, the keyboard asks for a background request to `127.0.0.1` and stays up (public API: `URLSession(configuration: .background(withIdentifier:))` with `sessionSendsLaunchEvents`, then `downloadTask(with:).resume()`) | **No, 0 of 6** (2026-12-30) | "keyboard asked iOS to start the app", then no app launch at all | Raw text inserted after 10 s | Notes stays in front; 10 s of waiting, then the raw words |
+| Adapter trained for Apple's model | No | iOS 27.1 SDK: `obsoleted: 27.0`; signing profile has no adapter entitlement | Not run | Nothing: it cannot be built for iOS 27 |
 
 So nothing measured starts the app unseen in a way the dictation keyboard can use. iOS hands a session's events to the
 process that made it while that process lives, and starts the app only once the keyboard is gone. Ending the keyboard
@@ -31,12 +31,12 @@ The first idle run was still settling, so the steady values are given.
 | Way of waiting | System load | Above idle | Microphone dot |
 | --- | --- | --- | --- |
 | Nothing running | about 330 to 390 mW | - | None |
-| Silence playing | about 400 to 440 mW | roughly 80 mW | None |
-| Microphone on | about 485 to 520 mW | roughly 150 mW | Orange, all the time |
+| Silence playing | about 400 to 440 mW | roughly 70 mW | None |
+| Microphone on | about 485 to 520 mW | roughly 140 mW | Orange, all the time |
 
 The app used 22 to 64 MB while waiting in silence (Text Edit is dropped after each cleanup and loads again in 0.2 to
-1.4 s), and about 990 MB as a Session with both models kept. At 80 mW, a phone that waited all 16 waking hours would
-use about 1.3 Wh, a tenth of an iPhone's battery; at 150 mW about 2.4 Wh. These are short samples: an estimate, not a
+1.4 s), and about 990 MB as a Session with both models kept. At 70 mW, a phone that waited all 16 waking hours would
+use about 1.1 Wh, somewhat under a tenth of an iPhone's battery; at 140 mW about 2.2 Wh. These are short samples: an estimate, not a
 day's measurement.
 
 A real recording by the keyboard interrupts the silent app's audio. It resumed by itself after an 18 s take and after
@@ -53,7 +53,8 @@ last take was longer ago than the app keeps waiting.
 | Normal (30 takes) | 30 | 19 | 19 | 16 | 5 | 1 | 1 |
 | Heavy (60 takes) | 60 | 20 | 20 | 20 | 1 | 1 | 1 |
 
-Five minutes is too short to matter much. One hour or more is where the trips go away.
+Five minutes already saves about a third of the openings on a normal day and two thirds on a heavy one. One hour or
+more is where they nearly all go away.
 
 ## The adapter
 
@@ -68,7 +69,9 @@ that page now leads to its Apple Intelligence overview. An adapter also fits one
 ## Recommendation
 
 After a trip, keep the app running by playing silence, for a time the person picks (1 hour by default, or off).
-It is public API, needs no window and no microphone dot, and turns 30 openings on a normal day into about 5.
+It is public API, needs no window and no microphone dot, and in the model above turns 30 openings on a normal day into
+5. The 1-hour default is untested: the longest the silent app was seen alive is about 6 minutes, so whether iOS leaves
+it running for an hour is the build task's to check.
 The raw transcript is still inserted if the app does not answer. Built by F47. The first take after the time has
 passed still opens the app once.
 
