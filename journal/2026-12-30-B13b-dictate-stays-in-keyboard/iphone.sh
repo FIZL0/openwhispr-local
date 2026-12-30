@@ -4,7 +4,7 @@
 . "$root/journal/2026-12-28-F38-keyboard-records/helpers.sh"
 udid=${IFIZBOX_15_UDID:-00008130-0018450C3661001C}
 EXPECT=${EXPECT:-stays}
-bad=''
+bad='' opened=0
 speech() { { grep -aE '\[OpenWhisprLocal\]\[speech\]' "$out/syslog.log" || true; } | tail -"${1:-3}"; }
 clean_note() { wda launch com.apple.mobilenotes; sleep 2; wda tap "label == 'Done'" 2 2>/dev/null || true; wda tap "label == 'New note'" 5 2>/dev/null || wda tap "label == 'New Note'" 3; sleep 2; focus; }
 raw_mode() { wda seen 'Mode: Raw' 2 2>/dev/null || { wda key 'Mode: Polished'; sleep 1; wda key Raw; sleep 1; }; }
@@ -13,9 +13,12 @@ warn() { pymobiledevice3 notification post --udid "$udid" com.ryha.openwhisprloc
 main_button() { ui tap 1035 2097; }
 cancel_button() { ui tap 94 2097; }
 stays() {  # stays WHAT: after a tap on Dictate
-  local now; now=$(front)
-  say "$1: in front is $now"
-  [ "$now" = com.apple.mobilenotes ] || bad="$bad [$1]"
+  # The app may have gone back to Notes by itself already, so the keyboard's log decides, not only what is in front.
+  local now all; now=$(front)
+  all=$(grep -acF 'Dictate opens the app' "$out/syslog.log" || true)
+  say "$1: in front is $now, the app was opened $((all - opened)) times"
+  [ "$now" = com.apple.mobilenotes ] && [ "$all" = "$opened" ] || bad="$bad [$1]"
+  opened=$all
 }
 # Back in Notes with the app closed and its session over.
 back() { wda stop "$app"; sleep 7; clean_note; use_keyboard Mode; }
