@@ -18,7 +18,7 @@ of B15a1. Same Test iPhone (iPhone 15 Pro, iOS 27), Auto-detect. Folder: `journa
 | Apple's model in the keyboard, B15a (not warmed) | 11 of 28 | 8 of 10 | 19 of 38 | about 1.07-1.33 s | 0 |
 | Apple's model in the keyboard, B15b, all 46 (warm) | 35 of 36 (97%) | 10 of 10 | 45 of 46 | 0.66 s average, 0.98 s at most | 0 |
 | of these, the first 38 | 27 of 28 | 10 of 10 | 37 of 38 | | 0 |
-| Text Edit 2B in the app, same B15b run | 32 of 36 | 10 of 10 | 42 of 46 | about 1.3 s average | 0 |
+| Text Edit 2B in the app, same B15b run | 32 of 36 | 10 of 10 | 42 of 46 | 1.50 s average, 12.7 s for the first | 0 |
 
 Misses:
 
