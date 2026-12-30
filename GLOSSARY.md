@@ -268,3 +268,10 @@ _Said_: how Polished is cleaned
 _On screen_: With the app closed
 _In code_: PolishedCleanup, AppSettings.polishedCleanup
 _Avoid_: background cleanup, handover, offline mode
+
+**Apple's speech files**:
+What Apple's own speech recognition needs on the iPhone to hear one language. Downloaded from Apple on a tap in Models; the dictation keyboard uses them while Ribbon 1 gets ready.
+_Said_: Apple's files for the language
+_On screen_: Apple's speech files
+_In code_: AppleSpeechFiles, AppleSpeechRow, KeyboardAppleSpeech
+_Avoid_: assets, language pack, Apple model

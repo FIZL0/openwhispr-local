@@ -180,8 +180,8 @@ link=(clang -target "$target" -isysroot "$sdk" -fuse-ld=lld --ld-path="$lld" -L 
 # The app: links FluidAudio (static) and llama.framework (embedded in Frameworks/). FoundationModels, only to ask whether
 # Apple Intelligence is on (AppleModel.swift), weakly as in the keyboard below.
 mapfile -t app_srcs < <(find Sources/App -name '*.swift' | sort)
-# Hex's colours and motion, and our glyph, which the keyboard has too.
-app_srcs+=(Sources/Keyboard/{AppGlyph,HexTheme}.swift)
+# Hex's colours and motion, our glyph, and which of Apple's speech files the keyboard uses: the keyboard has them too.
+app_srcs+=(Sources/Keyboard/{AppGlyph,HexTheme,KeyboardAppleSpeech}.swift)
 "$swiftc" "${swift_flags[@]}" -swift-version 5 "${fa_cmods[@]}" -I "$fa_out" -F "$llama" \
   -module-name "$name" -c "${app_srcs[@]}" Sources/LiveActivity/*.swift "${shared[@]}" -o "$out/$name.o"
 "${link[@]}" "$out/$name.o" "$out/availability.o" "$fa_out/FluidAudio.o" "$fa_out/FastClusterWrapper.o" \

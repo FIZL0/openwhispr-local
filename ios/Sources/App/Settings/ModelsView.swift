@@ -33,7 +33,10 @@ struct ModelsView: View {
   var body: some View {
     SettingsPageScaffold(title: "Models") {
       SettingsSectionHeader(title: "Speech to text")
-      SettingsCard { ModelRow(item: .ribbon, notes: ["Needed to dictate"]) }
+      SettingsCard {
+        ModelRow(item: .ribbon, notes: ["Needed to dictate"])
+        if #available(iOS 26.0, *) { AppleSpeechRow() }
+      }
 
       SettingsSectionHeader(title: "Cleanup")
       SettingsCard {
@@ -65,7 +68,7 @@ struct ModelsView: View {
       }
       CardNote("Optional. Without one, a meeting has a transcript only, unless you set up a cleanup server.")
 
-      CardNote("Models come from Hugging Face when you tap Download, and from nowhere else. A download goes on while you use other apps.")
+      CardNote("Models come from Hugging Face when you tap Download, and Apple's speech files from Apple. Nothing downloads before you tap. A model's download goes on while you use other apps.")
         .padding(.top, 12)
     }
   }

@@ -242,6 +242,9 @@ Other apps signed with the same profile can have the same group, so these rules 
   keyboard, so Apple's speech recognition gets the takes that end before it (`KeyboardAppleSpeech.swift`). It lasts until
   the next `-testReset`, or until the app is opened with another word in place of `apple`. Used by
   `journal/2026-12-29-B13a-apple-speech-while-loading/iphone.sh`.
+- `-testAppleSpeech NAME` (a launch argument, test builds only). Shows the row for Apple's speech files in one state, for
+  pictures: `absent`, `downloading`, `installed` or `failed`. The Simulator has no SpeechTranscriber, so without it the
+  row is hidden there. Used by `journal/2026-12-30-B13c-apple-speech-row/simulator.sh`.
 - `-testCleanupSet` (a launch argument, test builds only) cleans up each line of `Documents/cleanup-set.tsv` through the same
   code as a take, for the self-correction set. `tools/cleanup-score.sh` builds, installs and runs it in the app and in the
   keyboard, and writes `scores.md`. The keyboard's model is warmed 3 s before each transcript, as a take does.

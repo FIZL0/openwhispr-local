@@ -20,7 +20,7 @@ struct AboutView: View {
       CardNote("OpenWhispr Local is an unofficial fork of OpenWhispr's iPhone app. It is not affiliated with OpenWhispr / Gizmo Labs.")
       SettingsSectionHeader(title: "Privacy")
       SettingsCard {
-        text("No account, no tracking, no ads. The app uses the network for two things only: downloading a model from Hugging Face when you tap Download, and reaching your own servers if you set one up.")
+        text("No account, no tracking, no ads. The app uses the network for two things only: downloading a model from Hugging Face, or speech files from Apple, when you tap Download, and reaching your own servers if you set one up.")
       }
       SettingsSectionHeader(title: "Credits")
       SettingsCard {

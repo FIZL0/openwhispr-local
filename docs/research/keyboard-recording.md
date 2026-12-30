@@ -112,8 +112,14 @@ Ribbon 1 and came out right: "Der Zug fährt um sieben Uhr fünfundvierzig von G
 
 **Installed or not.** `AssetInventory.status` says `supported`, not `installed`, for English on this iPhone, although the
 files are there and work: another app or iOS downloaded them. So the keyboard asks `SpeechTranscriber.installedLocales`
-instead (`KeyboardAppleSpeech.locale(for:)`). R4's log-5 shows the same. Task B13c, a row in Settings to download the files,
-must not rely on `status` either.
+instead (`KeyboardAppleSpeech.locale(for:)`). R4's log-5 shows the same. The row in Settings (B13c) asks
+`installedLocales` too, the same question as the keyboard, and not `status`.
+
+**Downloading them (B13c, 2026-12-30).** On the iPhone 15 Pro, iOS 27: French took about 15 s after the tap (05:10:10 to
+05:10:25), Italian about 14 s (05:24:58 to 05:25:12). The files are per language, not region: asking for Italian (Italy)
+made Italian (Switzerland) installed as well. They stay on the iPhone after the app is removed (French was still
+installed for a fresh install 10 minutes later). The dictation keyboard, another process, can use what the app
+downloaded: a French take with Ribbon 1 held back, 17.3 s in 0.53 s, sure 0.97, text right.
 
 **Do Apple's transcripts upset our cleanup?** Not in this one sample: Polished from Apple's text came out about as well as
 from Ribbon 1's, and the self-correction was half resolved from both. They take the same Text pass, Word list and cleanup.

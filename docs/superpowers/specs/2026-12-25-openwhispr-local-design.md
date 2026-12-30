@@ -82,8 +82,8 @@ source.
 ## Anti-goals (a failure even if it works)
 
 - Any network call the user did not configure: no accounts, sign-in, telemetry, analytics, Sentry, crash
-  reporting, referral, update pings. The only outbound traffic is model downloads from Hugging Face (on the user's
-  tap) and the user's own remote servers. A test greps the source for known SDK names/hosts.
+  reporting, referral, update pings. The only outbound traffic is model downloads from Hugging Face and Apple's speech
+  files from Apple (each on the user's tap), and the user's own remote servers. A test greps the source for known SDK names/hosts.
 - Presenting as the official app: the name is "OpenWhispr Local", the README and About screen say "unofficial fork,
   not affiliated with OpenWhispr / Gizmo Labs", and the upstream MIT notice is kept.
 - Slower or worse than the desktop on the same text when a remote server is configured.

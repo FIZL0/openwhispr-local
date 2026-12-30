@@ -207,6 +207,13 @@ The settings and the model downloads are in `Sources/App/Settings`.
   action, small print, a numbered step, and the small round-ended button.
 - `ModelsView`: each model with its status and its Download, Pause, Resume, Use and Delete buttons. Each
   cleanup model also has a note on how it compares (`journal/2026-12-27-F28-which-cleanup-model`).
+- `AppleSpeechRow`: the row under Ribbon 1, "Apple's speech files": whether Apple's files for the dictation language
+  are on the iPhone, and a Download button that gets them on a tap. The line under it says the keyboard uses them while
+  Ribbon 1 gets ready. Hidden before iOS 26, where the iPhone has no SpeechTranscriber (nor has the Simulator), and for
+  languages Apple does not support. "There" means `SpeechTranscriber.installedLocales` through `KeyboardAppleSpeech.locale(for:)`,
+  the question the keyboard asks (that file is compiled into the app as well, by `build.sh`), not
+  `AssetInventory.status`. The download goes on when the page is left, not guaranteed when the app is closed. iOS lets
+  an app hold only some languages, so older ones are released when the limit is reached.
 - `ServerView` and `ServerTest`: a server's address, key and model name, and a Test button. `ServerTest` sends a small
   real request, so a wrong key shows here and not in the middle of a dictation.
 - `KeyboardSetupView`: how far the person is with adding the Dictation keyboard.

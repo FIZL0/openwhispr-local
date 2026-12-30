@@ -49,6 +49,14 @@ extension KeyboardAppleSpeech {
     return installed.first { $0.identifier(.bcp47) == picked }
   }
 
+  /// The language whose files would let Apple hear `language`, there or not; nil when it cannot. For the app's download.
+  static func supportedLocale(for language: String) async -> Locale? {
+    guard SpeechTranscriber.isAvailable else { return nil }
+    let supported = await SpeechTranscriber.supportedLocales
+    let picked = pick(language, preferred: Locale.preferredLanguages, installed: supported.map { $0.identifier(.bcp47) })
+    return supported.first { $0.identifier(.bcp47) == picked }
+  }
+
   static func transcript(of audio: DictationAudio, in locale: Locale) async throws -> Transcript {
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".wav")
     defer { try? FileManager.default.removeItem(at: file) }
