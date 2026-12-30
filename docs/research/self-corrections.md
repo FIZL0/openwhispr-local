@@ -15,15 +15,14 @@ Test iPhone (iPhone 15 Pro, iOS 27), Auto-detect, 2 runs, both runs the same. Fo
 | Run | Corrections | Kept whole | All | Time per transcript | Raw text inserted |
 |---|---|---|---|---|---|
 | Apple's model in the keyboard, B15a (not warmed) | 11 of 28 | 8 of 10 | 19 of 38 | about 1.07-1.33 s | 0 |
-| Apple's model in the keyboard, B15b (warm) | 27 of 28 (96%) | 10 of 10 | 37 of 38 | 0.65 s average, 0.98 s at most | 0 |
+| Apple's model in the keyboard, B15b (warm) | 27 of 28 (96%) | 10 of 10 | 37 of 38 | 0.65-0.67 s average, 1.57 s at most | 0 |
 | Text Edit 2B in the app, same B15b run | 25 of 28 | 10 of 10 | 35 of 38 | 1.21 s average, 2.49 s at most | - |
 
 Misses:
 
 - Keyboard: person-no-cue is the one correction still missed ("Sarah, to Emily" comes out as "Sarah and Emily"). Text Edit misses it too.
-- Held-out set (41 transcripts, not in the prompt): 23 of 23 corrections, 17 of 18 kept whole. The one miss was an opening
-  "Sorry I missed your call." dropped. It led to the opening-word rule in `LostWords`, checked against the recorded outputs
-  and by a Linux test. The held-out set was not used to choose the wording at first, but failures seen there did lead to
+- Held-out set (41 transcripts, not in the prompt): 23 of 23 corrections, 17 of 18 kept whole on the first run with 27/28. The one miss, an opening
+  "Sorry I missed your call." dropped, led to the opening-word rule. On the final build: 23 of 23 and 18 of 18. The held-out set was not used to choose the wording at first, but failures seen there did lead to
   rules in `LostWords` and to the shape of the examples.
 - A 118-word text took about 2 s. German, Spanish and French corrections were right (one sentence each, Auto-detect).
 
@@ -33,7 +32,8 @@ What the fix is:
   session (Transcript). Corrections and "nothing goes" texts are mixed.
 - `ios/Sources/Keyboard/LostWords.swift`: compares the raw text and the reply word by word, and puts back words the model
   left out where nothing was said for them: "actually" or "eigentlich" as emphasis, "instead of ...", "..., then ...", an
-  opening "No ..." or "Sorry ...", and a lost last sentence. It is not used with the person's own prompt, nor when the
+  opening "No ..." or "Sorry ...", a lost last sentence, and a whole sentence lost
+  from the middle. Never next to a word of a correction. It is not used with the person's own prompt, nor when the
   reply has line breaks.
 - A failure still inserts the raw text. The language line and the word list are still added. The model is warmed with the
   system prompt and the examples.
@@ -56,8 +56,9 @@ Limits:
 
 - Test iPhone only (iPhone 15 Pro). Not the iPhone 18 Pro.
 - The set goes through the same code as a take, but nothing was spoken. What the speech engines write is B15a1.
-- Long takes over 150 words on the phone with the new prompt were not measured.
-- `LostWords` covers only the cases above. A sentence lost from the middle is not noticed.
+- One long take was tried (460 words, 14 s): all its sentences are in the text. The model had left out two; `LostWords` put them back.
+- Some examples in the prompt have the shape of a line in the set, with other words. No sentence is the same.
+- `LostWords` covers only the cases above. A sentence lost from the middle that has "no", "never" or "sorry" in it is not noticed.
 - The word list and the person's own prompt were checked on Linux only.
 
 ## The set

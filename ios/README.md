@@ -134,7 +134,7 @@ Layout:
     prompt does not use it.
   - `LostWords.swift`: compares the raw text and the reply word by word, and puts back words the model left out where
     nothing was said for them (a cue as emphasis, "instead of ...", "..., then ...", an opening "No ..." or "Sorry ...",
-    a lost last sentence). Not used with the person's own prompt, nor when the reply has line breaks. Checked on Linux.
+    a lost last sentence, a whole sentence). Not used with the person's own prompt, nor when the reply has line breaks. Checked on Linux.
   - `RibbonKillGuard.swift`: the record of loads and transcriptions that ended the keyboard, and the memory budget for
     Ribbon 1 there. Copied with changes from Hex (MIT, commit 0b15838).
   - `KeyboardWebCapture.swift`: the hidden web view that records with `getUserMedia`. Copied with changes from Hex
@@ -547,7 +547,7 @@ In Polished, by default the keyboard then cleans the text up with Apple's on-dev
 It gets a prompt made for Apple's model (`KeyboardPrompt.swift`), or the person's own prompt alone, with no examples.
 The language line and the word list are added to either, at temperature 0. `LostWords.swift` then puts back words the
 model dropped, except with the person's own prompt or when the reply has line breaks. The text pass goes first. A long take is cut into parts of at most 150 words: of 600 words
-Apple's model left out a fifth. A 3.4-minute take needs about 20 s. The model is warmed with the system prompt and the examples when the take starts, and that session answers the first
+Apple's model left out a fifth. A 460-word take needs about 14 s. The model is warmed with the system prompt and the examples when the take starts, and that session answers the first
 part. The replies pass the app's cleanup guards, and the guardrails are Apple's `permissiveContentTransformations`,
 meant for changing a given text. If cleanup fails, reaches a time limit (`CleanupPrompt.timeout`, 12 s or more), Apple
 Intelligence is not available, or the language is one Apple's model does not support, the raw text after the text pass

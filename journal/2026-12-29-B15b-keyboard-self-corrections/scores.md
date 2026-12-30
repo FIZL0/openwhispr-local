@@ -1,7 +1,7 @@
 | Cleaned up by | corrected | kept whole | All | Word for word | Raw text inserted |
 |---|---|---|---|---|---|
-| Apple's model in the keyboard | 54 of 56 | 20 of 20 | 74 of 76 | 70 | 0 |
-| Text Edit in the app | 50 of 56 | 20 of 20 | 70 of 76 | 66 | 0 |
+| Apple's model in the keyboard | 27 of 28 | 10 of 10 | 37 of 38 | 35 | 0 |
+| Text Edit in the app | 25 of 28 | 10 of 10 | 35 of 38 | 33 | 0 |
 
 | Name | Raw and wanted | Apple's model in the keyboard | Text Edit in the app |
 |---|---|---|---|
