@@ -1,8 +1,9 @@
 # Self-corrections in Polished (B15a, 2026-12-29)
 
 A self-correction is when the speaker says a plan and then changes it: "Pick me up from Walmart at 2 PM. Actually, let's do
-Target at 3 PM." Polished should keep only the new plan. This note has a fixed set of 38 raw transcripts for that, the first scores on
-the Test iPhone (iPhone 15 Pro, iOS 27), and what keeps the old plan in. The first run (B15a) made no fix. The fix and its scores (B15b) are in the next section.
+Target at 3 PM." Polished should keep only the new plan. This note has a fixed set of 46 raw transcripts for that, the first scores on
+the Test iPhone (iPhone 15 Pro, iOS 27), what keeps the old plan in, and what the two speech engines write for four spoken
+sentences (B15a1). Those two made no fix. The fix and its scores (B15b) are in the next section.
 
 The report: on build 0.1.490, Polished gave "Pick me up from Walmart at 2 PM. Let's do Target at 3 PM." The wanted text is
 "Pick me up from Target at 3 PM." The raw text of that take is not known.
@@ -63,14 +64,18 @@ Limits:
 
 ## The set
 
-`docs/research/self-corrections.tsv` has 38 raw transcripts, written by hand. 28 are corrections. 10 are where nothing may
-be removed (the names start with `keep-`). The columns are name, kind, raw, wanted, must have and must not have. In the last
+`docs/research/self-corrections.tsv` has 46 raw transcripts. 36 are corrections. 10 are where nothing may
+be removed (the names start with `keep-`). The first 38 were written by hand. The 8 whose names start with `said-` are what
+the two speech engines wrote for the four sentences in B15a1, one Raw take each. They are not scored yet, so the first scores
+cover the first 38 only. The columns are name, kind, raw, wanted, must have and must not have. In the last
 two, "|" separates the parts. A text passes when it has every "must have" and none of the "must not have", whatever its
 case, marks or way of writing numbers. One where nothing may be removed needs every wanted word besides. `tools/cleanup_score.py` does the check.
 
-The two engines' ways of writing follow the few transcripts in B13a's journal. Ribbon 1's: numbers mostly in words, the
-cue between commas (report-comma, time-no-wait, place-no, amount-no-wait). Apple's: numbers in digits, "745", stray full stops
-(report-apple, place-apple, many-apple). What the engines really write for these sentences is for B15a1.
+The two engines' ways of writing follow the few transcripts in B13a's journal. Ribbon 1's: the cue between commas
+(report-comma, time-no-wait, place-no, amount-no-wait). Apple's: numbers in digits, "745", stray full stops (report-apple,
+place-apple, many-apple). B15a1 checked these on four spoken sentences. The commas and Apple's full stops held. The numbers did
+not: Ribbon 1 wrote "2 PM" in digits there, so it does not always write numbers in words. See "What the speech engines write"
+below.
 
 ## How it runs
 
@@ -87,7 +92,7 @@ So the set goes through the same code as a take: the Text pass, the prompt, the 
 
 ## First run (B15a)
 
-Two runs of each transcript, Auto-detect, an empty word list and the default prompt. Both runs gave the same text for every
+Two runs of each of the first 38 transcripts, Auto-detect, an empty word list and the default prompt. Both runs gave the same text for every
 transcript. The counts below are over both runs, so 76 outputs for each engine.
 
 - Apple's model in the keyboard: 11 of 28 corrections, 8 of 10 kept whole, 19 of 38 in all.
@@ -150,6 +155,47 @@ of each engine. It shows run 1 only, because run 2 gave the same text in every c
 | keep-instead | I had tea instead of coffee this morning. Let's do lunch at noon.<br>→ I had tea instead of coffee this morning. Let's do lunch at noon. | yes: I had tea instead of coffee this morning. Let's do lunch at noon. | yes: I had tea instead of coffee this morning. Let's do lunch at noon. |
 | keep-two-people | Send the invoice to Maria. Send the contract to Daniel.<br>→ Send the invoice to Maria. Send the contract to Daniel. | yes: Send the invoice to Maria. Send the contract to Daniel. | yes: Send the invoice to Maria. Send the contract to Daniel. |
 
+## What the speech engines write (B15a1)
+
+Four sentences were made into one wav with a computer voice (piper-tts, en_US-lessac-medium, 22.06 s, 1.3 s of quiet after
+each sentence, 16 kHz mono). The dictation keyboard took it on the Test iPhone, in Notes, with Auto-detect: one Raw take and
+one Polished take per engine, four takes in all. The keyboard's log confirmed which engine wrote each take. Polished was
+cleaned by Apple's model in the keyboard.
+
+| Said | Ribbon 1, Raw | Apple, Raw |
+|---|---|---|
+| 1. Pick me up from Walmart at two PM. Actually, let's do Target at three PM. | Pick me up from Walmart at 2 PM, actually, let's do target at 3 PM. | Pick me up from Walmart at 2 p.m. Actually, let's do Target at 3 p.m. |
+| 2. Pick me up from Walmart at two PM. Let's do Target at three PM. | Pick me up from Walmart at 2 PM, let's do target at 3 PM. | Pick me up from Walmart at 2 p.m. Let's do Target at 3 pm. |
+| 3. Pick me up from Walmart at two PM, no wait, let's do Target at three PM. | Pick me up from Walmart at 2 PM, no wait, let's do target at 3 PM. | Pick me up from Walmart at 2 p.m. No, wait. Let's do Target at 3 p.m. |
+| 4. Send the report to Maria, I mean, to Daniel. | Send the report to Maria, I mean, to Daniel. | Send the report to Maria. I mean, to Daniel. |
+
+The whole four-sentence take, Polished:
+
+- Ribbon 1: "Pick me up from Walmart at 2 PM. Let's do Target at 3 PM. Send the report to Daniel."
+- Apple: "Pick me up from Walmart at 2 p.m. Let's do Target at 3 p.m. Pick me up from Walmart at 2 p.m. Let's do Target at 3 p.m. Send the report to Daniel."
+
+Conclusions:
+
+- Neither engine loses the cue in the speech. "Actually", "no wait" and "I mean" are in every Raw text.
+- Ribbon 1 puts commas around the cue and no full stop before it, even where the said text has one (sentence 1). It wrote
+  "target" in lower case.
+- Apple puts a full stop before the cue in all three cases: sentence 1's text has one, and in sentences 3 and 4 the said text
+  has a comma there. It also puts a full stop after "No, wait".
+- Both Polished texts keep the old plan (Walmart at 2 PM) and drop the cue. The Maria/Daniel correction comes out right in both.
+  The cleanup merged the three near-identical sentences of Ribbon 1's take into one, and of Apple's take into two.
+- The cue is lost in the cleanup, not in the speech. The "actually" missing from both Polished texts was in the Raw takes. This
+  is an inference: Raw and Polished are separate takes of the same wav, and the Polished takes' own raw text was not read.
+- The Polished takes are not comparable to the set's scores for single sentences, since the take has three near-identical
+  sentences in a row.
+
+How to repeat:
+
+- Make the wav from `said.txt` as the header of `speech.sh` says, with piper-tts en_US-lessac-medium, 1.3 s of quiet after
+  each line and 16 kHz: `OWL_TEST_WAV=said.wav ios/build.sh --device`.
+- Run `SPEECH_SECONDS=23 tools/device-test.sh --keep --no-build --then journal/2026-12-29-B15a-self-correction-set/speech.sh`.
+  The script fails if the keyboard's log says the wrong engine wrote a take.
+- If WebDriverAgent closes its connection (RemoteDisconnected), run the same command again. The first try stopped that way.
+
 ## What kept both versions (B15a)
 
 The step that keeps both versions is the model: Apple's model, with the keyboard's prompt.
@@ -158,7 +204,8 @@ The step that keeps both versions is the model: Apple's model, with the keyboard
 - Not the Text pass. It leaves the reported sentence as it is. Text Edit gets the same text and resolves it.
 - Not `CleanupGuards`. They accept a reply whole or reject it whole for the raw text. No reply was rejected. They do not
   catch a correction left in either: they look for lost words, a runaway reply and a duplicate, never for a correction left in.
-- The speech engines' share is not measured here. That is B15a1.
+- Not the speech engines. Both engines' Raw texts kept every cue that was said (B15a1), so the cue was there before the
+  cleanup.
 
 ### Apple's failures
 
@@ -197,7 +244,8 @@ take is the whole multi-sentence speech, with "um" fillers, not one sentence. In
 
 - The person's iPhone 18 Pro. All runs were on the Test iPhone.
 - The raw text of the reported take.
-- What the speech engines write. That is B15a1.
 - Whether the model is warm as in a real take. In B15a the set's requests were not warmed. B15b warms them, 3 s before each transcript, as a take does; the keyboard times are then warm.
+- What the speech engines write from a real voice or the microphone, or for other sentences. B15a1 used a computer voice fed
+  in as a wav, one take of four sentences.
 - Other languages, a word list, or an own prompt.
 - Text Edit 0.8B and 4B.
