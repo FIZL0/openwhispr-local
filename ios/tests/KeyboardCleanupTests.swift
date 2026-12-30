@@ -61,6 +61,11 @@ struct KeyboardCleanupTests {
         ("I had rice instead of bread today.", "I had rice today.", "I had rice instead of bread today."),
         ("Stop at the bank at two, then the shop at three.", "Stop at the shop at 3.", "Stop at the bank at two, then the shop at 3."),
         ("No, we can't leave today. We can leave soon.", "We can leave soon.", "No, we can't leave today. We can leave soon."),
+        (
+          "We eat at three. Okay so, um, someone, uh, has to bring a second table. First of all, the music must be quiet.",
+          "We eat at 3. The music must be quiet.",
+          "We eat at 3. Okay so someone has to bring a second table. First of all, the music must be quiet."
+        ),
         ("Sorry, um, can you call me?", "Can you call me?", "Sorry, can you call me?"),
         ("Sorry I was late. The bus broke down.", "The bus broke down.", "Sorry I was late. The bus broke down."),
         ("No, the big one is fine. I don't want the small box.", "No, the big one is fine.", "No, the big one is fine. I don't want the small box."),
@@ -79,6 +84,9 @@ struct KeyboardCleanupTests {
         ("The shop opens at ten, at ten fifteen.", "The shop opens at 10:15."),
         ("We eat at the pier tonight. Let's do Rosa's.", "We eat at Rosa's tonight."),
         ("Der Termin ist am Montag um acht. Nein, lieber Dienstag.", "Der Termin ist am Dienstag um acht."),
+        ("I'll take the bus on Friday. I'll take the train on Sunday.", "I'll take the train on Sunday."),
+        ("Let's eat at the pier. Scratch that. Let's eat at home.", "Let's eat at home."),
+        ("We go to the lake on Monday. No wait, come to my house.", "Come to my house."),
         ("Buy bread and milk. Ignore that last bit.", "Buy bread and milk."),
         ("Let's do Monday then. Let's do Tuesday then.", "Let's do Tuesday then."),
         ("Sorry, meet me at the bank. Meet me at the shop.", "Meet me at the shop."),

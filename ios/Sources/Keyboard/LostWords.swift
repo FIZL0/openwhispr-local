@@ -1,7 +1,7 @@
 import Foundation
 
 /// Puts back what Apple's model left out though nothing was said for it. It takes "actually" for a filler, and at times
-/// drops "instead of …", the first of two stops ("…, then …") or the last sentence. What a speaker takes back always has
+/// drops "instead of …", the first of two stops ("…, then …") or, in a long text, a whole sentence. What a speaker takes back always has
 /// its new version after it, so none of these is a correction.
 enum LostWords {
   static func restored(in reply: String, raw: String) -> String {
@@ -28,7 +28,8 @@ enum LostWords {
       let isLast = after.0 == said.count
       if !moved.isDisjoint(with: keys) || isSaidAgain(keys, after: said[after.0...].map(\.key)) { continue }
       if keys.last == "then", lost.last?.text.last?.isPunctuation == true { continue }  // "Monday then."
-      guard isMissed(keys, isFirst: before.0 < 0, isLast: isLast, kept: keptKeys) else { continue }
+      guard isMissed(keys, isFirst: before.0 < 0, isLast: isLast, kept: keptKeys)
+        || hasWholeSentence(lost.map(\.text), startsOne: before.0 < 0 || endsSentence(said[before.0].text), keys) else { continue }
       // Said twice in a row, once is enough.
       if said[..<(before.0 + 1)].map(\.key).suffix(keys.count) == keys[...] { continue }
       if said[after.0...].map(\.key).prefix(keys.count) == keys[...] { continue }
@@ -36,7 +37,7 @@ enum LostWords {
       if before.1 >= 0, let end = out[before.1].last, ".!?".contains(end), !endsSentence(said[before.0].text) {
         out[before.1] = said[before.0].text
       }
-      out.insert(contentsOf: lost.filter { !sounds.contains($0.key) }.map(\.text), at: after.1)
+      out.insert(contentsOf: withoutSounds(lost), at: after.1)
     }
     return out.joined(separator: " ")
   }
@@ -50,10 +51,26 @@ enum LostWords {
   private static let sounds: Set<String> = ["um", "uh", "er", "erm", "ah", "hmm"]
   private static let fillers = sounds.union(["like", "so", "you", "know", "okay", "ok"])
 
+  private static func withoutSounds(_ said: ArraySlice<(text: String, key: String)>) -> [String] {
+    said.reduce(into: []) { out, word in
+      if !sounds.contains(word.key) {
+        out.append(word.text)
+      } else if word.text.last == ",", let before = out.last, before.last == "," {
+        out[out.count - 1] = String(before.dropLast())  // "this is, um, a note"
+      }
+    }
+  }
+
   /// Whether the speaker began the same clause anew right after it ("Sorry, meet me at the bank. Meet me at the shop.").
   private static func isSaidAgain(_ lost: [String], after next: [String]) -> Bool {
     guard next.count >= 3 else { return false }
     return lost.indices.contains { lost[$0...].starts(with: next.prefix(3)) }
+  }
+
+  /// A sentence of its own that is gone, with no word of a correction near it.
+  private static func hasWholeSentence(_ lost: [String], startsOne: Bool, _ keys: [String]) -> Bool {
+    guard startsOne, cues.isDisjoint(with: keys), let end = lost.firstIndex(where: endsSentence) else { return false }
+    return keys[...end].filter { !fillers.contains($0) }.count >= 4
   }
 
   private static func isMissed(_ lost: [String], isFirst: Bool, isLast: Bool, kept: Set<String>) -> Bool {
