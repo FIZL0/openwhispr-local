@@ -4,6 +4,7 @@ On the Test iPhone (iPhone 15 Pro, iOS 27), Dictate stays in the dictation keybo
 code had to change. Every case passed on this branch (`after.txt`, picture `after-didNotLoad.png`, both in this folder).
 
 ## Before
+B13b's own before run (`iphone-before.txt` in its folder) opened the app for the same five forced problems. This run adds the new cases.
 The same script on the kept build from commit f3437a4 (main's rule from before B13b, plus logging): `before.txt`.
 This one FAILED. The app opened for `notHere`, `didNotLoad`, `setAside`, `memoryWarning` and `noRoom`, and, new, for a
 memory warning posted to a keyboard with Ribbon 1 loaded, then a tap: `Dictate opens the app: noSpeech(memoryWarning)`.
@@ -46,6 +47,8 @@ What must still open the app does, with its reason logged:
 - The old build does not know the two new switches, so its "under 32 MB" and "microphone" lines mean nothing.
 
 ## Checks
+- After run 2 (from the review) `iphone.sh` got a stricter text check, the wav's words "what is net new", and a clearer last
+  line. The 7 texts in `after.txt` pass that check; the script was not run again on the iPhone for it.
 - `tools/check.sh` passed.
 
 ## Not verified

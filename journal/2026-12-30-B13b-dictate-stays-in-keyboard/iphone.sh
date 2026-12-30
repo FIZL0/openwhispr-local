@@ -33,14 +33,14 @@ wait_load() {  # wait_load N: until the log has more than N loads
   local end=$((SECONDS + 40))
   until [ "$(loads)" -gt "$1" ]; do [ $SECONDS -lt $end ] || { bad="$bad [no load of Ribbon 1 in 40 s]"; return 0; }; sleep 0.5; done
 }
-has_text() {  # has_text WHAT: the note has the take's words. An empty note reads as "Note".
+has_text() {  # has_text WHAT: the note has the words of ribbon-sample.wav. An empty note reads as "Note".
   local text='' end=$((SECONDS + 25))
   while [ $SECONDS -lt $end ]; do
     text=$(wda text "type == 'XCUIElementTypeTextView'" 3 2>/dev/null || true)
     case $text in ''|Note) sleep 1 ;; *) break ;; esac
   done
   say "$1, text: $text"
-  case $text in ''|Note) bad="$bad [no text: $1]" ;; esac
+  case $text in *'what is net new'*) ;; *) bad="$bad [not the take's text: $1]" ;; esac
 }
 # Back in Notes with the app closed and its session over.
 back_once() { wda stop "$app"; sleep 7; clean_note; use_keyboard Mode; }
@@ -110,4 +110,4 @@ cat "$out/speech.log"
 if [ -n "$bad" ]; then
   say "not as it should be:$bad"
   [ "$EXPECT" = any ] || fail "Dictate opened the app, or another check failed"
-else say "Dictate never opened the app"; fi
+else say "Dictate never opened the app where it must not"; fi
