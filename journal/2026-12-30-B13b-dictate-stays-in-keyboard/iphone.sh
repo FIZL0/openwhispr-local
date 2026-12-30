@@ -43,7 +43,9 @@ has_text() {  # has_text WHAT: the note has the take's words. An empty note read
   case $text in ''|Note) bad="$bad [no text: $1]" ;; esac
 }
 # Back in Notes with the app closed and its session over.
-back() { wda stop "$app"; sleep 7; clean_note; use_keyboard Mode; }
+back_once() { wda stop "$app"; sleep 7; clean_note; use_keyboard Mode; }
+# WebDriverAgent drops a touch now and then, and nothing is tested yet here: once more then.
+back() { (back_once) || { say "back in Notes: once more"; back_once; }; }
 
 pymobiledevice3 syslog live --udid "$udid" -pn OpenWhisprLocalKeyboard --label --out "$out/syslog.log" >/dev/null 2>"$out/syslog-err.log" &
 syslog=$!

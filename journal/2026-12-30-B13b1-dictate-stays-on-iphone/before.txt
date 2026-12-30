@@ -1,0 +1,37 @@
+# The build with main's rule from before B13b (commit f3437a4), run 13:12, EXPECT=any. Texts left out: the app recorded the room.
+device-test: during the first load: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: after Cancel, during the first load: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: after a memory warning in the first load: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: in the same keyboard, once Ribbon 1 had loaded after the warning: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: after Cancel, once the first load was done: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem none: in front is com.apple.mobilenotes, the app was opened 0 times
+device-test: problem notHere: in front is com.apple.mobilenotes, the app was opened 1 times
+device-test: problem didNotLoad: in front is com.apple.mobilenotes, the app was opened 1 times
+device-test: problem setAside: in front is com.apple.mobilenotes, the app was opened 1 times
+device-test: problem memoryWarning: in front is com.apple.mobilenotes, the app was opened 1 times
+device-test: problem noRoom: in front is com.apple.mobilenotes, the app was opened 1 times
+device-test: after a memory warning with Ribbon 1 loaded: in front is com.apple.mobilenotes, the app was opened 1 times
+device-test: under 32 MB free: the app was opened 0 times: Dictate opens the app: noSpeech(RibbonProblem.memoryWarning), memory 20 MB, free 157 MB
+device-test: a microphone that does not open: the app was opened 0 times: Dictate opens the app: noSpeech(RibbonProblem.memoryWarning), memory 20 MB, free 157 MB
+device-test: neither Ribbon 1 nor Apple: the app was opened 1 times: Dictate opens the app: noSpeech(RibbonProblem.didNotLoad), memory 18 MB, free 159 MB
+device-test: not as it should be: [problem notHere] [problem didNotLoad] [problem setAside] [problem memoryWarning] [no text: problem memoryWarning] [problem noRoom] [no text: problem noRoom] [after a memory warning with Ribbon 1 loaded] [no text: after a memory warning with Ribbon 1 loaded] [under 32 MB free did not open the app for lowMemory(20)] [a microphone that does not open did not open the app for no microphone after 3.0 s]
+
+2026-12-30 13:14:44.947676 keyboard[33234] <NOTICE>: Apple transcribed 1.6 s in 0.42 s, sure: -1.00, Ribbon 1 loaded: false, memory 74 MB, free 103 MB
+2026-12-30 13:14:49.437754 keyboard[33234] <NOTICE>: memory warning, memory 105 MB, free 72 MB
+2026-12-30 13:14:55.068884 keyboard[33234] <NOTICE>: Ribbon 1 loaded in 13.37 s, memory 100 MB, free 77 MB
+2026-12-30 13:14:55.518434 keyboard[33234] <NOTICE>: Ribbon 1 loaded in 0.13 s, memory 99 MB, free 78 MB
+2026-12-30 13:14:56.820005 keyboard[33234] <NOTICE>: transcribed 5.8 s in 0.07 s, after 0.00 s for the load, memory 107 MB, free 70 MB
+2026-12-30 13:15:45.782042 keyboard[33252] <NOTICE>: Ribbon 1 loaded in 0.28 s, memory 91 MB, free 86 MB
+2026-12-30 13:16:17.696756 keyboard[33252] <NOTICE>: transcribed 15.2 s in 0.16 s, after 0.00 s for the load, memory 99 MB, free 78 MB
+2026-12-30 13:16:52.195393 keyboard[33267] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.notHere), memory 18 MB, free 159 MB
+2026-12-30 13:17:41.039483 keyboard[33285] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.didNotLoad), memory 18 MB, free 159 MB
+2026-12-30 13:18:30.775932 keyboard[33302] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.setAside), memory 18 MB, free 159 MB
+2026-12-30 13:19:23.771572 keyboard[33320] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.memoryWarning), memory 18 MB, free 159 MB
+2026-12-30 13:20:46.541437 keyboard[33337] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.noRoom), memory 18 MB, free 159 MB
+2026-12-30 13:21:53.688878 keyboard[33349] <NOTICE>: Ribbon 1 loaded in 0.27 s, memory 51 MB, free 126 MB
+2026-12-30 13:22:06.067981 keyboard[33349] <NOTICE>: memory warning, memory 51 MB, free 126 MB
+2026-12-30 13:22:13.335816 keyboard[33349] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.memoryWarning), memory 20 MB, free 157 MB
+2026-12-30 13:23:20.652007 keyboard[33362] <NOTICE>: Ribbon 1 loaded in 0.26 s, memory 51 MB, free 126 MB
+2026-12-30 13:24:08.711226 keyboard[33371] <NOTICE>: Ribbon 1 loaded in 0.27 s, memory 90 MB, free 87 MB
+2026-12-30 13:24:08.811073 keyboard[33371] <NOTICE>: transcribed 6.7 s in 0.10 s, after 0.00 s for the load, memory 98 MB, free 79 MB
+2026-12-30 13:25:10.346162 keyboard[33381] <NOTICE>: Dictate opens the app: noSpeech(RibbonProblem.didNotLoad), memory 18 MB, free 159 MB

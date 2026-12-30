@@ -52,9 +52,9 @@ limit, would look the same. All of them are fixed by the same rule.
 - `tools/check.sh` passed.
 
 ## Not verified
-- The fixed build on the iPhone (B13b1 does it, filed).
+- The fixed build on the iPhone: checked in `journal/2026-12-30-B13b1-dictate-stays-on-iphone/` (B13b1), where Dictate stayed in the keyboard in every case.
 - A real memory warning in the keyboard.
 - The person's iPhone 18 Pro.
 - iOS 26.
-- Dictate with neither Ribbon 1 nor Apple's speech files on a device.
-- The 3 s wait and low memory were not forced on the iPhone.
+- Dictate with neither Ribbon 1 nor Apple's speech files on a device. B13b1 forced it: the app opens, as it should.
+- The 3 s wait and low memory were not forced on the iPhone. B13b1 forced both there (`lowMemory`, `shutMicrophone`), and they still open the app.
