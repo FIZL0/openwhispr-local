@@ -206,7 +206,7 @@ final class KeyboardDictation {
     lastSign = now()
     phase = .starting(id)
     capture.start()
-    if mode == .polished, !cleansInApp() { cleaner.warm(language: language) }
+    if mode == .polished, !cleansInApp() { warmCleanup(language: language) }
   }
 
   /// Before any sound has come it takes the tap back.
@@ -390,6 +390,8 @@ final class KeyboardDictation {
     phase = .cleaning(recording.dictation)
     return await cleanUp(heard, language: recording.language)
   }
+
+  func warmCleanup(language: String) { cleaner.warm(language: language) }
 
   /// The text pass and cleanup, for a transcript as it was heard.
   func cleanUp(_ heard: String, language: String) async -> DictationOutcome {

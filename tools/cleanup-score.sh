@@ -21,7 +21,7 @@ if [ "${BASH_SOURCE[0]}" != "$0" ]; then
   ios15 fsync --app="$app" push --srcPath="$out/cleanup-set.tsv" --dstPath=/Documents >/dev/null 2>&1
   lines=$(wc -l < "$out/cleanup-set.tsv")
   wait_scores() {  # wait_scores NAME: until the results are all there
-    local end=$((SECONDS + 60 + lines * 8))
+    local end=$((SECONDS + 60 + lines * 11))
     until app_log; grep -qsx '# done' "$out/cleanup-$1.txt"; do
       [ $SECONDS -lt $end ] || fail "$1: no end after $(grep -c . "$out/cleanup-$1.txt" || true) of $lines transcripts"
       sleep 3

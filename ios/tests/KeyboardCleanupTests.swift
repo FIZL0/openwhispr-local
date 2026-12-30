@@ -1,6 +1,6 @@
 import Foundation
 // sources: Sources/Keyboard/DictationRemote.swift Sources/Keyboard/KeyboardDictation.swift Sources/Keyboard/KeyboardTake.swift
-// sources: Sources/Keyboard/KeyboardCleanup.swift
+// sources: Sources/Keyboard/KeyboardCleanup.swift Sources/Keyboard/KeyboardPrompt.swift Sources/Keyboard/LostWords.swift
 
 @main
 @MainActor
@@ -9,11 +9,16 @@ struct KeyboardCleanupTests {
     var problem: DictationNote?
     var warmed: [String] = []
     var asked: [(system: String, part: CleanupPrompt.Part)] = []
+    var examples: [[KeyboardPrompt.Example]] = []
     var reply: (String) async throws -> String = { $0 }
     func problem(language: String) -> DictationNote? { problem }
-    func warm(system: String) { warmed.append(system) }
-    func reply(to part: CleanupPrompt.Part, system: String) async throws -> String {
+    func warm(system: String, examples: [KeyboardPrompt.Example]) {
+      warmed.append(system)
+      self.examples.append(examples)
+    }
+    func reply(to part: CleanupPrompt.Part, system: String, examples: [KeyboardPrompt.Example]) async throws -> String {
       asked.append((system, part))
+      self.examples.append(examples)
       return try await reply(part.raw)
     }
   }
@@ -27,25 +32,67 @@ struct KeyboardCleanupTests {
   static let said = "so I think we should meet on Tuesday no wait Wednesday at three"
 
   static func main() async {
-    await Harness.test("the model gets the app's full prompt, with the word list and the language, and is warmed with it") {
+    await Harness.test("the model gets the prompt and examples made for it, with the word list and the language, and is warmed with it") {
       let model = FakeModel(), cleaner = cleaner(model, words: ["Gizmo"])
       model.reply = { _ in "I think we should meet on Wednesday at three." }
       cleaner.warm(language: "de")
       let (text, notes) = await cleaner.clean(said, language: "de")
       expectEqual(text, "I think we should meet on Wednesday at three.")
       expectEqual(notes, [])
-      let whole = CleanupPrompt.remote(said, model: nil, language: "de", words: ["Gizmo"], customPrompt: nil)
+      let whole = CleanupPrompt.plain(said, system: KeyboardPrompt.system, language: "de", words: ["Gizmo"])
       expect(whole.system.contains("Gizmo") && whole.system.contains("German"))
       expectEqual(model.asked.map(\.system), [whole.system])
       expectEqual(model.asked.map(\.part), whole.parts)
       expectEqual(model.warmed, [whole.system])
+      expectEqual(model.examples, [KeyboardPrompt.examples, KeyboardPrompt.examples])
+    }
+    await Harness.test("no example of the prompt is in the self-correction set") {
+      let set = try String(contentsOfFile: "../docs/research/self-corrections.tsv", encoding: .utf8).lowercased()
+      expect(set.contains("report-actually"))
+      for example in KeyboardPrompt.examples {
+        expect(!set.contains(example.said.lowercased()) && !set.contains(example.cleaned.lowercased()), example.said)
+      }
+    }
+    await Harness.test("words the model left out are put back when nothing was said for them") {
+      for (raw, reply, wanted) in [
+        ("The film was actually great. Go and see it.", "The film was great. Go and see it.", "The film was actually great. Go and see it."),
+        ("Actually, the soup is good.", "The soup is good.", "Actually, the soup is good."),
+        ("Das Haus ist eigentlich schön.", "Das Haus ist schön.", "Das Haus ist eigentlich schön."),
+        ("I had rice instead of bread today.", "I had rice today.", "I had rice instead of bread today."),
+        ("Stop at the bank at two, then the shop at three.", "Stop at the shop at 3.", "Stop at the bank at two, then the shop at 3."),
+        ("No, the big one is fine. I don't want the small box.", "No, the big one is fine.", "No, the big one is fine. I don't want the small box."),
+      ] {
+        let model = FakeModel()
+        model.reply = { _ in reply }
+        expectEqual(await cleaner(model).clean(raw, language: "en").text, wanted)
+      }
+    }
+    await Harness.test("what the speaker took back, fillers and stutters stay out") {
+      for (raw, reply) in [
+        ("Get me from the pier at 2 PM. Actually, let's do the tower at 3 PM.", "Get me from the tower at 3 PM."),
+        ("Get me from the pier at 2 PM. Let's do the tower at 3 PM.", "Get me from the tower at 3 PM."),
+        ("The call is at 10 AM. Actually, 11 AM.", "The call is at 11 AM."),
+        ("We eat at the pier tonight. Let's do the tower instead.", "We eat at the tower tonight."),
+        ("The shop opens at ten, at ten fifteen.", "The shop opens at 10:15."),
+        ("um so it was it was actually actually good you know", "It was actually good."),
+        ("See you at the lake tomorrow, see you at the lake.", "See you at the lake tomorrow."),
+        ("Buy bread and milk. Never mind the last part.", "Buy bread and milk."),
+        ("milk new line bread new line actually eggs", "Milk\nbread\neggs"),
+      ] {
+        let model = FakeModel()
+        model.reply = { _ in reply }
+        expectEqual(await cleaner(model).clean(raw, language: "en").text, reply)
+      }
     }
     await Harness.test("the person's own prompt is used, and may change the words") {
       let model = FakeModel()
       model.reply = { _ in "Besprechung." }
       let text = await cleaner(model, customPrompt: "Summarize in German.").clean(said, language: "en").text
       expectEqual(text, "Besprechung.")
-      expect(model.asked[0].system.hasPrefix("Summarize in German."))
+      let whole = CleanupPrompt.remote(said, model: nil, language: "en", words: [], customPrompt: "Summarize in German.")
+      expectEqual(model.asked.map(\.system), [whole.system])
+      expectEqual(model.asked.map(\.part), whole.parts)
+      expectEqual(model.examples, [[]])
     }
     await Harness.test("a long take goes in parts that fit the model, and none of it is lost") {
       let model = FakeModel()
@@ -54,9 +101,10 @@ struct KeyboardCleanupTests {
       expectEqual(text, long)
       expectEqual(notes, [])
       expectEqual(model.asked.count, 10)  // 1,500 words, at most 150 in each
+      let examples = CleanupPrompt.estimatedTokens(KeyboardPrompt.examples.map { CleanupPrompt.wrapped($0.said) + $0.cleaned }.joined())
       for (system, part) in model.asked {
         expect(
-          CleanupPrompt.estimatedTokens(system) + 2 * CleanupPrompt.estimatedTokens(part.raw) <= CleanupPrompt.contextSize)
+          CleanupPrompt.estimatedTokens(system) + examples + 2 * CleanupPrompt.estimatedTokens(part.raw) <= CleanupPrompt.contextSize)
       }
     }
     await Harness.test("tags around the reply do not land in the text") {

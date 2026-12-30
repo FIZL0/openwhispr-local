@@ -133,15 +133,15 @@ enum TestInput {
     }
   }
 
-  /// The keyboard's half, each time it opens: once for each set.
-  @MainActor static func scoreCleanupInKeyboard(_ clean: @escaping (String) async -> DictationOutcome) {
+  /// The keyboard's half, each time it opens: once for each set. As in a take, the model is warmed a while before.
+  @MainActor static func scoreCleanupInKeyboard(warm: @escaping () -> Void, _ clean: @escaping (String) async -> DictationOutcome) {
     guard isTestBuild, !isScoring, let folder = AppGroup.folder,
           let set = try? String(contentsOf: folder.appendingPathComponent(cleanupSet), encoding: .utf8), !set.isEmpty else { return }
     let results = folder.appendingPathComponent(keyboardScores)
     if let had = try? String(contentsOf: results, encoding: .utf8), had.hasSuffix(scoresEnd) { return }
     isScoring = true
     Task {
-      await score(set, into: results, clean)
+      await score(set, into: results, warm: warm, clean)
       isScoring = false
     }
   }
@@ -151,11 +151,17 @@ enum TestInput {
   @MainActor private static var isScoring = false
 
   /// One line for each transcript: its name, the seconds, the notes and the text, with tabs between.
-  @MainActor private static func score(_ set: String, into file: URL, _ clean: (String) async -> DictationOutcome) async {
+  @MainActor private static func score(
+    _ set: String, into file: URL, warm: (() -> Void)? = nil, _ clean: (String) async -> DictationOutcome
+  ) async {
     var lines = ""
     for line in set.split(separator: "\n") {
       let parts = line.split(separator: "\t", maxSplits: 1)
       guard parts.count == 2 else { continue }
+      if let warm {
+        warm()
+        try? await Task.sleep(nanoseconds: 3_000_000_000)  // about as long as the sentence takes to say
+      }
       let start = Date()
       let outcome = await clean(String(parts[1]))
       let notes = outcome.notes.map { "\($0)" }.joined(separator: ",")

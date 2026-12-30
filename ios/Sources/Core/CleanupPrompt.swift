@@ -61,6 +61,13 @@ struct CleanupPrompt: Equatable, Sendable {
       system: system, parts: [part(transcript, isCustom: true)], keepsWords: customPrompt == nil)
   }
 
+  /// The request to a model beside the keyboard, with a system prompt made for that model.
+  static func plain(_ transcript: String, system: String, language: String, words: [String]) -> CleanupPrompt {
+    CleanupPrompt(
+      system: withSuffixes(system, language: known(language), words: words),
+      parts: [part(transcript, isCustom: false)], keepsWords: true)
+  }
+
   /// Whether a server's model name is one of OpenWhispr's cleanup models, however the server spells it
   /// ("openwhispr-text-edit-2b", "hf.co/OpenWhispr/openwhispr-text-edit-2b-GGUF:Q4_K_M").
   static func isTextEdit(_ model: String?) -> Bool {
@@ -74,8 +81,10 @@ struct CleanupPrompt: Equatable, Sendable {
     return CleanupPrompt(system: system, parts: chunks.map { part($0, isCustom: isCustom) }, keepsWords: !isCustom)
   }
 
+  static func wrapped(_ raw: String) -> String { "<transcript>\n\(raw)\n</transcript>" }
+
   private static func part(_ raw: String, isCustom: Bool) -> Part {
-    var user = "<transcript>\n\(raw)\n</transcript>"
+    var user = wrapped(raw)
     if isCustom { user += "\n\nOutput only the cleaned transcript." }
     return Part(raw: raw, user: user, maxTokens: max(512, min(raw.utf16.count * 2, 2048)))
   }

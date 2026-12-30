@@ -1,6 +1,6 @@
 // The call to Apple's model follows OpenWhispr (https://github.com/OpenWhispr/openwhispr), openwhispr-mobile/plugins/
-// keyboard-extension/ios/KeyboardAppleCleanupRunner.swift, commit 2de8469, with changes: the app's own prompt, parts and
-// checks, and a model that is warmed. MIT License, Copyright (c) 2026 Gizmo Labs Inc. See NOTICE.
+// keyboard-extension/ios/KeyboardAppleCleanupRunner.swift, commit 2de8469, with changes: our own prompt with examples, parts
+// and checks, and a model that is warmed. MIT License, Copyright (c) 2026 Gizmo Labs Inc. See NOTICE.
 import Foundation
 #if canImport(FoundationModels)
 import FoundationModels
@@ -12,13 +12,13 @@ import os
 protocol KeyboardCleanupModel: AnyObject {
   /// Why it can't clean up this language now; nil when it can.
   func problem(language: String) -> DictationNote?
-  /// Gets ready for a request with this system prompt.
-  func warm(system: String)
-  func reply(to part: CleanupPrompt.Part, system: String) async throws -> String
+  /// Gets ready for a request with this system prompt and these examples.
+  func warm(system: String, examples: [KeyboardPrompt.Example])
+  func reply(to part: CleanupPrompt.Part, system: String, examples: [KeyboardPrompt.Example]) async throws -> String
 }
 
-/// Cleans up a take in Polished with the app closed, with the app's cleanup prompt for a general model. Whatever goes
-/// wrong, the raw text comes back with a note that says why.
+/// Cleans up a take in Polished with the app closed, with a prompt made for Apple's model or the person's own.
+/// Whatever goes wrong, the raw text comes back with a note that says why.
 ///
 /// Without its model part it holds nothing of Apple's, so ios/tests/KeyboardCleanupTests.swift runs it on Linux.
 @MainActor
@@ -43,28 +43,31 @@ final class KeyboardCleaner: TakeCleaner {
 
   func warm(language: String) {
     guard let model, model.problem(language: language) == nil else { return }
-    model.warm(system: prompt("", language: language).system)
+    model.warm(system: prompt("", language: language).system, examples: examples)
   }
 
   func clean(_ text: String, language: String) async -> (text: String?, notes: [DictationNote]) {
     guard let model else { return (nil, [.noAppleIntelligence]) }
     if let problem = model.problem(language: language) { return (nil, [problem]) }
-    let prompt = prompt(text, language: language)
+    let prompt = prompt(text, language: language), examples = examples
     do {
       // Counted in steps: iOS may suspend a hidden keyboard in the middle.
       let replies = try await withDeadline(timeout(text), step: 1) {
         var replies: [String] = []
-        for part in prompt.parts { replies.append(try await model.reply(to: part, system: prompt.system)) }
+        for part in prompt.parts {
+          let reply = Self.withoutTags(try await model.reply(to: part, system: prompt.system, examples: examples))
+          replies.append(prompt.keepsWords ? LostWords.restored(in: reply, raw: part.raw) : reply)
+        }
         return replies
       }
-      return (try prompt.accepted(replies.map(Self.withoutTags)), [])
+      return (try prompt.accepted(replies), [])
     } catch {
       return (nil, [error is DeadlineExceeded ? .cleanupTimedOut : .cleanupFailed])
     }
   }
 
   /// The model at times gives the text back in the tags it came in.
-  private static func withoutTags(_ reply: String) -> String {
+  private nonisolated static func withoutTags(_ reply: String) -> String {
     var text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
     if let tag = text.range(of: "<transcript>", options: [.anchored, .caseInsensitive]) { text.removeSubrange(tag) }
     if let tag = text.range(of: "</transcript>", options: [.anchored, .backwards, .caseInsensitive]) {
@@ -73,17 +76,24 @@ final class KeyboardCleaner: TakeCleaner {
     return text.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
-  /// The prompt a general model gets on a server, but in parts: Apple's model has room for 4,096 tokens, as Text Edit has
-  /// in the app.
+  /// None beside the person's own prompt, which may ask for something else.
+  private var examples: [KeyboardPrompt.Example] { customPrompt() == nil ? KeyboardPrompt.examples : [] }
+
+  /// In parts: Apple's model has room for 4,096 tokens, as Text Edit has in the app. The person's own prompt goes as it
+  /// would to a server.
   private func prompt(_ text: String, language: String) -> CleanupPrompt {
     let words = CleanupPrompt.capped(words()), custom = customPrompt()
     func whole(_ text: String) -> CleanupPrompt {
-      .remote(text, model: nil, language: language, words: words, customPrompt: custom)
+      guard let custom else {
+        return .plain(text, system: KeyboardPrompt.system, language: language, words: words)
+      }
+      return .remote(text, model: nil, language: language, words: words, customPrompt: custom)
     }
     let first = whole(text)
+    let before = examples.reduce(first.system) { $0 + CleanupPrompt.wrapped($1.said) + $1.cleaned }
     let parts = TextChunks.split(
       text, maxWords: Self.maxPartWords,
-      maxChars: min(Self.maxPartWords * 6, CleanupPrompt.maxChunkChars(text, system: first.system)))
+      maxChars: min(Self.maxPartWords * 6, CleanupPrompt.maxChunkChars(text, system: before)))
     return CleanupPrompt(system: first.system, parts: parts.flatMap { whole($0).parts }, keepsWords: first.keepsWords)
   }
 }
@@ -95,7 +105,7 @@ final class KeyboardCleaner: TakeCleaner {
 final class AppleCleanupModel: KeyboardCleanupModel {
   /// iOS's usual guardrails refuse harmless words of the person's own; these are for changing a given text.
   private let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
-  private var warmed: (system: String, session: LanguageModelSession)?
+  private var warmed: (system: String, examples: [KeyboardPrompt.Example], session: LanguageModelSession)?
   /// Only for a test build (docs/device-testing.md). Never the text.
   private let log = TestInput.isTestBuild ? Logger(subsystem: "OpenWhisprLocal", category: "speech") : nil
 
@@ -111,16 +121,27 @@ final class AppleCleanupModel: KeyboardCleanupModel {
     return nil
   }
 
-  func warm(system: String) {
-    let session = LanguageModelSession(model: model, instructions: system)
-    session.prewarm(promptPrefix: Prompt("<transcript>\n"))
-    warmed = (system, session)
+  /// The examples are given as earlier requests and their replies.
+  private func session(_ system: String, _ examples: [KeyboardPrompt.Example]) -> LanguageModelSession {
+    func text(_ text: String) -> [Transcript.Segment] { [.text(.init(content: text))] }
+    var entries: [Transcript.Entry] = [.instructions(.init(segments: text(system), toolDefinitions: []))]
+    for example in examples {
+      entries.append(.prompt(.init(segments: text(CleanupPrompt.wrapped(example.said)))))
+      entries.append(.response(.init(assetIDs: [], segments: text(example.cleaned))))
+    }
+    return LanguageModelSession(model: model, transcript: Transcript(entries: entries))
   }
 
-  func reply(to part: CleanupPrompt.Part, system: String) async throws -> String {
+  func warm(system: String, examples: [KeyboardPrompt.Example]) {
+    let session = session(system, examples)
+    session.prewarm(promptPrefix: Prompt("<transcript>\n"))
+    warmed = (system, examples, session)
+  }
+
+  func reply(to part: CleanupPrompt.Part, system: String, examples: [KeyboardPrompt.Example]) async throws -> String {
     // A session remembers what it was asked, so each part has its own.
-    let isWarm = warmed?.system == system
-    let session = isWarm ? warmed!.session : LanguageModelSession(model: model, instructions: system)
+    let isWarm = warmed?.system == system && warmed?.examples == examples
+    let session = isWarm ? warmed!.session : session(system, examples)
     warmed = nil
     let start = Date()
     do {
