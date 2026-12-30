@@ -275,3 +275,9 @@ _Said_: Apple's files for the language
 _On screen_: Apple's speech files
 _In code_: AppleSpeechFiles, AppleSpeechRow, KeyboardAppleSpeech
 _Avoid_: assets, language pack, Apple model
+
+**Space trackpad**:
+The space bar held still: the keys go blank and the cursor follows the finger until it lifts
+_Said_: holding space moves the cursor
+_In code_: SpaceTrackpad, TrackpadCursor, SpaceTrackpadFeedback
+_Avoid_: cursor mode, joystick

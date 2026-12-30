@@ -248,28 +248,15 @@ private struct RepeatDeleteKey: View {
     }
 }
 
-/// The dictation bar's space bar, a cursor trackpad like the full keyboard's:
-/// sliding `activationDistance`, or holding still for `holdDelay`, starts it, and each
-/// `pointsPerCharacter` along moves the cursor a character. Letting go of a trackpad types
-/// nothing; a tap types a space.
+/// The dictation bar's space bar: the key, over `SpaceTrackpad`, which says what its touches do.
 private struct TrackpadSpaceKey: View {
-    /// As Hex's `FullKeyboardEngine` has them.
-    private static let activationDistance: CGFloat = 10
-    private static let pointsPerCharacter: CGFloat = 7.5
-    private static let holdDelay: TimeInterval = 0.35
-
     let palette: KeyboardChromePalette
     let minWidth: CGFloat
+    let trackpad: SpaceTrackpad
     @Binding var isTrackpad: Bool
-    let onSpace: () -> Void
-    let onMove: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @GestureState private var isTouching = false
     @ViewState private var isPressing = false
-    @ViewState private var startX: CGFloat = 0
-    @ViewState private var anchorX: CGFloat = 0
-    @ViewState private var lastX: CGFloat = 0
     @ViewState private var holdTask: Task<Void, Never>?
 
     var body: some View {
@@ -281,76 +268,54 @@ private struct TrackpadSpaceKey: View {
             .frame(minWidth: minWidth, maxWidth: .infinity)
             .frame(height: 42)
             .background(
-                isPressing ? palette.keyPressedFill : palette.keyFill,
+                isPressing && !isTrackpad ? palette.keyPressedFill : palette.keyFill,
                 in: RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous)
             )
             .shadow(color: palette.keyShadow, radius: 0.5, x: 0, y: 1)
-            .contentShape(RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous))
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($isTouching) { _, touching, _ in touching = true }
-                    .onChanged { value in moved(to: value.location.x, from: value.startLocation.x) }
-                    .onEnded { _ in finish(typesSpace: true) }
+            .overlay(
+                SpaceTouches(
+                    onDown: touchDown,
+                    onMove: { trackpad.touchMoved(to: $0, at: $1) },
+                    onUp: { trackpad.touchUp(at: $0); touchOver() },
+                    onCancel: cancel)
             )
-            .onChange(of: isTouching) { _, touching in
-                guard !touching else { return }
-                // A cancelled touch never reaches onEnded, and types nothing; an ended one already finished.
-                DispatchQueue.main.async { finish(typesSpace: false) }
-            }
+            .onDisappear { cancel() }
             .accessibilityElement()
             .accessibilityLabel("Space")
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { onSpace() }
+            .accessibilityAction { trackpad.onSpace() }
     }
 
-    private func moved(to x: CGFloat, from start: CGFloat) {
-        lastX = x
-        if !isPressing {
-            isPressing = true
-            startX = start
-            holdTask?.cancel()
-            holdTask = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(Self.holdDelay))
-                guard !Task.isCancelled, isPressing, !isTrackpad else { return }
-                begin(at: lastX)
-            }
-        }
-        guard isTrackpad else {
-            if abs(x - startX) >= Self.activationDistance {
-                begin(at: x)
-            }
-            return
-        }
-        let step = Self.pointsPerCharacter
-        let steps = Int(((x - anchorX) / step).rounded(.towardZero))
-        guard steps != 0 else { return }
-        anchorX += CGFloat(steps) * step
-        onMove(steps)
-    }
-
-    private func begin(at x: CGFloat) {
+    private func touchDown(at point: CGPoint) {
+        trackpad.touchDown(at: point)
+        isPressing = true
         holdTask?.cancel()
-        holdTask = nil
-        anchorX = x
-        setTrackpad(true)
+        holdTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(SpaceTrackpad.holdDelay))
+            guard !Task.isCancelled else { return }
+            trackpad.holdElapsed(at: ProcessInfo.processInfo.systemUptime)
+            showTrackpad()
+        }
     }
 
-    private func finish(typesSpace: Bool) {
-        holdTask?.cancel()
-        holdTask = nil
+    private func cancel() {
         guard isPressing else { return }
-        isPressing = false
-        if isTrackpad {
-            setTrackpad(false)
-        } else if typesSpace {
-            onSpace()
-        }
+        trackpad.cancel()
+        touchOver()
     }
 
-    /// The glyphs blank at once under Reduce Motion, as the full keyboard's do, else fade quickly.
-    private func setTrackpad(_ on: Bool) {
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) {
-            isTrackpad = on
+    private func touchOver() {
+        holdTask?.cancel()
+        holdTask = nil
+        isPressing = false
+        showTrackpad()
+    }
+
+    /// The glyphs blank at once under Reduce Motion, else fade, both as the full keyboard's do.
+    private func showTrackpad() {
+        guard isTrackpad != trackpad.isOn else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.24)) {
+            isTrackpad = trackpad.isOn
         }
     }
 }
@@ -1177,6 +1142,7 @@ struct KeyboardSurfaceView: View {
     /// The keys' glyphs while the space bar slides the cursor: blank, as on the full keyboard.
     private var glyphOpacity: Double { isTrackpadActive ? 0 : 1 }
 
+    /// The keycaps go most of the way to blank too, as Hex's `trackpadKeycapAlpha` has them.
     private var utilityRow: some View {
         ViewThatFits(in: .horizontal) {
             utilityKeys(punctuation: 8)
@@ -1186,6 +1152,7 @@ struct KeyboardSurfaceView: View {
             utilityKeys(punctuation: 3)
             utilityKeys(punctuation: 2)
         }
+        .opacity(isTrackpadActive ? 0.6 : 1)
     }
 
     private func utilityKeys(punctuation count: Int) -> some View {
@@ -1200,6 +1167,7 @@ struct KeyboardSurfaceView: View {
                         in: RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous)
                     )
                     .shadow(color: p.keyShadow, radius: 0.5, x: 0, y: 1)
+                    .allowsHitTesting(!isTrackpadActive)
             }
 
             ForEach(Self.punctuation.prefix(count), id: \.0) { mark, name in
@@ -1214,20 +1182,21 @@ struct KeyboardSurfaceView: View {
                         .contentShape(RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous))
                 }
                 .buttonStyle(KeyboardKeyButtonStyle(palette: p))
+                .allowsHitTesting(!isTrackpadActive)
                 .accessibilityLabel(name)
             }
 
             TrackpadSpaceKey(
                 palette: p,
                 minWidth: Self.minSpaceWidth,
-                isTrackpad: $isTrackpadActive,
-                onSpace: { model.onSpace?() },
-                onMove: { model.onMoveCursor?($0) }
+                trackpad: model.spaceTrackpad,
+                isTrackpad: $isTrackpadActive
             )
 
             RepeatDeleteKey(palette: p, glyphOpacity: glyphOpacity) {
                 model.onDelete?()
             }
+            .allowsHitTesting(!isTrackpadActive)
 
             Button {
                 model.onReturn?()
@@ -1241,6 +1210,7 @@ struct KeyboardSurfaceView: View {
             }
             .buttonStyle(KeyboardKeyButtonStyle(palette: p, fill: returnFill(p)))
             .disabled(!model.returnKeyEnabled)
+            .allowsHitTesting(!isTrackpadActive)
             .accessibilityLabel(model.returnKey.accessibilityLabel)
         }
     }

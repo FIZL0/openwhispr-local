@@ -36,3 +36,12 @@ nonisolated enum LiveFieldTyping {
   /// Fields whose words autocorrect does not go back to. As in Hex.
   static let privateContent: Set<UITextContentType> = [.password, .newPassword, .oneTimeCode, .creditCardNumber]
 }
+
+// The end of Hex's TrackpadCursor.swift. The rest of that file is in Sources/Keyboard, for both keyboards.
+extension KeyboardTextTarget {
+  var documentContextAfterInput: String? { nil }
+}
+
+extension DocumentProxyTextTarget {
+  var documentContextAfterInput: String? { proxy()?.documentContextAfterInput }
+}

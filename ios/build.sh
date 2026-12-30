@@ -202,8 +202,9 @@ kb_from_app=(Sources/App/MemoryProbe.swift Sources/App/Session/{RibbonFiles,Ribb
 
 # The full keyboard: a framework that the keyboard opens by name, and only when the setting is on (FullKeyboard.swift).
 fk_name=FullKeyboard
+fk_from_kb=(Sources/Keyboard/{FullKeyboardDoor,SpaceTrackpadFeedback,TrackpadCursor,TrackpadHaptics}.swift)
 "$swiftc" "${swift_flags[@]}" -swift-version 6 -application-extension -module-name "$fk_name" \
-  -c "${hex_files[@]/#/$hex/}" Sources/FullKeyboard/*.swift Sources/Keyboard/FullKeyboardDoor.swift -o "$out/$fk_name.o"
+  -c "${hex_files[@]/#/$hex/}" Sources/FullKeyboard/*.swift "${fk_from_kb[@]}" -o "$out/$fk_name.o"
 "${link[@]}" -dynamiclib -fapplication-extension -install_name "@rpath/$fk_name.framework/$fk_name" \
   "$out/$fk_name.o" "$out/availability.o" -lobjc -o "$out/$fk_name"
 
