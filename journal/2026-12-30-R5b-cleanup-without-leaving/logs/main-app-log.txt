@@ -1,0 +1,23 @@
+2026-12-29 16:20:44.390 Ribbon 1 is ready, after 13.01 s, memory 606 MB, 2770 MB free
+2026-12-29 16:20:48.317 test input ribbon-sample.wav: 16.9 s captured, peak 0.42
+2026-12-29 16:22:16.132 session cleaning
+2026-12-29 16:22:17.538 Text Edit 2B loaded in 1.29 s, ggml_cpu_i8mm, 6 threads
+2026-12-29 16:22:21.898 cleanup: 0+114 prompt tokens in 1.78 s, 35 reply tokens in 2.58 s (4 steps, 31 of 31 guesses right)
+2026-12-29 16:22:21.900 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 5.77 s | text 5.77 s after stop | no voice model | heard by the keyboard | memory 314 MB, 3062 MB free
+2026-12-29 16:22:21.905 session off
+2026-12-29 16:22:21.921 Text Edit 2B dropped
+2026-12-29 16:22:21.973 return: Notes opened
+2026-12-29 16:24:16.257 session cleaning
+2026-12-29 16:24:16.731 Text Edit 2B loaded in 0.38 s, ggml_cpu_i8mm, 6 threads
+2026-12-29 16:24:20.543 cleanup: 0+114 prompt tokens in 1.92 s, 35 reply tokens in 1.89 s (4 steps, 31 of 31 guesses right)
+2026-12-29 16:24:20.545 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 4.29 s | text 4.29 s after stop | no voice model | heard by the keyboard | memory 313 MB, 3063 MB free
+2026-12-29 16:24:20.550 session off
+2026-12-29 16:24:20.555 Text Edit 2B dropped
+2026-12-29 16:24:20.608 return: Notes opened
+2026-12-29 16:25:28.126 session cleaning
+2026-12-29 16:25:28.347 Text Edit 2B loaded in 0.18 s, ggml_cpu_i8mm, 6 threads
+2026-12-29 16:25:30.149 cleanup: 0+114 prompt tokens in 1.11 s, 35 reply tokens in 0.69 s (4 steps, 31 of 31 guesses right)
+2026-12-29 16:25:30.150 dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 2.02 s | text 2.02 s after stop | no voice model | heard by the keyboard | memory 321 MB, 3055 MB free
+2026-12-29 16:25:30.154 session off
+2026-12-29 16:25:30.160 Text Edit 2B dropped
+2026-12-29 16:25:30.207 return: Notes opened

@@ -1,0 +1,82 @@
+16:30:37.100 app launch, stay=off, state=0
+16:30:37.213 app UIApplicationWillEnterForegroundNotification
+16:30:40.463 app UIApplicationDidEnterBackgroundNotification
+16:30:46.443 app launch, stay=off, state=0
+16:30:46.566 app UIApplicationWillEnterForegroundNotification
+16:30:48.568 kb  keyboard appeared, remote 0x000000010469a800, field has text false
+16:31:21.162 app launch, stay=off, state=0
+16:31:21.280 app UIApplicationWillEnterForegroundNotification
+16:31:25.924 app launch, stay=off, state=0
+16:31:26.040 app UIApplicationWillEnterForegroundNotification
+16:31:52.931 kb  keyboard appeared, remote 0x0000000102a14600, field has text false
+16:32:10.734 app launch, stay=off, state=0
+16:32:10.912 app UIApplicationWillEnterForegroundNotification
+16:32:15.883 kb  keyboard appeared, remote 0x000000010c9e0100, field has text false
+16:32:16.500 app UIApplicationDidEnterBackgroundNotification
+16:32:22.616 kb  keyboard appeared, remote 0x000000010d63dc00, field has text false
+16:32:42.101 app launch, stay=off, state=0
+16:32:42.257 app UIApplicationWillEnterForegroundNotification
+16:33:08.216 kb  keyboard appeared, remote 0x000000010620c800, field has text false
+16:33:44.705 kb  hand over, app alive=false
+16:33:44.776 app launch, stay=off, state=0
+16:33:44.941 app UIApplicationWillEnterForegroundNotification
+16:33:45.067 app cleanup link, stay=off, state=1
+16:33:45.662 kb  keyboard appeared, remote 0x00000001101de800, field has text false
+16:33:50.275 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 5.20 s | text 5.20 s after stop | no voice model | heard by the keyboard | memory 313 MB, 3063 MB free | state=0
+16:33:50.283 kb  insert by 0x00000001101de800, changed=false
+16:33:50.439 kb  keyboard appeared, remote 0x000000011a28a700, field has text false
+16:33:51.105 app UIApplicationDidEnterBackgroundNotification
+16:34:38.744 app launch, stay=silent, state=0
+16:34:38.885 app UIApplicationWillEnterForegroundNotification
+16:34:39.017 app silence on
+16:35:05.588 kb  keyboard appeared, remote 0x0000000110683100, field has text false
+16:35:50.735 kb  hand over, app alive=false
+16:35:50.790 app launch, stay=silent, state=0
+16:35:50.948 app UIApplicationWillEnterForegroundNotification
+16:35:51.086 app silence on
+16:35:51.127 app cleanup link, stay=silent, state=1
+16:35:55.403 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 4.27 s | text 4.27 s after stop | no voice model | heard by the keyboard | memory 314 MB, 3062 MB free | state=0
+16:35:55.586 kb  insert by 0x000000011251fc00, changed=false
+16:35:55.588 kb  keyboard appeared, remote 0x000000011251fc00, field has text true
+16:35:56.220 app UIApplicationDidEnterBackgroundNotification
+16:36:11.471 kb  keyboard appeared, remote 0x0000000110f23200, field has text true
+16:36:20.092 app alive 30 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:36:41.418 kb  hand over, app alive=true
+16:36:41.422 app asked to clean up in background, state=2, memory 64 MB, 3312 MB free
+16:36:43.536 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 2.11 s | text 2.11 s after stop | no voice model | heard by the keyboard | memory 261 MB, 3115 MB free | state=2
+16:36:43.538 kb  insert by 0x0000000110f23200, changed=false
+16:36:50.093 app alive 60 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:37:20.092 app alive 90 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:37:50.091 app alive 120 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:38:20.091 app alive 150 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:38:50.089 app alive 180 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:39:20.090 app alive 210 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:39:50.090 app alive 240 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:40:05.341 kb  keyboard appeared, remote 0x000000013b2e9a00, field has text false
+16:40:20.094 app alive 270 s, engine true, pip false, state=2, memory 64 MB, 3312 MB free
+16:40:41.393 kb  hand over, app alive=true
+16:40:41.397 app asked to clean up in background, state=2, memory 64 MB, 3312 MB free
+16:40:43.643 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 2.24 s | text 2.24 s after stop | no voice model | heard by the keyboard | memory 260 MB, 3116 MB free | state=2
+16:40:43.645 kb  insert by 0x000000013b2e9a00, changed=false
+16:40:50.093 app alive 300 s, engine true, pip false, state=2, memory 77 MB, 3299 MB free
+16:40:57.774 app launch, stay=silent, state=0
+16:40:57.918 app UIApplicationWillEnterForegroundNotification
+16:40:58.010 app silence on
+16:41:05.341 app UIApplicationDidEnterBackgroundNotification
+16:41:11.195 kb  keyboard appeared, remote 0x0000000152614700, field has text false
+16:41:27.015 app alive 30 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+16:41:27.365 app interruption type=1 options=0
+16:41:45.421 app interruption type=0 options=0
+16:41:45.522 app silence on
+16:42:09.016 app alive 60 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+16:42:38.181 app launch, stay=silent, state=0
+16:42:38.321 app UIApplicationWillEnterForegroundNotification
+16:42:38.405 app silence on
+16:42:44.439 app UIApplicationDidEnterBackgroundNotification
+16:42:57.666 kb  keyboard appeared, remote 0x0000000107020000, field has text false
+16:43:07.407 app alive 30 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+16:43:37.411 app alive 60 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+16:43:43.302 kb  hand over, app alive=true
+16:43:43.305 app asked to clean up in background, state=2, memory 22 MB, 3354 MB free
+16:43:49.342 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 6.03 s | text 6.03 s after stop | no voice model | heard by the keyboard | memory 308 MB, 3068 MB free | state=2
+16:43:49.344 kb  insert by 0x0000000107020000, changed=false

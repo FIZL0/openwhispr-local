@@ -1,0 +1,123 @@
+16:44:45.275 app launch, stay=off, state=0
+16:44:45.383 app UIApplicationWillEnterForegroundNotification
+16:44:47.868 app UIApplicationDidEnterBackgroundNotification
+16:44:56.215 app launch, stay=off, state=0
+16:44:56.338 app UIApplicationWillEnterForegroundNotification
+16:44:58.515 kb  keyboard appeared, remote 0x0000000104687000, field has text false
+16:45:30.447 app launch, stay=off, state=0
+16:45:30.567 app UIApplicationWillEnterForegroundNotification
+16:45:34.473 app launch, stay=off, state=0
+16:45:34.591 app UIApplicationWillEnterForegroundNotification
+16:45:54.916 kb  keyboard appeared, remote 0x0000000103e8ef00, field has text false
+16:46:44.203 app launch, stay=silent, state=0
+16:46:44.315 app UIApplicationWillEnterForegroundNotification
+16:46:44.462 app silence on
+16:46:51.380 app UIApplicationDidEnterBackgroundNotification
+16:46:57.541 kb  keyboard appeared, remote 0x0000000110da8900, field has text false
+16:47:12.495 app interruption type=1 options=0
+16:47:13.468 app alive 30 s, engine false, pip false, state=2, memory 22 MB, 3354 MB free
+16:49:49.182 app interruption type=0 options=0
+16:49:49.286 app silence on
+16:50:13.465 app alive 60 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+16:50:33.309 app launch, stay=silent, state=0
+16:50:33.460 app UIApplicationWillEnterForegroundNotification
+16:50:33.552 app silence on
+16:50:38.219 app UIApplicationDidEnterBackgroundNotification
+16:50:40.284 app launch, stay=silent, state=0
+16:50:40.400 app UIApplicationWillEnterForegroundNotification
+16:50:40.485 app silence on
+16:51:08.301 kb  keyboard appeared, remote 0x000000010428d900, field has text false
+16:51:50.012 kb  hand over, app alive=false
+16:51:50.070 app launch, stay=silent, state=0
+16:51:50.214 app UIApplicationWillEnterForegroundNotification
+16:51:50.319 app silence on
+16:51:50.333 app cleanup link, stay=silent, state=1
+16:51:50.977 kb  keyboard appeared, remote 0x000000010f95a700, field has text false
+16:52:03.550 app launch, stay=mic, state=0
+16:52:03.667 app UIApplicationWillEnterForegroundNotification
+16:52:08.421 app UIApplicationDidEnterBackgroundNotification
+16:52:25.351 kb  keyboard appeared, remote 0x000000010663c600, field has text false
+16:53:09.451 kb  hand over, app alive=false
+16:53:09.503 app cleanup link, stay=mic, state=1
+16:53:09.505 app UIApplicationWillEnterForegroundNotification
+16:53:17.768 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 8.13 s | text 8.13 s after stop | no voice model | heard by the keyboard | memory 349 MB, 3027 MB free | state=0
+16:53:18.672 kb  insert by 0x0000000109315000, changed=false
+16:53:18.674 kb  keyboard appeared, remote 0x0000000109315000, field has text true
+16:53:19.092 app UIApplicationDidEnterBackgroundNotification
+16:53:35.399 kb  keyboard appeared, remote 0x000000013f4bd900, field has text true
+16:54:08.189 app cleaned: dictation polished | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.05 s, transcribe 0.34 s, clean up 1.76 s | text 2.15 s after stop | voice model | memory 994 MB, 2382 MB free | state=2
+16:54:08.191 kb  insert by 0x000000013f4bd900, changed=false
+16:54:49.375 app cleaned: dictation polished | 16.9 s of sound, 16.7 s of speech | 32 words | gate 0.04 s, transcribe 0.34 s, clean up 1.82 s | text 2.21 s after stop | voice model | memory 988 MB, 2388 MB free | state=2
+16:54:49.377 kb  insert by 0x000000013f4bd900, changed=false
+16:55:07.134 app launch, stay=mic, state=0
+16:55:07.558 app UIApplicationWillEnterForegroundNotification
+16:55:28.384 kb  keyboard appeared, remote 0x0000000104640500, field has text false
+16:56:06.578 kb  hand over, app alive=false
+16:56:06.637 app launch, stay=mic, state=0
+16:56:06.800 app UIApplicationWillEnterForegroundNotification
+16:56:06.907 app cleanup link, stay=mic, state=1
+16:56:07.596 kb  keyboard appeared, remote 0x000000010731dc00, field has text false
+16:56:11.714 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 4.68 s | text 4.68 s after stop | no voice model | heard by the keyboard | memory 944 MB, 2432 MB free | state=0
+16:56:11.716 kb  insert by 0x000000010731dc00, changed=false
+16:56:11.889 kb  keyboard appeared, remote 0x000000013e5cdc00, field has text false
+16:56:12.527 app UIApplicationDidEnterBackgroundNotification
+16:57:20.984 app launch, stay=off, state=0
+16:57:21.105 app UIApplicationWillEnterForegroundNotification
+16:57:25.380 app launch, stay=off, state=0
+16:57:25.496 app UIApplicationWillEnterForegroundNotification
+16:57:52.219 kb  keyboard appeared, remote 0x0000000104a3c600, field has text false
+16:58:32.991 kb  hand over, app alive=false
+16:58:33.049 app launch, stay=off, state=0
+16:58:33.173 app UIApplicationWillEnterForegroundNotification
+16:58:33.274 app cleanup link, stay=off, state=1
+16:58:35.670 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 2.38 s | text 2.38 s after stop | no voice model | heard by the keyboard | memory 317 MB, 3059 MB free | state=0
+16:58:35.859 kb  insert by 0x00000001076f0700, changed=false
+16:58:35.861 kb  keyboard appeared, remote 0x00000001076f0700, field has text true
+16:58:46.477 app launch, stay=pip, state=0
+16:58:46.596 app UIApplicationWillEnterForegroundNotification
+16:58:46.631 app pip supported=true state=1
+16:58:47.427 app pip start, possible=true state=0
+16:58:47.483 app pip size 272x153
+16:58:47.487 app pip size 199x112
+16:58:47.499 app pip size 272x153
+16:58:48.027 app pip did start
+16:58:57.883 app UIApplicationDidEnterBackgroundNotification
+16:59:04.198 kb  keyboard appeared, remote 0x0000000102bfc200, field has text false
+16:59:15.695 app alive 30 s, engine false, pip true, state=2, memory 23 MB, 3353 MB free
+16:59:43.212 kb  hand over, app alive=true
+16:59:43.215 app asked to clean up in background, state=2, memory 23 MB, 3353 MB free
+16:59:45.691 app alive 60 s, engine false, pip true, state=2, memory 295 MB, 3081 MB free
+16:59:48.647 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 5.43 s | text 5.43 s after stop | no voice model | heard by the keyboard | memory 311 MB, 3065 MB free | state=2
+16:59:48.650 kb  insert by 0x0000000102bfc200, changed=false
+17:00:15.694 app alive 90 s, engine false, pip true, state=2, memory 104 MB, 3272 MB free
+17:00:45.693 app alive 120 s, engine false, pip true, state=2, memory 92 MB, 3284 MB free
+17:01:10.726 app launch, stay=pipauto, state=0
+17:01:10.886 app UIApplicationWillEnterForegroundNotification
+17:01:10.928 app pip supported=true state=1
+17:01:15.251 app pip size 272x153
+17:01:15.795 app pip did start
+17:01:15.826 app UIApplicationDidEnterBackgroundNotification
+17:01:28.752 kb  keyboard appeared, remote 0x0000000108c31e00, field has text false
+17:01:39.961 app alive 30 s, engine false, pip true, state=2, memory 23 MB, 3353 MB free
+17:01:50.197 app launch, stay=pipbg, state=0
+17:01:50.310 app UIApplicationWillEnterForegroundNotification
+17:01:50.446 app silence on
+17:01:50.446 app pip supported=true state=1
+17:01:57.350 app UIApplicationDidEnterBackgroundNotification
+17:02:10.069 kb  keyboard appeared, remote 0x000000010463c500, field has text false
+17:02:19.568 app alive 30 s, engine true, pip false, state=2, memory 23 MB, 3353 MB free
+17:02:49.565 app alive 60 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:02:52.897 kb  hand over, app alive=true
+17:02:52.900 app asked to clean up in background, state=2, memory 22 MB, 3354 MB free
+17:02:52.902 app pip supported=true state=2
+17:02:53.638 app pip start, possible=true state=2
+17:02:53.638 app pip failed: AVKitErrorDomain -1001 Failed to start picture in picture.
+17:02:59.808 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 6.90 s | text 6.90 s after stop | no voice model | heard by the keyboard | memory 305 MB, 3071 MB free | state=2
+17:02:59.811 kb  insert by 0x000000010463c500, changed=false
+17:03:21.460 app launch, stay=off, state=0
+17:03:21.605 app UIApplicationWillEnterForegroundNotification
+17:03:37.323 kb  keyboard appeared, remote 0x0000000102238600, field has text false
+17:03:37.323 kb  keyboard pip supported=true
+17:03:37.337 kb  keyboard audio session active
+17:03:38.940 kb  keyboard pip start, possible=false
+17:03:41.010 kb  keyboard pip active=false

@@ -1,0 +1,48 @@
+17:11:37.901 app launch, stay=off, state=0
+17:11:38.008 app UIApplicationWillEnterForegroundNotification
+17:11:40.537 app UIApplicationDidEnterBackgroundNotification
+17:11:48.622 app launch, stay=off, state=0
+17:11:48.740 app UIApplicationWillEnterForegroundNotification
+17:11:50.921 kb  keyboard appeared, remote 0x0000000103a28600, field has text false
+17:12:22.324 app launch, stay=off, state=0
+17:12:22.444 app UIApplicationWillEnterForegroundNotification
+17:12:26.357 app launch, stay=off, state=0
+17:12:26.476 app UIApplicationWillEnterForegroundNotification
+17:12:52.170 kb  keyboard appeared, remote 0x0000000106224700, field has text false
+17:12:52.191 kb  keyboard started a background URL task to https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf
+17:14:03.929 app launch, stay=off, state=0
+17:14:04.053 app UIApplicationWillEnterForegroundNotification
+17:19:19.827 app launch, stay=silent, state=0
+17:19:19.943 app UIApplicationWillEnterForegroundNotification
+17:19:20.073 app silence on
+17:19:24.468 app UIApplicationDidEnterBackgroundNotification
+17:19:49.079 app alive 30 s, engine true, pip false, state=2, memory 23 MB, 3353 MB free
+17:20:19.079 app alive 60 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:20:49.077 app alive 90 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:21:19.079 app alive 120 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:21:49.077 app alive 150 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:22:19.074 app alive 180 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:22:49.078 app alive 210 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:23:19.074 app alive 240 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:23:49.077 app alive 270 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:24:19.076 app alive 300 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:24:40.761 kb  keyboard appeared, remote 0x0000000102640700, field has text false
+17:24:49.073 app alive 330 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:25:19.072 app alive 360 s, engine true, pip false, state=2, memory 22 MB, 3354 MB free
+17:25:23.886 kb  hand over, app alive=true
+17:25:23.889 app asked to clean up in background, state=2, memory 22 MB, 3354 MB free
+17:25:31.684 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 32 words | gate 0.00 s, transcribe 0.00 s, clean up 7.79 s | text 7.79 s after stop | no voice model | heard by the keyboard | memory 305 MB, 3071 MB free | state=2
+17:25:31.685 kb  insert by 0x0000000102640700, changed=false
+17:25:46.849 app launch, stay=mic, state=0
+17:25:46.989 app UIApplicationWillEnterForegroundNotification
+17:26:08.574 kb  keyboard appeared, remote 0x0000000106a94400, field has text false
+17:26:46.000 kb  hand over, app alive=false
+17:26:46.056 app launch, stay=mic, state=0
+17:26:46.195 app UIApplicationWillEnterForegroundNotification
+17:26:46.313 app cleanup link, stay=mic, state=1
+17:26:47.001 kb  keyboard appeared, remote 0x0000000110bc4100, field has text false
+17:26:50.951 app cleaned: dictation polished | 0.0 s of sound, 0.0 s of speech | 31 words | gate 0.00 s, transcribe 0.00 s, clean up 4.50 s | text 4.50 s after stop | no voice model | heard by the keyboard | memory 366 MB, 3010 MB free | state=0
+17:26:50.955 kb  insert by 0x0000000110bc4100, changed=false
+17:26:51.461 kb  keyboard appeared, remote 0x00000001409b5800, field has text false
+17:26:52.004 app UIApplicationDidEnterBackgroundNotification
+17:32:39.284 kb  keyboard appeared, remote 0x00000001409b4a00, field has text false

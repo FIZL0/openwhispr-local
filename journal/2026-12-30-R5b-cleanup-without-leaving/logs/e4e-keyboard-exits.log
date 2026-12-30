@@ -1,0 +1,50 @@
+17:44:01.282 app launch, stay=off, state=0
+17:44:01.391 app UIApplicationWillEnterForegroundNotification
+17:44:03.921 app UIApplicationDidEnterBackgroundNotification
+17:44:11.994 app launch, stay=off, state=0
+17:44:12.114 app UIApplicationWillEnterForegroundNotification
+17:44:14.285 kb  keyboard appeared, remote 0x000000015a504100, field has text false
+17:44:45.806 app launch, stay=off, state=0
+17:44:45.923 app UIApplicationWillEnterForegroundNotification
+17:44:50.000 app launch, stay=off, state=0
+17:44:50.122 app UIApplicationWillEnterForegroundNotification
+17:44:53.880 app UIApplicationDidEnterBackgroundNotification
+17:45:15.118 kb  keyboard appeared, remote 0x000000015c510300, field has text false
+17:45:15.147 kb  keyboard started a background URL task to https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf
+17:45:15.670 kb  keyboard exits
+17:45:18.274 app launch, stay=off, state=0
+17:45:18.508 app URL session events for app, state=2
+17:45:18.517 app URL session download finished in app
+17:45:18.520 app URL session task done in app: ok
+17:45:18.520 app URL session all events delivered to app
+17:45:21.423 kb  keyboard appeared, remote 0x000000010c4ec100, field has text false
+17:45:21.444 kb  keyboard started a background URL task to https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf
+17:45:21.963 kb  keyboard exits
+17:45:24.567 app URL session events for app, state=2
+17:45:24.582 app URL session download finished in app
+17:45:24.586 app URL session task done in app: ok
+17:45:24.587 app URL session all events delivered to app
+17:45:39.255 kb  keyboard appeared, remote 0x0000000104510000, field has text false
+17:45:39.278 kb  keyboard started a background URL task to https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf
+17:45:39.802 kb  keyboard exits
+17:45:42.407 app URL session events for app, state=2
+17:45:42.443 app URL session download finished in app
+17:45:42.445 app URL session task done in app: ok
+17:45:42.445 app URL session all events delivered to app
+17:45:56.955 kb  keyboard appeared, remote 0x000000010210c000, field has text false
+17:45:56.974 kb  keyboard started a background URL task to https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf
+17:45:57.498 kb  keyboard exits
+17:46:00.567 app URL session events for app, state=2
+17:46:00.613 app URL session download finished in app
+17:46:00.615 app URL session task done in app: ok
+17:46:00.616 app URL session all events delivered to app
+17:46:14.631 kb  keyboard appeared, remote 0x000000014650c000, field has text false
+17:46:14.652 kb  keyboard started a background URL task to https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf
+17:46:15.176 kb  keyboard exits
+17:46:17.028 app URL session events for app, state=2
+17:46:17.074 app URL session download finished in app
+17:46:17.076 app URL session task done in app: ok
+17:46:17.076 app URL session all events delivered to app
+17:46:29.148 kb  keyboard appeared, remote 0x000000010690c100, field has text false
+17:46:29.156 kb  keyboard started a background URL task to https://huggingface.co/OpenWhispr/openwhispr-text-edit-2b-GGUF/resolve/c4bd05d030210d4da0389a15e17e991e0d932c1b/openwhispr-text-edit-2b-v1-Q4_K_M.gguf
+17:46:29.658 kb  keyboard exits
