@@ -28,6 +28,7 @@ final class FullKeyboardView: UIView {
   private var padOrientation: KeyboardOrientation?
   private var ticks: CoreHapticsKeyTickDriver?
   private let selectionTick = UISelectionFeedbackGenerator()
+  private lazy var trackpadFeedback = SpaceTrackpadFeedback { [weak self] in self?.allowsHaptics == true }
   private var hasWarmedUp = false
   var isStripHidden = false
 
@@ -58,6 +59,8 @@ final class FullKeyboardView: UIView {
     plane.onKeyDown = { [weak self] _ in self?.keyFeedback() }
     plane.onAccentMenuOpened = { [weak self] in self?.selectionFeedback() }
     engine.onSelectionStep = { [weak self] in self?.selectionFeedback() }
+    engine.trackpadSelectionState.onHaptic = { [weak self] in self?.trackpadFeedback.handle($0) }
+    engine.trackpadSelectionState.onMovementKeepWarm = { [weak self] in self?.trackpadFeedback.quietMove(at: $0) }
     engine.onChange = { [weak self] in self?.engineChanged() }
     engine.onEdit = { [weak self] in
       guard let self else { return }
@@ -77,7 +80,8 @@ final class FullKeyboardView: UIView {
       engine.autoCapitalizes = settings.autoCapitalization
       engine.showsKeyPopups = settings.keyPopups
       engine.periodPunctuation = settings.periodPunctuation
-      engine.trackpadSelectionState.enabled = false
+      engine.trackpadSelectionState.enabled = false  // Hex's two-thumb selection
+      engine.trackpadSelectionState.hapticsEnabled = settings.trackpadHaptics
       syncLanguage()
     }
     registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitVerticalSizeClass.self]) { (view: FullKeyboardView, _) in
@@ -309,6 +313,7 @@ final class FullKeyboardView: UIView {
   }
 
   private func engineChanged() {
+    if !engine.isTrackpadActive { trackpadFeedback.end() }
     plane.invalidateChanges()
     keyElements.sync()
     updatePopup()

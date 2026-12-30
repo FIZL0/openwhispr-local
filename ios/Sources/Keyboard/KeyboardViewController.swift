@@ -29,6 +29,7 @@ final class KeyboardViewController: UIInputViewController {
   private let hostFinder = HostFinder()
   private var ticker: Timer?
   private let buzz = UIImpactFeedbackGenerator(style: .medium)
+  private lazy var spaceFeedback = SpaceTrackpadFeedback { [weak self] in self?.hasFullAccess == true }
 
   // MARK: - Coming and going
 
@@ -106,6 +107,7 @@ final class KeyboardViewController: UIInputViewController {
     super.textDidChange(textInput)
     hostFinder.look()
     followField()
+    model.spaceTrackpad.fieldChanged(at: Date().timeIntervalSinceReferenceDate)
     full?.part.textDidChange()
   }
 
@@ -367,7 +369,6 @@ final class KeyboardViewController: UIInputViewController {
       self?.languages.remove($0)
       self?.refreshPickers()
     }
-    model.onSpace = { [weak self] in self?.type(" ") }
     model.onInsertText = { [weak self] in self?.type($0) }
     model.onReturn = { [weak self] in self?.type("\n") }
     model.onDelete = { [weak self] in
@@ -375,7 +376,21 @@ final class KeyboardViewController: UIInputViewController {
       self?.textDocumentProxy.deleteBackward()
       self?.followField()
     }
-    model.onMoveCursor = { [weak self] in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: $0) }
+    connectSpaceBar()
+  }
+
+  private func connectSpaceBar() {
+    let space = model.spaceTrackpad
+    space.onSpace = { [weak self] in self?.type(" ") }
+    space.onMove = { [weak self] in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: $0) }
+    space.field = { [weak self] in
+      guard let proxy = self?.textDocumentProxy else { return .init(hasText: false) }
+      return .init(before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput, hasText: proxy.hasText)
+    }
+    space.measure = { [weak self] in .init(keyboardWidth: self?.view.bounds.width ?? 0) }
+    space.onHaptic = { [spaceFeedback] in spaceFeedback.handle($0) }
+    space.onQuietMove = { [spaceFeedback] in spaceFeedback.quietMove(at: $0) }
+    space.onEnd = { [spaceFeedback] in spaceFeedback.end() }
   }
 
   /// The surface's own height, as Hex adds it up: 4 pt, the top row 40, 2, the strip 44, 8, the keys 42, and 6 below

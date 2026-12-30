@@ -1,4 +1,5 @@
 # The files of Hex (https://github.com/anomalyco/hex) that the full keyboard is made of: build.sh fetches Hex and compiles them.
+# TrackpadCursor.swift and TrackpadHaptics.swift, for both keyboards, are in Sources/Keyboard.
 # Left out: Hex's typing logs, clipboard history, downloaded typing model, own top view, logo and recording bar.
 ios/HEXShared/InputModeListTouch.swift
 ios/HEXShared/FullKeyboard/AccentPicker.swift
@@ -37,8 +38,6 @@ ios/HEXShared/FullKeyboard/SwipeDecoder.swift
 ios/HEXShared/FullKeyboard/SwipeTyping+NeuralLM.swift
 ios/HEXShared/FullKeyboard/SwipeTyping.swift
 ios/HEXShared/FullKeyboard/TextChecking.swift
-ios/HEXShared/FullKeyboard/TrackpadCursor.swift
-ios/HEXShared/FullKeyboard/TrackpadHaptics.swift
 ios/HEXShared/FullKeyboard/TrackpadSelection.swift
 ios/HEXShared/FullKeyboard/TrackpadSelectionStrip.swift
 ios/HEXShared/FullKeyboard/TypingDecoder+NeuralLM.swift

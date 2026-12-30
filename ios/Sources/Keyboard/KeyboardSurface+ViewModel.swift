@@ -98,9 +98,8 @@ final class KeyboardViewModel: ObservableObject {
     var onLanguageSelected: ((String?) -> Void)?
     /// A language taken off the keyboard's switch (a long press on it, then Remove).
     var onLanguageRemoved: ((String) -> Void)?
-    var onSpace: (() -> Void)?
-    /// The space bar slid as a trackpad: move the cursor by this many characters.
-    var onMoveCursor: ((Int) -> Void)?
+    /// The space bar: a tap for a space, held a trackpad for the cursor.
+    let spaceTrackpad = SpaceTrackpad()
     /// A punctuation key.
     var onInsertText: ((String) -> Void)?
     var onDelete: (() -> Void)?
