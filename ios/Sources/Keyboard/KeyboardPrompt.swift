@@ -76,7 +76,7 @@ enum KeyboardPrompt {
       "Order the lamp from the shop in town, scratch that, buy two candles at the market.",
       "Buy two candles at the market."),
     Example(
-      "Mia has a piano lesson at 5 PM. Let's do dinner at 7 PM.",
+      "Mia has a piano lesson at 5 PM, let's do dinner at 7 PM.",
       "Mia has a piano lesson at 5 PM. Let's do dinner at 7 PM."),
     Example(
       "I actually sold the boat in May.",
@@ -108,6 +108,9 @@ enum KeyboardPrompt {
     Example(
       "Turn left at the church, then right at the bridge at the end.",
       "Turn left at the church, then right at the bridge at the end."),
+    Example(
+      "Drop Ella at the studio at 8 AM, let's do walgreens at 9 AM.",
+      "Drop Ella at Walgreens at 9 AM."),
     Example(
       "Meet Omar at the museum at 10 AM. Let's do the zoo at 11 AM.",
       "Meet Omar at the zoo at 11 AM."),
