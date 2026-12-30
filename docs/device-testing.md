@@ -235,11 +235,15 @@ Other apps signed with the same profile can have the same group, so these rules 
 - `-testKeyboardInput NAME` (a launch argument, test builds only) makes the dictation keyboard record the wav NAME from
   the app bundle in place of its microphone. Open the app once with it: the name is the App Group key
   `owl.test.keyboardInput`, read by `TestInput`, and it lasts until the next `-testReset` or an empty NAME.
-  `ios/README.md`, "Recording in the keyboard".
-- `-testKeyboardCleanup fails` or `missing` (a launch argument, test builds only). `fails` makes each cleanup in the
-  dictation keyboard fail, to see the raw text and the hint. `missing` acts as an iPhone without Apple Intelligence: until
-  the person picks, and with a Text Edit model downloaded, Polished opens the app (`PolishedCleanup.standard`). It lasts
-  until the next `-testReset`, or until the app is opened with another word in place of these.
+  `ios/README.md`, "Recording in the keyboard". The microphone's web page runs beside the wav
+  (`KeyboardTestCapture.swift`), so that the keyboard's memory is that of a real take. The words still come from the wav.
+- `-testKeyboardCleanup fails`, `missing` or `dies` (a launch argument, test builds only). `fails` makes each cleanup in
+  the dictation keyboard fail, to see the raw text and the hint. `missing` acts as an iPhone without Apple Intelligence:
+  until the person picks, Polished uses Text Edit 0.8B in the keyboard where it fits, else opens the app when a Text Edit
+  model is downloaded (`PolishedCleanup.standard`). `dies` ends the dictation keyboard in the middle of its cleanup, as iOS
+  does over its memory limit. iOS then shows its own keyboard; pick ours again and the raw text goes in. It lasts until
+  the next `-testReset`, or until the app is opened with another word in place of these (any other word, such as `works`,
+  turns them off).
 - `-testKeyboardSpeech apple` (a launch argument, test builds only). Ribbon 1 loads 10 minutes later in the dictation
   keyboard, so Apple's speech recognition gets the takes that end before it (`KeyboardAppleSpeech.swift`). It lasts until
   the next `-testReset`, or until the app is opened with another word in place of `apple`. Used by
@@ -251,6 +255,11 @@ Other apps signed with the same profile can have the same group, so these rules 
   code as a take, for the self-correction set. `tools/cleanup-score.sh` builds, installs and runs it in the app and in the
   keyboard, and writes `scores.md`. The keyboard's model is warmed 3 s before each transcript, as a take does.
   `docs/research/self-corrections.md`.
+- `tools/cleanup-score.sh --small` runs the set with Text Edit 0.8B in place of 2B. The keyboard then cleans up with
+  0.8B too, in place of Apple's model. Without `--small` the app uses 2B and the keyboard uses Apple's model.
+- In a test build the dictation keyboard logs `memory peak N MB` in the speech category each time its peak rises by 2 MB
+  or more (`MemoryPeak.swift`). A Text Edit cleanup also logs its `highest memory`. The F46 script
+  (`journal/2026-12-30-F46-polished-in-keyboard/iphone.sh`) prints the highest of each keyboard at its end.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
@@ -282,6 +291,9 @@ Other apps signed with the same profile can have the same group, so these rules 
   there. Use `wda key NAME`, which corrects for it.
 - About every second time, WebDriverAgent sees nothing inside the dictation keyboard until it is opened again.
   `use_keyboard` does that.
+- Apple's own keyboard has a key named Dictate too. After a dictation keyboard is killed, iOS shows its own, so
+  `wda seen Dictate` is true for the wrong keyboard. Pick ours again before a take, as the F46 script does with
+  `pick_keyboard 'OpenWhispr Local'`.
 - A tap in the middle of a Settings row does not flip a switch. Use `wda on QUERY` to turn a switch on, and
   `wda off QUERY` to turn it off. Both tap near the switch.
 - Just after an install, the `App-prefs:<bundle ID>` link stops at the Apps list, because Settings does not know the

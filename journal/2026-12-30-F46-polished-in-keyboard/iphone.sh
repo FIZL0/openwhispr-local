@@ -62,8 +62,8 @@ fi
 if part kill; then
   say "killed in the middle of the cleanup"
   option -testKeyboardCleanup dies; clean_note
-  before=$(ios15 ps 2>/dev/null | grep -o '"Pid":[0-9]*[^}]*OpenWhisprLocalKeyboard"' | head -1 || true)
-  take 7; sleep 2.5; shot 30-killed; focus; wda seen Dictate 2 2>/dev/null || keyboard; sleep 3; shot 31-back
+  # iOS shows its own keyboard then, which has a Dictate too: ours is picked again.
+  take 7; sleep 2; shot 30-killed; keyboard; sleep 2; shot 31-back
   text=$(note_text); say "text: $text"; speech 12
   case $text in *Um,*Tuesday*Wednesday*'final report'*) ;; *) fail "the raw text is not there" ;; esac
   [ -z "$(files)" ] || fail "the recording is still there"

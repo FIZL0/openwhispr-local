@@ -17,7 +17,7 @@ extension CleanupModel {
   /// (journal/2026-12-27-F28-which-cleanup-model).
   fileprivate var comparison: String {
     switch self {
-    case .textEdit08B: return "Fastest, but makes more mistakes"
+    case .textEdit08B: return "Fastest, and works in the keyboard too. Makes more mistakes"
     case .textEdit2B: return "Best balance of speed and accuracy"
     case .textEdit4B: return "Slowest, about as accurate as 2B"
     }

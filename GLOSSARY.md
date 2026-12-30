@@ -263,7 +263,7 @@ _In code_: KeysLanguages, syncLanguage
 _Avoid_: keyboard locale, layout language
 
 **With the app closed**:
-Where Polished text is cleaned up when the dictation keyboard recorded the take with the app closed: in the keyboard, by Apple's model (the default), or in the app, by Text Edit.
+Where Polished text is cleaned up when the dictation keyboard recorded the take with the app closed: in the keyboard by Text Edit 0.8B where it is downloaded and fits, else by Apple's model; or in the app, by Text Edit.
 _Said_: how Polished is cleaned
 _On screen_: With the app closed
 _In code_: PolishedCleanup, AppSettings.polishedCleanup
