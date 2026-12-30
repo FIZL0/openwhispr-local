@@ -1,0 +1,241 @@
+1798609756.030 pid 18498 [mem 16 MB, free 160 MB] === try K-q4-c1024-repeat engine=llama ===
+1798609756.030 pid 18498 [mem 16 MB, free 160 MB] peak
+1798609756.491 pid 18498 [mem 18 MB, free 158 MB] peak
+1798609771.111 pid 18498 [mem 21 MB, free 155 MB] peak
+1798609771.151 pid 18498 [mem 25 MB, free 151 MB] peak
+1798609771.211 pid 18498 [mem 31 MB, free 145 MB] peak
+1798609771.631 pid 18498 [mem 34 MB, free 142 MB] peak
+1798609772.505 pid 18498 [mem 34 MB, free 142 MB] ribbon transcribed 16.9 s in 1.44 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798609772.506 pid 18498 [mem 34 MB, free 142 MB] before the cleanup model
+1798609772.508 pid 18498 [mem 34 MB, free 142 MB] opening ggml_cpu_i8mm
+1798609772.515 pid 18498 [mem 35 MB, free 141 MB] backend ggml_cpu_i8mm, metal devices=2
+1798609772.515 pid 18498 [mem 35 MB, free 141 MB] loading q4.gguf ctx=1024 batch=16/16 guess=0 threads=6 gpu=false
+1798609772.531 pid 18498 [mem 41 MB, free 135 MB] peak
+1798609772.551 pid 18498 [mem 47 MB, free 129 MB] peak
+1798609772.558 pid 18498 [mem 48 MB, free 128 MB] llama: llama_model_loader: - kv   6:                         general.size_label str              = 0.8B
+1798609772.559 pid 18498 [mem 48 MB, free 128 MB] llama: llama_model_loader: - kv  26:                      qwen35.ssm.state_size u32              = 128
+1798609772.559 pid 18498 [mem 48 MB, free 128 MB] llama: llama_model_loader: - kv  29:                      qwen35.ssm.inner_size u32              = 2048
+1798609772.559 pid 18498 [mem 48 MB, free 128 MB] llama: print_info: file size   = 494.32 MiB (5.51 BPW) 
+1798609772.571 pid 18498 [mem 67 MB, free 109 MB] peak
+1798609772.591 pid 18498 [mem 96 MB, free 80 MB] peak
+1798609772.610 pid 18498 [mem 98 MB, free 78 MB] peak
+1798609772.612 pid 18498 [mem 98 MB, free 78 MB] llama: load: special tokens cache size = 33
+1798609772.631 pid 18498 [mem 104 MB, free 72 MB] peak
+1798609772.634 pid 18498 [mem 104 MB, free 72 MB] llama: load: token to piece cache size = 1.7581 MB
+1798609774.771 pid 18498 [mem 105 MB, free 71 MB] llama: load_tensors:   CPU_Mapped model buffer size =   494.32 MiB
+1798609774.774 pid 18498 [mem 93 MB, free 83 MB] llama: llama_context:        CPU  output buffer size =     0.95 MiB
+1798609774.776 pid 18498 [mem 105 MB, free 71 MB] llama: llama_kv_cache:        CPU KV buffer size =    12.00 MiB
+1798609774.776 pid 18498 [mem 105 MB, free 71 MB] llama: llama_kv_cache: size =   12.00 MiB (  1024 cells,   6 layers,  1/1 seqs), K (f16):    6.00 MiB, V (f16):    6.00 MiB
+1798609774.778 pid 18498 [mem 124 MB, free 52 MB] llama: llama_memory_recurrent:        CPU RS buffer size =    19.27 MiB
+1798609774.778 pid 18498 [mem 124 MB, free 52 MB] llama: llama_memory_recurrent: size =   19.27 MiB (     1 cells,  24 layers,  1 seqs  0 rs_seq), R (f32):    1.27 MiB, S (f32):   18.00 MiB, P (f32):    0.00 MiB
+1798609774.778 pid 18498 [mem 124 MB, free 52 MB] llama: llama_context: backend_ptrs.size() = 2
+1798609774.786 pid 18498 [mem 135 MB, free 41 MB] llama: sched_reserve:        CPU compute buffer size =     2.16 MiB
+1798609774.787 pid 18498 [mem 135 MB, free 41 MB] loaded in 2.27 s
+1798609774.790 pid 18498 [mem 136 MB, free 40 MB] peak
+1798609774.810 pid 18498 [mem 138 MB, free 38 MB] peak
+1798609775.585 pid 18498 [mem 139 MB, free 37 MB] reply: 100 prompt in 0.60 s, 10 tokens in 0.20 s
+1798609775.591 pid 18498 [mem 139 MB, free 37 MB] did report-actually#1 in 3.09 
+1798609776.611 pid 18498 [mem 142 MB, free 34 MB] peak
+1798609776.671 pid 18498 [mem 145 MB, free 31 MB] peak
+1798609776.811 pid 18498 [mem 150 MB, free 26 MB] peak
+1798609776.851 pid 18498 [mem 168 MB, free 8 MB] peak
+1798609776.890 pid 18498 [mem 170 MB, free 6 MB] peak
+1798609777.031 pid 18498 [mem 172 MB, free 4 MB] peak
+1798609777.205 pid 18498 [mem 172 MB, free 4 MB] reply: 98 prompt in 0.92 s, 19 tokens in 0.69 s
+1798609777.206 pid 18498 [mem 172 MB, free 4 MB] did report-plain#1 in 1.61 
+1798609784.817 pid 18498 [mem 171 MB, free 5 MB] reply: 98 prompt in 7.30 s, 10 tokens in 0.31 s
+1798609784.819 pid 18498 [mem 171 MB, free 5 MB] did report-comma#1 in 7.61 
+1798609785.702 pid 18498 [mem 134 MB, free 42 MB] reply: 101 prompt in 0.66 s, 11 tokens in 0.22 s
+1798609785.703 pid 18498 [mem 134 MB, free 42 MB] did report-apple#1 in 0.88 
+1798609786.369 pid 18498 [mem 134 MB, free 42 MB] reply: 101 prompt in 0.51 s, 10 tokens in 0.16 s
+1798609786.370 pid 18498 [mem 134 MB, free 42 MB] did report-no-wait#1 in 0.67 
+1798609787.073 pid 18498 [mem 134 MB, free 42 MB] reply: 96 prompt in 0.48 s, 11 tokens in 0.22 s
+1798609787.075 pid 18498 [mem 134 MB, free 42 MB] did time-no-wait#1 in 0.70 
+1798609787.746 pid 18498 [mem 134 MB, free 42 MB] reply: 95 prompt in 0.49 s, 9 tokens in 0.18 s
+1798609787.747 pid 18498 [mem 134 MB, free 42 MB] did time-actually#1 in 0.67 
+1798609788.351 pid 18498 [mem 134 MB, free 42 MB] reply: 92 prompt in 0.47 s, 8 tokens in 0.13 s
+1798609788.352 pid 18498 [mem 134 MB, free 42 MB] did time-i-mean#1 in 0.60 
+1798609789.003 pid 18498 [mem 134 MB, free 42 MB] reply: 89 prompt in 0.49 s, 10 tokens in 0.16 s
+1798609789.004 pid 18498 [mem 134 MB, free 42 MB] did time-no-cue#1 in 0.65 
+1798609789.649 pid 18498 [mem 134 MB, free 42 MB] reply: 93 prompt in 0.52 s, 8 tokens in 0.13 s
+1798609789.650 pid 18498 [mem 134 MB, free 42 MB] did time-make-that#1 in 0.65 
+1798609790.292 pid 18498 [mem 134 MB, free 42 MB] reply: 97 prompt in 0.51 s, 8 tokens in 0.13 s
+1798609790.293 pid 18498 [mem 134 MB, free 42 MB] did place-scratch#1 in 0.64 
+1798609790.966 pid 18498 [mem 134 MB, free 42 MB] reply: 94 prompt in 0.53 s, 8 tokens in 0.14 s
+1798609790.968 pid 18498 [mem 134 MB, free 42 MB] did place-instead#1 in 0.67 
+1798609791.600 pid 18498 [mem 134 MB, free 42 MB] reply: 93 prompt in 0.50 s, 8 tokens in 0.13 s
+1798609791.601 pid 18498 [mem 134 MB, free 42 MB] did place-no#1 in 0.63 
+1798609792.205 pid 18498 [mem 134 MB, free 42 MB] reply: 94 prompt in 0.48 s, 7 tokens in 0.12 s
+1798609792.206 pid 18498 [mem 134 MB, free 42 MB] did place-apple#1 in 0.60 
+1798609792.756 pid 18498 [mem 134 MB, free 42 MB] reply: 90 prompt in 0.46 s, 6 tokens in 0.09 s
+1798609792.757 pid 18498 [mem 134 MB, free 42 MB] did person-i-mean#1 in 0.55 
+1798609793.378 pid 18498 [mem 134 MB, free 42 MB] reply: 95 prompt in 0.50 s, 8 tokens in 0.12 s
+1798609793.379 pid 18498 [mem 134 MB, free 42 MB] did person-wait#1 in 0.62 
+1798609793.984 pid 18498 [mem 134 MB, free 42 MB] reply: 91 prompt in 0.46 s, 9 tokens in 0.14 s
+1798609793.985 pid 18498 [mem 134 MB, free 42 MB] did person-no-cue#1 in 0.61 
+1798609794.632 pid 18498 [mem 134 MB, free 42 MB] reply: 93 prompt in 0.49 s, 10 tokens in 0.16 s
+1798609794.633 pid 18498 [mem 134 MB, free 42 MB] did amount-no-wait#1 in 0.65 
+1798609795.236 pid 18498 [mem 134 MB, free 42 MB] reply: 95 prompt in 0.49 s, 7 tokens in 0.11 s
+1798609795.237 pid 18498 [mem 134 MB, free 42 MB] did amount-actually#1 in 0.60 
+1798609795.878 pid 18498 [mem 134 MB, free 42 MB] reply: 95 prompt in 0.50 s, 9 tokens in 0.14 s
+1798609795.879 pid 18498 [mem 134 MB, free 42 MB] did amount-sorry#1 in 0.64 
+1798609796.611 pid 18498 [mem 134 MB, free 42 MB] reply: 100 prompt in 0.54 s, 12 tokens in 0.19 s
+1798609796.612 pid 18498 [mem 134 MB, free 42 MB] did two-actually#1 in 0.73 
+1798609797.230 pid 18498 [mem 134 MB, free 42 MB] reply: 96 prompt in 0.51 s, 7 tokens in 0.11 s
+1798609797.231 pid 18498 [mem 134 MB, free 42 MB] did two-scratch#1 in 0.62 
+1798609798.042 pid 18498 [mem 134 MB, free 42 MB] reply: 97 prompt in 0.52 s, 18 tokens in 0.29 s
+1798609798.043 pid 18498 [mem 134 MB, free 42 MB] did two-instead#1 in 0.81 
+1798609798.798 pid 18498 [mem 134 MB, free 42 MB] reply: 95 prompt in 0.50 s, 16 tokens in 0.26 s
+1798609798.800 pid 18498 [mem 134 MB, free 42 MB] did two-no-cue#1 in 0.76 
+1798609799.717 pid 18498 [mem 134 MB, free 42 MB] reply: 107 prompt in 0.58 s, 21 tokens in 0.33 s
+1798609799.719 pid 18498 [mem 134 MB, free 42 MB] did many-first#1 in 0.92 
+1798609800.623 pid 18498 [mem 134 MB, free 42 MB] reply: 107 prompt in 0.56 s, 21 tokens in 0.34 s
+1798609800.624 pid 18498 [mem 134 MB, free 42 MB] did many-middle#1 in 0.91 
+1798609801.457 pid 18498 [mem 134 MB, free 42 MB] reply: 102 prompt in 0.57 s, 17 tokens in 0.27 s
+1798609801.458 pid 18498 [mem 134 MB, free 42 MB] did many-last#1 in 0.83 
+1798609802.639 pid 18498 [mem 134 MB, free 42 MB] reply: 118 prompt in 0.62 s, 33 tokens in 0.56 s
+1798609802.641 pid 18498 [mem 134 MB, free 42 MB] did many-apple#1 in 1.18 
+1798609803.376 pid 18498 [mem 134 MB, free 42 MB] reply: 94 prompt in 0.49 s, 15 tokens in 0.24 s
+1798609803.377 pid 18498 [mem 134 MB, free 42 MB] did keep-then#1 in 0.74 
+1798609804.195 pid 18498 [mem 134 MB, free 42 MB] reply: 98 prompt in 0.51 s, 19 tokens in 0.30 s
+1798609804.196 pid 18498 [mem 134 MB, free 42 MB] did keep-two-plans#1 in 0.82 
+1798609805.009 pid 18498 [mem 134 MB, free 42 MB] reply: 98 prompt in 0.51 s, 19 tokens in 0.30 s
+1798609805.011 pid 18498 [mem 134 MB, free 42 MB] did keep-two-stops#1 in 0.81 
+1798609805.731 pid 18498 [mem 134 MB, free 42 MB] reply: 93 prompt in 0.50 s, 14 tokens in 0.22 s
+1798609805.732 pid 18498 [mem 134 MB, free 42 MB] did keep-actually-good#1 in 0.72 
+1798609806.515 pid 18498 [mem 134 MB, free 42 MB] reply: 96 prompt in 0.51 s, 17 tokens in 0.27 s
+1798609806.517 pid 18498 [mem 134 MB, free 42 MB] did keep-actually-start#1 in 0.78 
+1798609807.241 pid 18498 [mem 134 MB, free 42 MB] reply: 94 prompt in 0.49 s, 15 tokens in 0.23 s
+1798609807.242 pid 18498 [mem 134 MB, free 42 MB] did keep-no-answer#1 in 0.72 
+1798609807.998 pid 18498 [mem 134 MB, free 42 MB] reply: 93 prompt in 0.50 s, 14 tokens in 0.26 s
+1798609808.000 pid 18498 [mem 134 MB, free 42 MB] did keep-wait#1 in 0.76 
+1798609808.716 pid 18498 [mem 134 MB, free 42 MB] reply: 91 prompt in 0.52 s, 12 tokens in 0.19 s
+1798609808.717 pid 18498 [mem 134 MB, free 42 MB] did keep-i-mean-it#1 in 0.72 
+1798609809.518 pid 18498 [mem 134 MB, free 42 MB] reply: 95 prompt in 0.51 s, 16 tokens in 0.29 s
+1798609809.520 pid 18498 [mem 134 MB, free 42 MB] did keep-instead#1 in 0.80 
+1798609810.185 pid 18498 [mem 134 MB, free 42 MB] reply: 91 prompt in 0.48 s, 12 tokens in 0.19 s
+1798609810.186 pid 18498 [mem 134 MB, free 42 MB] did keep-two-people#1 in 0.67 
+1798609810.629 pid 18498 [mem 134 MB, free 42 MB] ribbon transcribed 16.9 s in 0.44 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798609810.629 pid 18498 [mem 134 MB, free 42 MB] finished
+1798609810.629 pid 18498 [mem 134 MB, free 42 MB] llama: ~llama_context:        CPU compute buffer size is   2.1649 MiB, matches expectation of   2.1649 MiB
+1798609810.630 pid 18498 [mem 134 MB, free 42 MB] llama: ~llama_context:        CPU compute buffer size is   0.0000 MiB, matches expectation of   0.0000 MiB
+1798609810.648 pid 18498 [mem 27 MB, free 149 MB] === end K-q4-c1024-repeat ===
+1798609823.623 pid 18527 [mem 16 MB, free 160 MB] === try L-q4-c1024-wait engine=llama ===
+1798609823.623 pid 18527 [mem 16 MB, free 160 MB] peak
+1798609824.164 pid 18527 [mem 18 MB, free 158 MB] peak
+1798609838.704 pid 18527 [mem 21 MB, free 155 MB] peak
+1798609838.724 pid 18527 [mem 23 MB, free 153 MB] peak
+1798609838.743 pid 18527 [mem 25 MB, free 151 MB] peak
+1798609838.764 pid 18527 [mem 27 MB, free 149 MB] peak
+1798609838.784 pid 18527 [mem 49 MB, free 127 MB] peak
+1798609838.864 pid 18527 [mem 54 MB, free 122 MB] peak
+1798609838.884 pid 18527 [mem 56 MB, free 120 MB] peak
+1798609839.244 pid 18527 [mem 61 MB, free 115 MB] peak
+1798609839.522 pid 18527 [mem 61 MB, free 115 MB] ribbon transcribed 16.9 s in 0.87 s: Diff means comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798609839.522 pid 18527 [mem 61 MB, free 115 MB] before the cleanup model
+1798609869.524 pid 18527 [mem 61 MB, free 115 MB] waited 30 s
+1798609869.536 pid 18527 [mem 61 MB, free 115 MB] opening ggml_cpu_i8mm
+1798609869.544 pid 18527 [mem 61 MB, free 115 MB] backend ggml_cpu_i8mm, metal devices=2
+1798609869.545 pid 18527 [mem 61 MB, free 115 MB] loading q4.gguf ctx=1024 batch=16/16 guess=0 threads=6 gpu=false
+1798609869.563 pid 18527 [mem 67 MB, free 109 MB] peak
+1798609869.583 pid 18527 [mem 72 MB, free 104 MB] peak
+1798609869.616 pid 18527 [mem 73 MB, free 103 MB] llama: llama_model_loader: - kv   6:                         general.size_label str              = 0.8B
+1798609869.616 pid 18527 [mem 73 MB, free 103 MB] llama: llama_model_loader: - kv  26:                      qwen35.ssm.state_size u32              = 128
+1798609869.616 pid 18527 [mem 73 MB, free 103 MB] llama: llama_model_loader: - kv  29:                      qwen35.ssm.inner_size u32              = 2048
+1798609869.617 pid 18527 [mem 73 MB, free 103 MB] llama: print_info: file size   = 494.32 MiB (5.51 BPW) 
+1798609869.623 pid 18527 [mem 80 MB, free 96 MB] peak
+1798609869.643 pid 18527 [mem 113 MB, free 63 MB] peak
+1798609869.663 pid 18527 [mem 120 MB, free 56 MB] peak
+1798609869.668 pid 18527 [mem 120 MB, free 56 MB] llama: load: special tokens cache size = 33
+1798609869.683 pid 18527 [mem 126 MB, free 50 MB] peak
+1798609869.689 pid 18527 [mem 126 MB, free 50 MB] llama: load: token to piece cache size = 1.7581 MB
+1798609869.707 pid 18527 [mem 126 MB, free 50 MB] llama: load_tensors:   CPU_Mapped model buffer size =   494.32 MiB
+1798609869.709 pid 18527 [mem 116 MB, free 60 MB] llama: llama_context:        CPU  output buffer size =     0.95 MiB
+1798609869.710 pid 18527 [mem 128 MB, free 48 MB] llama: llama_kv_cache:        CPU KV buffer size =    12.00 MiB
+1798609869.710 pid 18527 [mem 128 MB, free 48 MB] llama: llama_kv_cache: size =   12.00 MiB (  1024 cells,   6 layers,  1/1 seqs), K (f16):    6.00 MiB, V (f16):    6.00 MiB
+1798609869.712 pid 18527 [mem 147 MB, free 29 MB] llama: llama_memory_recurrent:        CPU RS buffer size =    19.27 MiB
+1798609869.712 pid 18527 [mem 147 MB, free 29 MB] llama: llama_memory_recurrent: size =   19.27 MiB (     1 cells,  24 layers,  1 seqs  0 rs_seq), R (f32):    1.27 MiB, S (f32):   18.00 MiB, P (f32):    0.00 MiB
+1798609869.712 pid 18527 [mem 147 MB, free 29 MB] llama: llama_context: backend_ptrs.size() = 2
+1798609869.720 pid 18527 [mem 116 MB, free 60 MB] llama: sched_reserve:        CPU compute buffer size =     2.16 MiB
+1798609869.720 pid 18527 [mem 116 MB, free 60 MB] loaded in 0.17 s
+1798609870.324 pid 18527 [mem 120 MB, free 56 MB] reply: 100 prompt in 0.45 s, 10 tokens in 0.15 s
+1798609870.325 pid 18527 [mem 120 MB, free 56 MB] did report-actually#1 in 0.80 
+1798609871.084 pid 18527 [mem 120 MB, free 56 MB] reply: 98 prompt in 0.46 s, 19 tokens in 0.29 s
+1798609871.085 pid 18527 [mem 120 MB, free 56 MB] did report-plain#1 in 0.76 
+1798609871.743 pid 18527 [mem 120 MB, free 56 MB] reply: 98 prompt in 0.50 s, 10 tokens in 0.15 s
+1798609871.744 pid 18527 [mem 120 MB, free 56 MB] did report-comma#1 in 0.66 
+1798609872.406 pid 18527 [mem 120 MB, free 56 MB] reply: 101 prompt in 0.49 s, 11 tokens in 0.17 s
+1798609872.407 pid 18527 [mem 120 MB, free 56 MB] did report-apple#1 in 0.66 
+1798609873.091 pid 18527 [mem 120 MB, free 56 MB] reply: 101 prompt in 0.50 s, 10 tokens in 0.19 s
+1798609873.093 pid 18527 [mem 120 MB, free 56 MB] did report-no-wait#1 in 0.69 
+1798609873.740 pid 18527 [mem 120 MB, free 56 MB] reply: 96 prompt in 0.48 s, 11 tokens in 0.17 s
+1798609873.741 pid 18527 [mem 120 MB, free 56 MB] did time-no-wait#1 in 0.65 
+1798609874.369 pid 18527 [mem 120 MB, free 56 MB] reply: 95 prompt in 0.48 s, 9 tokens in 0.15 s
+1798609874.370 pid 18527 [mem 120 MB, free 56 MB] did time-actually#1 in 0.63 
+1798609874.944 pid 18527 [mem 120 MB, free 56 MB] reply: 92 prompt in 0.45 s, 8 tokens in 0.12 s
+1798609874.945 pid 18527 [mem 120 MB, free 56 MB] did time-i-mean#1 in 0.57 
+1798609875.551 pid 18527 [mem 120 MB, free 56 MB] reply: 89 prompt in 0.45 s, 10 tokens in 0.16 s
+1798609875.552 pid 18527 [mem 120 MB, free 56 MB] did time-no-cue#1 in 0.61 
+1798609876.167 pid 18527 [mem 120 MB, free 56 MB] reply: 93 prompt in 0.49 s, 8 tokens in 0.13 s
+1798609876.168 pid 18527 [mem 120 MB, free 56 MB] did time-make-that#1 in 0.62 
+1798609876.797 pid 18527 [mem 120 MB, free 56 MB] reply: 97 prompt in 0.49 s, 8 tokens in 0.14 s
+1798609876.798 pid 18527 [mem 120 MB, free 56 MB] did place-scratch#1 in 0.63 
+1798609877.410 pid 18527 [mem 120 MB, free 56 MB] reply: 94 prompt in 0.48 s, 8 tokens in 0.13 s
+1798609877.411 pid 18527 [mem 120 MB, free 56 MB] did place-instead#1 in 0.61 
+1798609878.009 pid 18527 [mem 120 MB, free 56 MB] reply: 93 prompt in 0.47 s, 8 tokens in 0.13 s
+1798609878.010 pid 18527 [mem 120 MB, free 56 MB] did place-no#1 in 0.60 
+1798609878.633 pid 18527 [mem 120 MB, free 56 MB] reply: 94 prompt in 0.48 s, 7 tokens in 0.14 s
+1798609878.634 pid 18527 [mem 120 MB, free 56 MB] did place-apple#1 in 0.62 
+1798609879.188 pid 18527 [mem 120 MB, free 56 MB] reply: 90 prompt in 0.46 s, 6 tokens in 0.10 s
+1798609879.189 pid 18527 [mem 120 MB, free 56 MB] did person-i-mean#1 in 0.55 
+1798609879.803 pid 18527 [mem 120 MB, free 56 MB] reply: 95 prompt in 0.49 s, 8 tokens in 0.13 s
+1798609879.804 pid 18527 [mem 120 MB, free 56 MB] did person-wait#1 in 0.62 
+1798609880.445 pid 18527 [mem 120 MB, free 56 MB] reply: 91 prompt in 0.49 s, 9 tokens in 0.15 s
+1798609880.446 pid 18527 [mem 120 MB, free 56 MB] did person-no-cue#1 in 0.64 
+1798609881.084 pid 18527 [mem 120 MB, free 56 MB] reply: 93 prompt in 0.48 s, 10 tokens in 0.16 s
+1798609881.085 pid 18527 [mem 120 MB, free 56 MB] did amount-no-wait#1 in 0.64 
+1798609881.728 pid 18527 [mem 120 MB, free 56 MB] reply: 95 prompt in 0.50 s, 7 tokens in 0.14 s
+1798609881.729 pid 18527 [mem 120 MB, free 56 MB] did amount-actually#1 in 0.64 
+1798609882.367 pid 18527 [mem 120 MB, free 56 MB] reply: 95 prompt in 0.50 s, 9 tokens in 0.14 s
+1798609882.368 pid 18527 [mem 120 MB, free 56 MB] did amount-sorry#1 in 0.64 
+1798609883.063 pid 18527 [mem 120 MB, free 56 MB] reply: 100 prompt in 0.50 s, 12 tokens in 0.19 s
+1798609883.064 pid 18527 [mem 120 MB, free 56 MB] did two-actually#1 in 0.70 
+1798609883.707 pid 18527 [mem 120 MB, free 56 MB] reply: 96 prompt in 0.53 s, 7 tokens in 0.11 s
+1798609883.708 pid 18527 [mem 120 MB, free 56 MB] did two-scratch#1 in 0.64 
+1798609884.513 pid 18527 [mem 120 MB, free 56 MB] reply: 97 prompt in 0.51 s, 18 tokens in 0.29 s
+1798609884.514 pid 18527 [mem 120 MB, free 56 MB] did two-instead#1 in 0.81 
+1798609885.272 pid 18527 [mem 120 MB, free 56 MB] reply: 95 prompt in 0.51 s, 16 tokens in 0.25 s
+1798609885.273 pid 18527 [mem 120 MB, free 56 MB] did two-no-cue#1 in 0.76 
+1798609886.176 pid 18527 [mem 120 MB, free 56 MB] reply: 107 prompt in 0.56 s, 21 tokens in 0.34 s
+1798609886.178 pid 18527 [mem 120 MB, free 56 MB] did many-first#1 in 0.90 
+1798609887.095 pid 18527 [mem 120 MB, free 56 MB] reply: 107 prompt in 0.59 s, 21 tokens in 0.32 s
+1798609887.096 pid 18527 [mem 120 MB, free 56 MB] did many-middle#1 in 0.92 
+1798609887.902 pid 18527 [mem 120 MB, free 56 MB] reply: 102 prompt in 0.54 s, 17 tokens in 0.27 s
+1798609887.904 pid 18527 [mem 120 MB, free 56 MB] did many-last#1 in 0.81 
+1798609889.029 pid 18527 [mem 120 MB, free 56 MB] reply: 118 prompt in 0.60 s, 33 tokens in 0.52 s
+1798609889.031 pid 18527 [mem 120 MB, free 56 MB] did many-apple#1 in 1.13 
+1798609889.755 pid 18527 [mem 120 MB, free 56 MB] reply: 94 prompt in 0.49 s, 15 tokens in 0.24 s
+1798609889.756 pid 18527 [mem 120 MB, free 56 MB] did keep-then#1 in 0.73 
+1798609890.571 pid 18527 [mem 120 MB, free 56 MB] reply: 98 prompt in 0.51 s, 19 tokens in 0.30 s
+1798609890.573 pid 18527 [mem 120 MB, free 56 MB] did keep-two-plans#1 in 0.82 
+1798609891.383 pid 18527 [mem 120 MB, free 56 MB] reply: 98 prompt in 0.51 s, 19 tokens in 0.30 s
+1798609891.384 pid 18527 [mem 120 MB, free 56 MB] did keep-two-stops#1 in 0.81 
+1798609892.116 pid 18527 [mem 120 MB, free 56 MB] reply: 93 prompt in 0.49 s, 14 tokens in 0.24 s
+1798609892.118 pid 18527 [mem 120 MB, free 56 MB] did keep-actually-good#1 in 0.73 
+1798609892.885 pid 18527 [mem 120 MB, free 56 MB] reply: 96 prompt in 0.50 s, 17 tokens in 0.27 s
+1798609892.886 pid 18527 [mem 120 MB, free 56 MB] did keep-actually-start#1 in 0.77 
+1798609893.659 pid 18527 [mem 120 MB, free 56 MB] reply: 94 prompt in 0.49 s, 15 tokens in 0.29 s
+1798609893.660 pid 18527 [mem 120 MB, free 56 MB] did keep-no-answer#1 in 0.77 
+1798609894.394 pid 18527 [mem 120 MB, free 56 MB] reply: 93 prompt in 0.51 s, 14 tokens in 0.22 s
+1798609894.395 pid 18527 [mem 120 MB, free 56 MB] did keep-wait#1 in 0.73 
+1798609895.067 pid 18527 [mem 120 MB, free 56 MB] reply: 91 prompt in 0.48 s, 12 tokens in 0.19 s
+1798609895.068 pid 18527 [mem 120 MB, free 56 MB] did keep-i-mean-it#1 in 0.67 
+1798609895.850 pid 18527 [mem 120 MB, free 56 MB] reply: 95 prompt in 0.53 s, 16 tokens in 0.25 s
+1798609895.852 pid 18527 [mem 120 MB, free 56 MB] did keep-instead#1 in 0.78 
+1798609896.545 pid 18527 [mem 120 MB, free 56 MB] reply: 91 prompt in 0.49 s, 12 tokens in 0.20 s
+1798609896.547 pid 18527 [mem 120 MB, free 56 MB] did keep-two-people#1 in 0.69 
+1798609896.854 pid 18527 [mem 120 MB, free 56 MB] ribbon transcribed 16.9 s in 0.31 s: Diff means Comparing what is net new. So what is the difference between the old code and the net new code and analyzing if there's any bugs or problems in that difference?
+1798609896.854 pid 18527 [mem 120 MB, free 56 MB] finished
+1798609896.854 pid 18527 [mem 120 MB, free 56 MB] llama: ~llama_context:        CPU compute buffer size is   2.1649 MiB, matches expectation of   2.1649 MiB
+1798609896.854 pid 18527 [mem 120 MB, free 56 MB] llama: ~llama_context:        CPU compute buffer size is   0.0000 MiB, matches expectation of   0.0000 MiB
+1798609896.870 pid 18527 [mem 22 MB, free 154 MB] === end L-q4-c1024-wait ===
