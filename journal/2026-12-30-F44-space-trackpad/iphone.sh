@@ -139,5 +139,22 @@ for keyboard in $keyboards; do
     else tap_if Cancel; tap_if 'Delete Draft'; fi
   done
 done
+if [ -z "${SILENT:-}" ]; then kill $syslog 2>/dev/null || true; wait $syslog 2>/dev/null || true; return 0; fi
+
+say "without Full Access nothing ticks"
+full_access() {
+  wda stop com.apple.Preferences; ui open "App-prefs:$app"; wda tap "name == 'KEYBOARDS'" 8
+  wda "$1" "type == 'XCUIElementTypeSwitch' AND label CONTAINS 'Full Access'"
+  wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 4 2>/dev/null || true
+  wda stop com.apple.Preferences
+}
+full_access off
+# The dictation keyboard only: without Full Access the App Group, where the setting is, cannot be read.
+keyboard=dictation app_name=notes field="type == 'XCUIElementTypeTextView'" end_at="900 900"
+notes; wda tap "label == 'New note'" 3 2>/dev/null || true; sleep 2; focus
+pick_keyboard "OpenWhispr Local"; sleep 2; space_at; keys_at; again
+try "no Full Access" held 40 -60,0
+write ""; wda tap "label == 'Done'" 2 2>/dev/null || true
+full_access on
 kill $syslog 2>/dev/null || true
 wait $syslog 2>/dev/null || true
