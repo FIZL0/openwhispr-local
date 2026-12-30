@@ -88,11 +88,20 @@ enum KeyboardPrompt {
       "Take six plates, sorry, eight plates and the big bowl.",
       "Take eight plates and the big bowl."),
     Example(
+      "No, we don't need more chairs. We need a bigger table.",
+      "No, we don't need more chairs. We need a bigger table."),
+    Example(
+      "Reserve a room for three nights. Make that four nights.",
+      "Reserve a room for four nights."),
+    Example(
       "The shop opens at ten, at ten fifteen.",
       "The shop opens at 10:15."),
     Example(
       "I went with Tom, with Lisa to the fair.",
       "I went with Lisa to the fair."),
+    Example(
+      "Bring the drill to the shed at 3 PM. No wait, let's do the barn at 4 PM.",
+      "Bring the drill to the barn at 4 PM."),
     Example(
       "Get me from the pier at 1 p.m. Actually let's do the tower at 2 p.m.",
       "Get me from the tower at 2 p.m."),

@@ -23,7 +23,7 @@ enum LostWords {
       guard !lost.isEmpty, after.1 == before.1 + 1 else { continue }
       let keys = lost.map(\.key)
       let isLast = after.0 == said.count
-      guard isMissed(keys, isLast: isLast, kept: keptKeys) else { continue }
+      guard isMissed(keys, isFirst: before.0 < 0, isLast: isLast, kept: keptKeys) else { continue }
       // Said twice in a row, once is enough.
       if said[..<(before.0 + 1)].map(\.key).suffix(keys.count) == keys[...] { continue }
       if said[after.0...].map(\.key).prefix(keys.count) == keys[...] { continue }
@@ -44,9 +44,11 @@ enum LostWords {
   ]
   private static let fillers: Set<String> = ["um", "uh", "er", "erm", "ah", "hmm", "like", "so", "you", "know", "okay", "ok"]
 
-  private static func isMissed(_ lost: [String], isLast: Bool, kept: Set<String>) -> Bool {
+  private static func isMissed(_ lost: [String], isFirst: Bool, isLast: Bool, kept: Set<String>) -> Bool {
     if lost.allSatisfy(emphasis.contains) { return true }
     if lost.starts(with: ["instead", "of"]) { return lost.count > 2 }
+    // Before a "no" at the start there is nothing to take back: it is an answer.
+    if isFirst, lost.first == "no", cues.isDisjoint(with: lost.dropFirst()) { return true }
     guard cues.isDisjoint(with: lost) else { return false }
     // "…, then …" between two things that both count. A "then" said twice is a stutter.
     if lost.last == "then", lost.count > 2, !lost.dropLast().contains("then") { return true }
