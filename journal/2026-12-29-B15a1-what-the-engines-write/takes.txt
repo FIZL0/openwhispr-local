@@ -1,0 +1,15 @@
+device-test: installing
+installed ios/build/OpenWhisprLocal-device.ipa
+device-test: turning the keyboard on, with Full Access
+device-test: typing with the keyboard
+device-test: checking the test input and the shared App Group
+device-test: Keyboard last opened: 12/29/26, 6:15:17 PM
+device-test: running journal/2026-12-29-B15a-self-correction-set/speech.sh
+device-test: ribbon: 2026-12-29 18:18:13.332205 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[13162] <NOTICE>: transcribed 32.7 s in 0.57 s, after 0.01 s for the load, memory 102 MB, free 75 MB [OpenWhisprLocal][speech]
+device-test: Raw, ribbon: 'Pick me up from Walmart at 2 PM, actually, let's do target at 3 PM. Pick me up from Walmart at 2 PM, let's do target at 3 PM. Pick me up from Walmart at 2 PM, no wait, let's do target at 3 PM. Send the report to Maria, I mean, to Daniel.'
+device-test: ribbon: 2026-12-29 18:19:34.260576 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[13162] <NOTICE>: transcribed 29.9 s in 0.30 s, after 0.01 s for the load, memory 109 MB, free 68 MB [OpenWhisprLocal][speech]
+device-test: Polished, ribbon: 'Pick me up from Walmart at 2 PM. Let's do Target at 3 PM. Send the report to Daniel.'
+device-test: apple: 2026-12-29 18:21:09.620983 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[13180] <NOTICE>: Apple transcribed 29.7 s in 0.63 s, sure: 0.91, Ribbon 1 loaded: false, memory 57 MB, free 120 MB [OpenWhisprLocal][speech]
+device-test: Raw, apple: 'Pick me up from Walmart at 2 p.m. Actually, let's do Target at 3 p.m. Pick me up from Walmart at 2 p.m. Let's do Target at 3 pm. Pick me up from Walmart at 2 p.m. No, wait. Let's do Target at 3 p.m. Send the report to Maria. I mean, to Daniel.'
+device-test: apple: 2026-12-29 18:22:28.029340 OpenWhisprLocalKeyboard{OpenWhisprLocalKeyboard}[13180] <NOTICE>: Apple transcribed 29.4 s in 0.50 s, sure: 0.91, Ribbon 1 loaded: false, memory 58 MB, free 119 MB [OpenWhisprLocal][speech]
+device-test: Polished, apple: 'Pick me up from Walmart at 2 p.m. Let's do Target at 3 p.m. Pick me up from Walmart at 2 p.m. Let's do Target at 3 p.m. Send the report to Daniel.'
