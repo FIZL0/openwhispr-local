@@ -1,0 +1,69 @@
+# Apple's keyboard and ours, 13 gestures each; line:column where the mark landed (run 6 for Apple's)
+notes     apple     tap                    2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+notes     apple     slip -30               2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+notes     apple     hold only              2:16 'x'                         
+notes     apple     slide, no hold         2:16 ' b' TEXT CHANGED 'one two three\nfour five six\nseven eight nine by x' 
+notes     apple     left 60 slowly         2:8 'xg'                         
+notes     apple     left 60 fast           2:0 'xs'                         
+notes     apple     left 60, right 40      2:13 'xi'                        
+notes     apple     up 22                  2:16 'x'                         
+notes     apple     up 44                  1:13 'x\n'                       
+notes     apple     up 44, down 22         1:13 'x\n'                       
+notes     apple     left 60, up 30         1:9 'x '                         
+notes     apple     past the end           2:16 'x'                         
+notes     apple     up past the start      0:13 'x\n'                       
+notes     apple     to the very start      0:0 'Xo'                         
+messages  apple     tap                    2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+messages  apple     slip -30               2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+messages  apple     hold only              2:16 'x'                         
+messages  apple     slide, no hold         2:16 ' C' TEXT CHANGED 'one two three\nfour five six\nseven eight nine C x' 
+messages  apple     left 60 slowly         2:8 'xg'                         
+messages  apple     left 60 fast           2:0 'xs'                         
+messages  apple     left 60, right 40      2:13 'xi'                        
+messages  apple     up 22                  1:13 'x\n'                       
+messages  apple     up 44                  0:13 'x\n'                       
+messages  apple     up 44, down 22         0:13 'x\n'                       
+messages  apple     left 60, up 30         1:9 'x '                         
+messages  apple     past the end           2:16 'x'                         
+messages  apple     up past the start      0:13 'x\n'                       
+messages  apple     to the very start      0:0 'Xo'                         
+
+# Text with blank lines: one two//three four///five six (run 9)
+notes     dictation up 22                  4:0 ',\n'                        latch  lineBoundary  
+notes     dictation up 44                  3:0 ',\n'                        
+notes     dictation up 66                  2:7 ',o'                         lineBoundary  
+notes     dictation up 88                  1:0 ',\n'                        latch  lineBoundary  lineBoundary  lineBoundary  
+notes     dictation up 110                 0:6 ',o'                         lineBoundary  lineBoundary  
+notes     dictation up 132                 0:6 ',o'                         latch  lineBoundary  
+notes     dictation up 200, down 44        2:7 ',o'                         lineBoundary  lineBoundary  lineBoundary  lineBoundary  
+notes     dictation up 200, down 110       5:8 ','                          lineBoundary  lineBoundary  lineBoundary  lineBoundary  lineBoundary  
+notes     dictation from the top, down 44  2:8 ',u'                         
+notes     dictation from the top, down 66  3:0 ',\n'                        latch  lineBoundary  
+notes     dictation from the top, down 110 nothing typed                    lineBoundary  lineBoundary  
+notes     dictation from the top, down 150 nothing typed                    latch  
+notes     full      up 22                  4:0 'X\n'                        lineBoundary  
+notes     full      up 44                  3:0 'X\n'                        
+notes     full      up 66                  2:7 'xo'                         lineBoundary  
+notes     full      up 88                  1:0 'X\n'                        latch  lineBoundary  
+notes     full      up 110                 0:6 'xo'                         lineBoundary  lineBoundary  
+notes     full      up 132                 0:6 'xo'                         latch  lineBoundary  lineBoundary  
+notes     full      up 200, down 44        2:7 'xo'                         lineBoundary  lineBoundary  lineBoundary  
+notes     full      up 200, down 110       5:8 'x'                          lineBoundary  lineBoundary  lineBoundary  
+notes     full      from the top, down 44  2:8 'xu'                         
+notes     full      from the top, down 66  3:0 'X\n'                        latch  
+notes     full      from the top, down 110 nothing typed                    lineBoundary  lineBoundary  wallStop  
+notes     full      from the top, down 150 nothing typed                    latch  
+notes     apple     up 22                  5:8 'x'                          
+notes     apple     up 44                  4:0 'X\n'                        
+notes     apple     up 66                  3:0 'X\n'                        
+notes     apple     up 88                  2:7 'xo'                         
+notes     apple     up 110                 1:0 'X\n'                        
+notes     apple     up 132                 0:6 'xo'                         
+notes     apple     up 200, down 44        2:7 'xo'                         
+notes     apple     up 200, down 110       5:8 'x'                          
+notes     apple     from the top, down 44  2:8 'xu'                         
+notes     apple     from the top, down 66  2:8 'xu'                         
+notes     apple     from the top, down 110 nothing typed                    
+notes     apple     from the top, down 150 nothing typed                    
+notes     dictation no Full Access         5:0 ',f'                         
+notes     full      no Full Access         5:0 'Xf'                         

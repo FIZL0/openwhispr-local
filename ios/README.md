@@ -100,10 +100,16 @@ Layout:
   - `HexKeyGesture.swift` and `ReturnKeyStyle.swift`: from Hex's `FullKeyboard/`, unchanged below their headers. The
     first is the press and hold of Dictate; the second is the return key.
   - `TrackpadCursor.swift` and `TrackpadHaptics.swift`: Hex's (MIT, commit d4d2827), where the cursor goes and when it
-    ticks. `build.sh` compiles them into both keyboards, so they are not in `hex-files.txt`. Ours in them: ticks that got
-    lost (a slow finger; a line the field shows only once the cursor is in it), marked "Ours".
+    ticks. `build.sh` compiles them into both keyboards, so they are not in `hex-files.txt`.
+    Ours in them, marked "Ours":
+    - ticks that got lost: with a slow finger, or on a line the field shows only once the cursor is in it;
+    - the stop at a line's edge: on the iPhone iOS says nil, not empty text, at the start or end of a line, so the stop
+      never came; it comes now;
+    - blank lines: iOS shows only the line break before one, or nothing, so the cursor stuck there.
   - `SpaceTrackpad.swift`: the dictation keyboard's space bar: tap, hold, move, cancel. After Hex's
     `FullKeyboardEngine+Trackpad.swift`, without its engine. `tests/SpaceTrackpadTests.swift` runs all three on Linux.
+  - `SpaceTouches.swift`: the space bar's touches, straight from UIKit, because a SwiftUI drag does not report a finger
+    that lies still.
   - `SpaceTrackpadFeedback.swift`: the haptics of both keyboards, silent without Full Access; a test build logs each one
     ("trackpad haptic: latch", category `trackpad`).
   - `AppGlyph.swift`: our icon as a one-colour glyph for the top row. It has no Hex logo.

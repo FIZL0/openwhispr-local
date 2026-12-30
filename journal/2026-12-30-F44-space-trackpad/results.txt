@@ -1,0 +1,62 @@
+notes     dictation tap                    2:16 ' ,' TEXT CHANGED 'one two three\nfour five six\nseven eight nine ,' 
+notes     dictation slip -30               2:16 ' ,' TEXT CHANGED 'one two three\nfour five six\nseven eight nine ,' 
+notes     dictation hold only              2:16 ','                         latch  
+notes     dictation slide, no hold         2:16 ' ,' TEXT CHANGED 'one two three\nfour five six\nseven eight nine ,' 
+notes     dictation left 60 slowly         2:8 ',g'                         latch  wordBoundary  
+notes     dictation left 60 fast           2:1 ',e'                         latch  
+notes     dictation left 60, right 40      2:14 ',n'                        latch  wordBoundary  wordBoundary  
+notes     dictation up 22                  1:13 ',\n'                       
+notes     dictation up 44                  0:13 ',\n'                       lineBoundary  
+notes     dictation up 44, down 22         1:13 ',\n'                       latch  lineBoundary  
+notes     dictation left 60, up 30         1:9 ', '                         latch  
+notes     dictation past the end           2:16 ','                         latch  
+notes     dictation up past the start      0:13 ',\n'                       
+notes     dictation to the very start      0:0 ',o'                         lineBoundary  wordBoundary  
+messages  dictation tap                    2:16 ' ,' TEXT CHANGED 'one two three\nfour five six\nseven eight nine ,' 
+messages  dictation slip -30               2:16 ' ,' TEXT CHANGED 'one two three\nfour five six\nseven eight nine ,' 
+messages  dictation hold only              2:16 ','                         latch  
+messages  dictation slide, no hold         2:16 ' ,' TEXT CHANGED 'one two three\nfour five six\nseven eight nine ,' 
+messages  dictation left 60 slowly         2:8 ',g'                         latch  
+messages  dictation left 60 fast           2:2 ',v'                         
+messages  dictation left 60, right 40      2:14 ',n'                        
+messages  dictation up 22                  1:13 ',\n'                       latch  
+messages  dictation up 44                  0:13 ',\n'                       latch  lineBoundary  
+messages  dictation up 44, down 22         1:13 ',\n'                       latch  
+messages  dictation left 60, up 30         1:9 ', '                         
+messages  dictation past the end           2:16 ','                         latch  wallStop  
+messages  dictation up past the start      0:13 ',\n'                       latch  
+messages  dictation to the very start      0:0 ',o'                         lineBoundary  
+notes     full      tap                    2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+notes     full      slip -30               2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+notes     full      hold only              2:16 'x'                         latch  
+notes     full      slide, no hold         2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+notes     full      left 60 slowly         2:8 'xg'                         
+notes     full      left 60 fast           2:1 'xe'                         
+notes     full      left 60, right 40      2:14 'xn'                        wordBoundary  wordBoundary  
+notes     full      up 22                  1:13 'x\n'                       latch  
+notes     full      up 44                  0:13 'x\n'                       lineBoundary  lineBoundary  
+notes     full      up 44, down 22         1:13 'x\n'                       lineBoundary  
+notes     full      left 60, up 30         1:9 'x '                         latch  wordBoundary  
+notes     full      past the end           2:16 'x'                         latch  wallStop  
+notes     full      up past the start      0:13 'x\n'                       lineBoundary  
+notes     full      to the very start      0:0 'xo'                         latch  lineBoundary  
+messages  full      tap                    2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+messages  full      slip -30               2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+messages  full      hold only              2:16 'x'                         
+messages  full      slide, no hold         2:16 ' x' TEXT CHANGED 'one two three\nfour five six\nseven eight nine x' 
+messages  full      left 60 slowly         2:8 'xg'                         
+messages  full      left 60 fast           2:2 'xv'                         wordBoundary  
+messages  full      left 60, right 40      2:14 'xn'                        wordBoundary  wordBoundary  
+messages  full      up 22                  1:13 'x\n'                       latch  lineBoundary  
+messages  full      up 44                  0:13 'x\n'                       
+messages  full      up 44, down 22         1:13 'x\n'                       latch  lineBoundary  lineBoundary  
+messages  full      left 60, up 30         1:9 'x '                         
+messages  full      past the end           2:16 'x'                         wallStop  
+messages  full      up past the start      0:13 'x\n'                       
+messages  full      to the very start      0:0 'xo'                         lineBoundary  wordBoundary  
+notes     dictation no Full Access 1       2:8 ',g'                         wordBoundary, silent  
+notes     dictation no Full Access 2       2:8 ',g'                         latch, silent  
+notes     dictation no Full Access 3       2:8 ',g'                         
+notes     full      no Full Access 1       2:8 'xg'                         wordBoundary, silent  
+notes     full      no Full Access 2       2:8 'xg'                         
+notes     full      no Full Access 3       2:8 'xg'                         latch, silent  wordBoundary, silent  
