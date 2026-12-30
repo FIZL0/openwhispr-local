@@ -88,10 +88,17 @@ final class KeyboardTranscriber: TakeTranscriber {
       footprint: Int(MemoryProbe.footprintBytes()), available: Int(MemoryProbe.availableBytes()))
   }
 
-  var canTranscribe: Bool {
-    guard mayUse else { return false }
-    return loading != nil || (Date().timeIntervalSince(warnedAt) >= Self.coolDown && hasRoom)
+  var ribbonProblem: KeyboardDictation.RibbonProblem? {
+    if let forced = TestInput.keyboardProblem.flatMap(KeyboardDictation.RibbonProblem.init) { return forced }
+    if RibbonUnits.current != .neuralEngine || !Self.hasRibbon { return .notHere }
+    if hasFailed { return .didNotLoad }
+    if loads.isSetAside || runs.isSetAside { return .setAside }
+    if loading != nil { return nil }
+    if Date().timeIntervalSince(warnedAt) < Self.coolDown { return .memoryWarning }
+    return hasRoom ? nil : .noRoom
   }
+
+  var canTranscribe: Bool { ribbonProblem == nil }
 
   /// The person has to wait for the first load.
   var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad && hasStandIn == false }
@@ -291,7 +298,7 @@ final class KeyboardTranscriber: TakeTranscriber {
     runs.pause()
   }
 
-  private func note(_ text: String) {
+  func note(_ text: String) {
     guard let log else { return }
     let megabytes = { (bytes: UInt64) in Double(bytes) / 1_048_576 }
     let memory = String(

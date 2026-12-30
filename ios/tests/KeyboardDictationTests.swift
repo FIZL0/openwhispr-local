@@ -99,7 +99,7 @@ struct KeyboardDictationTests {
       keyboard.now = { [unowned self] in clock }
       keyboard.onHint = { [unowned self] in hints.append($0) }
       keyboard.onLevels = { [unowned self] in levels += $0 }
-      keyboard.onCannotRecord = { [unowned self] in handedOver += 1 }
+      keyboard.onCannotRecord = { [unowned self] _ in handedOver += 1 }
       keyboard.insert = { [unowned self] in inserted.append($0) }
       keyboard.words = { ["Hallo"] }
       keyboard.cleansInApp = { [unowned self] in cleansInApp }
@@ -139,12 +139,12 @@ struct KeyboardDictationTests {
   static func choosing() async {
     await Harness.test("when the keyboard records and when the app is opened") {
       let good = KeyboardDictation.Conditions(
-        iOS: 26, hasFullAccess: true, isMicrophoneAllowed: true, mode: .raw, hasCleanupServer: false, canTranscribe: true,
+        iOS: 26, hasFullAccess: true, isMicrophoneAllowed: true, mode: .raw, hasCleanupServer: false, ribbonProblem: nil,
         freeMemory: 160 * 1_048_576)
       func with(_ change: (inout KeyboardDictation.Conditions) -> Void) -> Bool {
         var conditions = good
         change(&conditions)
-        return conditions.canRecord
+        return conditions.appReason == nil
       }
       expect(with { _ in })
       expect(with { $0.freeMemory = 0 }, "iOS does not say how much memory is free")
@@ -156,7 +156,7 @@ struct KeyboardDictationTests {
       expect(with { $0.mode = .polished })
       expect(with { $0.hasCleanupServer = true }, "Raw needs no server")
       expect(!with { ($0.mode, $0.hasCleanupServer) = (.polished, true) }, "the app asks the person's server")
-      expect(!with { $0.canTranscribe = false })
+      expect(!with { $0.ribbonProblem = .didNotLoad })
     }
     await Harness.test("a microphone that does not open hands over to the app") {
       for how in 0..<3 {

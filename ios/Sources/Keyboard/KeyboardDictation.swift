@@ -57,6 +57,15 @@ protocol TakeCleaner: AnyObject {
 /// It holds no UIKit and no WebKit, so ios/tests/KeyboardDictationTests.swift runs it on Linux.
 @MainActor
 final class KeyboardDictation {
+  /// Why Ribbon 1 can't be used in the keyboard now.
+  enum RibbonProblem: String { case notHere, didNotLoad, setAside, memoryWarning, noRoom }
+
+  /// Why the app is opened for a dictation. A test build logs it.
+  enum AppReason: Equatable {
+    case iOSTooOld, noFullAccess, microphoneNotAllowed, cleanupServer, lowMemory(Int)
+    case noSpeech(RibbonProblem)
+  }
+
   struct Conditions {
     /// iOS's major version. Before 26 the keyboard was never seen to record.
     var iOS: Int
@@ -66,17 +75,22 @@ final class KeyboardDictation {
     var mode: DictationMode
     /// The person's own cleanup server is set. Only the app asks it, so the app records Polished then.
     var hasCleanupServer: Bool
-    /// `TakeTranscriber.canTranscribe`.
-    var canTranscribe: Bool
+    var ribbonProblem: RibbonProblem?
     /// What iOS still lets the keyboard use, in bytes; 0 when it does not say.
     var freeMemory: Int
 
     /// For the web page and its first use, with some to spare. iOS ends a keyboard that goes over its limit.
     static let memoryNeeded = 32 * 1_048_576
 
-    var canRecord: Bool {
-      iOS >= 26 && hasFullAccess && isMicrophoneAllowed && !(mode == .polished && hasCleanupServer) && canTranscribe
-        && (freeMemory == 0 || freeMemory >= Self.memoryNeeded)
+    /// Nil: the keyboard records by itself.
+    var appReason: AppReason? {
+      if iOS < 26 { return .iOSTooOld }
+      if !hasFullAccess { return .noFullAccess }
+      if !isMicrophoneAllowed { return .microphoneNotAllowed }
+      if mode == .polished, hasCleanupServer { return .cleanupServer }
+      if let ribbonProblem { return .noSpeech(ribbonProblem) }
+      if freeMemory != 0, freeMemory < Self.memoryNeeded { return .lowMemory(freeMemory / 1_048_576) }
+      return nil
     }
   }
 
@@ -96,8 +110,8 @@ final class KeyboardDictation {
   var onLevels: (([Float]) -> Void)?
   /// A short line for the person.
   var onHint: ((String) -> Void)?
-  /// The microphone could not be had here: the app has to record.
-  var onCannotRecord: (() -> Void)?
+  /// The microphone could not be had here: the app has to record. With why, for the log of a test build.
+  var onCannotRecord: ((String) -> Void)?
   var makeCapture: (() -> TakeCapture?)?
   /// Puts the text in the field.
   var insert: ((PendingResult) -> Void)?
@@ -187,7 +201,7 @@ final class KeyboardDictation {
   func tick() {
     let waited = now().timeIntervalSince(lastSign)
     switch phase {
-    case .starting: if waited > Self.startWait { giveUp() }
+    case .starting: if waited > Self.startWait { giveUp("no microphone after \(Self.startWait) s") }
     case .recording: if waited > Self.silenceWait { end(.microphoneLost) }
     case .transcribing: if take != nil, waited > Self.stopWait { end(.done) }
     case .resting, .cleaning: break
@@ -199,7 +213,7 @@ final class KeyboardDictation {
   func start(language: String, mode: DictationMode) {
     guard phase == .resting else { return }
     prepare()
-    guard let capture else { onCannotRecord?(); return }
+    guard let capture else { onCannotRecord?("no page"); return }
     let id = UUID()
     recording = KeptRecording(
       dictation: id, language: language, mode: mode, recordedAt: now(), seconds: 0, waitsForKeyboard: true)
@@ -253,9 +267,9 @@ final class KeyboardDictation {
     case .started(let sampleRate): begin(sampleRate)
     case .samples(let data): add(data)
     case .stopped: if case .transcribing = phase, take != nil { end(.done) }
-    case .lost, .failed:
+    case .lost(let why), .failed(let why):
       switch phase {
-      case .starting: giveUp()
+      case .starting: giveUp(why)
       case .recording: end(.microphoneLost)
       case .transcribing: if take == nil { dropCapture() } else { end(.done) }
       case .resting, .cleaning: dropCapture()
@@ -267,7 +281,7 @@ final class KeyboardDictation {
     guard case .starting(let id) = phase, let recording else { return }
     // The recordings hold no other rate.
     guard Int(sampleRate) == DictationAudio.sampleRate, let take = try? KeyboardTake(recording, in: recordings) else {
-      return giveUp()
+      return giveUp("no recording at \(sampleRate) Hz")
     }
     self.take = take
     lastSign = now()
@@ -456,11 +470,11 @@ final class KeyboardDictation {
     prepare()
   }
 
-  private func giveUp() {
+  private func giveUp(_ why: String) {
     dropCapture()
     recording = nil
     phase = .resting
-    onCannotRecord?()
+    onCannotRecord?(why)
   }
 
   private func dropCapture() {
