@@ -49,3 +49,12 @@ final class KeyboardTestCapture: TakeCapture {
     playing = nil
   }
 }
+
+/// A microphone that never opens (`TestInput.keyboardMicrophoneIsShut`).
+@MainActor
+final class KeyboardShutMicrophone: TakeCapture {
+  var onEvent: ((TakeEvent) -> Void)?
+  func start() {}
+  func stop() {}
+  func close() { onEvent = nil }
+}

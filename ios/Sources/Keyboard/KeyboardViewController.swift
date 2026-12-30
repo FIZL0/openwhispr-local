@@ -72,6 +72,7 @@ final class KeyboardViewController: UIInputViewController {
       self?.remote.tapDictate()
     }
     own.makeCapture = { [weak self] in
+      if TestInput.keyboardMicrophoneIsShut { return KeyboardShutMicrophone() }
       if let wav = TestInput.keyboardWav { return self.map { KeyboardTestCapture(wav: wav, beside: KeyboardWebCapture(host: $0.view)) } }
       return self.map { KeyboardWebCapture(host: $0.view) }
     }
@@ -180,7 +181,7 @@ final class KeyboardViewController: UIInputViewController {
       iOS: ProcessInfo.processInfo.operatingSystemVersion.majorVersion, hasFullAccess: hasFullAccess,
       isMicrophoneAllowed: AVAudioApplication.shared.recordPermission == .granted, mode: settings.mode,
       hasCleanupServer: settings.remoteCleanup != nil, ribbonProblem: transcriber.ribbonProblem(),
-      appleHears: transcriber.appleHears, freeMemory: Int(os_proc_available_memory())).appReason
+      appleHears: transcriber.appleHears, freeMemory: TestInput.keyboardFreeMemory ?? Int(os_proc_available_memory())).appReason
   }
 
   private func tapDictate() {
