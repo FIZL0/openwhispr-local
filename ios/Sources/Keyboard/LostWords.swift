@@ -55,7 +55,7 @@ enum LostWords {
     said.reduce(into: []) { out, word in
       if !sounds.contains(word.key) {
         out.append(word.text)
-      } else if word.text.last == ",", let before = out.last, before.last == "," {
+      } else if out.count > 1, word.text.last == ",", let before = out.last, before.last == "," {
         out[out.count - 1] = String(before.dropLast())  // "this is, um, a note"
       }
     }
