@@ -77,6 +77,10 @@ enum TestInput {
   static var keyboardRibbonIsSlow: Bool {
     isTestBuild && AppGroup.defaults?.string(forKey: keyboardSpeechKey) == "apple"
   }
+  /// `-testKeyboardSpeech ribbon` (test builds only): as if Apple had no files for the language.
+  static var keyboardHasNoApple: Bool {
+    isTestBuild && AppGroup.defaults?.string(forKey: keyboardSpeechKey) == "ribbon"
+  }
   /// `-testKeyboardProblem NAME` (test builds only): Ribbon 1 has this `KeyboardDictation.RibbonProblem` in the dictation
   /// keyboard, until the next `-testReset` or another word.
   private static let keyboardProblemKey = AppGroup.keyPrefix + "test.keyboardProblem"

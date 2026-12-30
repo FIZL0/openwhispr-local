@@ -140,7 +140,7 @@ struct KeyboardDictationTests {
     await Harness.test("when the keyboard records and when the app is opened") {
       let good = KeyboardDictation.Conditions(
         iOS: 26, hasFullAccess: true, isMicrophoneAllowed: true, mode: .raw, hasCleanupServer: false, ribbonProblem: nil,
-        freeMemory: 160 * 1_048_576)
+        appleHears: false, freeMemory: 160 * 1_048_576)
       func with(_ change: (inout KeyboardDictation.Conditions) -> Void) -> Bool {
         var conditions = good
         change(&conditions)
@@ -156,7 +156,47 @@ struct KeyboardDictationTests {
       expect(with { $0.mode = .polished })
       expect(with { $0.hasCleanupServer = true }, "Raw needs no server")
       expect(!with { ($0.mode, $0.hasCleanupServer) = (.polished, true) }, "the app asks the person's server")
-      expect(!with { $0.ribbonProblem = .didNotLoad })
+    }
+    // Ribbon 1 ready in the keyboard, then one thing wrong with it.
+    let ready = KeyboardDictation.RibbonState(
+      isHere: true, hasFailed: false, isSetAside: false, isLoading: false, sinceWarning: .infinity, hasRoom: true)
+    func reason(_ ribbon: KeyboardDictation.RibbonState, appleHears: Bool) -> KeyboardDictation.AppReason? {
+      KeyboardDictation.Conditions(
+        iOS: 27, hasFullAccess: true, isMicrophoneAllowed: true, mode: .raw, hasCleanupServer: false,
+        ribbonProblem: ribbon.problem(isAhead: false), appleHears: appleHears, freeMemory: 76 * 1_048_576).appReason
+    }
+    typealias Change = (inout KeyboardDictation.RibbonState) -> Void
+    let problems: [(String, KeyboardDictation.RibbonProblem, Change)] = [
+      ("Ribbon 1 not downloaded", .notHere, { $0.isHere = false }),
+      ("a load that failed", .didNotLoad, { $0.hasFailed = true }),
+      ("Ribbon 1 set aside by the kill guard", .setAside, { $0.isSetAside = true }),
+      ("no room for Ribbon 1", .noRoom, { $0.hasRoom = false }),
+    ]
+    for (name, problem, change) in problems {
+      await Harness.test("\(name): the keyboard records when Apple's speech recognition can hear it") {
+        var ribbon = ready
+        change(&ribbon)
+        expectEqual(reason(ribbon, appleHears: true), nil)
+        expectEqual(reason(ribbon, appleHears: false), .noSpeech(problem))
+        expectEqual(ribbon.problem(isAhead: true), problem)
+      }
+    }
+    await Harness.test("a memory warning in the last 5 minutes: the keyboard records, and Ribbon 1 is not loaded ahead") {
+      var ribbon = ready
+      ribbon.sinceWarning = 20
+      expectEqual(reason(ribbon, appleHears: true), nil)
+      expectEqual(reason(ribbon, appleHears: false), nil)
+      expectEqual(ribbon.problem(isAhead: true), .memoryWarning)
+      ribbon.hasRoom = false
+      expectEqual(reason(ribbon, appleHears: false), .noSpeech(.noRoom))
+      ribbon.sinceWarning = 301
+      ribbon.hasRoom = true
+      expectEqual(ribbon.problem(isAhead: true), nil)
+    }
+    await Harness.test("while Ribbon 1 loads the keyboard records, whatever the room") {
+      var ribbon = ready
+      (ribbon.isLoading, ribbon.hasRoom, ribbon.sinceWarning) = (true, false, 1)
+      expectEqual(reason(ribbon, appleHears: false), nil)
     }
     await Harness.test("a microphone that does not open hands over to the app") {
       for how in 0..<3 {

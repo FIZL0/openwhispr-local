@@ -27,7 +27,7 @@ protocol TakeCapture: AnyObject {
 /// What turns a take into text; `KeyboardTranscriber` is the one on the phone.
 @MainActor
 protocol TakeTranscriber: AnyObject {
-  /// Whether it can be used now, or as soon as a load that is running ends.
+  /// Whether it can turn a take into text now, or as soon as a load that is running ends.
   var canTranscribe: Bool { get }
   /// Loads its model ahead of its use, when there is room. Fine to call again.
   func load()
@@ -60,6 +60,34 @@ final class KeyboardDictation {
   /// Why Ribbon 1 can't be used in the keyboard now.
   enum RibbonProblem: String { case notHere, didNotLoad, setAside, memoryWarning, noRoom }
 
+  /// What decides whether Ribbon 1 can be used in the keyboard now.
+  struct RibbonState {
+    /// Downloaded and whole, on an iPhone that can run it in a keyboard.
+    var isHere: Bool
+    /// It did not load, or hung, in this process.
+    var hasFailed: Bool
+    /// By the kill guard.
+    var isSetAside: Bool
+    /// It loads, or is loaded.
+    var isLoading: Bool
+    /// Since iOS last warned about memory.
+    var sinceWarning: TimeInterval
+    var hasRoom: Bool
+
+    /// After a memory warning it is not loaded ahead of its use for this long.
+    static let coolDown: TimeInterval = 5 * 60
+
+    /// `isAhead`: nobody waits for it yet. For a take that waits an old memory warning does not count, only the room.
+    func problem(isAhead: Bool) -> RibbonProblem? {
+      if !isHere { return .notHere }
+      if hasFailed { return .didNotLoad }
+      if isSetAside { return .setAside }
+      if isLoading { return nil }
+      if isAhead, sinceWarning < Self.coolDown { return .memoryWarning }
+      return hasRoom ? nil : .noRoom
+    }
+  }
+
   /// Why the app is opened for a dictation. A test build logs it.
   enum AppReason: Equatable {
     case iOSTooOld, noFullAccess, microphoneNotAllowed, cleanupServer, lowMemory(Int)
@@ -75,7 +103,10 @@ final class KeyboardDictation {
     var mode: DictationMode
     /// The person's own cleanup server is set. Only the app asks it, so the app records Polished then.
     var hasCleanupServer: Bool
+    /// For a take, not ahead of one.
     var ribbonProblem: RibbonProblem?
+    /// Apple's speech recognition can turn the take into text in place of Ribbon 1.
+    var appleHears: Bool
     /// What iOS still lets the keyboard use, in bytes; 0 when it does not say.
     var freeMemory: Int
 
@@ -88,7 +119,7 @@ final class KeyboardDictation {
       if !hasFullAccess { return .noFullAccess }
       if !isMicrophoneAllowed { return .microphoneNotAllowed }
       if mode == .polished, hasCleanupServer { return .cleanupServer }
-      if let ribbonProblem { return .noSpeech(ribbonProblem) }
+      if let ribbonProblem, !appleHears { return .noSpeech(ribbonProblem) }
       if freeMemory != 0, freeMemory < Self.memoryNeeded { return .lowMemory(freeMemory / 1_048_576) }
       return nil
     }

@@ -165,8 +165,8 @@ final class KeyboardViewController: UIInputViewController {
     KeyboardDictation.Conditions(
       iOS: ProcessInfo.processInfo.operatingSystemVersion.majorVersion, hasFullAccess: hasFullAccess,
       isMicrophoneAllowed: AVAudioApplication.shared.recordPermission == .granted, mode: settings.mode,
-      hasCleanupServer: settings.remoteCleanup != nil, ribbonProblem: transcriber.ribbonProblem,
-      freeMemory: Int(os_proc_available_memory())).appReason
+      hasCleanupServer: settings.remoteCleanup != nil, ribbonProblem: transcriber.ribbonProblem(),
+      appleHears: transcriber.appleHears, freeMemory: Int(os_proc_available_memory())).appReason
   }
 
   private func tapDictate() {
@@ -352,6 +352,7 @@ final class KeyboardViewController: UIInputViewController {
     model.dictationLanguage = languages.current
     model.languageChoices = languages.choices
     model.moreLanguages = languages.more
+    transcriber.followLanguage()
     full?.part.languagesChanged()
   }
 
