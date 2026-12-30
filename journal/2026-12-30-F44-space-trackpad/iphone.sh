@@ -20,14 +20,20 @@ write() {  # the field with the three lines, the cursor at their end
   wda_id POST "/element/$e/value" "$(python3 -Ic 'import json, sys; print(json.dumps({"value": [sys.argv[1]]}))' "$1")" >/dev/null
   sleep 0.6
 }
-mark() {
+# Where the keys are, in pixels: found once for each keyboard. A look by name takes seconds.
+keys_at() {
   case $keyboard in
-    dictation) wda key Comma ;;
-    full) type_keys x ;;
-    apple) wda tap "type == 'XCUIElementTypeKey' AND name ==[c] 'x'" ;;
+    dictation) mark_at=$(pixels $(wda keyat Comma)); delete_at=$(pixels $(wda keyat Delete)) ;;
+    full) mark_at=$(key_at x); delete_at='1112 2109' ;;
+    apple) mark_at=$(pixels $(wda where "type == 'XCUIElementTypeKey' AND name ==[c] 'x'")); delete_at=$(pixels $(wda where "name ==[c] 'delete'")) ;;
   esac
-  sleep 0.5
 }
+pixels() { echo $((${1%.*} * 3)) $((${2%.*} * 3)); }
+mark() { ui tap $mark_at >/dev/null; sleep 0.5; }
+erase() { ui tap $delete_at >/dev/null; sleep 0.4; }
+# The cursor to the end with a tap in the field, as a person does it. Text that a test writes from outside is no way to
+# start: iOS does not tell the keyboard, which then sees the text of before.
+to_end() { ui tap $end_at >/dev/null; sleep 0.7; }
 haptics() { { grep -aoE 'trackpad haptic: [a-zA-Z, ]+' "$out/syslog.log" || true; } | sed 's/trackpad haptic: //'; }
 landed() {  # where the mark is: line and column, from 0
   python3 -Ic '
@@ -38,25 +44,32 @@ if i is None: print("nothing typed"); sys.exit()
 line = got[:i].count("\n"); col = i - (got[:i].rfind("\n") + 1)
 print(f"{line}:{col}", repr(got[i:i + 2]), "" if got[:i] + got[i + 1:] == want else "TEXT CHANGED " + repr(got))' "$text" "$1"
 }
+again() {  # the text written anew
+  write "$text"; to_end; mark; erase
+}
 try() {  # try NAME GESTURE: 'tap', 'slip DX', or 'held SPEED DX,DY …' (each from the start)
   local name=$1 before after got; shift
-  write "$text"; before=$(haptics | wc -l)
+  to_end; before=$(haptics | wc -l)
   case $1 in
     tap) wda path "$sx,$sy" "$sx,$sy" ;;
     slip) wda path "$sx,$sy" "$((sx + $2)),$sy" ;;
-    held)
-      local speed=$2 points=("$sx,$sy") p; shift 2
+    held|slide)
+      local how=$1 speed=$2 points=("$sx,$sy") p; shift 2
       for p in "$@"; do points+=("$((sx + ${p%,*})),$((sy + ${p#*,}))"); done
-      wda held "$speed" "${points[@]}" ;;
+      if [ "$how" = slide ]; then wda path "${points[@]}"; else wda held "$speed" "${points[@]}"; fi ;;
   esac
   sleep 0.5; mark
   got=$(wda text "$field"); after=$(haptics | tail -n +$((before + 1)) | tr '\n' ' ')
   printf '%-9s %-9s %-22s %-32s %s\n' "$app_name" "$keyboard" "$name" "$(landed "$got")" "$after" | tee -a "$results"
+  erase; case $(landed "$got") in *CHANGED*) erase ;; esac  # the space that was typed
+  got=$(wda text "$field")
+  [ "$got" = "$text" ] || { say "the text was '$got': written anew"; again; }
 }
 cases() {
   try tap tap
   try 'slip -30' slip -30
   try 'hold only' held 100 0,0
+  try 'slide, no hold' slide 900 -60,0
   try 'left 60 slowly' held 40 -60,0
   try 'left 60 fast' held 1200 -60,0
   try 'left 60, right 40' held 40 -60,0 -20,0
@@ -68,6 +81,12 @@ cases() {
   try 'up past the start' held 200 0,-150
   try 'to the very start' held 200 0,-100 -150,-100
 }
+measures() {  # how far the cursor goes for how far the finger does
+  local d
+  for d in 10 16 22 28 34 40 46 52 58 64 76; do try "up $d" held 60 0,-$d; done
+  for d in 10 20 30 40 50 60 80; do try "left $d" held 40 -$d,0; done
+  for d in 40 60 80; do try "left $d at 400" held 400 -$d,0; try "left $d at 1000" held 1000 -$d,0; done
+}
 space_at() {
   case $keyboard in
     dictation) read -r sx sy < <(wda keyat Space) ;;
@@ -77,6 +96,7 @@ space_at() {
   sx=${sx%.*} sy=${sy%.*}
 }
 switch() {
+  curl -s -m 20 http://127.0.0.1:8100/status >/dev/null || { say "WebDriverAgent is gone: starting it again"; sleep 5; ui up; }
   case $keyboard in
     dictation) use_keyboard ;;
     full) pick_keyboard 'OpenWhispr Local'; wda wait "name == 'fullKeyboardDictate'" 8 ;;
@@ -100,14 +120,20 @@ for keyboard in $keyboards; do
     if [ $app_name = notes ]; then
       field="type == 'XCUIElementTypeTextView'"
       notes; wda tap "label == 'New note'" 3 2>/dev/null || true; sleep 2; focus
+      end_at='900 900'
     else
       field="name == 'messageBodyField'"
       ui open "sms:+15555550100"; sleep 3; wda tap "$field" 10; sleep 1
     fi
-    switch; space_at; say "space at $sx,$sy"
-    cases
+    switch; space_at; keys_at; say "space at $sx,$sy"
+    write "$text"
+    if [ $app_name = messages ]; then  # the right end of the field's last line
+      end_at=$(python3 -Ic 'import json, sys; r = json.load(sys.stdin)["value"]; print(round((r["x"] + r["width"] - 12) * 3), round((r["y"] + r["height"] - 14) * 3))' < <(wda_id GET "/element/$(element)/rect"))
+    fi
+    again
+    ${CASES:-cases}
     # The keys while the finger is still down.
-    write "$text"; (wda held 10 "$sx,$sy" "$((sx - 30)),$sy") & sleep 2.2; shot "held-$keyboard-$app_name"; wait $!
+    to_end; (wda held 10 "$sx,$sy" "$((sx - 30)),$sy") & sleep 2.2; shot "held-$keyboard-$app_name"; wait $!
     write ''
     if [ $app_name = notes ]; then wda tap "label == 'Done'" 2 2>/dev/null || true
     else tap_if Cancel; tap_if 'Delete Draft'; fi

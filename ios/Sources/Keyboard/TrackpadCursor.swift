@@ -1,6 +1,6 @@
 // Copied from Hex (https://github.com/anomalyco/hex), ios/HEXShared/FullKeyboard/TrackpadCursor.swift (commit d4d2827).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
-// Changed: the ticks that were lost (each marked "Ours"), and the last lines, about the text field, are in
+// Changed: the ticks and stops that were lost (each marked "Ours"), and the last lines, about the text field, are in
 // Sources/FullKeyboard/HexNames.swift.
 // build.sh compiles this file into both keyboards.
 import Foundation
@@ -182,6 +182,8 @@ nonisolated enum TrackpadCursor {
         /// The known text ends a line (or the text): the host's context after the cursor stops
         /// at a line break, so it ends in a letter, where at a sentence's end it ends in a space.
         private(set) var endsLine: Bool
+        /// Ours: the known text starts a line (or the text), so going left stops there. Not `knowsStart`: up may go on.
+        private(set) var startsLine: Bool
         /// When the cursor stepped just past the known text, up (`crossingUp`) or down, waiting
         /// for the host to show what's there.
         private(set) var crossing: TimeInterval?
@@ -219,6 +221,7 @@ nonisolated enum TrackpadCursor {
             lineHeight: CGFloat,
             width: (Character) -> CGFloat
         ) {
+            let after = Self.after(after, before: before)
             let head = Array(before ?? "")
             let tail = Array(after ?? "")
             let combined = head + tail
@@ -229,6 +232,7 @@ nonisolated enum TrackpadCursor {
             // Nothing before the cursor (and not a nil/hidden proxy): it's at the text's start.
             knowsStart = before != nil && head.isEmpty && !hiddenNonEmpty
             endsLine = after != nil && !hiddenNonEmpty && !(tail.last?.isWhitespace ?? false)
+            startsLine = head.isEmpty && !tail.isEmpty
             lastContext = Context(before: before, after: after)
             point = .zero
             point = caret
@@ -238,6 +242,12 @@ nonisolated enum TrackpadCursor {
                 hasAfterContext: after != nil && !hiddenNonEmpty,
                 isEnabled: hapticsEnabled
             )
+        }
+
+        /// Ours: with nothing after the cursor in its line, iOS 27 on an iPhone says nil, as for a field it knows nothing of.
+        /// Text before the cursor tells the two apart.
+        private static func after(_ after: String?, before: String?) -> String? {
+            after ?? ((before ?? "").isEmpty ? nil : "")
         }
 
         mutating func setBoundaryHapticsEnabled(_ enabled: Bool) {
@@ -307,6 +317,7 @@ nonisolated enum TrackpadCursor {
                     cursor: cursor,
                     point: point,
                     knowsStart: knowsStart,
+                    startsLine: startsLine,
                     knowsEnd: knowsEnd,
                     endsLine: endsLine,
                     crossing: crossing,
@@ -324,6 +335,7 @@ nonisolated enum TrackpadCursor {
                 cursor: cursor,
                 point: point,
                 knowsStart: knowsStart,
+                startsLine: startsLine,
                 knowsEnd: knowsEnd,
                 endsLine: endsLine,
                 crossing: crossing,
@@ -375,7 +387,7 @@ nonisolated enum TrackpadCursor {
                 // show more.
                 point = CGPoint(x: min(x, width + layout.wrapWidth), y: y)
                 cursor = rows[row].end
-            } else if row == 0, !knowsStart, x < 0 {
+            } else if row == 0, !knowsStart, !startsLine, x < 0 {
                 point = CGPoint(x: max(x, -layout.wrapWidth), y: y)
                 cursor = rows[row].start
             } else {
@@ -434,6 +446,7 @@ nonisolated enum TrackpadCursor {
         /// anything.
         @discardableResult
         mutating func catchUp(before: String?, after: String?, width: (Character) -> CGFloat) -> Bool {
+            let after = Self.after(after, before: before)
             let context = Context(before: before, after: after)
             defer { lastContext = context }
             guard before != nil || after != nil else { return false }
@@ -473,6 +486,7 @@ nonisolated enum TrackpadCursor {
             hostCaughtUp = true
             guard low < 0 || high > text.count else {
                 var learned = false
+                if host == 0, beforeStr.isEmpty, !afterStr.isEmpty { startsLine = true }
                 if host == 0, !beforeWasNil, beforeStr.isEmpty, !knowsStart {
                     knowsStart = true
                     learned = true
@@ -498,6 +512,7 @@ nonisolated enum TrackpadCursor {
                 endsLine = !afterWasNil && !(afterStr.last?.isWhitespace ?? false)
             }
             if low < 0, !beforeWasNil, beforeStr.isEmpty { knowsStart = true }
+            if low < 0 { startsLine = beforeStr.isEmpty }
             layout = Layout(text: head + fresh + tail, wrapWidth: layout.wrapWidth, lineHeight: layout.lineHeight, width: width)
             cursor = host + shift
             if crossing != nil {

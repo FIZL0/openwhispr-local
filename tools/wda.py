@@ -128,8 +128,8 @@ def swipe_left(el):
 def slide(points, speed=900, hold=0, least=60):
     """One finger down at the first point, still for `hold` ms, through the others at `speed` points a second, and up."""
     steps = [{"type": "pointerMove", "duration": 0, "x": points[0][0], "y": points[0][1]}, {"type": "pointerDown"}]
-    if hold:
-        steps.append({"type": "pause", "duration": hold})
+    if hold:  # not a pause: WebDriverAgent leaves one out when a move follows it
+        steps.append({"type": "pointerMove", "duration": hold, "x": points[0][0], "y": points[0][1]})
     for (x0, y0), (x, y) in zip(points, points[1:]):
         ms = round(max(least, ((x - x0) ** 2 + (y - y0) ** 2) ** 0.5 * 1000 / speed))
         steps.append({"type": "pointerMove", "duration": ms, "x": x, "y": y})

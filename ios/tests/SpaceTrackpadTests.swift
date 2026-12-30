@@ -11,7 +11,7 @@ struct CGVector: Equatable {
 #endif
 
 /// A text field whose cursor the trackpad moves, with characters 10 points wide and lines 20 high. Like iOS it shares only
-/// the line the cursor is in, and ignores a move past its text.
+/// the line the cursor is in, says nil where that line has nothing, and ignores a move past its text.
 @MainActor
 final class Field {
   var text: String
@@ -26,9 +26,9 @@ final class Field {
     self.cursor = cursor ?? text.utf16.count
     trackpad.field = { [unowned self] in
       let parts = split
-      return .init(
-        before: String(parts.0.split(separator: "\n", omittingEmptySubsequences: false).last ?? ""),
-        after: String(parts.1.split(separator: "\n", omittingEmptySubsequences: false).first ?? ""), hasText: !self.text.isEmpty)
+      let before = String(parts.0.split(separator: "\n", omittingEmptySubsequences: false).last ?? "")
+      let after = String(parts.1.split(separator: "\n", omittingEmptySubsequences: false).first ?? "")
+      return .init(before: before.isEmpty ? nil : before, after: after.isEmpty ? nil : after, hasText: !self.text.isEmpty)
     }
     trackpad.onSpace = { [unowned self] in typed += 1 }
     trackpad.onEnd = { [unowned self] in ended += 1 }
@@ -155,6 +155,23 @@ struct SpaceTrackpadTests {
       lines.hold()
       lines.slide(0, -20)
       expect(lines.haptics.contains(.lineBoundary), "a tick for the line in \(lines.haptics)")
+    }
+    await Harness.test("pushed on past the start, it comes back at once") {
+      let field = Field("one two")
+      field.hold()
+      field.slide(-120)
+      field.slide(10)
+      expectEqual(field.cursor, 1)
+    }
+    await Harness.test("from the start of a line it stops to the left, and still goes up") {
+      let field = Field("one\ntwo", cursor: 4)
+      field.hold()
+      field.slide(-20)
+      expectEqual(field.cursor, 4)
+      expectEqual(field.haptics, [.latch, .wallStop])
+      field.slide(0, -20)
+      expectEqual(field.cursor, 0)
+      expectEqual(field.haptics.last, .lineBoundary)
     }
     await Harness.test("it stops at the end of the text") {
       let field = Field("one two", cursor: 4)

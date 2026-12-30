@@ -256,7 +256,6 @@ private struct TrackpadSpaceKey: View {
     @Binding var isTrackpad: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @GestureState private var isTouching = false
     @ViewState private var isPressing = false
     @ViewState private var holdTask: Task<Void, Never>?
 
@@ -273,24 +272,13 @@ private struct TrackpadSpaceKey: View {
                 in: RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous)
             )
             .shadow(color: palette.keyShadow, radius: 0.5, x: 0, y: 1)
-            .contentShape(RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous))
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($isTouching) { _, touching, _ in touching = true }
-                    .onChanged { value in
-                        if !trackpad.isTouched { touchDown(at: value.startLocation) }
-                        trackpad.touchMoved(to: value.location, at: value.time.timeIntervalSinceReferenceDate)
-                    }
-                    .onEnded { value in
-                        trackpad.touchUp(at: value.time.timeIntervalSinceReferenceDate)
-                        touchOver()
-                    }
+            .overlay(
+                SpaceTouches(
+                    onDown: touchDown,
+                    onMove: { trackpad.touchMoved(to: $0, at: $1) },
+                    onUp: { trackpad.touchUp(at: $0); touchOver() },
+                    onCancel: cancel)
             )
-            .onChange(of: isTouching) { _, touching in
-                guard !touching else { return }
-                // A cancelled touch never reaches onEnded, and types nothing; an ended one already finished.
-                DispatchQueue.main.async { cancel() }
-            }
             .onDisappear { cancel() }
             .accessibilityElement()
             .accessibilityLabel("Space")
@@ -305,7 +293,7 @@ private struct TrackpadSpaceKey: View {
         holdTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(SpaceTrackpad.holdDelay))
             guard !Task.isCancelled else { return }
-            trackpad.holdElapsed(at: Date().timeIntervalSinceReferenceDate)
+            trackpad.holdElapsed(at: ProcessInfo.processInfo.systemUptime)
             showTrackpad()
         }
     }

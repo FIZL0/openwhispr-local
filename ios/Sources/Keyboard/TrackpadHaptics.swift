@@ -1,6 +1,6 @@
 // Copied from Hex (https://github.com/anomalyco/hex), ios/HEXShared/FullKeyboard/TrackpadHaptics.swift (commit d4d2827).
 // MIT License, Copyright (c) 2026 Christopher Langton. The full notice is in NOTICE.
-// Changed: `crossedLine` is ours, and there is an #if around the driver that needs UIKit. build.sh compiles this file into
+// Changed: `crossedLine` and `startsLine` are ours, and there is an #if around the driver that needs UIKit. build.sh compiles this file into
 // both keyboards.
 import Foundation
 #if canImport(UIKit)
@@ -130,6 +130,7 @@ nonisolated struct TrackpadBoundaryDetector: Equatable, Sendable {
         cursor: Int,
         point: CGPoint,
         knowsStart: Bool,
+        startsLine: Bool,
         knowsEnd: Bool,
         endsLine: Bool,
         crossing: TimeInterval?,
@@ -143,8 +144,8 @@ nonisolated struct TrackpadBoundaryDetector: Equatable, Sendable {
 
         if delta != .zero, appliedOffset == 0, !layout.text.isEmpty {
             let currentRow = layout.row(of: cursor)
-            let atStart = knowsStart && cursor == 0
-                && ((delta.dx < 0 && point.x <= 0) || (delta.dy < 0 && currentRow == 0))
+            let atStart = cursor == 0
+                && (((knowsStart || startsLine) && delta.dx < 0 && point.x <= 0) || (knowsStart && delta.dy < 0 && currentRow == 0))
             if atStart {
                 committedCursor = 0
                 lastRow = 0

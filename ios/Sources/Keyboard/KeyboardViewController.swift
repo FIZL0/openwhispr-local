@@ -107,7 +107,7 @@ final class KeyboardViewController: UIInputViewController {
     super.textDidChange(textInput)
     hostFinder.look()
     followField()
-    model.spaceTrackpad.fieldChanged(at: Date().timeIntervalSinceReferenceDate)
+    model.spaceTrackpad.fieldChanged(at: ProcessInfo.processInfo.systemUptime)
     full?.part.textDidChange()
   }
 
