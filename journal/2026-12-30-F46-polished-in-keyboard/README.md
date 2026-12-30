@@ -1,8 +1,8 @@
 # F46: Polished in the keyboard, cleaned up by Text Edit 0.8B
 
 Outcome: Text Edit 0.8B now cleans up Polished takes inside the dictation keyboard, with the app closed. On the Test
-iPhone (iPhone 15 Pro, iOS 27), five fresh keyboards peaked at 128.5 to 131 MB with Full keyboard on, under the 160 MB
-gate. The highest seen was 136 MB, over 46 cleanups in one keyboard. Scores: 36 of the first 38 (the gate was 34), 42 of
+iPhone (iPhone 15 Pro, iOS 27), five fresh keyboards peaked at 127.5 to 130.1 MB with Full keyboard on, under the 160 MB
+gate. The highest seen was 141 MB, in a first keyboard after an install. Scores: 36 of the first 38 (the gate was 34), 42 of
 all 46. Apple's model scores 37 and 45 on the same set, but its prompt was tuned on it.
 
 ## What I did
@@ -20,8 +20,9 @@ all 46. Apple's model scores 37 and 45 on the same set, but its prompt was tuned
 - Test side: the microphone's web page runs beside the test wav (`KeyboardTestCapture`), so the memory is that of a real
   take. `MemoryPeak.swift` logs `memory peak N MB`. The test option `-testKeyboardCleanup dies` kills the keyboard in the
   middle of the cleanup. `tools/cleanup-score.sh --small` runs the set with 0.8B.
-- Skips: too little free memory, a take too long for context 1024 (roughly over 2 minutes of speech), Text Edit set aside,
-  or Ribbon 1 still loading. The first two insert the raw text with a note. The last two let Apple's model clean the take.
+- Skips: too little free memory, a take too long for context 1024 (roughly over 2 minutes of speech), Text Edit set aside.
+  The first two insert the raw text with a note. The last lets Apple's model clean the take, or opens the app where there
+  is none. While Ribbon 1 loads, a take waits: 1 s where Apple's model can do it, else 30 s.
 - Used only when Text Edit 0.8B is downloaded and the keyboard's memory limit on this iPhone is high enough
   (`owl.keyboard.memoryLimit`). With no pick, an iPhone without Apple Intelligence uses "In the keyboard" when that holds.
 
@@ -32,6 +33,10 @@ all 46. Apple's model scores 37 and 45 on the same set, but its prompt was tuned
 - An earlier version had no wait for Metal's memory. In one fresh keyboard it reached 161 MB: the model loaded in 0.19 s,
   before Metal's memory was back. iOS sent a memory warning, cleanup stopped and the raw text was inserted. That is why
   the wait (up to 3 s) exists.
+- In a first keyboard after an install, iOS sent a memory warning at 141 MB with 36 MB free. The cleanup stopped and Ribbon 1
+  stayed out for 5 minutes. A warning now stops Text Edit only below 16 MB free, and leaves Ribbon 1 alone meanwhile.
+- The spec review found that without Apple Intelligence a take got the raw text while Ribbon 1 loaded, or with Text Edit
+  set aside. Both are fixed, and so is a raw text that could not be written first.
 - A WebDriverAgent connection dropped during a run. It is a known gotcha (`docs/device-testing.md`, section 6).
 - My script took Apple's own keyboard for ours. Apple's keyboard has a key named Dictate too, and after a killed keyboard
   iOS shows it. The script now picks ours again before the take (`iphone.sh`, the `kill` part).
@@ -48,20 +53,20 @@ all 46. Apple's model scores 37 and 45 on the same set, but its prompt was tuned
 
 ## Long take
 
-104 s of natural speech (`said-long.txt`, made with piper-tts at `--length-scale 1.35`). Text Edit cleaned it in 11.9 s.
+104 s of made speech that repeats nothing (`said-long.txt`, made with piper-tts at `--length-scale 1.35`). Text Edit cleaned it in 11.6 s.
 Everything said up to Done was kept (checked by reading it against `said-long.txt`). One slip remains ("in in February"), and "like" is kept once. The text is in `long.txt`.
 
 ## Peaks
 
 | fresh keyboard | process ID | highest memory |
 |---|---|---|
-| 1 | 29682 | 130.7 MB |
-| 2 | 29697 | 129.6 MB |
-| 3 | 29707 | 128.9 MB |
-| 4 | 29717 | 128.5 MB |
-| 5 | 29727 | 128.8 MB |
+| 1 | 30797 | 130.1 MB |
+| 2 | 30808 | 127.5 MB |
+| 3 | 30818 | 128.1 MB |
+| 4 | 30828 | 128.3 MB |
+| 5 | 30840 | 129.7 MB |
 
-Full keyboard off: 125.7 MB. The keyboards' own log is in `memory-log.txt` (30170 is the one that did the scores). The table is
+The first keyboard after an install: 131.6 MB. Full keyboard off: 126.2 MB. The keyboards' own log is in `memory-log.txt` (30170 is the one that did the scores). The table is
 also in `docs/research/text-edit-in-keyboard.md`.
 
 ## Files
@@ -82,6 +87,10 @@ also in `docs/research/text-edit-in-keyboard.md`.
 - Takes spoken into the microphone. The microphone's page ran beside the wav, but the words came from the wav.
 - Heat and Low Power Mode.
 - Apps other than Notes, and other languages.
-- Memory warnings on the final code. The earlier version got one.
+- A memory warning on the final code: none came. The rule for it is tested on Linux only.
+- On the iPhone: a take that waits for Ribbon 1's slow load (it was done before the take ended), and Text Edit set aside.
+- The score set, the kill, the long take and Full keyboard off ran before the last two small changes (the wait for Ribbon 1's
+  load, or the memory warning), which they do not touch.
+- That R5a's tries with the jump were first keyboards after an install: inferred from the order of its logs.
 - Whether long takes lose words in general. One 104 s take was checked.
 - Whether Text Edit 0.8B or Apple's model is better on dictations outside the score set.

@@ -142,12 +142,12 @@ Layout:
     with changes (`NOTICE`). Without its Speech part it holds nothing of Apple's, so `tests/KeyboardAppleSpeechTests.swift`
     runs it on Linux.
   - `KeyboardCleanup.swift`: Apple's Foundation Models in the keyboard, with the app's prompt and guards. It is the cleaner
-    that `TextEditCleaner` falls back to when Text Edit 0.8B is not downloaded, does not fit, is set aside, or Ribbon 1 is
-    still loading. Follows upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` (MIT, commit 2de8469), with
+    that `TextEditCleaner` falls back to when Text Edit 0.8B is not downloaded, does not fit, is set aside, or waits too
+    long for Ribbon 1's load. Follows upstream OpenWhispr's `KeyboardAppleCleanupRunner.swift` (MIT, commit 2de8469), with
     changes (`NOTICE`). Without its model part it holds nothing of Apple's, so `tests/KeyboardCleanupTests.swift` runs
     it on Linux.
   - `TextEditCleaner.swift`: Polished in the keyboard by Text Edit 0.8B where it is usable (downloaded, fits this iPhone's
-    keyboard limit, not set aside, Ribbon 1 not loading), else by `KeyboardCleanup`. Whatever goes wrong, the raw text comes
+    keyboard limit, not set aside), else by `KeyboardCleanup`. Whatever goes wrong, the raw text comes
     back with a note that says why. It holds no llama.cpp, so `tests/KeyboardCleanupTests.swift` runs it on Linux.
   - `KeyboardTextEdit.swift`: Text Edit 0.8B in the keyboard's own process, in `llama_keyboard.framework` (no Metal). It is
     loaded only once the take's words are there, after Ribbon 1 and Metal let go of their memory (`makeRoom` waits up to
@@ -601,8 +601,9 @@ transcribing it again. If iOS kills the keyboard during the cleanup, the next ke
 of the take's end; later the take goes to Recent). Raw text is also inserted, with a note, when there is too little free
 memory ("Not enough free memory to clean up") or the take does not fit the context of 1024 tokens with its cleaned copy,
 roughly over 2 minutes of speech ("Too long to clean up in the keyboard"). Text Edit is set aside for a day after two
-keyboards in a row end in its cleanup. While Ribbon 1 is still loading, or Text Edit is set aside, Apple's model cleans
-the take, as before. Text Edit is used only when the keyboard's memory limit is high enough, which the keyboard notes in
+keyboards in a row end in its cleanup. Apple's model then
+cleans the take, or the app opens where there is none and the person has not picked. While Ribbon 1 loads, a take waits
+1 s for Text Edit where Apple's model can do it instead, else 30 s. A memory warning stops Text Edit only below 16 MB free. Text Edit is used only when the keyboard's memory limit is high enough, which the keyboard notes in
 the App Group (`owl.keyboard.memoryLimit`).
 
 With "Open the app" under Settings > Cleanup > "With the app closed", the keyboard records and transcribes as above,

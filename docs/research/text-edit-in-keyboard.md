@@ -30,7 +30,7 @@ Full keyboard off: 126.2 MB. The keyboard that cleaned the 46 transcripts of the
 
 Speed: for an 8 to 12 s take, from words ready to text, about 2.2 s in a fresh keyboard and 1.6 to 1.9 s for later takes.
 
-Long take: 104 s of natural speech (`journal/2026-12-30-F46-polished-in-keyboard/said-long.txt`). The transcriber gave Text Edit 1518 characters, and the cleaned text is 1423. It was cleaned in 11.9 s, every sentence was kept, with one slip ("in in February") and "like" kept once.
+Long take: 104 s of made speech that repeats nothing (`journal/2026-12-30-F46-polished-in-keyboard/said-long.txt`). The transcriber gave Text Edit 1518 characters, and the cleaned text is 1423. It was cleaned in 11.6 s, every sentence was kept, with one slip ("in in February") and "like" kept once.
 
 Killed during the cleanup (`-testKeyboardCleanup dies`): iOS shows its own keyboard. When ours is picked again, the raw text goes in. A take later than 30 s old goes to Recent, as before. A keyboard hidden during the cleanup leaves the take behind, and the next keyboard cleans it again without transcribing it again.
 
