@@ -133,6 +133,8 @@ ended with Done (or the 5 minute limit); other takes are cleaned in the keyboard
 without Apple Intelligence (or with it off) that has a Text Edit model downloaded uses "Open the app". If the cleanup
 fails or is unavailable, the raw transcript is inserted with a hint; for "Open the app" that includes the app not being
 asked, not opening, or not answering within 10 s. In the main app: raw mode returns the transcript.
+"Stay ready for" (default 1 hour, with "Open the app") keeps the app running after a cleanup, so later takes
+are cleaned without opening it.
 Polished: remote cleanup server if set and reachable; else the local Text Edit model. Keep it loaded and the
 system-prompt prefix prefilled for the session (upstream `prewarmLocalCleanup.ts`). If cleanup fails, return the raw
 transcript and tell the keyboard, which shows a short hint — never lose the dictation. With no text at all (a step ran
@@ -216,7 +218,9 @@ links. The look makes no new network call.
   that a closed keyboard ended is inserted by the next keyboard if that comes within 30 s of the take's end; later it goes
   to Recent, and after 24 h it stays there as a kept recording. With "Open the app" picked (Settings > Cleanup > "With the
   app closed"), the keyboard saves the raw transcript and opens the app for a take the person just ended with Done (or the
-  5 minute limit), and the app cleans it with Text Edit; other takes are cleaned in the keyboard. With the person's own
+  5 minute limit), and the app cleans it with Text Edit; other takes are cleaned in the keyboard.
+  With "Stay ready for" (1 hour by default) the app keeps running after a cleanup, so later takes go to it without
+  opening. With the person's own
   cleanup server set, Polished opens the app for the whole dictation, whatever that setting. A live session still records
   and cleans in the app (Text Edit). The keyboard opens the app, as before, on iOS 18–25, without the microphone
   permission, or when there is too little memory. If cleanup fails or is unavailable, the raw transcript is inserted with

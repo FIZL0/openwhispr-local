@@ -248,6 +248,10 @@ Other apps signed with the same profile can have the same group, so these rules 
 - `-testKeyboardProblem NAME` (a launch argument, test builds only). Ribbon 1 has that problem in the dictation
   keyboard: `notHere`, `didNotLoad`, `setAside`, `memoryWarning` or `noRoom` (`KeyboardDictation.RibbonProblem`). It
   lasts until the next `-testReset`, or until the app is opened with another word such as `none`.
+- Darwin notifications `com.ryha.openwhisprlocal.test.keyboard-microphone` and
+  `com.ryha.openwhisprlocal.test.keyboard-sample` (test builds only) switch the dictation keyboard between its
+  microphone and the bundled sample wav while the app runs (`TestInput.switchKeyboardInputIfAsked`).
+  Send one with `pymobiledevice3 notification post --udid UDID NAME`.
 - `-testAppleSpeech NAME` (a launch argument, test builds only). Shows the row for Apple's speech files in one state, for
   pictures: `absent`, `downloading`, `installed` or `failed`. The Simulator has no SpeechTranscriber, so without it the
   row is hidden there. Used by `journal/2026-12-30-B13c-apple-speech-row/simulator.sh`.

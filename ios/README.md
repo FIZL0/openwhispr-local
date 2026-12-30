@@ -188,6 +188,7 @@ Layout:
   - `PendingResult.swift`: the dictations kept until the keyboard confirms inserting them, one file each.
   - `PolishedCleanup.swift`: where a Polished take that the keyboard recorded with the app closed is cleaned up, in the
     keyboard (Apple's model, the default) or in the app (Text Edit). `standard` says which until the person picks.
+  - `ReadyUntil.swift`: until when the app is ready for "Stay ready for", in the App Group (`owl.ready_until_ms`).
   - `RemoteClient.swift`: the client for an OpenAI-compatible cleanup or transcription server.
   - `SessionLink.swift`: the link the keyboard opens when no session is live. Only the app, in front, may turn the
     microphone on, so the first dictation of a session goes through it.
@@ -211,9 +212,10 @@ The settings and the model downloads are in `Sources/App/Settings`.
   picks up downloads iOS kept going.
 - `SettingsView`: one page of cards. The first card has Keyboard (setup), Full keyboard and Models. Then "Dictation"
   (Language, Mode Raw/Polished, Clean up while I talk, Word list), "Microphone" (Stop listening after, Go back by
-  itself), "Cleanup" (With the app closed, Cleanup prompt, Free memory after), "Your own servers" (Cleanup server,
-  Transcription server), and a last card with Go through setup again and About. "With the app closed" picks "In the
-  keyboard" (the default) or "Open the app", and is shown on iOS 26 and later only.
+  itself), "Cleanup" (With the app closed, Stay ready for, Cleanup prompt, Free memory after), "Your own servers"
+  (Cleanup server, Transcription server), and a last card with Go through setup again and About. "With the app closed"
+  picks "In the keyboard" (the default) or "Open the app", and is shown on iOS 26 and later only. "Stay ready for" is
+  shown under it only with "Open the app" (below).
 - `LanguageView`, `WordListView` and `PromptView`: the pages behind Language, Word list and Cleanup prompt, each in a
   file of its own. A word is removed with the x beside it.
 - `SettingsRows.swift`: the rows that only Settings needs, beside those in `../Look`: a link with its value, a menu, an
@@ -344,6 +346,10 @@ transcribes with Ribbon 1, cleans up with OpenWhispr Text Edit, and hands the te
   keeps sound only from `begin` to `finish`. A test build with the test input option plays a wav instead.
 - `WarmMic.swift`: where the microphone is during an interruption: here, away, or back. The session reads it to start again
   by itself.
+- `StayReady.swift`: the logic of "Stay ready for": when the silence runs, ends and starts again (tested on Linux by
+  `ios/tests/StayReadyTests.swift`).
+- `SilentSound.swift`: the silent player that keeps the app running for "Stay ready for" (audio background mode, mixed
+  with other sound).
 - `RibbonLoader.swift`: loads Ribbon 1 from the files on the phone, for the app and the dictation keyboard.
 - `RibbonTranscriber.swift`: Ribbon 1 through FluidAudio, and the Silero voice detector for the speech gate. Both load only
   from files on the phone. Ribbon 1 loads when a session opens, and the voice detector beside it, also when
@@ -594,6 +600,17 @@ The app comes up only for a take the person just ended with Done (or the 5 minut
 keyboard left, or one a lost microphone ended, is cleaned in the keyboard. Until the person picks, an iPhone without
 Apple Intelligence (or with it off) that has a Text Edit model downloaded uses "Open the app" (`PolishedCleanup.standard`).
 The row is shown on iOS 26 and later only; before that every dictation opens the app.
+
+"Stay ready for" (Settings > Cleanup, shown with "Open the app": Off, 15 minutes, 1 hour by default, or 8 hours;
+`AppSettings.staysReadyFor`, in seconds) keeps the app running after the keyboard opened it once for a cleanup. The app
+plays silence in the background (audio background mode, mixed with other sound; no microphone or window), so later takes
+are recorded by the keyboard and cleaned up by the app without opening it. Each cleanup starts the time anew. The app
+writes until when it is ready in the App Group (`ReadyUntil`, `owl.ready_until_ms`), and `DictationRemote.handOver`
+sends the transcript without opening the app. No answer in 2.4 s: it opens the app after all; no answer in 10 s: the raw
+text is inserted. The silence ends when the time passes, when a session starts, when a meeting takes the audio, when the
+person closes the app in the app switcher, or when the setting is turned off or changed to "In the keyboard". After an
+interruption (the keyboard's own recording, a call, Siri) it starts again. While it runs the session counts as off, so
+the keyboard records by itself (`StayReady`, `SilentSound`, wired in `SessionController` and `DictationSession`).
 
 When the person has set their own cleanup server, Polished opens the app for the whole dictation, whatever the setting.
 A live session still records and cleans up in the app, with Text Edit.

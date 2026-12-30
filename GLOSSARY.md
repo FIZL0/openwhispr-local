@@ -281,3 +281,10 @@ The space bar held still: the keys go blank and the cursor follows the finger un
 _Said_: holding space moves the cursor
 _In code_: SpaceTrackpad, TrackpadCursor, SpaceTrackpadFeedback
 _Avoid_: cursor mode, joystick
+
+**Stay ready for**:
+How long the app keeps running after it was opened to clean up a dictation, so that the next ones are cleaned up without opening it. The microphone stays off.
+_Said_: keep the app running after a cleanup
+_On screen_: Stay ready for
+_In code_: StayReady, SilentSound, ReadyUntil, AppSettings.staysReadyFor
+_Avoid_: keep-alive, background mode, warm app
