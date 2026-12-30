@@ -240,10 +240,14 @@ Other apps signed with the same profile can have the same group, so these rules 
   dictation keyboard fail, to see the raw text and the hint. `missing` acts as an iPhone without Apple Intelligence: until
   the person picks, and with a Text Edit model downloaded, Polished opens the app (`PolishedCleanup.standard`). It lasts
   until the next `-testReset`, or until the app is opened with another word in place of these.
-- `-testKeyboardSpeech apple` (a launch argument, test builds only). Ribbon 1 loads 10 minutes later in the dictation
-  keyboard, so Apple's speech recognition gets the takes that end before it (`KeyboardAppleSpeech.swift`). It lasts until
-  the next `-testReset`, or until the app is opened with another word in place of `apple`. Used by
+- `-testKeyboardSpeech apple` or `ribbon` (a launch argument, test builds only). `apple`: Ribbon 1 loads 10 minutes
+  later in the dictation keyboard, so Apple's speech recognition gets the takes that end before it
+  (`KeyboardAppleSpeech.swift`). `ribbon`: as if Apple had no speech files for the language. Either lasts until the
+  next `-testReset`, or until the app is opened with another word in place of these. `apple` is used by
   `journal/2026-12-29-B13a-apple-speech-while-loading/iphone.sh`.
+- `-testKeyboardProblem NAME` (a launch argument, test builds only). Ribbon 1 has that problem in the dictation
+  keyboard: `notHere`, `didNotLoad`, `setAside`, `memoryWarning` or `noRoom` (`KeyboardDictation.RibbonProblem`). It
+  lasts until the next `-testReset`, or until the app is opened with another word such as `none`.
 - `-testAppleSpeech NAME` (a launch argument, test builds only). Shows the row for Apple's speech files in one state, for
   pictures: `absent`, `downloading`, `installed` or `failed`. The Simulator has no SpeechTranscriber, so without it the
   row is hidden there. Used by `journal/2026-12-30-B13c-apple-speech-row/simulator.sh`.
@@ -266,8 +270,9 @@ Other apps signed with the same profile can have the same group, so these rules 
   the script copies. The example is the last part of `journal/2026-12-28-F16-model-residency/iphone.sh`;
   `ONLY=damaged` in the environment runs just that part.
 - A memory warning: `pymobiledevice3 notification post --udid UDID com.ryha.openwhisprlocal.test.memory-warning`. A test
-  build then does what it does when iOS warns it. iOS 27 refuses to send a real one from Linux (CoreDevice's
-  `sendmemorywarningtoprocess` fails with error 2). For a real warning, use `-testFreeMemory` below.
+  build then does what it does when iOS warns it, and the dictation keyboard on screen gets it too. iOS 27 refuses to
+  send a real one from Linux (CoreDevice's `sendmemorywarningtoprocess` fails with error 2). For a real warning, use
+  `-testFreeMemory` below.
 - `-testFreeMemory MB` (a launch argument, test builds only) fills the app's memory at launch with random data, until iOS
   allows only MB more. It stays full until the app is closed. It logs `test: filled …` and the lowest free memory
   (`test: N MB free at the least`). Near the limit iOS sends real memory warnings, which is the way to get a real one.

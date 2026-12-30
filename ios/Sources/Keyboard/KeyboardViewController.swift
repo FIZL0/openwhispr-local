@@ -63,7 +63,10 @@ final class KeyboardViewController: UIInputViewController {
     own.onChange = { [weak self] in self?.followDictation() }
     own.onLevels = { [weak self] in self?.show(levels: $0) }
     own.onHint = { [weak self] in self?.show(hint: $0) }
-    own.onCannotRecord = { [weak self] in self?.remote.tapDictate() }
+    own.onCannotRecord = { [weak self] why in
+      self?.transcriber.note("Dictate opens the app: \(why)")
+      self?.remote.tapDictate()
+    }
     own.makeCapture = { [weak self] in
       if let wav = TestInput.keyboardWav { return KeyboardTestCapture(wav: wav) }
       return self.map { KeyboardWebCapture(host: $0.view) }
@@ -96,6 +99,7 @@ final class KeyboardViewController: UIInputViewController {
     transcriber.onChange = { [weak self] in self?.refresh() }  // the newest keyboard of this process shows it
     own.appear()
     if canRecord { own.prepare() }
+    TestInput.onMemoryWarning { [weak self] in self?.didReceiveMemoryWarning() }
     TestInput.scoreCleanupInKeyboard(warm: { [own, settings] in own.warmCleanup(language: settings.language) }) { [own, settings] in
       await own.cleanUp($0, language: settings.language)
     }
@@ -155,17 +159,24 @@ final class KeyboardViewController: UIInputViewController {
     refresh()
   }
 
-  private var canRecord: Bool {
+  private var canRecord: Bool { appReason == nil }
+
+  private var appReason: KeyboardDictation.AppReason? {
     KeyboardDictation.Conditions(
       iOS: ProcessInfo.processInfo.operatingSystemVersion.majorVersion, hasFullAccess: hasFullAccess,
       isMicrophoneAllowed: AVAudioApplication.shared.recordPermission == .granted, mode: settings.mode,
-      hasCleanupServer: settings.remoteCleanup != nil, canTranscribe: transcriber.canTranscribe, freeMemory: Int(os_proc_available_memory())).canRecord
+      hasCleanupServer: settings.remoteCleanup != nil, ribbonProblem: transcriber.ribbonProblem(),
+      appleHears: transcriber.appleHears, freeMemory: Int(os_proc_available_memory())).appReason
   }
 
   private func tapDictate() {
     if own.phase != .resting { return own.stop() }
     // A live session records and cleans up in the app.
-    guard remote.phase == .resting, !remote.isAppAlive, canRecord else { return remote.tapDictate() }
+    guard remote.phase == .resting, !remote.isAppAlive else { return remote.tapDictate() }
+    if let appReason {
+      transcriber.note("Dictate opens the app: \(appReason)")
+      return remote.tapDictate()
+    }
     remote.forgetError()
     // Else iOS mutes the haptic, which comes when the recording has begun. It can take long, so not on this thread.
     DispatchQueue.global(qos: .userInitiated).async {
@@ -341,6 +352,7 @@ final class KeyboardViewController: UIInputViewController {
     model.dictationLanguage = languages.current
     model.languageChoices = languages.choices
     model.moreLanguages = languages.more
+    transcriber.followLanguage()
     full?.part.languagesChanged()
   }
 

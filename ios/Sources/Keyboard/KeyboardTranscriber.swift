@@ -17,8 +17,6 @@ final class KeyboardTranscriber: TakeTranscriber {
   /// There is no Ribbon 1 to use now, or no room for it.
   struct Unavailable: Error {}
 
-  /// After a memory warning it is not loaded ahead of its use for this long.
-  private static let coolDown: TimeInterval = 5 * 60
   /// Every load but the first is done in 0.4 s, so a take waits this long for one before Apple's speech recognition gets it.
   private static let shortLoad: TimeInterval = 1
 
@@ -30,8 +28,14 @@ final class KeyboardTranscriber: TakeTranscriber {
   private var voice: Task<VadManager?, Never>?
   private var isLoaded = false
   private var isFirstLoad = false
-  /// Whether Apple's speech recognition can stand in for Ribbon 1 while that loads; nil until it is known.
+  /// Whether Apple's speech recognition can stand in for Ribbon 1; nil until it is known.
   private var hasStandIn: Bool?
+  /// Takes in a row that it gave no text for, or none it was sure of. One can be noise; after two it does not count.
+  private var misses = 0
+  /// The language that was looked up for.
+  private var standInLanguage: String?
+  /// Apple's speech recognition gave no text for a take, so the take waits for Ribbon 1.
+  private var needsRibbon = false
   /// It did not load, or hung, in this process.
   private var hasFailed = false
   private var isTranscribing = false
@@ -78,27 +82,36 @@ final class KeyboardTranscriber: TakeTranscriber {
 
   // MARK: - Loading
 
-  /// Before the A14 Ribbon 1 runs on the CPU, where it takes more than a keyboard may have.
-  private var mayUse: Bool {
-    RibbonUnits.current == .neuralEngine && !hasFailed && !loads.isSetAside && !runs.isSetAside && Self.hasRibbon
-  }
-
   private var hasRoom: Bool {
     KeyboardRibbonBudget.allowsLoad(
       footprint: Int(MemoryProbe.footprintBytes()), available: Int(MemoryProbe.availableBytes()))
   }
 
-  var canTranscribe: Bool {
-    guard mayUse else { return false }
-    return loading != nil || (Date().timeIntervalSince(warnedAt) >= Self.coolDown && hasRoom)
+  /// Why Ribbon 1 can't do a take now, or, with `isAhead`, should not be loaded before one.
+  func ribbonProblem(isAhead: Bool = false) -> KeyboardDictation.RibbonProblem? {
+    let forced = TestInput.keyboardProblem.flatMap(KeyboardDictation.RibbonProblem.init)
+    return KeyboardDictation.RibbonState(
+      // Before the A14 Ribbon 1 runs on the CPU, where it takes more than a keyboard may have.
+      isHere: RibbonUnits.current == .neuralEngine && Self.hasRibbon && forced != .notHere,
+      hasFailed: hasFailed || forced == .didNotLoad,
+      isSetAside: loads.isSetAside || runs.isSetAside || forced == .setAside,
+      isLoading: loading != nil,
+      sinceWarning: forced == .memoryWarning ? 0 : Date().timeIntervalSince(warnedAt),
+      hasRoom: hasRoom && forced != .noRoom
+    ).problem(isAhead: isAhead)
   }
 
+  /// Until it is known whether it can, Apple's speech recognition counts: a take that gets no text stays in Recent.
+  var appleHears: Bool { hasStandIn != false && misses < 2 }
+
+  var canTranscribe: Bool { appleHears || ribbonProblem() == nil }
+
   /// The person has to wait for the first load.
-  var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad && hasStandIn == false }
+  var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad && (!appleHears || needsRibbon) }
 
   func load() {
-    if loading != nil, !isLoaded { lookForStandIn() }  // the language may have changed
-    guard loading == nil, canTranscribe else { return }
+    followLanguage()
+    guard loading == nil, ribbonProblem(isAhead: true) == nil else { return }
     beginLoad()
   }
 
@@ -113,7 +126,6 @@ final class KeyboardTranscriber: TakeTranscriber {
       return try await RibbonLoader.manager(from: folder)
     }
     loading = task
-    lookForStandIn()
     onChange?()
     Task {
       let result = await task.result
@@ -139,13 +151,22 @@ final class KeyboardTranscriber: TakeTranscriber {
     return task
   }
 
-  // MARK: - Apple's speech recognition, while Ribbon 1 loads
+  // MARK: - Apple's speech recognition, while there is no Ribbon 1
+
+  /// The person may have picked another language.
+  func followLanguage() {
+    if standInLanguage != AppSettings.shared.language { lookForStandIn() }
+  }
 
   private func lookForStandIn() {
+    let language = AppSettings.shared.language
+    if standInLanguage != language { hasStandIn = nil }
+    standInLanguage = language
+    misses = 0
     Task {
       var has = false
-      if #available(iOS 26.0, *) { has = await KeyboardAppleSpeech.locale(for: AppSettings.shared.language) != nil }
-      guard has != hasStandIn else { return }
+      if #available(iOS 26.0, *), !TestInput.keyboardHasNoApple { has = await KeyboardAppleSpeech.locale(for: language) != nil }
+      guard language == standInLanguage, has != hasStandIn else { return }
       hasStandIn = has
       onChange?()
     }
@@ -153,7 +174,7 @@ final class KeyboardTranscriber: TakeTranscriber {
 
   /// The words as Apple's speech recognition hears them; nil when Ribbon 1 has to do it.
   private func standInText(of audio: DictationAudio, language: String) async -> String? {
-    guard #available(iOS 26.0, *), let locale = await KeyboardAppleSpeech.locale(for: language) else { return nil }
+    guard #available(iOS 26.0, *), !TestInput.keyboardHasNoApple, let locale = await KeyboardAppleSpeech.locale(for: language) else { return nil }
     let start = Date()
     do {
       let heard = try await withDeadline(SpeechLimits().voice(for: audio), step: 1) {
@@ -163,12 +184,15 @@ final class KeyboardTranscriber: TakeTranscriber {
         format: "Apple transcribed %.1f s in %.2f s, sure: %.2f, Ribbon 1 loaded: ", audio.duration,
         -start.timeIntervalSinceNow, heard.confidence ?? -1) + "\(isLoaded)")
       // Whether nobody spoke is for Ribbon 1 and its voice detector to say, and so is speech in another language.
-      if !heard.text.isEmpty, (heard.confidence ?? 1) >= KeyboardAppleSpeech.sureEnough { return heard.text }
+      if !heard.text.isEmpty, (heard.confidence ?? 1) >= KeyboardAppleSpeech.sureEnough {
+        misses = 0
+        return heard.text
+      }
+      if !heard.text.isEmpty { misses += 1 }
     } catch {
       note("no text from Apple: \(error)")
+      misses += 1
     }
-    hasStandIn = false  // so the keyboard says what the person waits for
-    onChange?()
     return nil
   }
 
@@ -189,6 +213,16 @@ final class KeyboardTranscriber: TakeTranscriber {
     return await task.value
   }
 
+  private func speech(in audio: DictationAudio, limits: SpeechLimits) async -> SpeechGate.Verdict {
+    var scores: [Float]?
+    if let detector = await voiceDetector() {
+      scores = try? await withDeadline(limits.voice(for: audio), step: 1) {
+        try await detector.process(audio.samples).map(\.probability)
+      }
+    }
+    return SpeechGate.check(audio, scores: scores, frameSamples: VadManager.chunkSize)
+  }
+
   // MARK: - Transcribing
 
   func text(of audio: DictationAudio, language: String) async throws -> String {
@@ -197,17 +231,24 @@ final class KeyboardTranscriber: TakeTranscriber {
     isTranscribing = true
     defer {
       isTranscribing = false
+      needsRibbon = false
       if dropsWhenDone { drop() }
     }
     if !isLoaded {
-      let load = loading ?? (mayUse && hasRoom ? beginLoad() : nil)
+      let load = loading ?? (ribbonProblem(isAhead: true) == nil ? beginLoad() : nil)
       var isReady = false
       if let load, !isFirstLoad { isReady = (try? await withDeadline(Self.shortLoad) { try await load.value }) != nil }
       if !isReady, let text = await standInText(of: audio, language: language) { return text }
+      needsRibbon = true  // so the keyboard says what the person waits for
+      onChange?()
     }
     // Someone waits for it now, so a memory warning from before does not count, only the room there is.
-    guard mayUse, loading != nil || hasRoom, let task = loading ?? beginLoad() else { throw Unavailable() }
     let limits = SpeechLimits(), start = Date()
+    guard ribbonProblem() == nil, let task = loading ?? beginLoad() else {
+      // Apple's speech recognition says nothing about silence. What was said stays in Recent.
+      guard case .transcribe = await speech(in: audio, limits: limits) else { return "" }
+      throw Unavailable()
+    }
     do {
       // Counted in steps: iOS may suspend a hidden keyboard in the middle.
       let manager = try await withDeadline(limits.load, step: 1) { try await task.value }
@@ -225,15 +266,7 @@ final class KeyboardTranscriber: TakeTranscriber {
         runs.end(worked: worked)
       }
 
-      let detector = await voiceDetector()
-      var scores: [Float]?
-      if let detector {
-        scores = try? await withDeadline(limits.voice(for: audio), step: 1) {
-          try await detector.process(audio.samples).map(\.probability)
-        }
-      }
-      guard case .transcribe(let speech) = SpeechGate.check(audio, scores: scores, frameSamples: VadManager.chunkSize)
-      else {
+      guard case .transcribe(let speech) = await speech(in: audio, limits: limits) else {
         worked = true
         return ""
       }
@@ -281,6 +314,7 @@ final class KeyboardTranscriber: TakeTranscriber {
 
   func appear() {
     isOnScreen = true
+    lookForStandIn()  // the files may have come, or gone
     if loading != nil, !isLoaded { loads.begin() }
     if isRunning { runs.begin() }
   }
@@ -291,7 +325,7 @@ final class KeyboardTranscriber: TakeTranscriber {
     runs.pause()
   }
 
-  private func note(_ text: String) {
+  func note(_ text: String) {
     guard let log else { return }
     let megabytes = { (bytes: UInt64) in Double(bytes) / 1_048_576 }
     let memory = String(

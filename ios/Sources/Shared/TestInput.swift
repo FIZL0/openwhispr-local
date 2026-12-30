@@ -55,6 +55,9 @@ enum TestInput {
     if isTestBuild, let i = args.firstIndex(of: "-testKeyboardSpeech"), i + 1 < args.count {
       AppGroup.defaults?.set(args[i + 1], forKey: keyboardSpeechKey)
     }
+    if isTestBuild, let i = args.firstIndex(of: "-testKeyboardProblem"), i + 1 < args.count {
+      AppGroup.defaults?.set(args[i + 1], forKey: keyboardProblemKey)
+    }
     guard isTestBuild, let i = args.firstIndex(of: "-testKeyboardInput"), i + 1 < args.count else { return }
     AppGroup.defaults?.set(args[i + 1], forKey: keyboardInputKey)
   }
@@ -74,6 +77,14 @@ enum TestInput {
   static var keyboardRibbonIsSlow: Bool {
     isTestBuild && AppGroup.defaults?.string(forKey: keyboardSpeechKey) == "apple"
   }
+  /// `-testKeyboardSpeech ribbon` (test builds only): as if Apple had no files for the language.
+  static var keyboardHasNoApple: Bool {
+    isTestBuild && AppGroup.defaults?.string(forKey: keyboardSpeechKey) == "ribbon"
+  }
+  /// `-testKeyboardProblem NAME` (test builds only): Ribbon 1 has this `KeyboardDictation.RibbonProblem` in the dictation
+  /// keyboard, until the next `-testReset` or another word.
+  private static let keyboardProblemKey = AppGroup.keyPrefix + "test.keyboardProblem"
+  static var keyboardProblem: String? { isTestBuild ? AppGroup.defaults?.string(forKey: keyboardProblemKey) : nil }
   /// For the keyboard, whose bundle is in the app's: App.app/PlugIns/X.appex.
   static var keyboardWav: URL? {
     guard isTestBuild, let name = AppGroup.defaults?.string(forKey: keyboardInputKey), !name.isEmpty else { return nil }
@@ -178,7 +189,7 @@ enum TestInput {
 
   @MainActor static func onMemoryWarning(_ handler: @escaping () -> Void) {
     guard isTestBuild else { return }
-    notifier = notifier ?? DarwinNotifier()
+    notifier = DarwinNotifier()  // only the newest keyboard of a process hears it
     notifier?.observe(memoryWarning, handler)
   }
 
