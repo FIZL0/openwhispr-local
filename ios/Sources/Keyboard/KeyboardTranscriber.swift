@@ -30,6 +30,8 @@ final class KeyboardTranscriber: TakeTranscriber {
   private var isFirstLoad = false
   /// Whether Apple's speech recognition can stand in for Ribbon 1; nil until it is known.
   private var hasStandIn: Bool?
+  /// Takes in a row that it gave no text for, or none it was sure of. One can be noise; after two it does not count.
+  private var misses = 0
   /// The language that was looked up for.
   private var standInLanguage: String?
   /// Apple's speech recognition gave no text for a take, so the take waits for Ribbon 1.
@@ -100,12 +102,12 @@ final class KeyboardTranscriber: TakeTranscriber {
   }
 
   /// Until it is known whether it can, Apple's speech recognition counts: a take that gets no text stays in Recent.
-  var appleHears: Bool { hasStandIn != false }
+  var appleHears: Bool { hasStandIn != false && misses < 2 }
 
   var canTranscribe: Bool { appleHears || ribbonProblem() == nil }
 
   /// The person has to wait for the first load.
-  var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad && (hasStandIn == false || needsRibbon) }
+  var isGettingReady: Bool { loading != nil && !isLoaded && isFirstLoad && (!appleHears || needsRibbon) }
 
   func load() {
     followLanguage()
@@ -160,6 +162,7 @@ final class KeyboardTranscriber: TakeTranscriber {
     let language = AppSettings.shared.language
     if standInLanguage != language { hasStandIn = nil }
     standInLanguage = language
+    misses = 0
     Task {
       var has = false
       if #available(iOS 26.0, *), !TestInput.keyboardHasNoApple { has = await KeyboardAppleSpeech.locale(for: language) != nil }
@@ -181,11 +184,14 @@ final class KeyboardTranscriber: TakeTranscriber {
         format: "Apple transcribed %.1f s in %.2f s, sure: %.2f, Ribbon 1 loaded: ", audio.duration,
         -start.timeIntervalSinceNow, heard.confidence ?? -1) + "\(isLoaded)")
       // Whether nobody spoke is for Ribbon 1 and its voice detector to say, and so is speech in another language.
-      if !heard.text.isEmpty, (heard.confidence ?? 1) >= KeyboardAppleSpeech.sureEnough { return heard.text }
-      if !heard.text.isEmpty { hasStandIn = false }  // nor would it know the next take, until the keyboard opens again
+      if !heard.text.isEmpty, (heard.confidence ?? 1) >= KeyboardAppleSpeech.sureEnough {
+        misses = 0
+        return heard.text
+      }
+      if !heard.text.isEmpty { misses += 1 }
     } catch {
       note("no text from Apple: \(error)")
-      hasStandIn = false
+      misses += 1
     }
     return nil
   }
