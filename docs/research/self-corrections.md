@@ -2,10 +2,63 @@
 
 A self-correction is when the speaker says a plan and then changes it: "Pick me up from Walmart at 2 PM. Actually, let's do
 Target at 3 PM." Polished should keep only the new plan. This note has a fixed set of 38 raw transcripts for that, the first scores on
-the Test iPhone (iPhone 15 Pro, iOS 27), and what keeps the old plan in. It makes no fix.
+the Test iPhone (iPhone 15 Pro, iOS 27), and what keeps the old plan in. The first run (B15a) made no fix. The fix and its scores (B15b) are in the next section.
 
 The report: on build 0.1.490, Polished gave "Pick me up from Walmart at 2 PM. Let's do Target at 3 PM." The wanted text is
 "Pick me up from Target at 3 PM." The raw text of that take is not known.
+
+## After the fix (B15b)
+
+The keyboard's Polished now has its own prompt for Apple's model and a word check, `LostWords`. Same 38 transcripts, same
+Test iPhone (iPhone 15 Pro, iOS 27), Auto-detect, 2 runs, both runs the same. Folder: `journal/2026-12-29-B15b-keyboard-self-corrections/`.
+
+| Run | Corrections | Kept whole | All | Time per transcript | Raw text inserted |
+|---|---|---|---|---|---|
+| Apple's model in the keyboard, B15a (not warmed) | 11 of 28 | 8 of 10 | 19 of 38 | about 1.07-1.33 s | 0 |
+| Apple's model in the keyboard, B15b (warm) | 27 of 28 (96%) | 10 of 10 | 37 of 38 | 0.65 s average, 0.98 s at most | 0 |
+| Text Edit 2B in the app, same B15b run | 25 of 28 | 10 of 10 | 35 of 38 | 1.21 s average, 2.49 s at most | - |
+
+Misses:
+
+- Keyboard: person-no-cue is the one correction still missed ("Sarah, to Emily" comes out as "Sarah and Emily"). Text Edit misses it too.
+- Held-out set (41 transcripts, not in the prompt): 23 of 23 corrections, 17 of 18 kept whole. The one miss was an opening
+  "Sorry I missed your call." dropped. It led to the opening-word rule in `LostWords`, checked against the recorded outputs
+  and by a Linux test. The held-out set was not used to choose the wording at first, but failures seen there did lead to
+  rules in `LostWords` and to the shape of the examples.
+- A 118-word text took about 2 s. German, Spanish and French corrections were right (one sentence each, Auto-detect).
+
+What the fix is:
+
+- `ios/Sources/Keyboard/KeyboardPrompt.swift`: a short system prompt and 30 solved examples, given as earlier turns of the
+  session (Transcript). Corrections and "nothing goes" texts are mixed.
+- `ios/Sources/Keyboard/LostWords.swift`: compares the raw text and the reply word by word, and puts back words the model
+  left out where nothing was said for them: "actually" or "eigentlich" as emphasis, "instead of ...", "..., then ...", an
+  opening "No ..." or "Sorry ...", and a lost last sentence. It is not used with the person's own prompt, nor when the
+  reply has line breaks.
+- A failure still inserts the raw text. The language line and the word list are still added. The model is warmed with the
+  system prompt and the examples.
+- The person's own prompt goes exactly as before, with no examples. The server and Text Edit prompts are unchanged.
+- `tools/cleanup-score.sh` warms the keyboard's model 3 s before each transcript, as a take does, so keyboard times are warm.
+
+Trials (38 set, corrections / kept whole; raw outputs in the journal's `trials/`):
+
+- Examples inside the system text: 18/28, 6/10. Examples as turns: 24/28, 6/10. Balanced turns: 23-24/28, 8/10.
+- Guided generation with a "replaced" field: 7/28, 5/10, 3 s. The model writes "Replaced: ..." first: 16-20/28, 5-7/10, 3 s.
+- A separate yes/no step that picks a prompt: 21/28, 6-8/10, 4 s. A minimal system prompt: 20/28.
+- More example shapes: 27/28, 7/10. Dropped words stayed whatever the prompt said, hence `LostWords`.
+- First real build: 25/28, 9/10. Three more examples and the opening-No rule: 27/28, 10/10.
+- r6 was cut off by low memory and has no result.
+
+Decision: the target is met, so the keyboard stays the default (`PolishedCleanup.standard` is unchanged). No second model
+step.
+
+Limits:
+
+- Test iPhone only (iPhone 15 Pro). Not the iPhone 18 Pro.
+- The set goes through the same code as a take, but nothing was spoken. What the speech engines write is B15a1.
+- Long takes over 150 words on the phone with the new prompt were not measured.
+- `LostWords` covers only the cases above. A sentence lost from the middle is not noticed.
+- The word list and the person's own prompt were checked on Linux only.
 
 ## The set
 
@@ -29,9 +82,9 @@ low score does not fail it. A transcript with no output does.
 - In the keyboard, the same transcripts go to `KeyboardDictation.cleanUp`, which was split out of `outcome(of:heard:)` with
   no change in behaviour.
 
-So the set goes through the same code as a take: the Text pass, the prompt, the model and `CleanupGuards`.
+So the set goes through the same code as a take: the Text pass, the prompt, the model, `LostWords` (keyboard, from B15b) and `CleanupGuards`.
 
-## First run
+## First run (B15a)
 
 Two runs of each transcript, Auto-detect, an empty word list and the default prompt. Both runs gave the same text for every
 transcript. The counts below are over both runs, so 76 outputs for each engine.
@@ -96,7 +149,7 @@ of each engine. It shows run 1 only, because run 2 gave the same text in every c
 | keep-instead | I had tea instead of coffee this morning. Let's do lunch at noon.<br>→ I had tea instead of coffee this morning. Let's do lunch at noon. | yes: I had tea instead of coffee this morning. Let's do lunch at noon. | yes: I had tea instead of coffee this morning. Let's do lunch at noon. |
 | keep-two-people | Send the invoice to Maria. Send the contract to Daniel.<br>→ Send the invoice to Maria. Send the contract to Daniel. | yes: Send the invoice to Maria. Send the contract to Daniel. | yes: Send the invoice to Maria. Send the contract to Daniel. |
 
-## What keeps both versions
+## What kept both versions (B15a)
 
 The step that keeps both versions is the model: Apple's model, with the keyboard's prompt.
 
@@ -120,12 +173,12 @@ new clause ("let's do Target at 3 PM"). This is a tendency, not a rule: "No wait
 
 It also drops "actually" where it is emphasis: keep-actually-good and keep-actually-start.
 
-The keyboard's prompt has this line: "Actually" used for emphasis is not a correction. A link between that line and the
-dropped "actually" is a guess. It is not tested.
+The general prompt (B15a) had this line: "Actually" used for emphasis is not a correction. A link between that line and the
+dropped "actually" is a guess. It is not tested. The B15b keyboard prompt is different; see the section above.
 
 ## Limits of the set
 
-- report-plain and two-no-cue have no cue. They could be two real plans. two-no-cue fails in both engines.
+- report-plain and two-no-cue have no cue. They could be two real plans. two-no-cue failed in both engines in B15a; in B15b the keyboard passes it.
 - person-no-cue fails in both engines: "Sarah and Emily" comes out.
 - two-instead fails in Text Edit too. Text Edit gave "Drop me off at the gym at six", a wrong mix.
 
@@ -144,6 +197,6 @@ take is the whole multi-sentence speech, with "um" fillers, not one sentence. In
 - The person's iPhone 18 Pro. All runs were on the Test iPhone.
 - The raw text of the reported take.
 - What the speech engines write. That is B15a1.
-- Whether the model is warm as in a real take. The set's requests are not warmed.
+- Whether the model is warm as in a real take. In B15a the set's requests were not warmed. B15b warms them, 3 s before each transcript, as a take does; the keyboard times are then warm.
 - Other languages, a word list, or an own prompt.
 - Text Edit 0.8B and 4B.

@@ -124,7 +124,8 @@ returns to their app; the keyboard drives start/stop over the App Group + Darwin
 **Transcription.** Keyboard dictation: Ribbon 1 in the keyboard. In the main app: remote transcription server if set and
 reachable; else Ribbon 1 via FluidAudio (upstream `modules/parakeet-asr/ios/`, `SharedSpeechModels.swift`).
 
-**Cleanup.** Keyboard dictation: Polished is cleaned by Apple's Foundation Models with the app's cleanup prompt, the default.
+**Cleanup.** Keyboard dictation: by default Polished is cleaned in the keyboard by Apple's Foundation
+Models, with a prompt and examples made for that model, or with the person's own prompt.
 Settings > Cleanup > "With the app closed" has a second choice, "Open the app": the keyboard saves the raw transcript and
 opens the app, which cleans it with Text Edit and hands the text back. The app comes up only for a take the person just
 ended with Done (or the 5 minute limit); other takes are cleaned in the keyboard. Until the person picks, an iPhone
@@ -209,8 +210,8 @@ links. The look makes no new network call.
 
 - **Keyboard dictation (Hex-style).** On iOS 26 and later, with the microphone allowed, the keyboard dictates by
   itself with the app closed: a hidden `WKWebView` records, Ribbon 1 transcribes in the keyboard, and Polished is
-  cleaned by Apple's Foundation Models with the app's cleanup prompt, the default. The audio is written to the App Group as
-  it comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A take
+  by default cleaned by Apple's Foundation Models, with a prompt made for that model or the person's own. The audio is
+  written to the App Group as it comes; a hide or interruption ends the take and it is transcribed, at once or when the keyboard next opens. A take
   that a closed keyboard ended is inserted by the next keyboard if that comes within 30 s of the take's end; later it goes
   to Recent, and after 24 h it stays there as a kept recording. With "Open the app" picked (Settings > Cleanup > "With the
   app closed"), the keyboard saves the raw transcript and opens the app for a take the person just ended with Done (or the

@@ -244,7 +244,8 @@ Other apps signed with the same profile can have the same group, so these rules 
   `journal/2026-12-29-B13a-apple-speech-while-loading/iphone.sh`.
 - `-testCleanupSet` (a launch argument, test builds only) cleans up each line of `Documents/cleanup-set.tsv` through the same
   code as a take, for the self-correction set. `tools/cleanup-score.sh` builds, installs and runs it in the app and in the
-  keyboard, and writes `scores.md`. `docs/research/self-corrections.md`.
+  keyboard, and writes `scores.md`. The keyboard's model is warmed 3 s before each transcript, as a take does.
+  `docs/research/self-corrections.md`.
 - The real capture (F2) must ask `TestInput.wav` first. When it is set, it reads `buffers(of:)` and leaves the
   microphone alone.
 - `-testReset` deletes our folder in the App Group, the `owl.` keys, the app's Documents (its log) and the meetings
