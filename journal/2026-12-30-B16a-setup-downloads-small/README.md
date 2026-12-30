@@ -52,7 +52,7 @@ Found by reading the code, not tried on a phone.
 
 - My first version made the app use 0.8B too when both are there. A CoreTests test that waits for 2B to load then hung,
   and F28's numbers spoke against it, so it was taken back.
-- The first run of `tools/check.sh` stopped because a file was edited during it. GATE
+- The first run of `tools/check.sh` stopped because a file was edited during it. Run again on the final code, it passed.
 
 ## Files
 

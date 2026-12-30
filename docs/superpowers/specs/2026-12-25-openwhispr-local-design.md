@@ -229,7 +229,7 @@ links. The look makes no new network call.
 - **Cleanup model, chosen per device.** **Text Edit 0.8B Q8** (`localCleanupCatalog.ts` URL) is recommended on every
   phone: the keyboard can run only it, and it does the self-correction set as well as 2B (36 of 38 against 35).
   2B (the desktop's) is the more careful one for the app, so the app uses it when it is downloaded and fits.
-  The download screen offers all of them (and 4B Q4_K_M on ≥ 11 GiB phones, as an option) with the recommended one marked;
+  The download screen offers 0.8B and 2B (and 4B Q4_K_M on ≥ 11 GiB phones, as an option) with the recommended one marked;
   the user can override. If the chosen model fails to load or the app gets a memory warning while it is loaded,
   cleanup steps down one size for the session and says so. (Upstream ships iOS local cleanup disabled,
   `LOCAL_CLEANUP_GGUF_IOS_ENABLED = false`, so this path is ours to make work.) On iOS 27+ the Neural Engine's memory

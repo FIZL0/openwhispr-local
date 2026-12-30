@@ -43,6 +43,11 @@ wda wait "name == 'setupTryField'" 1800; sleep 2; shot 11-try-it
 wda tap "name == 'setupLater'"; sleep 1
 wda tap "name == 'openSettings'"; sleep 1; wda tap "label BEGINSWITH 'Models'"; sleep 1; shot 12-models
 for size in 0.8b-v1-q8_0 2b-v1-q4_k_m; do say "Text Edit $size: $(wda text "name == 'status openwhispr-text-edit-$size'" 2>/dev/null || echo 'not there')"; done
+got=0.8b-v1-q8_0 other=2b-v1-q4_k_m
+if [ "${EXPECT:-notes}" = app ]; then got=2b-v1-q4_k_m other=0.8b-v1-q8_0; fi
+here() { wda wait "name == 'status openwhispr-text-edit-$1' AND (label CONTAINS 'downloaded' OR label CONTAINS 'in use')" 3 2>/dev/null; }
+here $got || fail "the setup did not download Text Edit $got"
+! here $other || fail "the setup downloaded Text Edit $other"
 wda stop "$app"; sleep 8
 take 20-first
 take 21-second
