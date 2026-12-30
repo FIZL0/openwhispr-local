@@ -29,6 +29,8 @@ I made a scratch copy of `ios/` with the model code added to the keyboard. The c
 - `log-J.txt`: the log for try J.
 - `log-K-L.txt`: the log for tries K and L.
 - `probe-coreml.txt`: the Core ML probe.
+- `desktop-precision.txt`: the converted model's precision checked on the build machine.
+- `scores-D-q4-c512-b16-o1.txt`: the three sentences of try D.
 - `scores-E-q8-nometal-c1024-b16.txt`: the score run for try E.
 - `scores-F-q4-nometal-c1024-b16.txt`: the score run for try F.
 - `scores-H-coreml-ane-stateless.txt`: the score run for try H.
