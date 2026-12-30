@@ -11,7 +11,7 @@ struct CGVector: Equatable {
 #endif
 
 /// A text field whose cursor the trackpad moves, with characters 10 points wide and lines 20 high. Like iOS it shares only
-/// the line the cursor is in, says nil where that line has nothing, and ignores a move past its text.
+/// the line the cursor is in, says nil where that line has nothing (before a blank line, the line break), and ignores a move past its text.
 @MainActor
 final class Field {
   var text: String
@@ -28,7 +28,7 @@ final class Field {
       let parts = split
       let before = String(parts.0.split(separator: "\n", omittingEmptySubsequences: false).last ?? "")
       let after = String(parts.1.split(separator: "\n", omittingEmptySubsequences: false).first ?? "")
-      return .init(before: before.isEmpty ? nil : before, after: after.isEmpty ? nil : after, hasText: !self.text.isEmpty)
+      return .init(before: before.isEmpty ? (after.isEmpty && self.cursor > 0 ? "\n" : nil) : before, after: after.isEmpty ? nil : after, hasText: !self.text.isEmpty)
     }
     trackpad.onSpace = { [unowned self] in typed += 1 }
     trackpad.onEnd = { [unowned self] in ended += 1 }
@@ -139,6 +139,27 @@ struct SpaceTrackpadTests {
       expectEqual(field.cursor, 27)
       field.lift()
       expectEqual(field.typed, 0)
+    }
+    await Harness.test("it goes over a blank line, up and down") {
+      let field = Field("one\n\ntwo")
+      field.hold()
+      field.slide(0, -20)
+      expectEqual(field.cursor, 4)
+      field.slide(0, -20)
+      expectEqual(field.cursor, 3)
+      expectEqual(field.haptics, [.latch, .lineBoundary, .lineBoundary])
+      field.slide(0, 40)
+      expectEqual(field.cursor, 8)
+      let down = Field("one\n\ntwo", cursor: 0)
+      down.hold()
+      down.slide(0, 40)
+      expectEqual(down.cursor, 5)
+    }
+    await Harness.test("it goes up over several blank lines") {
+      let field = Field("one\n\n\n\ntwo")
+      field.hold()
+      field.slide(0, -80)
+      expectEqual(field.cursor, 3)
     }
     await Harness.test("it ticks at the start of a word and at a line, and stops at the start of the text") {
       let field = Field("one two")

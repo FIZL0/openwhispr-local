@@ -206,6 +206,10 @@ nonisolated enum TrackpadCursor {
         }
         private var hasKnownText = false
         private(set) var detector = TrackpadBoundaryDetector()
+        /// Ours: the time of the last move, and where the cursor was then and since when (`hasSettled`).
+        private var now: TimeInterval = 0
+        private var settledPosition: Int?
+        private var settledSince: TimeInterval = 0
 
         struct Context: Equatable {
             var before: String?
@@ -295,6 +299,7 @@ nonisolated enum TrackpadCursor {
         /// along, so a line past the known rows is meant, not a slip off a single line.
         mutating func move(by delta: CGVector, at time: TimeInterval, vertical: Bool = true) -> Int {
             expire(at: time)
+            now = time
             let start = position
             let lineHeight = layout.lineHeight
             var y = point.y + delta.dy
@@ -406,11 +411,16 @@ nonisolated enum TrackpadCursor {
             point.y = min(max(0, point.y), height - 0.001)
         }
 
+        /// Ours: the cursor has been here long enough for the host to have followed. Its context then counts even where it
+        /// has nothing in common with the known text: on a blank line iOS shows only the line break before it.
+        private var hasSettled: Bool { settledPosition == position && now - settledSince > TrackpadCursor.edgeTimeout / 2 }
+
         /// Puts the cursor where the point is once more, as the text known or the host's place
         /// changed (or, `lifting`, as the finger lifts and stops waiting): the UTF-16 offset it
         /// moved.
         mutating func settle(at time: TimeInterval, lifting: Bool = false) -> Int {
             expire(at: time)
+            now = time
             let start = position
             if lifting {
                 crossing = nil
@@ -449,7 +459,11 @@ nonisolated enum TrackpadCursor {
             let after = Self.after(after, before: before)
             let context = Context(before: before, after: after)
             defer { lastContext = context }
-            guard before != nil || after != nil else { return false }
+            if settledPosition != position { (settledPosition, settledSince) = (position, now) }
+            // Ours: a blank line shows nothing at all, as a field does that hides its text. After a step out of text it did
+            // show, it is a blank line.
+            let isBlankLine = crossing != nil && before == nil && after == nil && contextAtCrossing != context
+            guard before != nil || after != nil || isBlankLine else { return false }
             let beforeWasNil = before == nil
             let afterWasNil = after == nil
             let beforeStr = before ?? ""
@@ -478,7 +492,7 @@ nonisolated enum TrackpadCursor {
             let overlap = (max(low, 0), min(high, text.count))
             hostCaughtUp = false
             guard overlap.0 <= overlap.1 else { return false }
-            guard crossing != nil || text.isEmpty || fresh.isEmpty || overlap.0 < overlap.1 else { return false }
+            guard crossing != nil || text.isEmpty || fresh.isEmpty || overlap.0 < overlap.1 || hasSettled else { return false }
             // Compare near the cursor: a host that hasn't caught up reads as another place.
             var near = (max(overlap.0, host - 48), min(overlap.1, host + 48))
             if near.0 >= near.1 { near = (max(overlap.0, overlap.1 - 48), overlap.1) }

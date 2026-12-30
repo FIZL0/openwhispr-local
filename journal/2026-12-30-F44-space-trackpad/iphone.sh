@@ -5,7 +5,7 @@
 . "$root/journal/2026-12-28-F38-keyboard-records/helpers.sh"
 . "$root/journal/2026-12-29-F36-full-keyboard/keys.sh"
 udid=${IFIZBOX_15_UDID:-00008130-0018450C3661001C}
-text=$'one two three\nfour five six\nseven eight nine'
+text=${TEXT:-$'one two three\nfour five six\nseven eight nine'}
 apps=${APPS:-notes messages} keyboards=${KEYBOARDS:-dictation full apple}
 results=$out/results.txt
 
@@ -81,6 +81,14 @@ cases() {
   try 'up past the start' held 200 0,-150
   try 'to the very start' held 200 0,-100 -150,-100
 }
+blanks() {  # with TEXT=$'one two\n\nthree four\n\n\nfive six'
+  local d
+  for d in 22 44 66 88 110 132; do try "up $d" held 60 0,-$d; done
+  try 'up 200, down 44' held 100 0,-200 0,-156
+  try 'up 200, down 110' held 100 0,-200 0,-90
+  # From the first line down, through lines the keyboard has not seen (Notes only).
+  for d in 44 66; do end_at='900 393' try "from the top, down $d" held 60 0,$d; done
+}
 measures() {  # how far the cursor goes for how far the finger does
   local d
   for d in 10 16 22 28 34 40 46 52 58 64 76; do try "up $d" held 60 0,-$d; done
@@ -143,18 +151,29 @@ if [ -z "${SILENT:-}" ]; then kill $syslog 2>/dev/null || true; wait $syslog 2>/
 
 say "without Full Access nothing ticks"
 full_access() {
-  wda stop com.apple.Preferences; ui open "App-prefs:$app"; wda tap "name == 'KEYBOARDS'" 8
+  local try
+  for try in 1 2 3 4; do
+    wda stop com.apple.Preferences; ui open "App-prefs:$app"
+    if wda tap "name == 'KEYBOARDS'" 6 2>/dev/null; then break; fi
+  done
   wda "$1" "type == 'XCUIElementTypeSwitch' AND label CONTAINS 'Full Access'"
   wda tap "type == 'XCUIElementTypeButton' AND name == 'Allow'" 4 2>/dev/null || true
   wda stop com.apple.Preferences
 }
-full_access off
-# The dictation keyboard only: without Full Access the App Group, where the setting is, cannot be read.
-keyboard=dictation app_name=notes field="type == 'XCUIElementTypeTextView'" end_at="900 900"
-notes; wda tap "label == 'New note'" 3 2>/dev/null || true; sleep 2; focus
-pick_keyboard "OpenWhispr Local"; sleep 2; space_at; keys_at; again
-try "no Full Access" held 40 -60,0
-write ""; wda tap "label == 'Done'" 2 2>/dev/null || true
-full_access on
+app_name=notes field="type == 'XCUIElementTypeTextView'" end_at="900 900"
+for keyboard in dictation full; do
+  case $keyboard in dictation) full_keyboard off ;; full) full_keyboard on ;; esac
+  full_access off
+  notes; wda tap "label == 'New note'" 3 2>/dev/null || true; sleep 2; focus
+  pick_keyboard "OpenWhispr Local"; sleep 2
+  # By place: WebDriverAgent does not always see into the keyboard.
+  case $keyboard in
+    dictation) sx=250 sy=750 mark_at="75 2250" delete_at="924 2250" ;;
+    full) space_at; keys_at ;;
+  esac
+  again; for n in 1 2 3; do try "no Full Access $n" held 40 -60,0; done; shot "no-full-access-$keyboard"
+  write ""; wda tap "label == 'Done'" 2 2>/dev/null || true
+  full_access on
+done
 kill $syslog 2>/dev/null || true
 wait $syslog 2>/dev/null || true
