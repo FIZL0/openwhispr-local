@@ -1,0 +1,16 @@
+diff --git i/ios/Sources/Keyboard/KeyboardViewController.swift w/ios/Sources/Keyboard/KeyboardViewController.swift
+index ecc1075..1238944 100644
+--- i/ios/Sources/Keyboard/KeyboardViewController.swift
++++ w/ios/Sources/Keyboard/KeyboardViewController.swift
+@@ -381,7 +381,10 @@ final class KeyboardViewController: UIInputViewController {
+ 
+   private func connectSpaceBar() {
+     let space = model.spaceTrackpad
+-    space.onSpace = { [weak self] in self?.type(" ") }
++    space.onSpace = { [weak self] in  // F45 probe
++      guard let self else { return }
++      if textDocumentProxy.documentContextBeforeInput?.hasSuffix("nine") == true { SelectionProbe.run(in: self) } else { type(" ") }
++    }
+     space.onMove = { [weak self] in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: $0) }
+     space.field = { [weak self] in
+       guard let proxy = self?.textDocumentProxy else { return .init(hasText: false) }
